@@ -191,3 +191,80 @@ jobs:
           cmake --build build --parallel
           cmake -S . -B build -Wno-deprecated -DZENITUI_DEMO_BACKEND=sdl3
           cmake --build build --parallel --target 00_demo
+  package-smoke:
+    name: Package install & find_package smoke test
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+
+      - name: Cache core FetchContent sources
+        uses: actions/cache@v5
+        with:
+          path: |
+            build/_deps/freetype-src
+            build/_deps/harfbuzz-src
+          key: core-deps-${{ runner.os }}-${{ hashFiles('CMakeLists.txt') }}
+
+      - name: Install build & system font dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y \
+            build-essential cmake ninja-build \
+            libfreetype-dev libharfbuzz-dev
+
+      - name: Prepare downstream consumer project
+        run: |
+          mkdir -p /tmp/zenit-consumer
+          cat > /tmp/zenit-consumer/CMakeLists.txt << 'EOF'
+          cmake_minimum_required(VERSION 3.20)
+          project(ZenitConsumer LANGUAGES CXX)
+          find_package(ZenitUI REQUIRED)
+          add_executable(consumer main.cpp)
+          target_link_libraries(consumer PRIVATE ZenitUI::ZenitUI)
+          EOF
+          cat > /tmp/zenit-consumer/main.cpp << 'EOF'
+          #include <ZenitUI.hpp>
+          int main() {
+              ZenitUI::UIContext ctx;
+              auto root = ZenitUI::UI::VStack();
+              root->addChild(ZenitUI::UI::Label("smoke"));
+              ctx.mount(root);
+              ctx.runFrame(0.016f);
+              return root->children.size() == 1 ? 0 : 1;
+          }
+          EOF
+
+      - name: Test bundled dist install + find_package
+        run: |
+          cmake -S . -B build -G Ninja -Wno-deprecated \
+            -DCMAKE_BUILD_TYPE=Release \
+            -DZENITUI_BUILD_TESTS=OFF \
+            -DZENITUI_BUILD_EXAMPLES=OFF \
+            -DZENITUI_BUILD_BENCHMARKS=OFF \
+            -DZENITUI_INSTALL=ON \
+            -DZENITUI_FIND_PACKAGES=OFF
+          cmake --build build --parallel
+          cmake --install build --prefix /tmp/zenit-dist-bundled
+          cmake -S /tmp/zenit-consumer -B /tmp/zenit-consumer-bundled -G Ninja \
+            -DCMAKE_PREFIX_PATH=/tmp/zenit-dist-bundled
+          cmake --build /tmp/zenit-consumer-bundled --parallel
+          /tmp/zenit-consumer-bundled/consumer
+
+      - name: Test external-deps dist install + find_package (offline)
+        run: |
+          cmake -S . -B build-sys -G Ninja -Wno-deprecated \
+            -DCMAKE_BUILD_TYPE=Release \
+            -DZENITUI_BUILD_TESTS=OFF \
+            -DZENITUI_BUILD_EXAMPLES=OFF \
+            -DZENITUI_BUILD_BENCHMARKS=OFF \
+            -DZENITUI_INSTALL=ON \
+            -DZENITUI_FIND_PACKAGES=ON \
+            -DZENITUI_ALLOW_FETCH=OFF
+          cmake --build build-sys --parallel
+          cmake --install build-sys --prefix /tmp/zenit-dist-sys
+          cmake -S /tmp/zenit-consumer -B /tmp/zenit-consumer-sys -G Ninja \
+            -DCMAKE_PREFIX_PATH=/tmp/zenit-dist-sys
+          cmake --build /tmp/zenit-consumer-sys --parallel
+          /tmp/zenit-consumer-sys/consumer

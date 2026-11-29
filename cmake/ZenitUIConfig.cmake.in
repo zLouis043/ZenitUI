@@ -1,3 +1,21 @@
 @PACKAGE_INIT@
+
+include(CMakeFindDependencyMacro)
+
+set(_zenit_external_freetype @ZENITUI_EXTERNAL_FREETYPE@)
+set(_zenit_external_harfbuzz @ZENITUI_EXTERNAL_HARFBUZZ@)
+
+if(_zenit_external_freetype AND NOT TARGET Freetype::Freetype AND NOT TARGET freetype)
+    find_dependency(Freetype)
+endif()
+
+if(_zenit_external_harfbuzz AND NOT TARGET harfbuzz::harfbuzz AND NOT TARGET harfbuzz)
+    find_dependency(harfbuzz CONFIG)
+endif()
+
+unset(_zenit_external_freetype)
+unset(_zenit_external_harfbuzz)
+
 include("${CMAKE_CURRENT_LIST_DIR}/ZenitUITargets.cmake")
+
 check_required_components(ZenitUI)

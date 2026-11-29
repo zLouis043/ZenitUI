@@ -268,11 +268,22 @@ if(ZENITUI_INSTALL)
         DESTINATION ${CMAKE_INSTALL_LIBDIR}/cmake/ZenitUI
     )
 
+    set(ZENITUI_EXTERNAL_FREETYPE ON)
+    if(_zenit_ft_fetched)
+        set(ZENITUI_EXTERNAL_FREETYPE OFF)
+    endif()
+
+    set(ZENITUI_EXTERNAL_HARFBUZZ ON)
+    if(_zenit_hb_fetched)
+        set(ZENITUI_EXTERNAL_HARFBUZZ OFF)
+    endif()
+
     configure_package_config_file(
         "${CMAKE_CURRENT_SOURCE_DIR}/cmake/ZenitUIConfig.cmake.in"
         "${CMAKE_CURRENT_BINARY_DIR}/ZenitUIConfig.cmake"
         INSTALL_DESTINATION ${CMAKE_INSTALL_LIBDIR}/cmake/ZenitUI
     )
+
     write_basic_package_version_file(
         "${CMAKE_CURRENT_BINARY_DIR}/ZenitUIConfigVersion.cmake"
         VERSION ${PROJECT_VERSION}

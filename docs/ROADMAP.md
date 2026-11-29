@@ -2860,9 +2860,9 @@ canonical artifact for downstream use. No breaking API changes.
 `find_dependency(Freetype)` / `find_dependency(harfbuzz)`, causing
 downstream `find_package(ZenitUI)` consumers to fail at link time.
 
-- [ ] Propagate `ZENITUI_EXTERNAL_FREETYPE` / `ZENITUI_EXTERNAL_HARFBUZZ` flags into `cmake/ZenitUIConfig.cmake.in`
-- [ ] Call `find_dependency(...)` conditionally in `ZenitUIConfig.cmake.in`
-- [ ] Add an install + downstream `find_package(ZenitUI)` smoke test in CI
+- [x] Propagate `ZENITUI_EXTERNAL_FREETYPE` / `ZENITUI_EXTERNAL_HARFBUZZ` flags into `cmake/ZenitUIConfig.cmake.in`
+- [x] Call `find_dependency(...)` conditionally in `ZenitUIConfig.cmake.in`
+- [x] Add an install + downstream `find_package(ZenitUI)` smoke test in CI
 
 ---
 
