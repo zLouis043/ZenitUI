@@ -1,11 +1,18 @@
 cmake_minimum_required(VERSION 3.20)
 project(ZenitUI VERSION 0.1.0 LANGUAGES C CXX)
 
-option(ZENITUI_BUILD_TESTS    "Build ZenitUI unit tests"   ON)
-option(ZENITUI_BUILD_BACKEND  "Build the Raylib backend"   OFF)
-option(ZENITUI_BUILD_EXAMPLES "Build ZenitUI examples"     OFF)
-option(ZENITUI_BUILD_BENCHMARKS "Build ZenitUI benchmarks" OFF)
-option(ZENITUI_INSTALL        "Generate install rules"     ON)
+set(_zenit_top_level OFF)
+if(CMAKE_SOURCE_DIR STREQUAL CMAKE_CURRENT_SOURCE_DIR)
+    set(_zenit_top_level ON)
+endif()
+
+option(ZENITUI_BUILD_TESTS      "Build ZenitUI unit tests"                            ${_zenit_top_level})
+option(ZENITUI_BUILD_BACKEND    "Legacy alias to enable the Raylib backend"           OFF)
+option(ZENITUI_BUILD_EXAMPLES   "Build ZenitUI examples"                              OFF)
+option(ZENITUI_BUILD_BENCHMARKS "Build ZenitUI benchmarks"                            OFF)
+option(ZENITUI_INSTALL          "Generate install rules"                              ${_zenit_top_level})
+option(ZENITUI_FIND_PACKAGES    "Try find_package() for deps before FetchContent"     OFF)
+option(ZENITUI_ALLOW_FETCH      "Allow FetchContent fallback for missing deps"        ON)
 
 if(NOT CMAKE_BUILD_TYPE AND NOT CMAKE_CONFIGURATION_TYPES)
     set(CMAKE_BUILD_TYPE Release CACHE STRING "" FORCE)
@@ -20,48 +27,111 @@ file(GLOB ZENITUI_SOURCES CONFIGURE_DEPENDS
 add_library(ZenitUI STATIC ${ZENITUI_SOURCES})
 add_library(ZenitUI::ZenitUI ALIAS ZenitUI)
 
-include(FetchContent)
+# ---- FreeType (existing target -> find_package -> FetchContent) ----
+set(_zenit_ft_target "")
+set(_zenit_ft_fetched OFF)
 
-# ---- FreeType (minimal rasterizer & metrics, no circular HB / image deps) ----
-set(FT_DISABLE_ZLIB     ON  CACHE BOOL "" FORCE)
-set(FT_DISABLE_BZIP2    ON  CACHE BOOL "" FORCE)
-set(FT_DISABLE_PNG      ON  CACHE BOOL "" FORCE)
-set(FT_DISABLE_HARFBUZZ ON  CACHE BOOL "" FORCE)
-set(FT_DISABLE_BROTLI   ON  CACHE BOOL "" FORCE)
-set(SKIP_INSTALL_ALL    ON  CACHE BOOL "" FORCE)
+if(TARGET Freetype::Freetype)
+    set(_zenit_ft_target Freetype::Freetype)
+elseif(TARGET freetype)
+    set(_zenit_ft_target freetype)
+elseif(ZENITUI_FIND_PACKAGES)
+    find_package(Freetype QUIET)
+    if(TARGET Freetype::Freetype)
+        set(_zenit_ft_target Freetype::Freetype)
+    elseif(TARGET freetype)
+        set(_zenit_ft_target freetype)
+    endif()
+endif()
 
-FetchContent_Declare(
-    freetype
-    GIT_REPOSITORY https://github.com/freetype/freetype.git
-    GIT_TAG        VER-2-13-3
-    GIT_SHALLOW    TRUE
-)
-FetchContent_MakeAvailable(freetype)
+if(NOT _zenit_ft_target)
+    if(NOT ZENITUI_ALLOW_FETCH)
+        message(FATAL_ERROR
+            "FreeType not found and ZENITUI_ALLOW_FETCH=OFF. "
+            "Install FreeType or provide a Freetype::Freetype / freetype target.")
+    endif()
+    include(FetchContent)
+    set(FT_DISABLE_ZLIB     ON  CACHE BOOL "" FORCE)
+    set(FT_DISABLE_BZIP2    ON  CACHE BOOL "" FORCE)
+    set(FT_DISABLE_PNG      ON  CACHE BOOL "" FORCE)
+    set(FT_DISABLE_HARFBUZZ ON  CACHE BOOL "" FORCE)
+    set(FT_DISABLE_BROTLI   ON  CACHE BOOL "" FORCE)
+    set(SKIP_INSTALL_ALL    ON  CACHE BOOL "" FORCE)
 
-# ---- HarfBuzz (minimal hb-ot OpenType shaper, cross-platform deterministic) ----
-set(HB_HAVE_FREETYPE    OFF CACHE BOOL "" FORCE)
-set(HB_HAVE_GLIB        OFF CACHE BOOL "" FORCE)
-set(HB_HAVE_ICU         OFF CACHE BOOL "" FORCE)
-set(HB_HAVE_GOBJECT     OFF CACHE BOOL "" FORCE)
-set(HB_HAVE_GRAPHITE2   OFF CACHE BOOL "" FORCE)
-set(HB_HAVE_CORETEXT    OFF CACHE BOOL "" FORCE)
-set(HB_HAVE_DIRECTWRITE OFF CACHE BOOL "" FORCE)
-set(HB_HAVE_GDI         OFF CACHE BOOL "" FORCE)
-set(HB_BUILD_SUBSET     OFF CACHE BOOL "" FORCE)
-set(HB_BUILD_UTILS      OFF CACHE BOOL "" FORCE)
-set(HB_BUILD_TESTS      OFF CACHE BOOL "" FORCE)
-set(HB_BUILD_BENCHMARK  OFF CACHE BOOL "" FORCE)
+    FetchContent_Declare(
+        freetype
+        GIT_REPOSITORY https://github.com/freetype/freetype.git
+        GIT_TAG        VER-2-13-3
+        GIT_SHALLOW    TRUE
+    )
+    set(_zenit_prev_log_level "${CMAKE_MESSAGE_LOG_LEVEL}")
+    set(CMAKE_MESSAGE_LOG_LEVEL WARNING)
+    FetchContent_MakeAvailable(freetype)
+    if(NOT _zenit_prev_log_level STREQUAL "")
+        set(CMAKE_MESSAGE_LOG_LEVEL "${_zenit_prev_log_level}")
+    else()
+        unset(CMAKE_MESSAGE_LOG_LEVEL)
+    endif()
+    set(_zenit_ft_target freetype)
+    set(_zenit_ft_fetched ON)
+endif()
 
-FetchContent_Declare(
-    harfbuzz
-    GIT_REPOSITORY https://github.com/harfbuzz/harfbuzz.git
-    GIT_TAG        10.4.0
-    GIT_SHALLOW    TRUE
-)
-FetchContent_MakeAvailable(harfbuzz)
+# ---- HarfBuzz (existing target -> find_package -> FetchContent) ----
+set(_zenit_hb_target "")
+set(_zenit_hb_fetched OFF)
 
-target_link_libraries(ZenitUI PRIVATE freetype harfbuzz)
+if(TARGET harfbuzz::harfbuzz)
+    set(_zenit_hb_target harfbuzz::harfbuzz)
+elseif(TARGET harfbuzz)
+    set(_zenit_hb_target harfbuzz)
+elseif(ZENITUI_FIND_PACKAGES)
+    find_package(harfbuzz CONFIG QUIET)
+    if(TARGET harfbuzz::harfbuzz)
+        set(_zenit_hb_target harfbuzz::harfbuzz)
+    elseif(TARGET harfbuzz)
+        set(_zenit_hb_target harfbuzz)
+    endif()
+endif()
 
+if(NOT _zenit_hb_target)
+    if(NOT ZENITUI_ALLOW_FETCH)
+        message(FATAL_ERROR
+            "HarfBuzz not found and ZENITUI_ALLOW_FETCH=OFF. "
+            "Install HarfBuzz or provide a harfbuzz::harfbuzz / harfbuzz target.")
+    endif()
+    include(FetchContent)
+    set(HB_HAVE_FREETYPE    OFF CACHE BOOL "" FORCE)
+    set(HB_HAVE_GLIB        OFF CACHE BOOL "" FORCE)
+    set(HB_HAVE_ICU         OFF CACHE BOOL "" FORCE)
+    set(HB_HAVE_GOBJECT     OFF CACHE BOOL "" FORCE)
+    set(HB_HAVE_GRAPHITE2   OFF CACHE BOOL "" FORCE)
+    set(HB_HAVE_CORETEXT    OFF CACHE BOOL "" FORCE)
+    set(HB_HAVE_DIRECTWRITE OFF CACHE BOOL "" FORCE)
+    set(HB_HAVE_GDI         OFF CACHE BOOL "" FORCE)
+    set(HB_BUILD_SUBSET     OFF CACHE BOOL "" FORCE)
+    set(HB_BUILD_UTILS      OFF CACHE BOOL "" FORCE)
+    set(HB_BUILD_TESTS      OFF CACHE BOOL "" FORCE)
+    set(HB_BUILD_BENCHMARK  OFF CACHE BOOL "" FORCE)
+
+    FetchContent_Declare(
+        harfbuzz
+        GIT_REPOSITORY https://github.com/harfbuzz/harfbuzz.git
+        GIT_TAG        10.4.0
+        GIT_SHALLOW    TRUE
+    )
+    set(_zenit_prev_log_level "${CMAKE_MESSAGE_LOG_LEVEL}")
+    set(CMAKE_MESSAGE_LOG_LEVEL WARNING)
+    FetchContent_MakeAvailable(harfbuzz)
+    if(NOT _zenit_prev_log_level STREQUAL "")
+        set(CMAKE_MESSAGE_LOG_LEVEL "${_zenit_prev_log_level}")
+    else()
+        unset(CMAKE_MESSAGE_LOG_LEVEL)
+    endif()
+    set(_zenit_hb_target harfbuzz)
+    set(_zenit_hb_fetched ON)
+endif()
+
+target_link_libraries(ZenitUI PRIVATE ${_zenit_ft_target} ${_zenit_hb_target})
 target_compile_features(ZenitUI PUBLIC cxx_std_20)
 
 if(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
@@ -78,19 +148,46 @@ target_include_directories(ZenitUI
         $<INSTALL_INTERFACE:include>
 )
 
+# ---- Backends (compute active set without mutating CMakeCache.txt) ----
 set(ZENITUI_BACKENDS "" CACHE STRING
-    "Semicolon-separated list of backends to build (raylib, mock, ...).")
+    "Semicolon-separated list of backends to build (raylib, sdl3, mock).")
+set(ZENITUI_EXAMPLES_BACKEND "raylib" CACHE STRING
+    "Backend used by tutorial examples.")
+set(ZENITUI_DEMO_BACKEND "raylib" CACHE STRING
+    "Backend used by 00_demo (raylib, sdl3, ...).")
+set(ZENITUI_BENCH_BACKEND "" CACHE STRING
+    "Optional real backend for GPU/rendering benchmarks (raylib, sdl3).")
 
-if(ZENITUI_BUILD_BACKEND AND ZENITUI_BACKENDS STREQUAL "")
-    set(ZENITUI_BACKENDS "raylib" CACHE STRING "" FORCE)
+set(_zenit_active_backends ${ZENITUI_BACKENDS})
+
+if(ZENITUI_BUILD_BACKEND AND _zenit_active_backends STREQUAL "")
+    list(APPEND _zenit_active_backends "raylib")
 endif()
 
-if((ZENITUI_BUILD_TESTS OR ZENITUI_BUILD_BENCHMARKS)
-        AND NOT "mock" IN_LIST ZENITUI_BACKENDS)
-    list(APPEND ZENITUI_BACKENDS "mock")
-    list(REMOVE_DUPLICATES ZENITUI_BACKENDS)
-    set(ZENITUI_BACKENDS "${ZENITUI_BACKENDS}" CACHE STRING "" FORCE)
+if(ZENITUI_BUILD_TESTS OR ZENITUI_BUILD_BENCHMARKS)
+    list(APPEND _zenit_active_backends "mock")
 endif()
+
+if(ZENITUI_BUILD_EXAMPLES)
+    list(APPEND _zenit_active_backends "${ZENITUI_EXAMPLES_BACKEND}" "${ZENITUI_DEMO_BACKEND}")
+endif()
+
+if(ZENITUI_BUILD_BENCHMARKS AND NOT ZENITUI_BENCH_BACKEND STREQUAL "")
+    list(APPEND _zenit_active_backends "${ZENITUI_BENCH_BACKEND}")
+endif()
+
+list(REMOVE_DUPLICATES _zenit_active_backends)
+# Shadow cache variable locally for subdirectories without making it sticky in CMakeCache.txt.
+set(ZENITUI_BACKENDS "${_zenit_active_backends}")
+
+foreach(_backend IN LISTS ZENITUI_BACKENDS)
+    if(NOT EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/backends/${_backend}")
+        message(FATAL_ERROR
+            "Unknown backend '${_backend}'. "
+            "Available: raylib, sdl3, mock.")
+    endif()
+    add_subdirectory("backends/${_backend}")
+endforeach()
 
 if(ZENITUI_BUILD_TESTS)
     file(GLOB ZENITUI_TEST_SOURCES CONFIGURE_DEPENDS
@@ -106,7 +203,6 @@ if(ZENITUI_BUILD_TESTS)
     enable_testing()
 
     set(_zenit_tests_file "${CMAKE_CURRENT_BINARY_DIR}/ZenitTests_tests.cmake")
-
     if(NOT EXISTS "${_zenit_tests_file}")
         file(WRITE "${_zenit_tests_file}" "# placeholder\n")
     endif()
@@ -122,39 +218,6 @@ if(ZENITUI_BUILD_TESTS)
         VERBATIM
     )
 endif()
-
-set(ZENITUI_DEMO_BACKEND "raylib" CACHE STRING
-    "Backend used by 00_demo (raylib, sdl3, ...).")
-
-if(ZENITUI_BUILD_EXAMPLES)
-    foreach(_needed IN ITEMS raylib "${ZENITUI_DEMO_BACKEND}")
-        if(NOT _needed IN_LIST ZENITUI_BACKENDS)
-            list(APPEND ZENITUI_BACKENDS "${_needed}")
-        endif()
-    endforeach()
-    list(REMOVE_DUPLICATES ZENITUI_BACKENDS)
-    set(ZENITUI_BACKENDS "${ZENITUI_BACKENDS}" CACHE STRING "" FORCE)
-endif()
-
-set(ZENITUI_BENCH_BACKEND "" CACHE STRING
-    "Optional real backend for GPU/rendering benchmarks (raylib, sdl3).")
-
-if(ZENITUI_BUILD_BENCHMARKS AND NOT ZENITUI_BENCH_BACKEND STREQUAL "")
-    if(NOT ZENITUI_BENCH_BACKEND IN_LIST ZENITUI_BACKENDS)
-        list(APPEND ZENITUI_BACKENDS "${ZENITUI_BENCH_BACKEND}")
-        list(REMOVE_DUPLICATES ZENITUI_BACKENDS)
-        set(ZENITUI_BACKENDS "${ZENITUI_BACKENDS}" CACHE STRING "" FORCE)
-    endif()
-endif()
-
-foreach(_backend IN LISTS ZENITUI_BACKENDS)
-    if(NOT EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/backends/${_backend}")
-        message(FATAL_ERROR
-            "Unknown backend '${_backend}'. "
-            "Available: raylib, sdl3, mock.")
-    endif()
-    add_subdirectory("backends/${_backend}")
-endforeach()
 
 if(ZENITUI_BUILD_EXAMPLES)
     add_subdirectory(examples)
@@ -176,11 +239,20 @@ if(ZENITUI_INSTALL)
         INCLUDES DESTINATION ${CMAKE_INSTALL_INCLUDEDIR}
     )
 
-    install(TARGETS freetype harfbuzz
-        EXPORT ZenitUITargets
-        ARCHIVE DESTINATION ${CMAKE_INSTALL_LIBDIR}
-        LIBRARY DESTINATION ${CMAKE_INSTALL_LIBDIR}
-    )
+    set(_zenit_install_deps "")
+    if(_zenit_ft_fetched)
+        list(APPEND _zenit_install_deps freetype)
+    endif()
+    if(_zenit_hb_fetched)
+        list(APPEND _zenit_install_deps harfbuzz)
+    endif()
+    if(_zenit_install_deps)
+        install(TARGETS ${_zenit_install_deps}
+            EXPORT ZenitUITargets
+            ARCHIVE DESTINATION ${CMAKE_INSTALL_LIBDIR}
+            LIBRARY DESTINATION ${CMAKE_INSTALL_LIBDIR}
+        )
+    endif()
 
     install(DIRECTORY include/
         DESTINATION ${CMAKE_INSTALL_INCLUDEDIR}

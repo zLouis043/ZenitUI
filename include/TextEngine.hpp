@@ -49,11 +49,11 @@ namespace ZenitUI
      */
     struct TextMeasureSpec
     {
-        FontHandle font{};            ///< Explicit primary font handle (optional when `fontStack` is set).
-        FontStack fontStack{};        ///< Ordered CSS-style font fallback names.
-        float fontSize{16.0f};        ///< Logical font size in pixels.
-        float letterSpacing{0.0f};    ///< Additional horizontal tracking between grapheme clusters (logical px).
-        float lineHeight{0.0f};       ///< Explicit line height in logical px (`<= 0` uses font's natural height).
+        FontHandle font{};         ///< Explicit primary font handle (optional when `fontStack` is set).
+        FontStack fontStack{};     ///< Ordered CSS-style font fallback names.
+        float fontSize{16.0f};     ///< Logical font size in pixels.
+        float letterSpacing{0.0f}; ///< Additional horizontal tracking between grapheme clusters (logical px).
+        float lineHeight{0.0f};    ///< Explicit line height in logical px (`<= 0` uses font's natural height).
     };
 
     /**
@@ -62,12 +62,12 @@ namespace ZenitUI
      */
     struct TextLayoutOptions
     {
-        float maxWidth{0.0f};              ///< Wrapping / ellipsis width in logical px (`<= 0` = unbounded).
-        bool wrap{false};                  ///< Enable soft word/cluster wrapping at `maxWidth`.
-        bool ellipsis{false};              ///< Append `ellipsisText` when overflowing `maxWidth` or `maxLines`.
-        int maxLines{0};                   ///< Maximum number of visual lines (`<= 0` = unlimited).
-        bool preserveSpaces{false};        ///< Keep spaces contiguous across soft breaks (for editable fields).
-        std::string ellipsisText{"..."};   ///< Suffix used when truncating overflowing lines.
+        float maxWidth{0.0f};            ///< Wrapping / ellipsis width in logical px (`<= 0` = unbounded).
+        bool wrap{false};                ///< Enable soft word/cluster wrapping at `maxWidth`.
+        bool ellipsis{false};            ///< Append `ellipsisText` when overflowing `maxWidth` or `maxLines`.
+        int maxLines{0};                 ///< Maximum number of visual lines (`<= 0` = unlimited).
+        bool preserveSpaces{false};      ///< Keep spaces contiguous across soft breaks (for editable fields).
+        std::string ellipsisText{"..."}; ///< Suffix used when truncating overflowing lines.
     };
 
     /**
@@ -91,14 +91,14 @@ namespace ZenitUI
      */
     struct TextLine
     {
-        size_t byteStart{0};            ///< Inclusive UTF-8 byte start in original text.
-        size_t byteEnd{0};              ///< Exclusive UTF-8 byte end in original text.
-        float width{0.0f};              ///< Measured logical width of this line.
-        float height{0.0f};             ///< Logical height of this line box.
-        float yOffset{0.0f};            ///< Top Y offset from the start of the text block.
-        float baselineOffset{0.0f};     ///< Distance from `yOffset` down to the typographic baseline.
-        bool hardBreak{true};           ///< `true` if terminated by `\n` or end-of-string; `false` on soft wrap.
-        bool ellipsized{false};         ///< `true` if this line was truncated with `ellipsisText`.
+        size_t byteStart{0};        ///< Inclusive UTF-8 byte start in original text.
+        size_t byteEnd{0};          ///< Exclusive UTF-8 byte end in original text.
+        float width{0.0f};          ///< Measured logical width of this line.
+        float height{0.0f};         ///< Logical height of this line box.
+        float yOffset{0.0f};        ///< Top Y offset from the start of the text block.
+        float baselineOffset{0.0f}; ///< Distance from `yOffset` down to the typographic baseline.
+        bool hardBreak{true};       ///< `true` if terminated by `\n` or end-of-string; `false` on soft wrap.
+        bool ellipsized{false};     ///< `true` if this line was truncated with `ellipsisText`.
         std::vector<ShapedGlyph> glyphs;
     };
 
@@ -113,7 +113,7 @@ namespace ZenitUI
         FontMetrics metrics{};
         std::string ellipsizedText; ///< Populated with the truncated last line when `truncated` is `true`.
         bool truncated{false};
-        bool synthetic{false};      ///< `true` when measured via synthetic fallback (no loaded fonts).
+        bool synthetic{false}; ///< `true` when measured via synthetic fallback (no loaded fonts).
     };
 
     /**
@@ -179,7 +179,7 @@ namespace ZenitUI
         /** \brief Set the fixed character advance used when no TTF/OTF font is loaded (headless fallback). */
         void setFallbackCharWidth(float width);
         float fallbackCharWidth() const;
-        
+
         /** \brief Configure the maximum number of entries kept in the layout LRU cache. */
         void setLayoutCacheCapacity(size_t maxEntries);
 
@@ -215,6 +215,9 @@ namespace ZenitUI
 
         /**
          * \brief Map a line-local X coordinate to the closest UTF-8 cluster byte offset.
+         * \param fullText       Original UTF-8 text backing \p line.
+         * \param line           Laid-out visual line to hit-test.
+         * \param localX         Horizontal offset from the start of \p line in logical pixels.
          * \param clampSoftBreak When `true` and `!line.hardBreak`, avoids returning `line.byteEnd`
          *                       (which belongs to the next wrapped line).
          */

@@ -1062,7 +1062,7 @@ namespace ZenitUI
 
 		std::function<void()> onHoverEnter, onHoverExit, onPress, onRelease, onClick;
 
-		/** \brief Right-click hook; fires on right-button release over the node. */
+		/** \brief Right-click hook; fires on right-button press over the node. */
 		std::function<void()> onRightClick;
 
 		std::function<void(MouseButton)> onButtonPress;

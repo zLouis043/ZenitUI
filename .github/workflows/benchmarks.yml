@@ -8,8 +8,8 @@ on:
   workflow_dispatch:
 
 concurrency:
-  group: gh-pages-deploy
-  cancel-in-progress: false
+  group: ${{ github.event_name == 'push' && 'gh-pages-deploy' || format('bench-pr-{0}', github.ref) }}
+  cancel-in-progress: ${{ github.event_name != 'push' }}
 
 jobs:
   bench:
@@ -24,6 +24,14 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+
+      - name: Cache core FetchContent sources
+        uses: actions/cache@v4
+        with:
+          path: |
+            build/_deps/freetype-src
+            build/_deps/harfbuzz-src
+          key: core-deps-${{ runner.os }}-${{ hashFiles('CMakeLists.txt') }}
 
       - name: Install build dependencies
         run: |
@@ -64,7 +72,7 @@ jobs:
           alert-threshold: '150%'
           fail-on-alert: false
           summary-always: true
-          
+
   bench-backends:
     name: Run real-backend benchmarks (Raylib & SDL3)
     needs: bench
@@ -78,6 +86,17 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+
+      - name: Cache FetchContent sources (core + backends)
+        uses: actions/cache@v4
+        with:
+          path: |
+            build/_deps/freetype-src
+            build/_deps/harfbuzz-src
+            build/_deps/raylib-src
+            build/_deps/sdl3-src
+            build/_deps/stb-src
+          key: examples-deps-${{ runner.os }}-${{ hashFiles('CMakeLists.txt', 'backends/raylib/CMakeLists.txt', 'backends/sdl3/CMakeLists.txt') }}
 
       - name: Install build, Xvfb & Mesa software GL dependencies
         run: |
@@ -115,9 +134,10 @@ jobs:
         run: |
           python3 -c '
           import json
-          merged = json.load(open("bench-raylib.json")) + json.load(open("bench-sdl3.json"))
-          with open("benchmark-backends-output.json", "w") as f:
-              json.dump(merged, f, indent=2)
+          with open("bench-raylib.json") as f1, open("bench-sdl3.json") as f2:
+              merged = json.load(f1) + json.load(f2)
+          with open("benchmark-backends-output.json", "w") as out:
+              json.dump(merged, out, indent=2)
           '
           cat benchmark-backends-output.json
 

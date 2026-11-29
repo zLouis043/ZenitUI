@@ -120,3 +120,16 @@ TEST(Selectors_compound, id_and_tag) {
 
     CHECK((btn->getStyle().color == Color{0x00, 0x00, 0xff, 0xff}));
 }
+
+TEST(Selectors_specificity, multiple_pseudo_classes_stack_specificity)
+{
+    SimpleSelector s1;
+    s1.kind = SimpleSelector::Kind::Class;
+    s1.name = "btn";
+    s1.requireHover = true;
+
+    SimpleSelector s2 = s1;
+    s2.requireFocus = true;
+
+    CHECK(computeSpecificity({s1}) < computeSpecificity({s2}));
+}

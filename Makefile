@@ -6,10 +6,11 @@
 #  the developer workflow is unchanged.
 # =============================================================================
 
-BUILD_DIR  ?= build
-BUILD_TYPE ?= Release
-CMAKE      ?= cmake
-BACKEND    ?= raylib
+BUILD_DIR    ?= build
+BUILD_TYPE   ?= Release
+CMAKE        ?= cmake
+BACKEND      ?= raylib
+FORCE_CONFIG ?= 0
 
 ifeq ($(OS),Windows_NT)
   EXE   := .exe
@@ -38,50 +39,88 @@ ifneq ($(shell command -v ninja 2>/dev/null),)
   CMAKE_GEN := -G Ninja
 endif
 
-CMAKE_FLAGS := $(CMAKE_GEN) -DCMAKE_BUILD_TYPE=$(BUILD_TYPE)
-ifdef ZENITUI_USE_MINGW
-  CMAKE_FLAGS += -DCMAKE_CXX_COMPILER=g++ -DCMAKE_C_COMPILER=gcc
-endif
+CMAKE_FLAGS := $(CMAKE_GEN) -DCMAKE_BUILD_TYPE=$(BUILD_TYPE) -Wno-deprecated
 BUILD_CMD   := $(CMAKE) --build $(BUILD_DIR) --parallel $(JOBS)
 
 # --- Compiler forwarding ------------------------------------------------
-# Allows 'make test CXX=clang++' to drive CMake's compiler selection.
-# A marker file tracks the compiler so switching triggers a clean reconfigure
-# (CMake refuses to change CMAKE_CXX_COMPILER once the cache exists).
-ifdef CXX
-  CMAKE_FLAGS += -DCMAKE_CXX_COMPILER=$(CXX)
-  ZENITUI_COMPILER := $(CXX)
-else
-  ZENITUI_COMPILER := default
+# GNU Make defines built-in defaults (CC=cc, CXX=g++), so check $(origin ...).
+ifneq ($(filter command line environment environment override,$(origin CC)),)
+  ZENITUI_CC := $(CC)
 endif
-COMPILER_MARKER := $(BUILD_DIR)/.compiler
+ifneq ($(filter command line environment environment override,$(origin CXX)),)
+  ZENITUI_CXX := $(CXX)
+endif
+
+ifdef ZENITUI_USE_MINGW
+  ZENITUI_CC  := gcc
+  ZENITUI_CXX := g++
+endif
+
+# Pair C compiler automatically when only CXX is passed.
+ifeq ($(ZENITUI_CC),)
+  ifeq ($(ZENITUI_CXX),g++)
+    ZENITUI_CC := gcc
+  else ifeq ($(ZENITUI_CXX),clang++)
+    ZENITUI_CC := clang
+  endif
+endif
+
+# On Windows outside a Visual Studio Developer Prompt, avoid CMake+Ninja
+# picking an uninitialized cl.exe when MinGW gcc/g++ are on PATH.
+ifeq ($(OS),Windows_NT)
+  ifeq ($(ZENITUI_CC),)
+    ifeq ($(ZENITUI_CXX),)
+      ifeq ($(VSINSTALLDIR),)
+        ifneq ($(shell command -v gcc 2>/dev/null),)
+          ZENITUI_CC  := gcc
+          ZENITUI_CXX := g++
+        endif
+      endif
+    endif
+  endif
+endif
+
+ifneq ($(ZENITUI_CC),)
+  CMAKE_FLAGS += -DCMAKE_C_COMPILER=$(ZENITUI_CC)
+endif
+ifneq ($(ZENITUI_CXX),)
+  CMAKE_FLAGS += -DCMAKE_CXX_COMPILER=$(ZENITUI_CXX)
+endif
+ZENITUI_COMPILER := $(if $(ZENITUI_CC)$(ZENITUI_CXX),$(ZENITUI_CC):$(ZENITUI_CXX),default)
+COMPILER_MARKER  := $(BUILD_DIR)/.compiler
+CONFIG_MARKER    := $(BUILD_DIR)/.config
 
 # Wipe $(BUILD_DIR) when the compiler changes, then record the new one.
 define ensure_compiler
 	@mkdir -p $(BUILD_DIR)
 	@if [ -f $(COMPILER_MARKER) ] && [ "$$(cat $(COMPILER_MARKER))" != "$(ZENITUI_COMPILER)" ]; then \
-	    echo "[make] Compiler changed → wiping $(BUILD_DIR)"; \
+	    echo "[make] Compiler changed -> wiping $(BUILD_DIR)"; \
 	    rm -rf $(BUILD_DIR); \
 	    mkdir -p $(BUILD_DIR); \
 	fi
 	@echo "$(ZENITUI_COMPILER)" > $(COMPILER_MARKER)
 endef
 
-# Configure helper: always re-runs cmake, but it's a no-op when cache is fresh.
+# Configure only when cache is missing or requested options changed.
+# Ninja still auto-reconfigures whenever any CMakeLists.txt is edited.
 define configure
 	$(call ensure_compiler)
-	@$(CMAKE) -S . -B $(BUILD_DIR) $(CMAKE_FLAGS) $(1)
+	@WANT_CFG="$(BUILD_TYPE)|$(ZENITUI_COMPILER)|$(1)"; \
+	if [ "$(FORCE_CONFIG)" = "1" ] || [ ! -f "$(BUILD_DIR)/CMakeCache.txt" ] || [ ! -f "$(CONFIG_MARKER)" ] || [ "$$(cat $(CONFIG_MARKER))" != "$$WANT_CFG" ]; then \
+	    $(CMAKE) -S . -B $(BUILD_DIR) $(CMAKE_FLAGS) $(1) && \
+	    printf '%s' "$$WANT_CFG" > $(CONFIG_MARKER); \
+	fi
 endef
 
 # --- Targets -----------------------------------------------------------------
 all: libzenit tests
 
 libzenit:
-	$(call configure,-DZENITUI_BUILD_TESTS=OFF)
+	$(call configure,-DZENITUI_BUILD_TESTS=OFF -DZENITUI_BUILD_EXAMPLES=OFF -DZENITUI_BUILD_BENCHMARKS=OFF -DZENITUI_BACKENDS="")
 	@$(BUILD_CMD) --target ZenitUI
 
 tests:
-	$(call configure,-DZENITUI_BUILD_TESTS=ON)
+	$(call configure,-DZENITUI_BUILD_TESTS=ON -DZENITUI_BUILD_EXAMPLES=OFF -DZENITUI_BUILD_BENCHMARKS=OFF -DZENITUI_BACKENDS="")
 	@$(BUILD_CMD) --target ZenitTests
 
 test: tests
@@ -93,23 +132,23 @@ test-verbose: tests
 	@ctest --test-dir $(BUILD_DIR) $(CTEST_FLAGS) -j$(CTEST_JOBS)
 
 examples:
-	$(call configure,-DZENITUI_BUILD_EXAMPLES=ON -DZENITUI_BUILD_TESTS=OFF -DZENITUI_DEMO_BACKEND=$(BACKEND))
+	$(call configure,-DZENITUI_BUILD_TESTS=OFF -DZENITUI_BUILD_EXAMPLES=ON -DZENITUI_BUILD_BENCHMARKS=OFF -DZENITUI_DEMO_BACKEND=$(BACKEND) -DZENITUI_BACKENDS="")
 	@$(BUILD_CMD)
 
 run-%:
-	$(call configure,-DZENITUI_BUILD_EXAMPLES=ON -DZENITUI_BUILD_TESTS=OFF -DZENITUI_DEMO_BACKEND=$(BACKEND))
+	$(call configure,-DZENITUI_BUILD_TESTS=OFF -DZENITUI_BUILD_EXAMPLES=ON -DZENITUI_BUILD_BENCHMARKS=OFF -DZENITUI_DEMO_BACKEND=$(BACKEND) -DZENITUI_BACKENDS="")
 	@$(BUILD_CMD) --target $*
 	@./$(BUILD_DIR)/examples/bin/$*/main$(EXE)
 
 bench:
-	$(call configure,-DZENITUI_BUILD_BENCHMARKS=ON -DZENITUI_BUILD_TESTS=OFF)
+	$(call configure,-DZENITUI_BUILD_TESTS=OFF -DZENITUI_BUILD_EXAMPLES=OFF -DZENITUI_BUILD_BENCHMARKS=ON -DZENITUI_BENCH_BACKEND="" -DZENITUI_BACKENDS="")
 	@$(BUILD_CMD) --target ZenitBenchmarks
 
 bench-run: bench
 	@./$(BUILD_DIR)/benchmarks/bin/bench$(EXE)
 
 bench-backend:
-	$(call configure,-DZENITUI_BUILD_BENCHMARKS=ON -DZENITUI_BUILD_TESTS=OFF -DZENITUI_BENCH_BACKEND=$(BACKEND))
+	$(call configure,-DZENITUI_BUILD_TESTS=OFF -DZENITUI_BUILD_EXAMPLES=OFF -DZENITUI_BUILD_BENCHMARKS=ON -DZENITUI_BENCH_BACKEND=$(BACKEND) -DZENITUI_BACKENDS="")
 	@$(BUILD_CMD) --target ZenitBenchmarksBackend
 
 bench-backend-run: bench-backend
@@ -124,7 +163,7 @@ clean:
 rebuild: clean all
 
 dist:
-	$(call configure,)
+	$(call configure,-DZENITUI_BUILD_TESTS=OFF -DZENITUI_BUILD_EXAMPLES=OFF -DZENITUI_BUILD_BENCHMARKS=OFF -DZENITUI_INSTALL=ON -DZENITUI_BACKENDS="")
 	@$(BUILD_CMD)
 	@$(CMAKE) --install $(BUILD_DIR) --prefix $(CURDIR)/dist
 

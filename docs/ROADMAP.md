@@ -2510,6 +2510,8 @@ Needed for non-English UIs.
 
 **Status:** 🟢 done.
 
+*(Note: font loading and per-glyph measurement later moved from RaylibAssetProvider / IRenderer::measureCodepoint into §5.41 TextEngine.)*
+
 **What landed:**
 
 - Added `include/Utf8.hpp`: zero-dependency UTF-8 encode/decode,

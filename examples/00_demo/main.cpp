@@ -50,8 +50,6 @@ int main()
         return 1;
     }
 
-    // 1. Load SIL OFL Inter font weights (baked with Latin + common symbols).
-
     // 1. Load SIL OFL Inter font weights into the context's FreeType/HarfBuzz TextEngine.
     ctx.textEngine.loadFont("inter", "assets/fonts/Inter_18pt-Regular.ttf");
     ctx.textEngine.loadFont("inter-semibold", "assets/fonts/Inter_18pt-SemiBold.ttf");

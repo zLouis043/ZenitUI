@@ -129,7 +129,7 @@ namespace ZenitUI
         bool valid() const { return id != 0; }
     };
 
-    /** \brief Opaque handle to a font loaded by the asset provider. */
+    /** \brief Opaque handle to a font loaded by `TextEngine`. */
     struct FontHandle
     {
         uint32_t id{0};

@@ -246,8 +246,6 @@ target_link_libraries(my_app PRIVATE
 )
 ```
 
-Porting ZenitUI to SDL, GLFW + bgfx, Sokol, or a custom engine only requires implementing `IPlatform`, `IRenderer`, and `IAssetProvider`. Optional GPU capabilities (`Feature::Effects`, `Feature::NestedTargets`, `Feature::TargetSubRect`) can be opted into incrementally via `IRenderer::supports()`. See the **Writing a Custom Backend** guide in the Doxygen docs (`docs/custom_backends.dox`) and the reference implementations in `backends/`.
-
 ### Without CMake
 
 ```bash

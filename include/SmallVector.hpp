@@ -58,10 +58,37 @@ namespace ZenitUI
         }
 
         SmallVector(const SmallVector &) = default;
-        SmallVector(SmallVector &&) noexcept = default;
         SmallVector &operator=(const SmallVector &) = default;
-        SmallVector &operator=(SmallVector &&) noexcept = default;
         ~SmallVector() = default;
+
+        SmallVector(SmallVector &&o) noexcept
+            : heap_(std::move(o.heap_)), size_(o.size_)
+        {
+            if (size_ <= N)
+            {
+                for (std::size_t i = 0; i < size_; ++i)
+                    inline_[i] = std::move(o.inline_[i]);
+            }
+            o.size_ = 0;
+            o.heap_.clear();
+        }
+
+        SmallVector &operator=(SmallVector &&o) noexcept
+        {
+            if (this != &o)
+            {
+                heap_ = std::move(o.heap_);
+                size_ = o.size_;
+                if (size_ <= N)
+                {
+                    for (std::size_t i = 0; i < size_; ++i)
+                        inline_[i] = std::move(o.inline_[i]);
+                }
+                o.size_ = 0;
+                o.heap_.clear();
+            }
+            return *this;
+        }
 
         /** \brief Replace contents with the given initializer list. */
         SmallVector &operator=(std::initializer_list<T> init)

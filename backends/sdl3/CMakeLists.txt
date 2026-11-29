@@ -1,6 +1,28 @@
-include(FetchContent)
+set(_zenit_sdl3_target "")
+if(TARGET SDL3::SDL3)
+    set(_zenit_sdl3_target SDL3::SDL3)
+elseif(TARGET SDL3::SDL3-static)
+    set(_zenit_sdl3_target SDL3::SDL3-static)
+elseif(TARGET SDL3::SDL3-shared)
+    set(_zenit_sdl3_target SDL3::SDL3-shared)
+elseif(ZENITUI_FIND_PACKAGES)
+    find_package(SDL3 CONFIG QUIET)
+    if(TARGET SDL3::SDL3)
+        set(_zenit_sdl3_target SDL3::SDL3)
+    elseif(TARGET SDL3::SDL3-static)
+        set(_zenit_sdl3_target SDL3::SDL3-static)
+    elseif(TARGET SDL3::SDL3-shared)
+        set(_zenit_sdl3_target SDL3::SDL3-shared)
+    endif()
+endif()
 
-if(NOT TARGET SDL3::SDL3-static)
+if(NOT _zenit_sdl3_target)
+    if(NOT ZENITUI_ALLOW_FETCH)
+        message(FATAL_ERROR
+            "SDL3 not found and ZENITUI_ALLOW_FETCH=OFF. "
+            "Install SDL3 or provide an SDL3::SDL3 target before adding ZenitUI.")
+    endif()
+    include(FetchContent)
     set(SDL_SHARED           OFF CACHE BOOL "" FORCE)
     set(SDL_STATIC           ON  CACHE BOOL "" FORCE)
     set(SDL_TEST_LIBRARY     OFF CACHE BOOL "" FORCE)
@@ -13,16 +35,46 @@ if(NOT TARGET SDL3::SDL3-static)
         GIT_TAG        release-3.2.8
         GIT_SHALLOW    TRUE
     )
+    set(_zenit_prev_log_level "${CMAKE_MESSAGE_LOG_LEVEL}")
+    set(CMAKE_MESSAGE_LOG_LEVEL WARNING)
     FetchContent_MakeAvailable(SDL3)
+    if(NOT _zenit_prev_log_level STREQUAL "")
+        set(CMAKE_MESSAGE_LOG_LEVEL "${_zenit_prev_log_level}")
+    else()
+        unset(CMAKE_MESSAGE_LOG_LEVEL)
+    endif()
+    set(_zenit_sdl3_target SDL3::SDL3-static)
 endif()
 
-if(NOT DEFINED stb_SOURCE_DIR)
+set(ZENITUI_STB_INCLUDE_DIR "" CACHE PATH
+    "Optional include directory containing stb_image.h (skips fetching stb).")
+
+set(_zenit_stb_inc "")
+if(NOT ZENITUI_STB_INCLUDE_DIR STREQUAL "" AND EXISTS "${ZENITUI_STB_INCLUDE_DIR}/stb_image.h")
+    set(_zenit_stb_inc "${ZENITUI_STB_INCLUDE_DIR}")
+elseif(DEFINED stb_SOURCE_DIR AND EXISTS "${stb_SOURCE_DIR}/stb_image.h")
+    set(_zenit_stb_inc "${stb_SOURCE_DIR}")
+elseif(ZENITUI_FIND_PACKAGES)
+    find_path(_zenit_found_stb_dir stb_image.h)
+    if(_zenit_found_stb_dir)
+        set(_zenit_stb_inc "${_zenit_found_stb_dir}")
+    endif()
+endif()
+
+if(_zenit_stb_inc STREQUAL "")
+    if(NOT ZENITUI_ALLOW_FETCH)
+        message(FATAL_ERROR
+            "stb_image.h not found and ZENITUI_ALLOW_FETCH=OFF. "
+            "Set ZENITUI_STB_INCLUDE_DIR or enable ZENITUI_ALLOW_FETCH.")
+    endif()
+    include(FetchContent)
     FetchContent_Declare(stb
         GIT_REPOSITORY https://github.com/nothings/stb.git
         GIT_TAG        master
         GIT_SHALLOW    TRUE
     )
     FetchContent_MakeAvailable(stb)
+    set(_zenit_stb_inc "${stb_SOURCE_DIR}")
 endif()
 
 find_package(OpenGL REQUIRED)
@@ -34,7 +86,7 @@ target_compile_features(ZenitSDL3Backend PUBLIC cxx_std_20)
 target_link_libraries(ZenitSDL3Backend
     PUBLIC
         ZenitUI::ZenitUI
-        SDL3::SDL3-static
+        ${_zenit_sdl3_target}
     PRIVATE
         OpenGL::GL
 )
@@ -44,7 +96,7 @@ target_include_directories(ZenitSDL3Backend
 )
 target_include_directories(ZenitSDL3Backend SYSTEM
     PRIVATE
-        "${stb_SOURCE_DIR}"
+        "${_zenit_stb_inc}"
 )
 
 if(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")

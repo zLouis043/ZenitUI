@@ -18,11 +18,10 @@
  *
  *  1. **Platform (`IPlatform`)** — window size, DPI scale, monotonic clock,
  *     pointer/keyboard polling, safe-area insets, and system clipboard.
- *  2. **Renderer (`IRenderer`)** — 2D primitives, textures/nine-slice, text
- *     drawing & measurement, transform/clip/shader stacks, and optional
- *     off-screen render targets for post-processing filters.
+ *  2. **Renderer (`IRenderer`)** — 2D primitives, textures/nine-slice,
+ *     transform/clip/shader stacks, and optional off-screen render targets for post-processing filters.
  *  3. **Asset Provider (`IAssetProvider`)** — loading, caching, name-based
- *     lookup, and unloading of fonts, textures, and shaders.
+ *     lookup, and unloading of textures and shaders.
  *
  * Links against Raylib via the `ZenitUI::RaylibBackend` CMake target.
  * Advertises `Feature::Effects`, `Feature::NestedTargets`, and
@@ -132,7 +131,7 @@ namespace ZenitUI
 	 * \brief Reference `IRenderer` backed by Raylib / `rlgl`.
 	 *
 	 * Owns the mapping from opaque ZenitUI handles (`TextureHandle`,
-	 * `FontHandle`, `EffectHandle`, `TargetHandle`) to native Raylib GPU
+	 * `EffectHandle`, `TargetHandle`) to native Raylib GPU
 	 * objects, and maintains software stacks for transforms, scissor clips,
 	 * active shaders, and nested off-screen render targets.
 	 *
@@ -170,7 +169,7 @@ namespace ZenitUI
 		{
 			return f == Feature::Effects ||
 				   f == Feature::NestedTargets ||
-				   f == Feature::TargetSubRect ;
+				   f == Feature::TargetSubRect;
 		}
 
 		/** \brief Reports support for `GLSL330` shader language. */
@@ -289,12 +288,8 @@ namespace ZenitUI
 	/**
 	 * \class RaylibAssetProvider
 	 * \ingroup grp_backends
-	 * \brief Reference `IAssetProvider` for loading and caching Raylib fonts,
-	 *        textures, and shaders by logical name.
-	 *
-	 * Uses `CodepointSet::defaultLatin()` by default when baking TTF/OTF font
-	 * atlases via `LoadFontEx`. Customize `defaultCodepoints()` before loading
-	 * fonts, or pass a per-font `CodepointSet` overload.
+	 * \brief Reference `IAssetProvider` for loading and caching Raylib textures
+	 *        and shaders by logical name.
 	 */
 	class RaylibAssetProvider : public IAssetProvider
 	{

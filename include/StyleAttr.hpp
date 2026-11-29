@@ -24,6 +24,7 @@
 #include "Style.hpp"
 
 #include <charconv>
+#include <cctype>
 #include <optional>
 #include <sstream>
 

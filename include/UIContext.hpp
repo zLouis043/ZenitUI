@@ -399,7 +399,7 @@ namespace ZenitUI
 
 	/**
 	 * \class IAssetProvider
-	 * \brief Abstract name-based lookup and runtime lifecycle for fonts, textures, and shaders.
+	 * \brief Abstract name-based lookup and runtime lifecycle for textures and shaders.
 	 *
 	 * Lookup methods (`getTexture`, `getEffect`) are called frequently
 	 * during layout and draw; implementations should avoid heap allocations
@@ -639,7 +639,7 @@ namespace ZenitUI
 
 	/**
 	 * \struct UIContext
-	 * \brief Per-application singleton: backends, frame state, and routing.
+	 * \brief Per-instance UI context: backends, theme, text engine, frame state, and routing.
 	 */
 	struct UIContext
 	{
@@ -659,6 +659,9 @@ namespace ZenitUI
 
 		/**
 		 * \brief Attach renderer, platform, and asset backends to this context.
+		 * \param r         Renderer backend (non-owning).
+		 * \param p         Platform backend (non-owning).
+		 * \param a         Asset provider backend (non-owning).
 		 * \param ownerSlot Optional pointer to an `IBackend::boundCtx_` slot kept in sync on detach.
 		 */
 		void attachBackend(IRenderer *r, IPlatform *p, IAssetProvider *a,

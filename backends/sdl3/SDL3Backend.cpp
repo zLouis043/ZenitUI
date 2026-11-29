@@ -314,7 +314,8 @@ void main() {
 				self->input.pushMouseWheel(ev->wheel.y);
 				break;
 			case SDL_EVENT_KEY_DOWN:
-				self->input.pushKey(mapScancode(ev->key.scancode), true);
+				if (!ev->key.repeat)
+					self->input.pushKey(mapScancode(ev->key.scancode), true);
 				break;
 			case SDL_EVENT_KEY_UP:
 				self->input.pushKey(mapScancode(ev->key.scancode), false);
@@ -472,7 +473,6 @@ void main() {
 			TargetHandle target{};
 			bool clipActive{false};
 			Rect currentClip{0, 0, 0, 0};
-			float dpiScale{1.0f};
 			std::vector<Rect> clipStack;
 			std::vector<Transform2D> transformStack;
 			int targetW{0};

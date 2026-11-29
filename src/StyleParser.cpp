@@ -1399,7 +1399,7 @@ namespace ZenitUI::ZMarkup
         std::ifstream f(path, std::ios::binary);
         if (!f)
         {
-            logError("StyleParser", path.string(), 0, 0, "cannot open the file file");
+            logError("StyleParser", path.string(), 0, 0, "cannot open file");
             return false;
         }
         std::stringstream ss;

@@ -115,5 +115,5 @@ namespace ZenitUI::UI
         b->addChild(Label(text)->cls("btn-text"));
         return b;
     }
-
+    /** @} */
 } // namespace ZenitUI::UI

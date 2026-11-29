@@ -7,6 +7,7 @@
 
 #include "Common.hpp"
 #include "CoreTypes.hpp"
+#include <cctype>
 
 namespace ZenitUI
 {

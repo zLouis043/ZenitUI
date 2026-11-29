@@ -75,7 +75,7 @@ namespace ZenitUI::ZMarkup
     std::string_view trim(std::string_view s);
 
     /**
-     * \brief Strip `// line` and `/* block *\/` comments from \p src.
+     * \brief Strip `// line` and `block` comments from \p src.
      *
      * Respects string literals: a `//` inside a `"..."` is not treated as a
      * comment. Preserves newlines for accurate line numbering in diagnostics.

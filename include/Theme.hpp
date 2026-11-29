@@ -78,8 +78,15 @@ namespace ZenitUI
                     s.tags++;
             }
 
-            if (sel.requireHover || sel.requirePressed || sel.requireFocus ||
-                sel.requireDisabled || sel.requireChecked)
+            if (sel.requireHover)
+                s.classes++;
+            if (sel.requirePressed)
+                s.classes++;
+            if (sel.requireFocus)
+                s.classes++;
+            if (sel.requireDisabled)
+                s.classes++;
+            if (sel.requireChecked)
                 s.classes++;
         }
         return s;
@@ -137,7 +144,7 @@ namespace ZenitUI
         std::vector<size_t> rulesNoTag;
         std::unordered_map<SymbolKey, std::vector<uint32_t>, SymbolKeyHash> rulesByLastSymbol;
         uint32_t version{0};
-        
+
         /**
          * \brief Insert a rule into the theme.
          */

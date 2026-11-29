@@ -302,3 +302,14 @@ TEST(SmallVector, assign_from_initializer_list_overflow)
     for (int i = 0; i < 5; ++i)
         CHECK(v[i] == i + 1);
 }
+
+TEST(SmallVector, moved_from_vector_is_empty_and_reusable)
+{
+    SmallVector<int, 2> a = {10, 20, 30};
+    SmallVector<int, 2> b = std::move(a);
+    CHECK(b.size() == 3);
+    CHECK(b[0] == 10 && b[2] == 30);
+    CHECK(a.empty());
+    a.push_back(99);
+    CHECK(a.size() == 1 && a[0] == 99);
+}

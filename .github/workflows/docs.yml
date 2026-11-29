@@ -5,6 +5,7 @@ on:
     branches:
       - main
       - master
+  workflow_dispatch:
 
 concurrency:
   group: gh-pages-deploy
@@ -25,16 +26,11 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y doxygen graphviz
 
-      - name: Generate Doxygen metadata
-        run: |
-          cmake -P docs/gen_examples.cmake
-          cmake -P docs/gen_backends.cmake
-
       - name: Build Doxygen HTML
-        run: doxygen Doxyfile
+        run: make docs
 
       - name: Deploy to GitHub Pages
-        uses: peaceiris/actions-gh-pages@v3
+        uses: peaceiris/actions-gh-pages@v4
         with:
           github_token: ${{ secrets.GITHUB_TOKEN }}
           publish_dir: ./build/docs/html

@@ -37,9 +37,7 @@
 #include "ScrollController.hpp"
 #include "ScrollState.hpp"
 #include "SmallVector.hpp"
-#include "Style.hpp"           ///< \note Duplicate include; see file-level note.
 #include "StyleAttr.hpp"
-#include "Theme.hpp"           ///< \note Duplicate include; see file-level note.
 
 #include "ZenitUIComponents.hpp"
 #include "UIContext.hpp"

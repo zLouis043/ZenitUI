@@ -15,8 +15,6 @@ namespace ZenitUI
 	namespace
 	{
 		constexpr int kRoundedCornerSegments = 12;
-		constexpr int kGlOneMinusSrc1Color = 0x88FA;
-		constexpr int kGlOneMinusSrc1Alpha = 0x88FC;
 
 		::Color toRl(const Color &c) { return {c.r, c.g, c.b, c.a}; }
 		::Vector2 toRl(const Vec2 &v) { return {v.x, v.y}; }
@@ -534,18 +532,18 @@ namespace ZenitUI
 
 	Rect RaylibRenderer::getClipRect() const
 	{
+		const Rect screenBounds{
+			0.0f, 0.0f,
+			static_cast<float>(GetScreenWidth()) / dpiScale_,
+			static_cast<float>(GetScreenHeight()) / dpiScale_};
 		// When drawing inside a layer target, report the root screen clip so
 		// culling checks against screen-space node bounds stay accurate.
 		if (insideTarget_ && !targetStates_.empty())
 		{
 			const auto &root = targetStates_.front();
-			return root.clipActive
-					   ? root.currentClip
-					   : Rect{0.0f, 0.0f, static_cast<float>(GetScreenWidth()), static_cast<float>(GetScreenHeight())};
+			return root.clipActive ? root.currentClip : screenBounds;
 		}
-		return clipActive_
-				   ? currentClip_
-				   : Rect{0.0f, 0.0f, static_cast<float>(GetScreenWidth()), static_cast<float>(GetScreenHeight())};
+		return clipActive_ ? currentClip_ : screenBounds;
 	}
 
 	void RaylibRenderer::pushEffect(EffectHandle e)
@@ -802,11 +800,25 @@ namespace ZenitUI
 
 	void RaylibRenderer::clearTarget(TargetHandle t, Color c)
 	{
-		if (auto it = res_->targets.find(t.id); it != res_->targets.end())
+		auto it = res_->targets.find(t.id);
+		if (it == res_->targets.end())
+			return;
+
+		if (insideTarget_)
 		{
-			BeginTextureMode(it->second);
-			ClearBackground(toRl(c));
+			suspendRenderState();
 			EndTextureMode();
+		}
+
+		BeginTextureMode(it->second);
+		ClearBackground(toRl(c));
+		EndTextureMode();
+
+		if (insideTarget_)
+		{
+			if (auto cur = res_->targets.find(currentTarget_.id); cur != res_->targets.end())
+				BeginTextureMode(cur->second);
+			restoreRenderState();
 		}
 	}
 
