@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1795973536157,
+  "lastUpdate": 1795976139274,
   "repoUrl": "https://github.com/zLouis043/ZenitUI",
   "entries": {
     "ZenitUI backend benchmarks (Raylib & SDL3)": [
@@ -1701,6 +1701,80 @@ window.BENCHMARK_DATA = {
           {
             "name": "sdl3.frame.filters_10",
             "value": 2550.72,
+            "unit": "us"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "louis.003.lt@gmail.com",
+            "name": "zLouis043",
+            "username": "zLouis043"
+          },
+          "committer": {
+            "email": "louis.003.lt@gmail.com",
+            "name": "zLouis043",
+            "username": "zLouis043"
+          },
+          "distinct": true,
+          "id": "7b5340444fe6032f4d18466623993a97eab8cdea",
+          "message": "perf(style): lazily allocate StyleResolver cold storage and shrink Layout footprint (§4.10)\n\n- StyleResolver: move inlineDefaults, inlineBase, inline state overrides, transition buffers, theme cache, part transitions, and inheritance snapshots behind std::unique_ptr\n- StyleResolver: skip TransitionState allocation when transition duration is 0, skip InheritedSnapshot on leaf nodes, and short-circuit null inline overlays\n- Core/Widgets: route StyleResolver accesses through ensureInlineBase/ensureInlineDefaults/initImmediate/isTransitioning/effectiveTargetStyle\n- Tests: add portable sizeof guardrails and lazy allocation assertions in tests/test_style.cpp\n- Docs: mark §4.10 / Proposal 13 shipped in ROADMAP.md and PROPOSALS.md",
+          "timestamp": "2026-11-29T19:09:32+01:00",
+          "tree_id": "f74bfa0147881a6d7a0971cab446d60cd23148cf",
+          "url": "https://github.com/zLouis043/ZenitUI/commit/7b5340444fe6032f4d18466623993a97eab8cdea"
+        },
+        "date": 1795976137727,
+        "tool": "customSmallerIsBetter",
+        "benches": [
+          {
+            "name": "raylib.frame.static_dashboard",
+            "value": 6905.19,
+            "unit": "us"
+          },
+          {
+            "name": "raylib.render.static_dashboard",
+            "value": 6817.63,
+            "unit": "us"
+          },
+          {
+            "name": "raylib.frame.rounded_cards_200",
+            "value": 14304.6,
+            "unit": "us"
+          },
+          {
+            "name": "raylib.frame.virtual_scroll_10k",
+            "value": 6764.72,
+            "unit": "us"
+          },
+          {
+            "name": "raylib.frame.filters_10",
+            "value": 3413.14,
+            "unit": "us"
+          },
+          {
+            "name": "sdl3.frame.static_dashboard",
+            "value": 7067.23,
+            "unit": "us"
+          },
+          {
+            "name": "sdl3.render.static_dashboard",
+            "value": 7006.4,
+            "unit": "us"
+          },
+          {
+            "name": "sdl3.frame.rounded_cards_200",
+            "value": 12837.7,
+            "unit": "us"
+          },
+          {
+            "name": "sdl3.frame.virtual_scroll_10k",
+            "value": 6280.62,
+            "unit": "us"
+          },
+          {
+            "name": "sdl3.frame.filters_10",
+            "value": 3247.89,
             "unit": "us"
           }
         ]
