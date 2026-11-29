@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1795811048291,
+  "lastUpdate": 1795964184866,
   "repoUrl": "https://github.com/zLouis043/ZenitUI",
   "entries": {
     "ZenitUI backend benchmarks (Raylib & SDL3)": [
@@ -1257,6 +1257,80 @@ window.BENCHMARK_DATA = {
           {
             "name": "sdl3.frame.filters_10",
             "value": 1709.86,
+            "unit": "us"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "louis.003.lt@gmail.com",
+            "name": "zLouis043",
+            "username": "zLouis043"
+          },
+          "committer": {
+            "email": "louis.003.lt@gmail.com",
+            "name": "zLouis043",
+            "username": "zLouis043"
+          },
+          "distinct": true,
+          "id": "e0dae08a2dcc8d82fdd739215e8c1373a539cc0c",
+          "message": "fix(core): resolve P1 bugs across Bindable, Value AST, Style, Canvas, Dropdown, Popup, and benchmarks\n\n- Bindable: clear only local subscription state in unsubscribe() instead of nulling shared ControlBlock::owner_\n- Unit: treat AST Value nodes (min/max/clamp/etc.) as non-auto and compare op/args in operator==\n- Style/StyleParser: normalize kebab/camel keys in clearStyleProp() and clear stale unresolvedProps on static overrides\n- CanvasLayout: use UIContext::pushLayerTarget/popLayerTarget for culling, avoid double opacity, check visibility, and clean up targets on detachContext via Layout::onDetachContext\n- Dropdown: guard empty options (selected == -1) on keyboard navigation and stop marking pendingTransition every frame while open\n- Popup: switch anchor_ to weak_ptr, reset above_ in openBelow(), and detach previous content in setContent()\n- Debug: align non-debug dumpTheme(const Theme&) stub signature and fix dumpStyle bracket formatting\n- MockBackend: reset createTextureCount/destroyTextureCount in MockRenderer::reset()\n- Benchmarks: fix invalid ZStyle property names and load blur/dropShadow shaders in backend_bench.cpp\n- Tests: add regression tests for Bindable, Unit AST, CustomProps overrides, Dropdown, and Canvas",
+          "timestamp": "2026-11-29T15:50:51+01:00",
+          "tree_id": "b9a02cf6536bfcf9b562d7f8b587a1f9a192a083",
+          "url": "https://github.com/zLouis043/ZenitUI/commit/e0dae08a2dcc8d82fdd739215e8c1373a539cc0c"
+        },
+        "date": 1795964183135,
+        "tool": "customSmallerIsBetter",
+        "benches": [
+          {
+            "name": "raylib.frame.static_dashboard",
+            "value": 5369.64,
+            "unit": "us"
+          },
+          {
+            "name": "raylib.render.static_dashboard",
+            "value": 5264.99,
+            "unit": "us"
+          },
+          {
+            "name": "raylib.frame.rounded_cards_200",
+            "value": 16741,
+            "unit": "us"
+          },
+          {
+            "name": "raylib.frame.virtual_scroll_10k",
+            "value": 4801.23,
+            "unit": "us"
+          },
+          {
+            "name": "raylib.frame.filters_10",
+            "value": 2680.41,
+            "unit": "us"
+          },
+          {
+            "name": "sdl3.frame.static_dashboard",
+            "value": 5740.27,
+            "unit": "us"
+          },
+          {
+            "name": "sdl3.render.static_dashboard",
+            "value": 5612.98,
+            "unit": "us"
+          },
+          {
+            "name": "sdl3.frame.rounded_cards_200",
+            "value": 10675.6,
+            "unit": "us"
+          },
+          {
+            "name": "sdl3.frame.virtual_scroll_10k",
+            "value": 4371.25,
+            "unit": "us"
+          },
+          {
+            "name": "sdl3.frame.filters_10",
+            "value": 2562,
             "unit": "us"
           }
         ]
