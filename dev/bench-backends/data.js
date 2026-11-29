@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1795978126669,
+  "lastUpdate": 1795982308641,
   "repoUrl": "https://github.com/zLouis043/ZenitUI",
   "entries": {
     "ZenitUI backend benchmarks (Raylib & SDL3)": [
@@ -1923,6 +1923,80 @@ window.BENCHMARK_DATA = {
           {
             "name": "sdl3.frame.filters_10",
             "value": 1714.09,
+            "unit": "us"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "louis.003.lt@gmail.com",
+            "name": "zLouis043",
+            "username": "zLouis043"
+          },
+          "committer": {
+            "email": "louis.003.lt@gmail.com",
+            "name": "zLouis043",
+            "username": "zLouis043"
+          },
+          "distinct": true,
+          "id": "bed21b28cf7e1f7daea4d1e6d3bca4e77289f9df",
+          "message": "fix(components): unify Button, Checkbox/Toggle, overlay Escape/focus, and VirtualView dirty tracking (§5.45)\n\n- Button: cache and scan all children for the Text label so leading icons don't break text()/setText()\n- Checkbox/Toggle: unify on getChecked()/setChecked()/toggle() while keeping legacy isChecked in sync\n- Modal/Popup/Dropdown: handle Escape from child focus, consume Key::Escape for nested overlays, restore previous focus on close, and add Modal::isOpen()/closeOnEscape\n- VirtualView: mark subtreeDirty only when materialization changes and cache per-entry naturalWidth to avoid re-dirtying children on idle frames\n- Tests/Docs: add regression tests across test_interaction, test_zmarkup_build, and test_virtual_view; mark §5.45 done in ROADMAP.md",
+          "timestamp": "2026-11-29T20:52:21+01:00",
+          "tree_id": "53a66d3e6d0e0f87eb081f90ab9532207fc04bc3",
+          "url": "https://github.com/zLouis043/ZenitUI/commit/bed21b28cf7e1f7daea4d1e6d3bca4e77289f9df"
+        },
+        "date": 1795982306686,
+        "tool": "customSmallerIsBetter",
+        "benches": [
+          {
+            "name": "raylib.frame.static_dashboard",
+            "value": 5493.55,
+            "unit": "us"
+          },
+          {
+            "name": "raylib.render.static_dashboard",
+            "value": 5538.89,
+            "unit": "us"
+          },
+          {
+            "name": "raylib.frame.rounded_cards_200",
+            "value": 11607.5,
+            "unit": "us"
+          },
+          {
+            "name": "raylib.frame.virtual_scroll_10k",
+            "value": 5565.69,
+            "unit": "us"
+          },
+          {
+            "name": "raylib.frame.filters_10",
+            "value": 2904.6,
+            "unit": "us"
+          },
+          {
+            "name": "sdl3.frame.static_dashboard",
+            "value": 5748.48,
+            "unit": "us"
+          },
+          {
+            "name": "sdl3.render.static_dashboard",
+            "value": 5661.79,
+            "unit": "us"
+          },
+          {
+            "name": "sdl3.frame.rounded_cards_200",
+            "value": 10884,
+            "unit": "us"
+          },
+          {
+            "name": "sdl3.frame.virtual_scroll_10k",
+            "value": 5007.55,
+            "unit": "us"
+          },
+          {
+            "name": "sdl3.frame.filters_10",
+            "value": 2626.83,
             "unit": "us"
           }
         ]
