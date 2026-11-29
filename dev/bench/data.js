@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1795975933244,
+  "lastUpdate": 1795977500798,
   "repoUrl": "https://github.com/zLouis043/ZenitUI",
   "entries": {
     "ZenitUI benchmarks": [
@@ -19832,6 +19832,170 @@ window.BENCHMARK_DATA = {
           {
             "name": "system.frame.filtered50.rotAnim",
             "value": 61.017,
+            "unit": "us"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "louis.003.lt@gmail.com",
+            "name": "zLouis043",
+            "username": "zLouis043"
+          },
+          "committer": {
+            "email": "louis.003.lt@gmail.com",
+            "name": "zLouis043",
+            "username": "zLouis043"
+          },
+          "distinct": true,
+          "id": "39f595bc3e6c9eab2f5e258840a266ca92704230",
+          "message": "refactor(components,layout): split heavy widgets into src/components/*.cpp and out-of-line Layout helpers (§4.11)\n\n- CMake: add src/components/*.cpp to ZENITUI_SOURCES\n- Components: split Text, Dropdown, VirtualView, TextInput, TextArea, Modal, Popup, Tooltip, CanvasLayout, Slider, ProgressBar, and Checkbox implementations out of public headers\n- Layout: move renderChrome, class/id/tag management, child mutation, visibility, and invalidation helpers into src/layout/Layout.cpp\n- Docs: mark §4.11 done in ROADMAP.md",
+          "timestamp": "2026-11-29T19:35:34+01:00",
+          "tree_id": "9311b5e11339ee0582e1f24819a96b4c1e918388",
+          "url": "https://github.com/zLouis043/ZenitUI/commit/39f595bc3e6c9eab2f5e258840a266ca92704230"
+        },
+        "date": 1795977499274,
+        "tool": "customSmallerIsBetter",
+        "benches": [
+          {
+            "name": "parse.zstyle.200rules",
+            "value": 355.369,
+            "unit": "us"
+          },
+          {
+            "name": "parse.zmarkup.100elements",
+            "value": 1.51687,
+            "unit": "us"
+          },
+          {
+            "name": "micro.Value.construct_1term",
+            "value": 0.00529039,
+            "unit": "us"
+          },
+          {
+            "name": "micro.Value.construct_2term",
+            "value": 0.0374154,
+            "unit": "us"
+          },
+          {
+            "name": "micro.Value.lerp",
+            "value": 0.0256095,
+            "unit": "us"
+          },
+          {
+            "name": "micro.ComputedStyle.from",
+            "value": 0.788374,
+            "unit": "us"
+          },
+          {
+            "name": "micro.ComputedStyle.copy",
+            "value": 1.01797,
+            "unit": "us"
+          },
+          {
+            "name": "micro.ComputedStyle.from_with_parent",
+            "value": 0.892886,
+            "unit": "us"
+          },
+          {
+            "name": "micro.evaluateKeyframes",
+            "value": 0.49511,
+            "unit": "us"
+          },
+          {
+            "name": "micro.tickCss.100",
+            "value": 0.810229,
+            "unit": "us"
+          },
+          {
+            "name": "micro.tickCssAndOverlay.100",
+            "value": 50.9729,
+            "unit": "us"
+          },
+          {
+            "name": "micro.tickImperative.100",
+            "value": 45.8051,
+            "unit": "us"
+          },
+          {
+            "name": "micro.tree.addChild.1000",
+            "value": 11.8673,
+            "unit": "us"
+          },
+          {
+            "name": "micro.tree.removeAllChildren.1000",
+            "value": 1.20865,
+            "unit": "us"
+          },
+          {
+            "name": "micro.tree.drawChildren.500",
+            "value": 44.3152,
+            "unit": "us"
+          },
+          {
+            "name": "micro.SmallVector.push_back_inline",
+            "value": 0.00373302,
+            "unit": "us"
+          },
+          {
+            "name": "system.frame.static100",
+            "value": 58.457,
+            "unit": "us"
+          },
+          {
+            "name": "system.frame.200rules",
+            "value": 134.02,
+            "unit": "us"
+          },
+          {
+            "name": "system.frame.transitions100",
+            "value": 72.2013,
+            "unit": "us"
+          },
+          {
+            "name": "system.frame.animated100",
+            "value": 151.452,
+            "unit": "us"
+          },
+          {
+            "name": "system.frame.wide200",
+            "value": 119.24,
+            "unit": "us"
+          },
+          {
+            "name": "system.frame.layout_stress",
+            "value": 92.0995,
+            "unit": "us"
+          },
+          {
+            "name": "system.frame.mixed200",
+            "value": 134.782,
+            "unit": "us"
+          },
+          {
+            "name": "system.frame.large1000",
+            "value": 614.869,
+            "unit": "us"
+          },
+          {
+            "name": "system.frame.classChange.1000",
+            "value": 617.734,
+            "unit": "us"
+          },
+          {
+            "name": "system.frame.filtered50.static",
+            "value": 53.7974,
+            "unit": "us"
+          },
+          {
+            "name": "system.frame.filtered50.scaleAnim",
+            "value": 105.177,
+            "unit": "us"
+          },
+          {
+            "name": "system.frame.filtered50.rotAnim",
+            "value": 90.2134,
             "unit": "us"
           }
         ]
