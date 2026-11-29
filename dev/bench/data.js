@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1795970886693,
+  "lastUpdate": 1795972820480,
   "repoUrl": "https://github.com/zLouis043/ZenitUI",
   "entries": {
     "ZenitUI benchmarks": [
@@ -19340,6 +19340,170 @@ window.BENCHMARK_DATA = {
           {
             "name": "system.frame.filtered50.rotAnim",
             "value": 93.7376,
+            "unit": "us"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "louis.003.lt@gmail.com",
+            "name": "zLouis043",
+            "username": "zLouis043"
+          },
+          "committer": {
+            "email": "louis.003.lt@gmail.com",
+            "name": "zLouis043",
+            "username": "zLouis043"
+          },
+          "distinct": true,
+          "id": "ed73fc34e5f6cd51bdc8c797df751a482cd44e59",
+          "message": "Updated ROADMAP.md and PROPOSALS.md before working on those points.",
+          "timestamp": "2026-11-29T18:17:45+01:00",
+          "tree_id": "44e2516597cec7684c096c9884ef839de992b271",
+          "url": "https://github.com/zLouis043/ZenitUI/commit/ed73fc34e5f6cd51bdc8c797df751a482cd44e59"
+        },
+        "date": 1795972819269,
+        "tool": "customSmallerIsBetter",
+        "benches": [
+          {
+            "name": "parse.zstyle.200rules",
+            "value": 228.609,
+            "unit": "us"
+          },
+          {
+            "name": "parse.zmarkup.100elements",
+            "value": 3.69772,
+            "unit": "us"
+          },
+          {
+            "name": "micro.Value.construct_1term",
+            "value": 0.0028705,
+            "unit": "us"
+          },
+          {
+            "name": "micro.Value.construct_2term",
+            "value": 0.0175214,
+            "unit": "us"
+          },
+          {
+            "name": "micro.Value.lerp",
+            "value": 0.0164411,
+            "unit": "us"
+          },
+          {
+            "name": "micro.ComputedStyle.from",
+            "value": 0.490915,
+            "unit": "us"
+          },
+          {
+            "name": "micro.ComputedStyle.copy",
+            "value": 0.625732,
+            "unit": "us"
+          },
+          {
+            "name": "micro.ComputedStyle.from_with_parent",
+            "value": 0.54172,
+            "unit": "us"
+          },
+          {
+            "name": "micro.evaluateKeyframes",
+            "value": 0.308526,
+            "unit": "us"
+          },
+          {
+            "name": "micro.tickCss.100",
+            "value": 0.8165,
+            "unit": "us"
+          },
+          {
+            "name": "micro.tickCssAndOverlay.100",
+            "value": 31.7328,
+            "unit": "us"
+          },
+          {
+            "name": "micro.tickImperative.100",
+            "value": 32.965,
+            "unit": "us"
+          },
+          {
+            "name": "micro.tree.addChild.1000",
+            "value": 10.9529,
+            "unit": "us"
+          },
+          {
+            "name": "micro.tree.removeAllChildren.1000",
+            "value": 13.922,
+            "unit": "us"
+          },
+          {
+            "name": "micro.tree.drawChildren.500",
+            "value": 27.2832,
+            "unit": "us"
+          },
+          {
+            "name": "micro.SmallVector.push_back_inline",
+            "value": 0.00208517,
+            "unit": "us"
+          },
+          {
+            "name": "system.frame.static100",
+            "value": 40.7037,
+            "unit": "us"
+          },
+          {
+            "name": "system.frame.200rules",
+            "value": 133.498,
+            "unit": "us"
+          },
+          {
+            "name": "system.frame.transitions100",
+            "value": 47.2638,
+            "unit": "us"
+          },
+          {
+            "name": "system.frame.animated100",
+            "value": 90.9175,
+            "unit": "us"
+          },
+          {
+            "name": "system.frame.wide200",
+            "value": 78.8698,
+            "unit": "us"
+          },
+          {
+            "name": "system.frame.layout_stress",
+            "value": 61.6848,
+            "unit": "us"
+          },
+          {
+            "name": "system.frame.mixed200",
+            "value": 100.485,
+            "unit": "us"
+          },
+          {
+            "name": "system.frame.large1000",
+            "value": 647.326,
+            "unit": "us"
+          },
+          {
+            "name": "system.frame.classChange.1000",
+            "value": 648.484,
+            "unit": "us"
+          },
+          {
+            "name": "system.frame.filtered50.static",
+            "value": 37.4859,
+            "unit": "us"
+          },
+          {
+            "name": "system.frame.filtered50.scaleAnim",
+            "value": 90.5475,
+            "unit": "us"
+          },
+          {
+            "name": "system.frame.filtered50.rotAnim",
+            "value": 78.0266,
             "unit": "us"
           }
         ]
