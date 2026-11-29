@@ -50,5 +50,27 @@ namespace ZenitUI
         Disabled    ///< The node is logically disabled (`config.enabled == 0`).
     };
 
+    /**
+     * \enum CursorShape
+     * \brief Standard OS cursor shapes requested via ZStyle `cursor:` and `IPlatform::setCursor`.
+     */
+    enum class CursorShape
+    {
+        Auto,       ///< Inherit or fall back to `Default`.
+        Default,    ///< Standard arrow cursor.
+        Pointer,    ///< Pointing hand (buttons, links, interactive controls).
+        Text,       ///< I-beam (editable text fields).
+        Move,       ///< Four-way move cursor.
+        Grab,       ///< Open hand (draggable item).
+        Grabbing,   ///< Closed hand (active drag).
+        ResizeEW,   ///< Horizontal resize (`ew-resize`, `col-resize`).
+        ResizeNS,   ///< Vertical resize (`ns-resize`, `row-resize`).
+        ResizeNESW, ///< Diagonal NE-SW resize (`nesw-resize`).
+        ResizeNWSE, ///< Diagonal NW-SE resize (`nwse-resize`).
+        NotAllowed, ///< Forbidden / disabled action (`not-allowed`).
+        Crosshair,  ///< Precision crosshair (`crosshair`).
+        Wait        ///< Busy / loading indicator (`wait`, `progress`).
+    };
+
     /** @} */
 }

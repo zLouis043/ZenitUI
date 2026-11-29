@@ -22,6 +22,7 @@ namespace ZenitUI::UI
         defs.padding = Spacing(VH(1.2f), VW(1.5f));
         defs.borderColor = Color{60, 60, 70, 255};
         defs.borderWidth = Px(1.0f);
+        defs.cursor = CursorShape::Text;
         internal_.pendingTransition = 1;
     }
 

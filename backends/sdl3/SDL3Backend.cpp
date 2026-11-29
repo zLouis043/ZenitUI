@@ -292,6 +292,7 @@ void main() {
 		SDL_Window *window{nullptr};
 		InputAccumulator input;
 		bool watchInstalled{false};
+		std::array<SDL_Cursor *, SDL_SYSTEM_CURSOR_COUNT> cursors{};
 
 		static bool SDLCALL onSdlEvent(void *userdata, SDL_Event *ev)
 		{
@@ -343,6 +344,16 @@ void main() {
 	{
 		if (impl_)
 		{
+			if (SDL_Cursor *def = SDL_GetDefaultCursor())
+				SDL_SetCursor(def);
+			for (SDL_Cursor *&c : impl_->cursors)
+			{
+				if (c)
+				{
+					SDL_DestroyCursor(c);
+					c = nullptr;
+				}
+			}
 			if (impl_->window)
 				SDL_StopTextInput(impl_->window);
 			if (impl_->watchInstalled)
@@ -429,6 +440,61 @@ void main() {
 		std::string result(raw);
 		SDL_free(raw);
 		return result;
+	}
+
+	void SDL3Platform::setCursor(CursorShape cursor)
+	{
+		if (!impl_)
+			return;
+
+		SDL_SystemCursor sys = SDL_SYSTEM_CURSOR_DEFAULT;
+		switch (cursor)
+		{
+		case CursorShape::Auto:
+		case CursorShape::Default:
+			sys = SDL_SYSTEM_CURSOR_DEFAULT;
+			break;
+		case CursorShape::Pointer:
+		case CursorShape::Grab:
+			sys = SDL_SYSTEM_CURSOR_POINTER;
+			break;
+		case CursorShape::Text:
+			sys = SDL_SYSTEM_CURSOR_TEXT;
+			break;
+		case CursorShape::Move:
+		case CursorShape::Grabbing:
+			sys = SDL_SYSTEM_CURSOR_MOVE;
+			break;
+		case CursorShape::ResizeEW:
+			sys = SDL_SYSTEM_CURSOR_EW_RESIZE;
+			break;
+		case CursorShape::ResizeNS:
+			sys = SDL_SYSTEM_CURSOR_NS_RESIZE;
+			break;
+		case CursorShape::ResizeNESW:
+			sys = SDL_SYSTEM_CURSOR_NESW_RESIZE;
+			break;
+		case CursorShape::ResizeNWSE:
+			sys = SDL_SYSTEM_CURSOR_NWSE_RESIZE;
+			break;
+		case CursorShape::NotAllowed:
+			sys = SDL_SYSTEM_CURSOR_NOT_ALLOWED;
+			break;
+		case CursorShape::Crosshair:
+			sys = SDL_SYSTEM_CURSOR_CROSSHAIR;
+			break;
+		case CursorShape::Wait:
+			sys = SDL_SYSTEM_CURSOR_WAIT;
+			break;
+		}
+
+		const size_t idx = static_cast<size_t>(sys);
+		if (idx >= impl_->cursors.size())
+			return;
+		if (!impl_->cursors[idx])
+			impl_->cursors[idx] = SDL_CreateSystemCursor(sys);
+		if (impl_->cursors[idx])
+			SDL_SetCursor(impl_->cursors[idx]);
 	}
 
 	// =========================================================================

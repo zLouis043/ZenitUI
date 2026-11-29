@@ -119,6 +119,11 @@ namespace ZenitUI
 		void setClipboardText(const std::string &text) override;
 		std::string getClipboardText() override;
 		/// @}
+
+		/// \name System Cursor
+		/// @{
+		void setCursor(CursorShape cursor) override;
+		/// @}
 	};
 
 	// =========================================================================

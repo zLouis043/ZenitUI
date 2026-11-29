@@ -32,6 +32,7 @@
 #include "FilterRegistry.hpp"
 #include "Theme.hpp"
 #include "TextEngine.hpp"
+#include "UIEnums.hpp"
 
 #include <span>
 
@@ -400,6 +401,9 @@ namespace ZenitUI
 
 		/** \brief Read UTF-8 text from the operating system clipboard (empty string if unavailable). */
 		virtual std::string getClipboardText() = 0;
+
+		/** \brief Request the OS/windowing system to display the given cursor shape. */
+		virtual void setCursor(CursorShape /*cursor*/) {}
 	};
 
 	/**
@@ -677,6 +681,8 @@ namespace ZenitUI
 			platform = p;
 			assets = a;
 			backendOwnerSlot_ = ownerSlot;
+			activeCursor = CursorShape::Default;
+			cursorInitialized_ = false;
 			if (backendOwnerSlot_)
 				*backendOwnerSlot_ = this;
 		}
@@ -694,6 +700,8 @@ namespace ZenitUI
 			renderer = nullptr;
 			platform = nullptr;
 			assets = nullptr;
+			activeCursor = CursorShape::Default;
+			cursorInitialized_ = false;
 			if (backendOwnerSlot_)
 			{
 				*backendOwnerSlot_ = nullptr;
@@ -747,12 +755,26 @@ namespace ZenitUI
 		Layout *pressTarget{nullptr};
 		Layout *releaseTarget{nullptr};
 
+		CursorShape activeCursor{CursorShape::Default};
+
 		/** \brief `true` if \p n is the current press target. */
 		bool isPressTarget(const Layout *n) const { return pressTarget == n; }
 		/** \brief `true` if press and release targets agree (a valid click). */
 		bool isValidClick() const
 		{
 			return pressTarget && releaseTarget && pressTarget == releaseTarget;
+		}
+
+		/** \brief Apply \p shape to the active platform backend, deduplicating unchanged requests. */
+		void applyCursor(CursorShape shape)
+		{
+			const CursorShape resolved = (shape == CursorShape::Auto) ? CursorShape::Default : shape;
+			if (cursorInitialized_ && activeCursor == resolved)
+				return;
+			activeCursor = resolved;
+			cursorInitialized_ = true;
+			if (platform)
+				platform->setCursor(resolved);
 		}
 
 		// ---- Portals ----
@@ -922,6 +944,7 @@ namespace ZenitUI
 		Layout *primaryRoot_{nullptr};
 		UIContext **backendOwnerSlot_{nullptr};
 		std::shared_ptr<ZMarkup::Registry> markupRegistry_;
+		bool cursorInitialized_{false};
 	};
 
 	/** @} */

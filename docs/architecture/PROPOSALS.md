@@ -48,6 +48,9 @@ implementation.
 - ✅ **Proposal 14 — Per-context `ZMarkup::Registry`**: shipped as
   roadmap §5.43. See `include/UIContext.hpp`, `include/ZMarkup.hpp`,
   `tests/test_multi_context.cpp`, and the change log at the end of this file.
+- ✅ **Proposal 15 — System cursors**: shipped as roadmap §5.44. See
+  `include/UIEnums.hpp`, `include/UIContext.hpp`, `backends/`,
+  `tests/test_interaction.cpp`, and the change log at the end of this file.
 
 ---
 
@@ -2954,7 +2957,7 @@ Keep only `currentStyle` (and compact scalar/flag metadata) inline on `StyleReso
 
 **Depends on:** nothing.
 
-**Status:** 🟡 proposed.
+**Status:** ✅ shipped as roadmap §5.44.
 
 **Roadmap mapping:** ships as §5.44.
 
@@ -3050,7 +3053,7 @@ re-discussing them.
 
 ---
 
-**Shipped** (roadmap §4.9–§4.10, §5.16–§5.24, §5.35–§5.37, §5.43):
+**Shipped** (roadmap §4.9–§4.10, §5.16–§5.24, §5.35–§5.37, §5.43–§5.44):
 
 1. Proposal 1 — `ref` → §5.16
 2. Proposal 2 — `Bindable<T>` → §5.17
@@ -3065,10 +3068,10 @@ re-discussing them.
 11. Proposal 12 — Runtime structural `If` & `Each` → §5.37 (steps a–d)
 12. Proposal 13 — Lean `Layout` & lazy `StyleResolver` → §4.10
 13. Proposal 14 — Per-context `ZMarkup::Registry` → §5.43
+14. Proposal 15 — System cursors → §5.44
 
 **Proposed** (next, ordered by dependency):
 
-14. Proposal 15 — System cursors → §5.44 (unblocks Drag & Drop cursor feedback).
 15. Proposal 16 — Extended ZStyle selectors (`>`, `+`, `:not()`) → §5.46.
 16. Proposal 6 — VirtualList → §5.23 (depends on §4.10, §5.18, §5.19, §5.43).
 17. Proposal 7 — Drag & Drop → §5.22 (split into a/b/c; benefits from §5.44 and §5.23).
@@ -3487,3 +3490,39 @@ VirtualList ships.
   `BuildContext::resolveRegistry()`, `Each` isolation, and per-context /
   explicit-registry free-function overloads.
 - `tests/test_multi_context.cpp` — 5 isolation and lifetime tests.
+
+### Proposal 15 — System cursors
+
+**Shipped:** roadmap §5.44.
+
+**Changes from the proposal:**
+
+- **Same-frame capture release refresh.** `Layout::updateTree()` re-runs
+  `hitTest` when `pointerCapture` is released on button-up so the cursor
+  immediately snaps to the node under the pointer rather than lagging by one
+  frame.
+- **ZMarkup inline & `var()` support.** `parseCursorToken()` was placed in
+  `StyleAttr.hpp` so `cursor="pointer"` works directly in ZMarkup attributes
+  and `cursor: var(--my-cursor)` resolves cleanly alongside ZStyle rules.
+- **Input hit-test alignment.** Fixed `InputController::updateFlags()` and
+  `fireCallbacks()` so `hovered` and `onRightClick` respect `ctx->hoverTarget`
+  / `ctx->pressTarget` (fixing clipped overscan rows in `VirtualView`
+  triggering hover/context menus outside the scroll viewport).
+
+**What landed:**
+
+- `include/UIEnums.hpp`, `include/Style.hpp`, `include/StyleAttr.hpp`,
+  `include/Debug.hpp`, `src/StyleParser.cpp`, `include/StyleResolver.hpp`,
+  `src/layout/StyleResolver.cpp` — `CursorShape`, inherited `cursor:`
+  cascade, diagnostics, and debug formatting.
+- `include/UIContext.hpp`, `src/layout/Layout.cpp`, `src/layout/Input.cpp` —
+  `IPlatform::setCursor()`, deduplicated `UIContext::applyCursor()`,
+  per-frame cursor dispatch, and hit-test-scoped hover/right-click routing.
+- `include/components/{Button,Toggle}.hpp`,
+  `src/components/{Checkbox,Slider,TextInput,TextArea}.cpp` — overridable
+  `inlineDefaults.cursor` values.
+- `backends/mock/MockBackend.hpp`, `backends/raylib/RaylibBackend.{hpp,cpp}`,
+  `backends/sdl3/SDL3Backend.{hpp,cpp}` — platform cursor implementations.
+- `tests/test_interaction.cpp`, `tests/test_virtual_view.cpp` — cursor and
+  clipped-overscan regression tests.
+  

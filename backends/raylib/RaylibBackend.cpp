@@ -212,6 +212,54 @@ namespace ZenitUI
 		return text ? std::string(text) : std::string{};
 	}
 
+	void RaylibPlatform::setCursor(CursorShape cursor)
+	{
+		if (!IsWindowReady())
+			return;
+
+		int rlCursor = MOUSE_CURSOR_DEFAULT;
+		switch (cursor)
+		{
+		case CursorShape::Auto:
+		case CursorShape::Default:
+			rlCursor = MOUSE_CURSOR_DEFAULT;
+			break;
+		case CursorShape::Pointer:
+		case CursorShape::Grab:
+			rlCursor = MOUSE_CURSOR_POINTING_HAND;
+			break;
+		case CursorShape::Text:
+			rlCursor = MOUSE_CURSOR_IBEAM;
+			break;
+		case CursorShape::Move:
+		case CursorShape::Grabbing:
+			rlCursor = MOUSE_CURSOR_RESIZE_ALL;
+			break;
+		case CursorShape::ResizeEW:
+			rlCursor = MOUSE_CURSOR_RESIZE_EW;
+			break;
+		case CursorShape::ResizeNS:
+			rlCursor = MOUSE_CURSOR_RESIZE_NS;
+			break;
+		case CursorShape::ResizeNESW:
+			rlCursor = MOUSE_CURSOR_RESIZE_NESW;
+			break;
+		case CursorShape::ResizeNWSE:
+			rlCursor = MOUSE_CURSOR_RESIZE_NWSE;
+			break;
+		case CursorShape::NotAllowed:
+			rlCursor = MOUSE_CURSOR_NOT_ALLOWED;
+			break;
+		case CursorShape::Crosshair:
+			rlCursor = MOUSE_CURSOR_CROSSHAIR;
+			break;
+		case CursorShape::Wait:
+			rlCursor = MOUSE_CURSOR_DEFAULT;
+			break;
+		}
+		SetMouseCursor(rlCursor);
+	}
+
 	// =========================================================================
 	// 2. RaylibRenderer (IRenderer)
 	// =========================================================================

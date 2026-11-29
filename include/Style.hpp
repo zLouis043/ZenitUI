@@ -22,6 +22,7 @@
 
 #include "Easing.hpp"
 #include "Unit.hpp"
+#include "UIEnums.hpp"
 
 #include <ostream>
 
@@ -332,7 +333,8 @@ namespace ZenitUI
     X(bool, wrap, false)                                    \
     X(WhiteSpace, whiteSpace, WhiteSpace::Normal)           \
     X(TextOverflow, textOverflow, TextOverflow::Visible)    \
-    X(Direction, direction, Direction::Auto)
+    X(Direction, direction, Direction::Auto)                \
+    X(CursorShape, cursor, CursorShape::Auto)
 
     /**
      * \brief `true` if the named property inherits from parent to child.
@@ -345,6 +347,8 @@ namespace ZenitUI
             return name == "font";
         case 5:
             return name == "color";
+        case 6:
+         return name == "cursor";
         case 8:
             return name == "fontSize";
         case 9:
@@ -808,10 +812,10 @@ namespace ZenitUI
     }
 
     using PropValue = std::variant<bool, float, Value, Color, Spacing, Align, Justify,
-                                   TransitionFunction, Overflow, Position, ZIndex,
-                                   std::string, FontStack, TextureRef,
-                                   std::vector<FilterRef>, BoxShadow,
-                                   WhiteSpace, TextOverflow, Direction>;
+                                TransitionFunction, Overflow, Position, ZIndex,
+                                std::string, FontStack, TextureRef,
+                                std::vector<FilterRef>, BoxShadow,
+                                WhiteSpace, TextOverflow, Direction, CursorShape>;
 
     struct PropDesc
     {

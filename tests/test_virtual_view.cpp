@@ -285,3 +285,61 @@ TEST(VirtualView_dirty, idle_arrange_does_not_force_subtree_dirty)
 
     CHECK(!vv->isSubtreeDirty());
 }
+
+TEST(VirtualView, clipped_overscan_rows_do_not_receive_hover_or_right_click)
+{
+    Env env;
+    auto root = std::make_shared<Layout>(LayoutType::Vertical);
+    root->size(Percent(100), Percent(100));
+
+    auto topSpacer = std::make_shared<Layout>(LayoutType::Stack);
+    topSpacer->size(Px(300), Px(100));
+    root->addChild(topSpacer);
+
+    int rightClicks = 0;
+    auto v = VirtualView::create(
+        [&](int)
+        {
+            auto row = std::make_shared<Layout>(LayoutType::Stack);
+            row->setInteractive(true);
+            row->setBlocksRaycast(true);
+            row->onRightClick = [&]() { ++rightClicks; };
+            return row;
+        },
+        100);
+    v->size(Px(300), Px(120)); // y = 100..220 (5 visible rows of 24px)
+    v->setUniformHeight(24.0f);
+    root->addChild(v);
+
+    auto bottomSpacer = std::make_shared<Layout>(LayoutType::Stack);
+    bottomSpacer->size(Px(300), Px(100));
+    root->addChild(bottomSpacer);
+
+    env.frame(root);
+
+    // Scroll down so overscan rows exist both above (y < 100) and below (y > 220).
+    v->scrollToY(240.0f);
+    env.frame(root);
+    env.frame(root);
+
+    // Right-click in the overscan zone above VirtualView (y = 85 < 100).
+    env.platform.pressRight({50, 85});
+    env.frame(root);
+    env.platform.releaseRight({50, 85});
+    env.frame(root);
+    CHECK(rightClicks == 0);
+
+    // Right-click in the overscan zone below VirtualView (y = 235 > 220).
+    env.platform.pressRight({50, 235});
+    env.frame(root);
+    env.platform.releaseRight({50, 235});
+    env.frame(root);
+    CHECK(rightClicks == 0);
+
+    // Right-click inside the visible VirtualView viewport (y = 130).
+    env.platform.pressRight({50, 130});
+    env.frame(root);
+    env.platform.releaseRight({50, 130});
+    env.frame(root);
+    CHECK(rightClicks == 1);
+}

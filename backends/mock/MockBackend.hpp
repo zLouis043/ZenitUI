@@ -415,6 +415,8 @@ namespace ZenitUI::Test
 		InputEvents nextEvents{};
 		EdgeInsets safe{};
 		std::string clipboardData;
+		CursorShape currentCursor{CursorShape::Default};
+		int setCursorCount{0};
 
 		/** \brief Restore viewport, clock, and queued input events to defaults. */
 		void reset()
@@ -425,6 +427,8 @@ namespace ZenitUI::Test
 			nextPointer = {};
 			nextEvents = {};
 			safe = {};
+			currentCursor = CursorShape::Default;
+			setCursorCount = 0;
 		}
 
 		/// \name IPlatform Overrides
@@ -434,6 +438,12 @@ namespace ZenitUI::Test
 		float dpiScale() override { return 1.0f; }
 		EdgeInsets safeArea() override { return safe; }
 		ModifierState modifiers() override { return mods; }
+
+		void setCursor(CursorShape cursor) override
+		{
+			currentCursor = cursor;
+			++setCursorCount;
+		}
 
 		PointerState pointer() override
 		{

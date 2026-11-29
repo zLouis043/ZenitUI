@@ -666,6 +666,39 @@ namespace ZenitUI
         return std::nullopt;
     }
 
+    inline std::optional<CursorShape> parseCursorToken(std::string_view s)
+    {
+        if (s == "auto")
+            return CursorShape::Auto;
+        if (s == "default")
+            return CursorShape::Default;
+        if (s == "pointer")
+            return CursorShape::Pointer;
+        if (s == "text")
+            return CursorShape::Text;
+        if (s == "move")
+            return CursorShape::Move;
+        if (s == "grab")
+            return CursorShape::Grab;
+        if (s == "grabbing")
+            return CursorShape::Grabbing;
+        if (s == "ew-resize" || s == "col-resize")
+            return CursorShape::ResizeEW;
+        if (s == "ns-resize" || s == "row-resize")
+            return CursorShape::ResizeNS;
+        if (s == "nesw-resize")
+            return CursorShape::ResizeNESW;
+        if (s == "nwse-resize")
+            return CursorShape::ResizeNWSE;
+        if (s == "not-allowed")
+            return CursorShape::NotAllowed;
+        if (s == "crosshair")
+            return CursorShape::Crosshair;
+        if (s == "wait" || s == "progress")
+            return CursorShape::Wait;
+        return std::nullopt;
+    }
+
     /**
      * \brief Apply a single `key: value` declaration to \p st.
      *
@@ -1056,6 +1089,12 @@ namespace ZenitUI
         else if (key == "effect")
         {
             st.effect = std::string(val);
+            return true;
+        }
+        else if (key == "cursor")
+        {
+            if (auto v = parseCursorToken(val))
+                st.cursor = *v;
             return true;
         }
         return false;

@@ -99,6 +99,7 @@ namespace ZenitUI
 		EdgeInsets safeArea() override;
 		void setClipboardText(const std::string &text) override;
 		std::string getClipboardText() override;
+		void setCursor(CursorShape cursor) override;
 		/// @}
 
 	private:

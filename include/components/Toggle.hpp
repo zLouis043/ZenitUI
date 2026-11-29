@@ -39,6 +39,7 @@ namespace ZenitUI::UI
             setFocusable(true);
             setKeyboardActivates(true);
             setStyleTag("Toggle");
+            getInlineDefaults().cursor = CursorShape::Pointer;
 
             setChecked(state);
 

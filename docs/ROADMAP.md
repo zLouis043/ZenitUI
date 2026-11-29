@@ -11,8 +11,8 @@ items (bugs, missing API, critical test gaps) are prioritized. The
 
 Last updated: after §7.7a (conditional `find_dependency` in `ZenitUIConfig`),
 §4.10 (lean `Layout` & lazy `StyleResolver`), §4.11 (`src/components/*.cpp`
-split), §5.45 (widget API & overlay consistency pass), and §5.43
-(per-context `ZMarkup::Registry`).
+split), §5.45 (widget API & overlay consistency pass), §5.43 (per-context
+`ZMarkup::Registry`), and §5.44 (system cursors).
 
 ---
 
@@ -43,7 +43,7 @@ breaking the API.
 3. ~~**§4.11** — Split heavy widgets into `src/components/*.cpp`~~ ✅
 4. ~~**§5.45** — Widget API & overlay consistency pass~~ ✅
 5. ~~**§5.43** — Per-context `ZMarkup::Registry` (Proposal 14)~~ ✅
-6. **§5.44** — System cursors (`IPlatform::setCursor` & ZStyle `cursor:`, Proposal 15)
+6. ~~**§5.44** — System cursors (`IPlatform::setCursor` & ZStyle `cursor:`, Proposal 15)~~ ✅
 7. **§5.46** — Extended ZStyle selectors (`>`, `+`, `:not()`, Proposal 16)
 8. **§5.23** — `VirtualList` with node recycling (Proposal 6)
 9. **§5.22** — Drag & Drop (Proposal 7)
@@ -2610,18 +2610,44 @@ across multi-context apps and tests.
 
 ### 5.44 System cursors (`IPlatform::setCursor` & ZStyle `cursor:`)
 
-**Status:** 🟡 planned — design in
+**Status:** 🟢 done — design in
 [PROPOSALS.md, Proposal 15](architecture/PROPOSALS.md#proposal-15--system-cursors).
 
-**Problem:** desktop apps cannot switch the OS mouse cursor (`Pointer`,
-`Text`, `ResizeH`, `ResizeV`, `NotAllowed`, `Grab`, `Grabbing`) on hover
-or widget interaction, making interactive controls feel non-native.
+**Problem:** hovering buttons, text inputs, sliders, or disabled/draggable
+zones gave no OS cursor feedback because `IPlatform` had no cursor API and
+ZStyle had no `cursor:` property.
 
-- [ ] Add `CursorShape` enum in `CoreTypes.hpp` and virtual `IPlatform::setCursor(CursorShape)` (default no-op)
-- [ ] Add `cursor` style property (`auto`, `default`, `pointer`, `text`, `move`, `not-allowed`, `grab`, `grabbing`, `ew-resize`, `ns-resize`)
-- [ ] Resolve effective cursor from `hoverTarget` / `pointerCapture` once per frame in `UIContext` (deduplicated)
-- [ ] Set sensible `inlineDefaults.cursor` on built-in widgets (`Button`, `Toggle`, `Checkbox`, `Dropdown`, `Slider`, `TextInput`, `TextArea`)
-- [ ] Implement in `RaylibPlatform`, `SDL3Platform`, and `MockPlatform` + unit tests
+**What landed:**
+
+- Added `CursorShape` enum in `include/UIEnums.hpp` (`Auto`, `Default`,
+  `Pointer`, `Text`, `Move`, `Grab`, `Grabbing`, `ResizeEW`, `ResizeNS`,
+  `ResizeNESW`, `ResizeNWSE`, `NotAllowed`, `Crosshair`, `Wait`) and added
+  `cursor` as an inherited property in `BUBBLE_STYLE_PROPS`, `StyleAttr.hpp`,
+  `StyleParser.cpp`, `StyleResolver` (`InheritedSnapshot`), and `Debug.hpp`.
+- Added virtual `IPlatform::setCursor(CursorShape)` (default no-op) and
+  deduplicating `UIContext::applyCursor(CursorShape)`; `Layout::updateTree()`
+  resolves the cursor from the active `pointerCapture` or `hoverTarget`
+  (re-running `hitTest` on capture release so the cursor updates on the same
+  frame).
+- Added overridable `inlineDefaults.cursor` on built-in widgets (`Pointer`
+  for `Button`, `Toggle`, `Checkbox`, `Slider`; `Text` for `TextInput`,
+  `TextArea`).
+- Implemented `setCursor` on `MockPlatform` (with inspection counters),
+  `RaylibPlatform` (`SetMouseCursor`), and `SDL3Platform` (lazily cached
+  `SDL_CreateSystemCursor` handles destroyed cleanly on teardown).
+- Hardened `InputController` (`updateFlags` & `fireCallbacks`) so `hovered`
+  and `onRightClick` respect the clipped `hitTest` path (`ctx->hoverTarget`
+  / `ctx->pressTarget`), preventing clipped overscan rows in `VirtualView`
+  from receiving hover or right-click events.
+- Added cursor and clipped-overscan regression tests in
+  `tests/test_interaction.cpp` and `tests/test_virtual_view.cpp`.
+
+- [x] Add `CursorShape` enum and inherited ZStyle/ZMarkup `cursor:` property
+- [x] Add `IPlatform::setCursor(CursorShape)` and deduplicated `UIContext::applyCursor()`
+- [x] Resolve cursor per frame in `Layout::updateTree()` honoring `pointerCapture` and `hoverTarget`
+- [x] Set overridable default cursors on interactive/text widgets
+- [x] Implement `setCursor` in `MockPlatform`, `RaylibPlatform`, and `SDL3Platform`
+- [x] Add unit tests for widget defaults, inheritance, deduplication, pointer capture, and clipped overscan hit-testing
 
 ### 5.45 Widget API & overlay consistency pass
 

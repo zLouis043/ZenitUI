@@ -15,6 +15,7 @@ namespace ZenitUI::UI
 
         getInlineDefaults().background = Colors::DarkGray;
         getInlineDefaults().radius = Px(6.0f);
+        getInlineDefaults().cursor = CursorShape::Pointer;
 
         onClick = [this]()
         {

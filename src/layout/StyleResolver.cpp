@@ -26,9 +26,9 @@ namespace ZenitUI
 		{
 			uint64_t mask = 0;
 			int i = 0;
-#define X(T, name, def)              \
-	if (!(a.name == b.name))         \
-		mask |= (1ULL << i);         \
+#define X(T, name, def)      \
+	if (!(a.name == b.name)) \
+		mask |= (1ULL << i); \
 	++i;
 			BUBBLE_STYLE_PROPS(X)
 #undef X
@@ -49,6 +49,7 @@ namespace ZenitUI
 			dst.color = st.color;
 			dst.letterSpacing = st.letterSpacing;
 			dst.textAlign = st.textAlign;
+			dst.cursor = st.cursor;
 			dst.customProps = st.customProps;
 		}
 	} // namespace
@@ -495,14 +496,14 @@ namespace ZenitUI
 
 		const ComputedStyle &start = transition_->start;
 		int i = 0;
-#define X(T, name, def)                                                        \
-	if (mask & (1ULL << i))                                                    \
-	{                                                                          \
-		auto [dur, ease] = timingFor(#name);                                   \
+#define X(T, name, def)                                                         \
+	if (mask & (1ULL << i))                                                     \
+	{                                                                           \
+		auto [dur, ease] = timingFor(#name);                                    \
 		float tp = (dur > 0.0f) ? std::clamp(elapsed / dur, 0.0f, 1.0f) : 1.0f; \
-		currentStyle.name = lerpProp(start.name, target.name,                  \
-									 getRatio(tp, ease));                      \
-	}                                                                          \
+		currentStyle.name = lerpProp(start.name, target.name,                   \
+									 getRatio(tp, ease));                       \
+	}                                                                           \
 	++i;
 		BUBBLE_STYLE_PROPS(X)
 #undef X
@@ -537,6 +538,7 @@ namespace ZenitUI
 			!(prev.color == currentStyle.color) ||
 			!(prev.letterSpacing == currentStyle.letterSpacing) ||
 			!(prev.textAlign == currentStyle.textAlign) ||
+			prev.cursor != currentStyle.cursor ||
 			prev.customProps != currentStyle.customProps;
 
 		if (!changed)

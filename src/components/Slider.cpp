@@ -10,6 +10,7 @@ namespace ZenitUI::UI
         setInteractive(true);
         setFocusable(true);
         setStyleTag("Slider");
+        getInlineDefaults().cursor = CursorShape::Pointer;
     }
 
     void Slider::setValue(float v, bool notify)

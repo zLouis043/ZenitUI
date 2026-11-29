@@ -196,6 +196,28 @@ namespace ZenitUI::Debug
         return "?";
     }
 
+    inline std::string toString(CursorShape c)
+    {
+        switch (c)
+        {
+        case CursorShape::Auto:       return "auto";
+        case CursorShape::Default:    return "default";
+        case CursorShape::Pointer:    return "pointer";
+        case CursorShape::Text:       return "text";
+        case CursorShape::Move:       return "move";
+        case CursorShape::Grab:       return "grab";
+        case CursorShape::Grabbing:   return "grabbing";
+        case CursorShape::ResizeEW:   return "ew-resize";
+        case CursorShape::ResizeNS:   return "ns-resize";
+        case CursorShape::ResizeNESW: return "nesw-resize";
+        case CursorShape::ResizeNWSE: return "nwse-resize";
+        case CursorShape::NotAllowed: return "not-allowed";
+        case CursorShape::Crosshair:  return "crosshair";
+        case CursorShape::Wait:       return "wait";
+        }
+        return "auto";
+    }
+
     inline std::string toString(Overflow o)
     {
         switch (o)

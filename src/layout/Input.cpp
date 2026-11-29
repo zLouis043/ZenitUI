@@ -23,8 +23,12 @@ namespace ZenitUI
 		}
 
 		node.state.hovered = 0;
-		if (!selfBlocked && node.rect.width > 0 && node.rect.height > 0)
-			node.state.hovered = node.rect.contains(pointer.pos);
+		if (!selfBlocked && ctx->hoverTarget && node.rect.width > 0 && node.rect.height > 0 &&
+			node.rect.contains(pointer.pos))
+		{
+			if (ctx->hoverTarget == &node || node.isAncestorOf(ctx->hoverTarget))
+				node.state.hovered = 1;
+		}
 
 		node.state.pressed = 0;
 		if (pointer[MouseButton::Left].down && ctx->pressTarget)
@@ -133,9 +137,11 @@ namespace ZenitUI
 		{
 			const auto &btn = pointer[MouseButton::Right];
 
-			if (btn.pressed && node.state.hovered && node.onRightClick)
+			if (btn.pressed && !ctx->wasConsumed(MouseButton::Right))
 			{
-				if (!ctx->wasConsumed(MouseButton::Right))
+				const bool inPressPath = (ctx->pressTarget == &node) ||
+										 node.isAncestorOf(ctx->pressTarget);
+				if (inPressPath && node.onRightClick)
 				{
 					node.onRightClick();
 					if (!node.config.passThrough)

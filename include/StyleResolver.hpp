@@ -95,6 +95,7 @@ namespace ZenitUI
             Color color;
             Value letterSpacing;
             Align textAlign{Align::Auto};
+            CursorShape cursor{CursorShape::Auto};
             std::unordered_map<std::string, std::string> customProps;
         };
 

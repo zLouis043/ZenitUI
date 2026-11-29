@@ -44,6 +44,7 @@ namespace ZenitUI::UI
             setKeyboardActivates(true);
             setStyleTag("Button");
             getInlineDefaults().alignItems = Align::Center;
+            getInlineDefaults().cursor = CursorShape::Pointer;
         }
 
         /** \brief Return the current label text, or `""` if no `Text` child exists. */

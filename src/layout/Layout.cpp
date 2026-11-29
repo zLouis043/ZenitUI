@@ -283,6 +283,24 @@ namespace ZenitUI
 		if (anyReleased)
 			ctx->pressTarget = nullptr;
 		if (!anyDown && !ctx->pointerCapture.expired())
+		{
+			ctx->pointerCapture.reset();
+			ctx->hoverTarget = hitTest(ctx->pointer.pos, false, nullptr);
+		}
+
+		Layout *cursorTarget = nullptr;
+		if (auto cap = ctx->pointerCapture.lock(); cap && cap->getEnabled() && cap->isVisible())
+			cursorTarget = cap.get();
+		else
+			cursorTarget = ctx->hoverTarget;
+
+		const CursorShape desiredCursor =
+			cursorTarget ? cursorTarget->getStyle().cursor : CursorShape::Default;
+		ctx->applyCursor(desiredCursor);
+
+		if (anyReleased)
+			ctx->pressTarget = nullptr;
+		if (!anyDown && !ctx->pointerCapture.expired())
 			ctx->pointerCapture.reset();
 	}
 

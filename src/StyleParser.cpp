@@ -704,6 +704,27 @@ namespace ZenitUI::ZMarkup
             }
             return;
         }
+        if (k == "cursor")
+        {
+            if (auto shape = parseCursorToken(v))
+            {
+                st.cursor = *shape;
+            }
+            else if (sink)
+            {
+                sink->report(makeDiagnostic(
+                    DiagnosticCode::InvalidValue,
+                    DiagnosticSeverity::Warning,
+                    loc,
+                    "cursor value not recognized: '" + std::string(v) + "'"));
+            }
+            else
+            {
+                logWarn("StyleParser", loc.file, loc.line, loc.column,
+                        "cursor value not recognized: '" + std::string(v) + "'. Ignored.");
+            }
+            return;
+        }
 
         if (!applyStyleAttr(st, k, v))
         {

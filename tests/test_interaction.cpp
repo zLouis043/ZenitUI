@@ -1081,3 +1081,109 @@ TEST(Widget_consistency, nested_popup_inside_modal_consumes_escape_first)
     CHECK(!modal->isOpen());
     CHECK(env.ctx.hasFocus(trigger.get()));
 }
+
+TEST(Cursor, default_widget_cursors_and_deduplication)
+{
+    Env env;
+    auto root = UI::VStack();
+    root->size(Percent(100), Percent(100));
+
+    auto btn = UI::Btn("Click");
+    btn->size(Px(100), Px(40));
+    auto input = UI::TextInput::create();
+    input->size(Px(100), Px(40));
+    root->addChild(btn);
+    root->addChild(input);
+
+    // Empty area -> Default
+    env.platform.moveMouse({500, 500});
+    env.frame(root);
+    CHECK(env.platform.currentCursor == CursorShape::Default);
+    int calls0 = env.platform.setCursorCount;
+
+    // Staying on empty area must not spam setCursor
+    env.frame(root);
+    CHECK(env.platform.setCursorCount == calls0);
+
+    // Hover Button -> Pointer
+    env.platform.moveMouse({50, 20});
+    env.frame(root);
+    CHECK(env.platform.currentCursor == CursorShape::Pointer);
+
+    // Hover TextInput -> Text
+    env.platform.moveMouse({50, 60});
+    env.frame(root);
+    CHECK(env.platform.currentCursor == CursorShape::Text);
+}
+
+TEST(Cursor, zstyle_cursor_overrides_default_and_inherits)
+{
+    Env env;
+    ZMarkup::loadStyleString(R"(
+        .zone { cursor: grab; }
+        .drag { cursor: grab; }
+        .drag:pressed { cursor: grabbing; }
+        .explicit-default { cursor: default; }
+        .forbidden { cursor: not-allowed; }
+    )", env.ctx.theme);
+
+    auto root = UI::VStack();
+    root->size(Percent(100), Percent(100));
+
+    auto zone = std::make_shared<Layout>(LayoutType::Vertical);
+    zone->cls("zone")->size(Px(200), Px(100));
+
+    auto childInherit = std::make_shared<Layout>(LayoutType::Stack);
+    childInherit->size(Px(200), Px(50));
+    childInherit->setInteractive(true);
+    zone->addChild(childInherit);
+
+    auto childDefault = std::make_shared<Layout>(LayoutType::Stack);
+    childDefault->cls("explicit-default")->size(Px(200), Px(50));
+    childDefault->setInteractive(true);
+    zone->addChild(childDefault);
+
+    auto forbidden = std::make_shared<Layout>(LayoutType::Stack);
+    forbidden->cls("forbidden")->size(Px(100), Px(40));
+    forbidden->setInteractive(true);
+
+    auto drag = std::make_shared<Layout>(LayoutType::Stack);
+    drag->cls("drag")->size(Px(100), Px(40));
+    drag->setInteractive(true);
+    drag->onPress = [d = drag.get()]() { d->capturePointer(); };
+
+    root->addChild(zone);
+    root->addChild(forbidden);
+    root->addChild(drag);
+
+    // Warm up layout rects before hit-testing.
+    env.frame(root);
+
+    // Inherited grab on childInherit (y: 0..50)
+    env.platform.moveMouse({50, 25});
+    env.frame(root);
+    CHECK(env.platform.currentCursor == CursorShape::Grab);
+
+    // Explicit cursor: default overrides inherited grab (y: 50..100)
+    env.platform.moveMouse({50, 75});
+    env.frame(root);
+    CHECK(env.platform.currentCursor == CursorShape::Default);
+
+    // Explicit not-allowed (y: 100..140)
+    env.platform.moveMouse({50, 120});
+    env.frame(root);
+    CHECK(env.platform.currentCursor == CursorShape::NotAllowed);
+
+    // Press & drag outside keeps captured node's :pressed cursor (y: 140..180)
+    env.platform.pressLeft({50, 160});
+    env.frame(root);
+    CHECK(env.platform.currentCursor == CursorShape::Grabbing);
+
+    env.platform.holdLeft({500, 500});
+    env.frame(root);
+    CHECK(env.platform.currentCursor == CursorShape::Grabbing);
+
+    env.platform.releaseLeft({500, 500});
+    env.frame(root);
+    CHECK(env.platform.currentCursor == CursorShape::Default);
+}
