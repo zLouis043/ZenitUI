@@ -65,7 +65,8 @@ var hierarchy =
           [ "ZenitUI::UI::Toggle", "classZenitUI_1_1UI_1_1Toggle.html", null ]
         ] ],
         [ "ZenitUI::TLayout< Derived, Base >", "classZenitUI_1_1TLayout.html", null ]
-      ] ]
+      ] ],
+      [ "ZenitUI::ZMarkup::Registry", "classZenitUI_1_1ZMarkup_1_1Registry.html", null ]
     ] ],
     [ "ZenitUI::ZMarkup::KeyedStore&lt; KeyT &gt;::Entry", "structZenitUI_1_1ZMarkup_1_1KeyedStore_1_1Entry.html", null ],
     [ "ZenitUI::Test::Env", "structZenitUI_1_1Test_1_1Env.html", null ],
@@ -137,7 +138,6 @@ var hierarchy =
     [ "ZenitUI::PointerState", "structZenitUI_1_1PointerState.html", null ],
     [ "ZenitUI::PropDesc", "structZenitUI_1_1PropDesc.html", null ],
     [ "ZenitUI::Rect", "structZenitUI_1_1Rect.html", null ],
-    [ "ZenitUI::ZMarkup::Registry", "classZenitUI_1_1ZMarkup_1_1Registry.html", null ],
     [ "ZenitUI::RenderStats", "structZenitUI_1_1RenderStats.html", null ],
     [ "ZenitUI::Layout::ResolvedBgTexture", "structZenitUI_1_1Layout_1_1ResolvedBgTexture.html", null ],
     [ "ZenitUI::Geometry2D::RoundedBorderRing", "structZenitUI_1_1Geometry2D_1_1RoundedBorderRing.html", null ],

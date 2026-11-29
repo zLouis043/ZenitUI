@@ -122,6 +122,11 @@ void&#160;</td><td class="memItemRight" valign="bottom"><b>consumeClick</b> (<a 
 <tr class="memitem:a03704ff1e8843dc3b4ee0f7c13030d09" id="r_a03704ff1e8843dc3b4ee0f7c13030d09"><td class="memItemLeft" align="right" valign="top"><a id="a03704ff1e8843dc3b4ee0f7c13030d09" name="a03704ff1e8843dc3b4ee0f7c13030d09"></a>
 bool&#160;</td><td class="memItemRight" valign="bottom"><b>wasConsumed</b> (<a class="el" href="group__grp__core.html#ga83c77986199d7a5f4201d6a3d1482b75">MouseButton</a> b) const</td></tr>
 <tr class="memdesc:a03704ff1e8843dc3b4ee0f7c13030d09"><td class="mdescLeft">&#160;</td><td class="mdescRight"><span class="tt">true</span> if <code class="param">b</code> was already consumed this frame. <br /></td></tr>
+<tr class="memitem:aa5971b720238593647a2f0899bb46201" id="r_aa5971b720238593647a2f0899bb46201"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classZenitUI_1_1ZMarkup_1_1Registry.html">ZMarkup::Registry</a> &amp;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aa5971b720238593647a2f0899bb46201">markupRegistry</a> ()</td></tr>
+<tr class="memdesc:aa5971b720238593647a2f0899bb46201"><td class="mdescLeft">&#160;</td><td class="mdescRight">Return this context's isolated <span class="tt"><a class="el" href="classZenitUI_1_1ZMarkup_1_1Registry.html" title="Tag → factory map plus the prefab table (either per-UIContext or standalone/global).">ZMarkup::Registry</a></span>, lazily initialized with built-in widgets.  <br /></td></tr>
+<tr class="memitem:aa94bfb6b51ac6813206b083cdb1ecf72" id="r_aa94bfb6b51ac6813206b083cdb1ecf72"><td class="memItemLeft" align="right" valign="top"><a id="aa94bfb6b51ac6813206b083cdb1ecf72" name="aa94bfb6b51ac6813206b083cdb1ecf72"></a>
+const <a class="el" href="classZenitUI_1_1ZMarkup_1_1Registry.html">ZMarkup::Registry</a> *&#160;</td><td class="memItemRight" valign="bottom"><b>markupRegistryPtr</b> () const noexcept</td></tr>
+<tr class="memdesc:aa94bfb6b51ac6813206b083cdb1ecf72"><td class="mdescLeft">&#160;</td><td class="mdescRight">Return this context's <span class="tt"><a class="el" href="classZenitUI_1_1ZMarkup_1_1Registry.html" title="Tag → factory map plus the prefab table (either per-UIContext or standalone/global).">ZMarkup::Registry</a></span> if initialized, or <span class="tt">nullptr</span> without allocating. <br /></td></tr>
 <tr class="memitem:a5de7e7bb4e67c89f789afec6350bc8b4" id="r_a5de7e7bb4e67c89f789afec6350bc8b4"><td class="memItemLeft" align="right" valign="top"><a id="a5de7e7bb4e67c89f789afec6350bc8b4" name="a5de7e7bb4e67c89f789afec6350bc8b4"></a>
 void&#160;</td><td class="memItemRight" valign="bottom"><b>invalidateStyles</b> ()</td></tr>
 <tr class="memdesc:a5de7e7bb4e67c89f789afec6350bc8b4"><td class="mdescLeft">&#160;</td><td class="mdescRight">Force style-cache invalidation across the tree. <br /></td></tr>
@@ -344,6 +349,26 @@ class&#160;</td><td class="memItemRight" valign="bottom"><b>Layout</b></td></tr>
   </table>
   </dd>
 </dl>
+
+</div>
+</div>
+<a id="aa5971b720238593647a2f0899bb46201" name="aa5971b720238593647a2f0899bb46201"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aa5971b720238593647a2f0899bb46201">&#9670;&#160;</a></span>markupRegistry()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="classZenitUI_1_1ZMarkup_1_1Registry.html">ZMarkup::Registry</a> &amp; ZenitUI::UIContext::markupRegistry </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Return this context's isolated <span class="tt"><a class="el" href="classZenitUI_1_1ZMarkup_1_1Registry.html" title="Tag → factory map plus the prefab table (either per-UIContext or standalone/global).">ZMarkup::Registry</a></span>, lazily initialized with built-in widgets. </p>
+<p>Prefabs and custom tags registered here are scoped strictly to this <span class="tt"><a class="el" href="structZenitUI_1_1UIContext.html" title="Per-instance UI context: backends, theme, text engine, frame state, and routing.">UIContext</a></span> and never leak to other contexts or the global registry. </p>
 
 </div>
 </div>

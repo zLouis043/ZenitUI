@@ -34,7 +34,7 @@ var annotated_dup =
         [ "ConditionBinding", "structZenitUI_1_1ZMarkup_1_1ConditionBinding.html", null ],
         [ "IKeyedStore", "structZenitUI_1_1ZMarkup_1_1IKeyedStore.html", null ],
         [ "EachBinding", "structZenitUI_1_1ZMarkup_1_1EachBinding.html", null ],
-        [ "BuildContext", "structZenitUI_1_1ZMarkup_1_1BuildContext.html", null ],
+        [ "BuildContext", "structZenitUI_1_1ZMarkup_1_1BuildContext.html", "structZenitUI_1_1ZMarkup_1_1BuildContext" ],
         [ "KeyedStore", "structZenitUI_1_1ZMarkup_1_1KeyedStore.html", "structZenitUI_1_1ZMarkup_1_1KeyedStore" ],
         [ "Registry", "classZenitUI_1_1ZMarkup_1_1Registry.html", "classZenitUI_1_1ZMarkup_1_1Registry" ],
         [ "UINode", "classZenitUI_1_1ZMarkup_1_1UINode.html", "classZenitUI_1_1ZMarkup_1_1UINode" ],

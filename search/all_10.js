@@ -23,12 +23,13 @@ var searchData=
   ['loadeffectasset_20',['loadEffectAsset',['../classZenitUI_1_1IAssetProvider.html#a5b7b93de2aca079dbc734910b5f2451a',1,'ZenitUI::IAssetProvider']]],
   ['loadfont_21',['loadFont',['../classZenitUI_1_1TextEngine.html#a9dabd909e72513c33490b572b0360a01',1,'ZenitUI::TextEngine']]],
   ['loadfontfrommemory_22',['loadFontFromMemory',['../classZenitUI_1_1TextEngine.html#a656a6aee57229d4bca96d9308fb2ca34',1,'ZenitUI::TextEngine']]],
-  ['loadstylefile_23',['loadStyleFile',['../group__grp__zstyle.html#gade664a5d3be01bd4f924caba5a3fc00d',1,'ZenitUI::ZMarkup']]],
-  ['loadstylestring_24',['loadStyleString',['../group__grp__zstyle.html#gafe7c99c73e3ea499452731da8fcabcd9',1,'ZenitUI::ZMarkup']]],
-  ['loadtexture_25',['loadTexture',['../classZenitUI_1_1IAssetProvider.html#a0b279ae7e528c6fbf3ac60fe7a503ba9',1,'ZenitUI::IAssetProvider::loadTexture()'],['../classZenitUI_1_1Test_1_1MockAssetProvider.html#a0f25564907508f0e3dc4e89dd478ca91',1,'ZenitUI::Test::MockAssetProvider::loadTexture()'],['../classZenitUI_1_1RaylibAssetProvider.html#abd2a88512817b84c704f4d7e32751ba0',1,'ZenitUI::RaylibAssetProvider::loadTexture(std::string name, const char *path)'],['../classZenitUI_1_1RaylibAssetProvider.html#af91c82c87183b74598516f0f058409f2',1,'ZenitUI::RaylibAssetProvider::loadTexture(std::string_view name, std::string_view path) override'],['../classZenitUI_1_1SDL3AssetProvider.html#abb6c6d50ab0e7e81514275f3b77bfcc8',1,'ZenitUI::SDL3AssetProvider::loadTexture()']]],
-  ['logger_26',['Logger',['../classZenitUI_1_1Logger.html',1,'ZenitUI']]],
-  ['logger_2ehpp_27',['Logger.hpp',['../Logger_8hpp.html',1,'']]],
-  ['logimpl_28',['logImpl',['../group__grp__backends.html#gaac8a43c1768528d08df39b70de5465d6',1,'ZenitUI']]],
-  ['loglevel_29',['LogLevel',['../group__grp__backends.html#gab65de980c193bb23cf24aa29c1881402',1,'ZenitUI']]],
-  ['logmessage_30',['LogMessage',['../structZenitUI_1_1LogMessage.html',1,'ZenitUI']]]
+  ['loadmarkupfile_23',['loadMarkupFile',['../classZenitUI_1_1ZMarkup_1_1Registry.html#a8e703ff5543300794bd23f365bc39243',1,'ZenitUI::ZMarkup::Registry::loadMarkupFile()'],['../group__grp__zmarkup.html#gafb2c0508a08551845f3391c884f562f9',1,'ZenitUI::ZMarkup::loadMarkupFile(const std::filesystem::path &amp;path, const Registry &amp;registry)'],['../group__grp__zmarkup.html#ga31a056053e7e375a580f5552199c2357',1,'ZenitUI::ZMarkup::loadMarkupFile(const std::filesystem::path &amp;path, UIContext &amp;ctx)']]],
+  ['loadstylefile_24',['loadStyleFile',['../group__grp__zstyle.html#gade664a5d3be01bd4f924caba5a3fc00d',1,'ZenitUI::ZMarkup']]],
+  ['loadstylestring_25',['loadStyleString',['../group__grp__zstyle.html#gafe7c99c73e3ea499452731da8fcabcd9',1,'ZenitUI::ZMarkup']]],
+  ['loadtexture_26',['loadTexture',['../classZenitUI_1_1IAssetProvider.html#a0b279ae7e528c6fbf3ac60fe7a503ba9',1,'ZenitUI::IAssetProvider::loadTexture()'],['../classZenitUI_1_1Test_1_1MockAssetProvider.html#a0f25564907508f0e3dc4e89dd478ca91',1,'ZenitUI::Test::MockAssetProvider::loadTexture()'],['../classZenitUI_1_1RaylibAssetProvider.html#abd2a88512817b84c704f4d7e32751ba0',1,'ZenitUI::RaylibAssetProvider::loadTexture(std::string name, const char *path)'],['../classZenitUI_1_1RaylibAssetProvider.html#af91c82c87183b74598516f0f058409f2',1,'ZenitUI::RaylibAssetProvider::loadTexture(std::string_view name, std::string_view path) override'],['../classZenitUI_1_1SDL3AssetProvider.html#abb6c6d50ab0e7e81514275f3b77bfcc8',1,'ZenitUI::SDL3AssetProvider::loadTexture()']]],
+  ['logger_27',['Logger',['../classZenitUI_1_1Logger.html',1,'ZenitUI']]],
+  ['logger_2ehpp_28',['Logger.hpp',['../Logger_8hpp.html',1,'']]],
+  ['logimpl_29',['logImpl',['../group__grp__backends.html#gaac8a43c1768528d08df39b70de5465d6',1,'ZenitUI']]],
+  ['loglevel_30',['LogLevel',['../group__grp__backends.html#gab65de980c193bb23cf24aa29c1881402',1,'ZenitUI']]],
+  ['logmessage_31',['LogMessage',['../structZenitUI_1_1LogMessage.html',1,'ZenitUI']]]
 ];

@@ -347,6 +347,8 @@ var group__grp__core =
       [ "invalidateStyles", "structZenitUI_1_1UIContext.html#a5de7e7bb4e67c89f789afec6350bc8b4", null ],
       [ "isPressTarget", "structZenitUI_1_1UIContext.html#afeddbe732b94c595f2c3b917e97677ff", null ],
       [ "isValidClick", "structZenitUI_1_1UIContext.html#a6d48c76abbdb32a5566711ee5ab9f318", null ],
+      [ "markupRegistry", "structZenitUI_1_1UIContext.html#aa5971b720238593647a2f0899bb46201", null ],
+      [ "markupRegistryPtr", "structZenitUI_1_1UIContext.html#aa94bfb6b51ac6813206b083cdb1ecf72", null ],
       [ "mount", "structZenitUI_1_1UIContext.html#a060d4a5bd680b7dd632a06b08177145e", null ],
       [ "mountedRoot", "structZenitUI_1_1UIContext.html#af5e0b45a1aca846c6f53189b0594b871", null ],
       [ "popLayerTarget", "structZenitUI_1_1UIContext.html#ae4e40fe3770dfbdf1ac1dc7db2587887", null ],

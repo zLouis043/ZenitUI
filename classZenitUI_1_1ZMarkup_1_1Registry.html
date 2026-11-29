@@ -96,10 +96,15 @@ $(function(){initNavTree('classZenitUI_1_1ZMarkup_1_1Registry.html','','classZen
 </div><!--header-->
 <div class="contents">
 
-<p>Global tag → factory map plus the prefab table.  
+<p>Tag → factory map plus the prefab table (either per-<span class="tt"><a class="el" href="structZenitUI_1_1UIContext.html" title="Per-instance UI context: backends, theme, text engine, frame state, and routing.">UIContext</a></span> or standalone/global).  
  <a href="#details">More...</a></p>
 
 <p><code>#include &lt;<a class="el" href="ZMarkup_8hpp_source.html">ZMarkup.hpp</a>&gt;</code></p>
+<div class="dynheader">
+Inheritance diagram for ZenitUI::ZMarkup::Registry:</div>
+<div class="dyncontent">
+<div class="center"><iframe scrolling="no" loading="lazy" frameborder="0" src="classZenitUI_1_1ZMarkup_1_1Registry__inherit__graph.svg" width="207" height="131"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
+<center><span class="legend">[<a target="top" href="graph_legend.html">legend</a>]</span></center></div>
 <table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pub-types" class="groupheader"><a id="pub-types" name="pub-types"></a>
 Public Types</h2></td></tr>
@@ -112,6 +117,9 @@ Public Member Functions</h2></td></tr>
 <tr class="memitem:ac21b3fd27f876aa788e14c4b4fc7edb4" id="r_ac21b3fd27f876aa788e14c4b4fc7edb4"><td class="memItemLeft" align="right" valign="top"><a id="ac21b3fd27f876aa788e14c4b4fc7edb4" name="ac21b3fd27f876aa788e14c4b4fc7edb4"></a>
 void&#160;</td><td class="memItemRight" valign="bottom"><b>reg</b> (const std::string &amp;tag, <a class="el" href="#a13bf232f0125020865e07a227aad5aeb">Factory</a> f)</td></tr>
 <tr class="memdesc:ac21b3fd27f876aa788e14c4b4fc7edb4"><td class="mdescLeft">&#160;</td><td class="mdescRight">Register or replace a tag factory. <br /></td></tr>
+<tr class="memitem:ad1110f198a0309ebe32c57a15cc28af7" id="r_ad1110f198a0309ebe32c57a15cc28af7"><td class="memItemLeft" align="right" valign="top"><a id="ad1110f198a0309ebe32c57a15cc28af7" name="ad1110f198a0309ebe32c57a15cc28af7"></a>
+bool&#160;</td><td class="memItemRight" valign="bottom"><b>hasTag</b> (const std::string &amp;tagName) const</td></tr>
+<tr class="memdesc:ad1110f198a0309ebe32c57a15cc28af7"><td class="mdescLeft">&#160;</td><td class="mdescRight"><span class="tt">true</span> if a tag factory is registered under <code class="param">tagName</code>. <br /></td></tr>
 <tr class="memitem:a4dda9c70f7cff1d6ad70976676fdac21" id="r_a4dda9c70f7cff1d6ad70976676fdac21"><td class="memItemLeft" align="right" valign="top"><a id="a4dda9c70f7cff1d6ad70976676fdac21" name="a4dda9c70f7cff1d6ad70976676fdac21"></a>
 bool&#160;</td><td class="memItemRight" valign="bottom"><b>hasPrefab</b> (const std::string &amp;tagName) const</td></tr>
 <tr class="memdesc:a4dda9c70f7cff1d6ad70976676fdac21"><td class="mdescLeft">&#160;</td><td class="mdescRight"><span class="tt">true</span> if a prefab is registered under <code class="param">tagName</code>. <br /></td></tr>
@@ -120,17 +128,34 @@ void&#160;</td><td class="memItemRight" valign="bottom"><b>registerPrefab</b> (c
 <tr class="memdesc:a013a54a40f7c104c58cfe2c962df5d62"><td class="mdescLeft">&#160;</td><td class="mdescRight">Register a prefab from inline markup source. <br /></td></tr>
 <tr class="memitem:a3336c5d336c97ba427b8277e09a7c3cf" id="r_a3336c5d336c97ba427b8277e09a7c3cf"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a3336c5d336c97ba427b8277e09a7c3cf">registerPrefabFile</a> (const std::string &amp;tagName, const std::filesystem::path &amp;path)</td></tr>
 <tr class="memdesc:a3336c5d336c97ba427b8277e09a7c3cf"><td class="mdescLeft">&#160;</td><td class="mdescRight">Register a prefab from a file.  <br /></td></tr>
+<tr class="memitem:a9b8a1f60b9854df6ed560577904bf50e" id="r_a9b8a1f60b9854df6ed560577904bf50e"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a9b8a1f60b9854df6ed560577904bf50e">unregisterPrefab</a> (const std::string &amp;tagName)</td></tr>
+<tr class="memdesc:a9b8a1f60b9854df6ed560577904bf50e"><td class="mdescLeft">&#160;</td><td class="mdescRight">Remove a previously registered prefab.  <br /></td></tr>
+<tr class="memitem:a766117342dcf7d27403d2d2d9753c66e" id="r_a766117342dcf7d27403d2d2d9753c66e"><td class="memItemLeft" align="right" valign="top"><a id="a766117342dcf7d27403d2d2d9753c66e" name="a766117342dcf7d27403d2d2d9753c66e"></a>
+void&#160;</td><td class="memItemRight" valign="bottom"><b>clearPrefabs</b> ()</td></tr>
+<tr class="memdesc:a766117342dcf7d27403d2d2d9753c66e"><td class="mdescLeft">&#160;</td><td class="mdescRight">Remove all registered prefabs (leaves tag factories intact). <br /></td></tr>
 <tr class="memitem:a07ef31339ca0718244dc5f87cb52b664" id="r_a07ef31339ca0718244dc5f87cb52b664"><td class="memItemLeft" align="right" valign="top"><a id="a07ef31339ca0718244dc5f87cb52b664" name="a07ef31339ca0718244dc5f87cb52b664"></a>
 std::vector&lt; std::shared_ptr&lt; <a class="el" href="classZenitUI_1_1Layout.html">Layout</a> &gt; &gt;&#160;</td><td class="memItemRight" valign="bottom"><b>create_impl</b> (const <a class="el" href="structZenitUI_1_1ZMarkup_1_1Element.html">Element</a> &amp;el, <a class="el" href="structZenitUI_1_1ZMarkup_1_1BuildContext.html">BuildContext</a> &amp;ctx, bool isPrefabRoot=false) const</td></tr>
 <tr class="memdesc:a07ef31339ca0718244dc5f87cb52b664"><td class="mdescLeft">&#160;</td><td class="mdescRight">Build one or more nodes from <code class="param">el</code>. <br /></td></tr>
 <tr class="memitem:a0ff5034e849978c2e91ce39a7e89451d" id="r_a0ff5034e849978c2e91ce39a7e89451d"><td class="memItemLeft" align="right" valign="top">std::shared_ptr&lt; <a class="el" href="classZenitUI_1_1Layout.html">Layout</a> &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a0ff5034e849978c2e91ce39a7e89451d">create</a> (const <a class="el" href="structZenitUI_1_1ZMarkup_1_1Element.html">Element</a> &amp;el, <a class="el" href="structZenitUI_1_1ZMarkup_1_1BuildContext.html">BuildContext</a> &amp;ctx) const</td></tr>
 <tr class="memdesc:a0ff5034e849978c2e91ce39a7e89451d"><td class="mdescLeft">&#160;</td><td class="mdescRight">Convenience wrapper: build exactly one root node from <code class="param">el</code>.  <br /></td></tr>
+<tr class="memitem:abb8791b5f0de58ca627816632c4d1fbd" id="r_abb8791b5f0de58ca627816632c4d1fbd"><td class="memItemLeft" align="right" valign="top"><a id="abb8791b5f0de58ca627816632c4d1fbd" name="abb8791b5f0de58ca627816632c4d1fbd"></a>
+<a class="el" href="classZenitUI_1_1ZMarkup_1_1UINode.html">UINode</a>&#160;</td><td class="memItemRight" valign="bottom"><b>build</b> (std::string_view source) const</td></tr>
+<tr class="memdesc:abb8791b5f0de58ca627816632c4d1fbd"><td class="mdescLeft">&#160;</td><td class="mdescRight">Parse and build a <span class="tt"><a class="el" href="classZenitUI_1_1ZMarkup_1_1UINode.html" title="Root handle returned by build / instantiate: root node + build context + wiring helpers.">UINode</a></span> from inline markup <code class="param">source</code> using this registry. <br /></td></tr>
+<tr class="memitem:a8e703ff5543300794bd23f365bc39243" id="r_a8e703ff5543300794bd23f365bc39243"><td class="memItemLeft" align="right" valign="top"><a id="a8e703ff5543300794bd23f365bc39243" name="a8e703ff5543300794bd23f365bc39243"></a>
+<a class="el" href="classZenitUI_1_1ZMarkup_1_1UINode.html">UINode</a>&#160;</td><td class="memItemRight" valign="bottom"><b>loadMarkupFile</b> (const std::filesystem::path &amp;path) const</td></tr>
+<tr class="memdesc:a8e703ff5543300794bd23f365bc39243"><td class="mdescLeft">&#160;</td><td class="mdescRight">Load, parse, and build a <span class="tt"><a class="el" href="classZenitUI_1_1ZMarkup_1_1UINode.html" title="Root handle returned by build / instantiate: root node + build context + wiring helpers.">UINode</a></span> from <code class="param">path</code> using this registry. <br /></td></tr>
 <tr class="memitem:ac633f7dec3d0a142d4de7347447fa844" id="r_ac633f7dec3d0a142d4de7347447fa844"><td class="memItemLeft" align="right" valign="top"><a id="ac633f7dec3d0a142d4de7347447fa844" name="ac633f7dec3d0a142d4de7347447fa844"></a>
 <a class="el" href="classZenitUI_1_1ZMarkup_1_1UINode.html">UINode</a>&#160;</td><td class="memItemRight" valign="bottom"><b>instantiate</b> (const std::string &amp;tagName, const std::vector&lt; std::string &gt; &amp;extraClasses={}, const std::string &amp;id=&quot;&quot;, const std::string &amp;ref=&quot;&quot;) const</td></tr>
 <tr class="memdesc:ac633f7dec3d0a142d4de7347447fa844"><td class="mdescLeft">&#160;</td><td class="mdescRight">Directly instantiate a registered prefab without invoking the parser. <br /></td></tr>
+</table><table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 id="header-pub-static-methods" class="groupheader"><a id="pub-static-methods" name="pub-static-methods"></a>
+Static Public Member Functions</h2></td></tr>
+<tr class="memitem:a6952403bb68bb093aa374322495ea3d9" id="r_a6952403bb68bb093aa374322495ea3d9"><td class="memItemLeft" align="right" valign="top"><a id="a6952403bb68bb093aa374322495ea3d9" name="a6952403bb68bb093aa374322495ea3d9"></a>
+static <a class="el" href="classZenitUI_1_1ZMarkup_1_1Registry.html">Registry</a>&#160;</td><td class="memItemRight" valign="bottom"><b>withBuiltins</b> ()</td></tr>
+<tr class="memdesc:a6952403bb68bb093aa374322495ea3d9"><td class="mdescLeft">&#160;</td><td class="mdescRight">Create a standalone <span class="tt"><a class="el" href="classZenitUI_1_1ZMarkup_1_1Registry.html" title="Tag → factory map plus the prefab table (either per-UIContext or standalone/global).">Registry</a></span> pre-populated with all built-in widgets. <br /></td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
-<div class="textblock"><p>Global tag → factory map plus the prefab table. </p>
+<div class="textblock"><p>Tag → factory map plus the prefab table (either per-<span class="tt"><a class="el" href="structZenitUI_1_1UIContext.html" title="Per-instance UI context: backends, theme, text engine, frame state, and routing.">UIContext</a></span> or standalone/global). </p>
 </div><a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">Member Function Documentation</h2>
 <a id="a0ff5034e849978c2e91ce39a7e89451d" name="a0ff5034e849978c2e91ce39a7e89451d"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a0ff5034e849978c2e91ce39a7e89451d">&#9670;&#160;</a></span>create()</h2>
@@ -177,6 +202,26 @@ std::vector&lt; std::shared_ptr&lt; <a class="el" href="classZenitUI_1_1Layout.h
 
 <p>Register a prefab from a file. </p>
 <dl class="section return"><dt>Returns</dt><dd><span class="tt">false</span> if the file could not be read. </dd></dl>
+
+</div>
+</div>
+<a id="a9b8a1f60b9854df6ed560577904bf50e" name="a9b8a1f60b9854df6ed560577904bf50e"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a9b8a1f60b9854df6ed560577904bf50e">&#9670;&#160;</a></span>unregisterPrefab()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">bool ZenitUI::ZMarkup::Registry::unregisterPrefab </td>
+          <td>(</td>
+          <td class="paramtype">const std::string &amp;</td>          <td class="paramname"><span class="paramname"><em>tagName</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Remove a previously registered prefab. </p>
+<dl class="section return"><dt>Returns</dt><dd><span class="tt">true</span> if a prefab named <code class="param">tagName</code> existed and was removed. </dd></dl>
 
 </div>
 </div>

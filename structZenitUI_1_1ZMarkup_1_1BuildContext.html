@@ -105,6 +105,8 @@ $(function(){initNavTree('structZenitUI_1_1ZMarkup_1_1BuildContext.html','','str
 Public Member Functions</h2></td></tr>
 <tr class="memitem:adb9db31fc52a40b0df1b1b6de401cafb" id="r_adb9db31fc52a40b0df1b1b6de401cafb"><td class="memItemLeft" align="right" valign="top"><a id="adb9db31fc52a40b0df1b1b6de401cafb" name="adb9db31fc52a40b0df1b1b6de401cafb"></a>
 bool&#160;</td><td class="memItemRight" valign="bottom"><b>isConditionVisible</b> (const std::string &amp;condName) const</td></tr>
+<tr class="memitem:a9d16dbf0f52793a06c5db63ba7bb8453" id="r_a9d16dbf0f52793a06c5db63ba7bb8453"><td class="memItemLeft" align="right" valign="top">const <a class="el" href="classZenitUI_1_1ZMarkup_1_1Registry.html">Registry</a> *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a9d16dbf0f52793a06c5db63ba7bb8453">resolveRegistry</a> (std::shared_ptr&lt; const <a class="el" href="classZenitUI_1_1ZMarkup_1_1Registry.html">Registry</a> &gt; &amp;keepAlive) const</td></tr>
+<tr class="memdesc:a9d16dbf0f52793a06c5db63ba7bb8453"><td class="mdescLeft">&#160;</td><td class="mdescRight">Resolve the active <span class="tt"><a class="el" href="classZenitUI_1_1ZMarkup_1_1Registry.html" title="Tag → factory map plus the prefab table (either per-UIContext or standalone/global).">Registry</a></span> for runtime structural operations (<span class="tt">Each</span>).  <br /></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pub-attribs" class="groupheader"><a id="pub-attribs" name="pub-attribs"></a>
 Public Attributes</h2></td></tr>
@@ -124,13 +126,40 @@ std::unordered_map&lt; std::string, <a class="el" href="structZenitUI_1_1ZMarkup
 std::unordered_map&lt; std::string, std::shared_ptr&lt; void &gt; &gt;&#160;</td><td class="memItemRight" valign="bottom"><b>conditionSubs</b></td></tr>
 <tr class="memitem:a93ada74b4e7cb207ef09f1dea7613c2e" id="r_a93ada74b4e7cb207ef09f1dea7613c2e"><td class="memItemLeft" align="right" valign="top"><a id="a93ada74b4e7cb207ef09f1dea7613c2e" name="a93ada74b4e7cb207ef09f1dea7613c2e"></a>
 std::unordered_map&lt; std::string, std::shared_ptr&lt; void &gt; &gt;&#160;</td><td class="memItemRight" valign="bottom"><b>eachSubs</b></td></tr>
+<tr class="memitem:a2e693e7cbe1feab98659b62c5c9eb479" id="r_a2e693e7cbe1feab98659b62c5c9eb479"><td class="memItemLeft" align="right" valign="top"><a id="a2e693e7cbe1feab98659b62c5c9eb479" name="a2e693e7cbe1feab98659b62c5c9eb479"></a>
+const <a class="el" href="classZenitUI_1_1ZMarkup_1_1Registry.html">Registry</a> *&#160;</td><td class="memItemRight" valign="bottom"><b>registry</b> {nullptr}</td></tr>
+<tr class="memitem:af93390622c1b0b1c2fec42861edf18f9" id="r_af93390622c1b0b1c2fec42861edf18f9"><td class="memItemLeft" align="right" valign="top"><a id="af93390622c1b0b1c2fec42861edf18f9" name="af93390622c1b0b1c2fec42861edf18f9"></a>
+std::weak_ptr&lt; const <a class="el" href="classZenitUI_1_1ZMarkup_1_1Registry.html">Registry</a> &gt;&#160;</td><td class="memItemRight" valign="bottom"><b>registryOwner</b></td></tr>
+<tr class="memitem:ac5ee9dcd71be7eb85564965e36064d50" id="r_ac5ee9dcd71be7eb85564965e36064d50"><td class="memItemLeft" align="right" valign="top"><a id="ac5ee9dcd71be7eb85564965e36064d50" name="ac5ee9dcd71be7eb85564965e36064d50"></a>
+bool&#160;</td><td class="memItemRight" valign="bottom"><b>usesOwnedRegistry</b> {false}</td></tr>
 <tr class="memitem:a67be415da303e65b2a3532c5e36df970" id="r_a67be415da303e65b2a3532c5e36df970"><td class="memItemLeft" align="right" valign="top"><a id="a67be415da303e65b2a3532c5e36df970" name="a67be415da303e65b2a3532c5e36df970"></a>
 bool&#160;</td><td class="memItemRight" valign="bottom"><b>attachedToRoot</b> {false}</td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
 <div class="textblock"><p>Per-build accumulator for <span class="tt">#id</span>, <span class="tt">@ref</span>, and runtime structural bindings. </p>
 <p>Holds only non-owning (<span class="tt">weak_ptr</span>) references to <span class="tt"><a class="el" href="classZenitUI_1_1Layout.html" title="The base node type: tree, style, layout, input, scroll, render.">Layout</a></span> nodes so that the root <span class="tt"><a class="el" href="classZenitUI_1_1Layout.html" title="The base node type: tree, style, layout, input, scroll, render.">Layout</a></span> can safely retain <span class="tt"><a class="el" href="structZenitUI_1_1ZMarkup_1_1BuildContext.html" title="Per-build accumulator for #id, @ref, and runtime structural bindings.">BuildContext</a></span> via <span class="tt">retainObject</span> without introducing reference cycles. </p>
-</div><hr/>The documentation for this struct was generated from the following file:<ul>
+</div><a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">Member Function Documentation</h2>
+<a id="a9d16dbf0f52793a06c5db63ba7bb8453" name="a9d16dbf0f52793a06c5db63ba7bb8453"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a9d16dbf0f52793a06c5db63ba7bb8453">&#9670;&#160;</a></span>resolveRegistry()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">const <a class="el" href="classZenitUI_1_1ZMarkup_1_1Registry.html">Registry</a> * ZenitUI::ZMarkup::BuildContext::resolveRegistry </td>
+          <td>(</td>
+          <td class="paramtype">std::shared_ptr&lt; const <a class="el" href="classZenitUI_1_1ZMarkup_1_1Registry.html">Registry</a> &gt; &amp;</td>          <td class="paramname"><span class="paramname"><em>keepAlive</em></span></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Resolve the active <span class="tt"><a class="el" href="classZenitUI_1_1ZMarkup_1_1Registry.html" title="Tag → factory map plus the prefab table (either per-UIContext or standalone/global).">Registry</a></span> for runtime structural operations (<span class="tt">Each</span>). </p>
+<p>If this context was built from a <span class="tt"><a class="el" href="structZenitUI_1_1UIContext.html" title="Per-instance UI context: backends, theme, text engine, frame state, and routing.">UIContext</a></span>-owned registry, locks <span class="tt">registryOwner</span> into <code class="param">keepAlive</code> and returns <span class="tt">nullptr</span> if the owning <span class="tt"><a class="el" href="structZenitUI_1_1UIContext.html" title="Per-instance UI context: backends, theme, text engine, frame state, and routing.">UIContext</a></span> has expired. Otherwise returns <span class="tt">registry</span> (falling back to <span class="tt"><a class="el" href="group__grp__zmarkup.html#ga073c2e31b3bf890b08b3ef50e855e87e" title="Return the global registry, initializing built-ins on first call.">getGlobalRegistry()</a></span>). </p>
+
+</div>
+</div>
+<hr/>The documentation for this struct was generated from the following file:<ul>
 <li>include/<a class="el" href="ZMarkup_8hpp_source.html">ZMarkup.hpp</a></li>
 </ul>
 </div><!-- contents -->

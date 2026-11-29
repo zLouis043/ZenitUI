@@ -26,7 +26,7 @@ var searchData=
   ['boxshadow_23',['BoxShadow',['../structZenitUI_1_1BoxShadow.html',1,'ZenitUI']]],
   ['browse_20by_20topic_24',['Browse by Topic',['../index.html#sec_modules',1,'']]],
   ['btn_25',['Btn',['../group__grp__widgets.html#gaec8576d8da5dee1119f06d87271e3ccd',1,'ZenitUI::UI']]],
-  ['build_26',['build',['../classZenitUI_1_1CodepointSet.html#a23e36e629f9b35695b81454435706fdb',1,'ZenitUI::CodepointSet']]],
+  ['build_26',['build',['../classZenitUI_1_1CodepointSet.html#a23e36e629f9b35695b81454435706fdb',1,'ZenitUI::CodepointSet::build()'],['../classZenitUI_1_1ZMarkup_1_1Registry.html#abb8791b5f0de58ca627816632c4d1fbd',1,'ZenitUI::ZMarkup::Registry::build()'],['../group__grp__zmarkup.html#gacd1f5155f18896d17ad8c5ffbe6dcb25',1,'ZenitUI::ZMarkup::build(std::string_view source, const Registry &amp;registry)'],['../group__grp__zmarkup.html#ga5366f5fe086ac07cdc169add8026527c',1,'ZenitUI::ZMarkup::build(std::string_view source, UIContext &amp;ctx)']]],
   ['buildborder_27',['buildBorder',['../group__grp__backends.html#ga42d55468109f420713eaebb1333a86a1',1,'ZenitUI::Geometry2D']]],
   ['buildcircle_28',['buildCircle',['../group__grp__backends.html#ga835d0156271063944332f198dbaf6f28',1,'ZenitUI::Geometry2D']]],
   ['buildcontext_29',['BuildContext',['../structZenitUI_1_1ZMarkup_1_1BuildContext.html',1,'ZenitUI::ZMarkup']]],

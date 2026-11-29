@@ -12,9 +12,10 @@ var searchData=
   ['wiring_20a_20backend_20into_20uicontext_9',['1. Wiring a Backend into UIContext',['../page_custom_backends.html#sec_backend_wiring',1,'']]],
   ['with_10',['with',['../classZenitUI_1_1Layout.html#a6d457c84747e2a521ecda3e7b98e85c0',1,'ZenitUI::Layout::with()'],['../classZenitUI_1_1TLayout.html#ae9181188f4cc34fbcf0d1a48b179b695',1,'ZenitUI::TLayout::with()']]],
   ['withalpha_11',['withAlpha',['../structZenitUI_1_1Color.html#a123f6dae1f352d31f6c3923e9a5c8796',1,'ZenitUI::Color']]],
-  ['withref_12',['withRef',['../classZenitUI_1_1TLayout.html#a472c4fbd714c621910c723fb6b8310ad',1,'ZenitUI::TLayout']]],
-  ['world_13',['Quick Start (Hello World)',['../index.html#sec_quickstart',1,'']]],
-  ['wrap_14',['wrap',['../structZenitUI_1_1TextLayoutOptions.html#a28bfd876363b4b900695feb7b3eb27af',1,'ZenitUI::TextLayoutOptions']]],
-  ['write_5ftarget_15',['write_target',['../structZenitUI_1_1FilterContext.html#a8cc2dbcdc54dd727d039c6892bee85d7',1,'ZenitUI::FilterContext']]],
-  ['writing_20a_20custom_20backend_16',['Writing a Custom Backend',['../page_custom_backends.html',1,'index']]]
+  ['withbuiltins_12',['withBuiltins',['../classZenitUI_1_1ZMarkup_1_1Registry.html#a6952403bb68bb093aa374322495ea3d9',1,'ZenitUI::ZMarkup::Registry']]],
+  ['withref_13',['withRef',['../classZenitUI_1_1TLayout.html#a472c4fbd714c621910c723fb6b8310ad',1,'ZenitUI::TLayout']]],
+  ['world_14',['Quick Start (Hello World)',['../index.html#sec_quickstart',1,'']]],
+  ['wrap_15',['wrap',['../structZenitUI_1_1TextLayoutOptions.html#a28bfd876363b4b900695feb7b3eb27af',1,'ZenitUI::TextLayoutOptions']]],
+  ['write_5ftarget_16',['write_target',['../structZenitUI_1_1FilterContext.html#a8cc2dbcdc54dd727d039c6892bee85d7',1,'ZenitUI::FilterContext']]],
+  ['writing_20a_20custom_20backend_17',['Writing a Custom Backend',['../page_custom_backends.html',1,'index']]]
 ];
