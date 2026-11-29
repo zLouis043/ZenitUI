@@ -13,6 +13,7 @@ var group__grp__widgets =
     [ "ZenitUI::UI::Checkbox", "classZenitUI_1_1UI_1_1Checkbox.html", [
       [ "Checkbox", "classZenitUI_1_1UI_1_1Checkbox.html#a2b43501d23ed33e8a752f1732b4643cd", null ],
       [ "computeIntrinsicSize", "classZenitUI_1_1UI_1_1Checkbox.html#a989498f2c283d32149ae94713917d39d", null ],
+      [ "onCheckedChanged", "classZenitUI_1_1UI_1_1Checkbox.html#aff6983eb7eb01aaabf01908841eee458", null ],
       [ "renderContent", "classZenitUI_1_1UI_1_1Checkbox.html#a63c9c96e4e97a5a904f79eccb7d7168d", null ],
       [ "isChecked", "classZenitUI_1_1UI_1_1Checkbox.html#acd5ea28ee112662df37a72ebf3fb9347", null ],
       [ "onToggle", "classZenitUI_1_1UI_1_1Checkbox.html#a621bcd9de3a305be55fa09dd1a8ccd69", null ]
@@ -123,6 +124,7 @@ var group__grp__widgets =
     [ "ZenitUI::UI::Toggle", "classZenitUI_1_1UI_1_1Toggle.html", [
       [ "Toggle", "classZenitUI_1_1UI_1_1Toggle.html#aeeffc5fe0771b56a3635a999248ce5f8", null ],
       [ "onBuild", "classZenitUI_1_1UI_1_1Toggle.html#a1ebab1574353e96e7fd01f2e677ae53e", null ],
+      [ "onCheckedChanged", "classZenitUI_1_1UI_1_1Toggle.html#a3c5aaba5faf98711d4ba7e9945426c11", null ],
       [ "isChecked", "classZenitUI_1_1UI_1_1Toggle.html#a1c2491bca1cd1a868f5497a93eed87e5", null ],
       [ "onToggle", "classZenitUI_1_1UI_1_1Toggle.html#a2234311a1b6a47a9b6f9d8a95455a795", null ]
     ] ],
@@ -133,7 +135,7 @@ var group__grp__widgets =
       [ "hide", "classZenitUI_1_1UI_1_1Tooltip.html#a3b26e0609ec2354a361c3602db96b211", null ],
       [ "onBuild", "classZenitUI_1_1UI_1_1Tooltip.html#a1bf45da4d0bd067133f5f3280d1537b7", null ],
       [ "onUpdate", "classZenitUI_1_1UI_1_1Tooltip.html#ae9ded275674469f6b9045c3777928fdd", null ],
-      [ "setAnchor", "classZenitUI_1_1UI_1_1Tooltip.html#ae28b024a0d3a1f423a83497f7782f13e", null ],
+      [ "setAnchor", "classZenitUI_1_1UI_1_1Tooltip.html#aeedeb6ef90c1305e52a581f9628ce378", null ],
       [ "setShowDelay", "classZenitUI_1_1UI_1_1Tooltip.html#a55461566059f404f5219a2f79a6c23b5", null ],
       [ "show", "classZenitUI_1_1UI_1_1Tooltip.html#a8d4c25c4e16f43630ad6ae284b32283b", null ]
     ] ],

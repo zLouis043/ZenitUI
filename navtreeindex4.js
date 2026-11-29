@@ -1,5 +1,8 @@
 var NAVTREEINDEX4 =
 {
+"structZenitUI_1_1AnimationPlayer.html#aee2591d41d0b98fe8e4e140acc288782":[1,4,1,5],
+"structZenitUI_1_1AnimationRef.html":[1,3,10],
+"structZenitUI_1_1BoxShadow.html":[1,3,15],
 "structZenitUI_1_1ButtonState.html":[1,0,16],
 "structZenitUI_1_1ButtonState.html#a1a0338234a9b14cb58ec78af31eeb341":[1,0,16,0],
 "structZenitUI_1_1ButtonState.html#aba063f55356a7eae2bd833dd3e7bf665":[1,0,16,2],
@@ -246,8 +249,5 @@ var NAVTREEINDEX4 =
 "structZenitUI_1_1Vec3.html":[1,0,3],
 "structZenitUI_1_1Vec4.html":[1,0,4],
 "structZenitUI_1_1Vertex2D.html":[1,0,8],
-"structZenitUI_1_1WindowConfig.html":[1,5,0],
-"structZenitUI_1_1WindowConfig.html#af32baae03f4c0382eea0abd3c763fe6a":[1,5,0,0],
-"structZenitUI_1_1ZIndex.html":[1,3,11],
-"structZenitUI_1_1ZMarkup_1_1BuildContext.html":[1,2,7]
+"structZenitUI_1_1WindowConfig.html":[1,5,0]
 };

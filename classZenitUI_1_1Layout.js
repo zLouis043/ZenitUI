@@ -42,6 +42,7 @@ var classZenitUI_1_1Layout =
     [ "measure", "classZenitUI_1_1Layout.html#ae0d08a4a3bf9d9110d1c08684a8f4c0e", null ],
     [ "moveChildBefore", "classZenitUI_1_1Layout.html#a07dd7bec58ecfc2d4789468329831673", null ],
     [ "notifyDescendantFocused", "classZenitUI_1_1Layout.html#a1db2fe0c0851859b2f054d8fbe6d124d", null ],
+    [ "onCheckedChanged", "classZenitUI_1_1Layout.html#a199e50d9d372cfb8428434849b2403be", null ],
     [ "onDescendantFocused", "classZenitUI_1_1Layout.html#ae714ccd2c8951aadf9522151bc0b9559", null ],
     [ "onDetachContext", "classZenitUI_1_1Layout.html#a64dc45bd99b6d490c8d93878b85118d7", null ],
     [ "onEnabledChanged", "classZenitUI_1_1Layout.html#a38ab4c6131814fc85495a00241641d9f", null ],
