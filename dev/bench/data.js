@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1795810917012,
+  "lastUpdate": 1795964015535,
   "repoUrl": "https://github.com/zLouis043/ZenitUI",
   "entries": {
     "ZenitUI benchmarks": [
@@ -18684,6 +18684,170 @@ window.BENCHMARK_DATA = {
           {
             "name": "system.frame.filtered50.rotAnim",
             "value": 55.2013,
+            "unit": "us"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "louis.003.lt@gmail.com",
+            "name": "zLouis043",
+            "username": "zLouis043"
+          },
+          "committer": {
+            "email": "louis.003.lt@gmail.com",
+            "name": "zLouis043",
+            "username": "zLouis043"
+          },
+          "distinct": true,
+          "id": "e0dae08a2dcc8d82fdd739215e8c1373a539cc0c",
+          "message": "fix(core): resolve P1 bugs across Bindable, Value AST, Style, Canvas, Dropdown, Popup, and benchmarks\n\n- Bindable: clear only local subscription state in unsubscribe() instead of nulling shared ControlBlock::owner_\n- Unit: treat AST Value nodes (min/max/clamp/etc.) as non-auto and compare op/args in operator==\n- Style/StyleParser: normalize kebab/camel keys in clearStyleProp() and clear stale unresolvedProps on static overrides\n- CanvasLayout: use UIContext::pushLayerTarget/popLayerTarget for culling, avoid double opacity, check visibility, and clean up targets on detachContext via Layout::onDetachContext\n- Dropdown: guard empty options (selected == -1) on keyboard navigation and stop marking pendingTransition every frame while open\n- Popup: switch anchor_ to weak_ptr, reset above_ in openBelow(), and detach previous content in setContent()\n- Debug: align non-debug dumpTheme(const Theme&) stub signature and fix dumpStyle bracket formatting\n- MockBackend: reset createTextureCount/destroyTextureCount in MockRenderer::reset()\n- Benchmarks: fix invalid ZStyle property names and load blur/dropShadow shaders in backend_bench.cpp\n- Tests: add regression tests for Bindable, Unit AST, CustomProps overrides, Dropdown, and Canvas",
+          "timestamp": "2026-11-29T15:50:51+01:00",
+          "tree_id": "b9a02cf6536bfcf9b562d7f8b587a1f9a192a083",
+          "url": "https://github.com/zLouis043/ZenitUI/commit/e0dae08a2dcc8d82fdd739215e8c1373a539cc0c"
+        },
+        "date": 1795964013427,
+        "tool": "customSmallerIsBetter",
+        "benches": [
+          {
+            "name": "parse.zstyle.200rules",
+            "value": 349.537,
+            "unit": "us"
+          },
+          {
+            "name": "parse.zmarkup.100elements",
+            "value": 5.40097,
+            "unit": "us"
+          },
+          {
+            "name": "micro.Value.construct_1term",
+            "value": 0.00435017,
+            "unit": "us"
+          },
+          {
+            "name": "micro.Value.construct_2term",
+            "value": 0.0364493,
+            "unit": "us"
+          },
+          {
+            "name": "micro.Value.lerp",
+            "value": 0.0269512,
+            "unit": "us"
+          },
+          {
+            "name": "micro.ComputedStyle.from",
+            "value": 0.797531,
+            "unit": "us"
+          },
+          {
+            "name": "micro.ComputedStyle.copy",
+            "value": 0.986749,
+            "unit": "us"
+          },
+          {
+            "name": "micro.ComputedStyle.from_with_parent",
+            "value": 0.861563,
+            "unit": "us"
+          },
+          {
+            "name": "micro.evaluateKeyframes",
+            "value": 0.47124,
+            "unit": "us"
+          },
+          {
+            "name": "micro.tickCss.100",
+            "value": 0.802374,
+            "unit": "us"
+          },
+          {
+            "name": "micro.tickCssAndOverlay.100",
+            "value": 49.3233,
+            "unit": "us"
+          },
+          {
+            "name": "micro.tickImperative.100",
+            "value": 56.4077,
+            "unit": "us"
+          },
+          {
+            "name": "micro.tree.addChild.1000",
+            "value": 14.4503,
+            "unit": "us"
+          },
+          {
+            "name": "micro.tree.removeAllChildren.1000",
+            "value": 13.9935,
+            "unit": "us"
+          },
+          {
+            "name": "micro.tree.drawChildren.500",
+            "value": 43.8111,
+            "unit": "us"
+          },
+          {
+            "name": "micro.SmallVector.push_back_inline",
+            "value": 0.00374544,
+            "unit": "us"
+          },
+          {
+            "name": "system.frame.static100",
+            "value": 64.1209,
+            "unit": "us"
+          },
+          {
+            "name": "system.frame.200rules",
+            "value": 211.451,
+            "unit": "us"
+          },
+          {
+            "name": "system.frame.transitions100",
+            "value": 78.7557,
+            "unit": "us"
+          },
+          {
+            "name": "system.frame.animated100",
+            "value": 156.438,
+            "unit": "us"
+          },
+          {
+            "name": "system.frame.wide200",
+            "value": 126.201,
+            "unit": "us"
+          },
+          {
+            "name": "system.frame.layout_stress",
+            "value": 97.9082,
+            "unit": "us"
+          },
+          {
+            "name": "system.frame.mixed200",
+            "value": 151.451,
+            "unit": "us"
+          },
+          {
+            "name": "system.frame.large1000",
+            "value": 670.981,
+            "unit": "us"
+          },
+          {
+            "name": "system.frame.classChange.1000",
+            "value": 678.402,
+            "unit": "us"
+          },
+          {
+            "name": "system.frame.filtered50.static",
+            "value": 55.3986,
+            "unit": "us"
+          },
+          {
+            "name": "system.frame.filtered50.scaleAnim",
+            "value": 155.068,
+            "unit": "us"
+          },
+          {
+            "name": "system.frame.filtered50.rotAnim",
+            "value": 134.746,
             "unit": "us"
           }
         ]
