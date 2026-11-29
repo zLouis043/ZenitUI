@@ -191,19 +191,7 @@ namespace ZenitUI
 		 * with this class in their selector chain (via
 		 * `invalidateIfRelevant`).
 		 */
-		void addClass(const std::string &className)
-		{
-			for (const auto &c : styleClasses)
-				if (c == className)
-					return;
-			styleClasses.push_back(className);
-
-			style_.invalidateCache();
-			internal_.pendingTransition = 1;
-
-			for (auto &c : children)
-				c->invalidateIfRelevant(SimpleSelector::Kind::Class, className);
-		}
+		void addClass(const std::string &className);
 
 		/**
 		 * \brief Remove a class name; no-op if absent.
@@ -211,38 +199,10 @@ namespace ZenitUI
 		 * Invalidates the style cache and propagates the change to relevant
 		 * descendants, same as `addClass`.
 		 */
-		void removeClass(const std::string &className)
-		{
-			auto it = std::remove(styleClasses.begin(),
-								  styleClasses.end(),
-								  className);
-			if (it == styleClasses.end())
-				return;
-			styleClasses.erase(it, styleClasses.end());
-
-			style_.invalidateCache();
-			internal_.pendingTransition = 1;
-
-			for (auto &c : children)
-				c->invalidateIfRelevant(SimpleSelector::Kind::Class, className);
-		}
+		void removeClass(const std::string &className);
 
 		/** \brief Remove every class name. Equivalent to calling `removeClass` for each. */
-		void clearStyleClasses()
-		{
-			if (styleClasses.empty())
-				return;
-
-			auto removed = styleClasses;
-			styleClasses.clear();
-
-			style_.invalidateCache();
-			internal_.pendingTransition = 1;
-
-			for (const auto &name : removed)
-				for (auto &c : children)
-					c->invalidateIfRelevant(SimpleSelector::Kind::Class, name);
-		}
+		void clearStyleClasses();
 
 		/**
 		 * \brief Set the node's style tag.
@@ -251,32 +211,10 @@ namespace ZenitUI
 		 * stylesheet. Changing the tag invalidates both the old and new
 		 * tag rules for every descendant.
 		 */
-		void setStyleTag(const std::string &t)
-		{
-			const std::string oldTag = styleTag;
-			styleTag = t;
-
-			style_.invalidateCache();
-			internal_.pendingTransition = 1;
-
-			if (oldTag != t)
-			{
-				for (auto &c : children)
-				{
-					c->invalidateIfRelevant(SimpleSelector::Kind::Tag, oldTag);
-					c->invalidateIfRelevant(SimpleSelector::Kind::Tag, t);
-				}
-			}
-		}
+		void setStyleTag(const std::string &t);
 
 		/** \brief `true` if the node has the given class. */
-		bool hasClass(const std::string &className) const
-		{
-			for (const auto &c : styleClasses)
-				if (c == className)
-					return true;
-			return false;
-		}
+		bool hasClass(const std::string &className) const;
 
 		/** \brief `true` if the node's `nodeId` equals \p targetId. */
 		bool hasId(const std::string &targetId) const
@@ -285,22 +223,7 @@ namespace ZenitUI
 		}
 
 		/** \brief Set the node's `#id` (used in selectors and by `UINode::find`). */
-		void setId(const std::string &node_id)
-		{
-			if (nodeId == node_id)
-				return;
-			const std::string oldId = nodeId;
-			nodeId = node_id;
-			style_.invalidateCache();
-			internal_.pendingTransition = 1;
-			for (auto &c : children)
-			{
-				if (!oldId.empty())
-					c->invalidateIfRelevant(SimpleSelector::Kind::Id, oldId);
-				if (!nodeId.empty())
-					c->invalidateIfRelevant(SimpleSelector::Kind::Id, nodeId);
-			}
-		}
+		void setId(const std::string &node_id);
 		/** \brief Set the node's `@ref` (used by `UINode::ref` / `refAll`). */
 		void setRef(const std::string &r)
 		{
@@ -383,92 +306,20 @@ namespace ZenitUI
 		/**
 		 * \brief Insert \p child immediately before \p anchor (or append if \p anchor is not found).
 		 */
-		void insertChildBefore(const Layout *anchor, std::shared_ptr<Layout> child)
-		{
-			if (!child)
-				return;
-
-			if (weak_from_this().expired())
-			{
-				logWarn("Layout", "", 0, 0,
-						"insertChildBefore called on a node not handled with shared_ptr.");
-				return;
-			}
-
-			if (child->ctx_)
-			{
-				if (child->ctx_ == ctx_)
-					ctx_->unregisterRoot(child.get());
-				else
-					child->detachContext();
-			}
-
-			child->parent = weak_from_this();
-			if (ctx_ && child->ctx_ != ctx_)
-				child->attachContext(ctx_);
-
-			auto it = std::find_if(children.begin(), children.end(),
-								   [anchor](const std::shared_ptr<Layout> &c)
-								   { return c.get() == anchor; });
-			children.insert(it, std::move(child));
-			internal_.pendingTransition = 1;
-			markLayoutDirtyUpward();
-		}
+		void insertChildBefore(const Layout *anchor, std::shared_ptr<Layout> child);
 
 		/**
 		 * \brief Reposition an existing direct child immediately before \p anchor
 		 *        (or at the end if \p anchor is not found) without detaching its `UIContext`.
 		 * \return `true` if \p child was found among direct children.
 		 */
-		bool moveChildBefore(const Layout *anchor, const Layout *child)
-		{
-			if (!child)
-				return false;
-			auto it = std::find_if(children.begin(), children.end(),
-								   [child](const std::shared_ptr<Layout> &c)
-								   { return c.get() == child; });
-			if (it == children.end())
-				return false;
-			if (anchor == child)
-				return true;
-
-			auto anchorIt = std::find_if(children.begin(), children.end(),
-										 [anchor](const std::shared_ptr<Layout> &c)
-										 { return c.get() == anchor; });
-			if (std::next(it) == anchorIt)
-				return true;
-
-			if (it < anchorIt)
-				std::rotate(it, std::next(it), anchorIt);
-			else
-				std::rotate(anchorIt, it, std::next(it));
-
-			internal_.pendingTransition = 1;
-			markLayoutDirtyUpward();
-			return true;
-		}
+		bool moveChildBefore(const Layout *anchor, const Layout *child);
 
 		/**
 		 * \brief Synchronously detach a single direct child, clearing its parent pointer.
 		 * \return `true` if \p child was found and removed.
 		 */
-		bool removeChild(const Layout *child)
-		{
-			if (!child)
-				return false;
-			auto it = std::find_if(children.begin(), children.end(),
-								   [child](const std::shared_ptr<Layout> &c)
-								   { return c.get() == child; });
-			if (it == children.end())
-				return false;
-			(*it)->detachContext();
-			(*it)->parent.reset();
-			children.erase(it);
-			internal_.hadRemovedChildren = 1;
-			internal_.pendingTransition = 1;
-			markLayoutDirtyUpward();
-			return true;
-		}
+		bool removeChild(const Layout *child);
 
 		/**
 		 * \brief Return the node that receives children when built from markup.
@@ -495,19 +346,7 @@ namespace ZenitUI
 		 * Overridden by components that cache child pointers (e.g.
 		 * `VirtualView` clears its `materialized` list first).
 		 */
-		virtual void removeAllChildren()
-		{
-			for (auto &c : children)
-			{
-				if (c)
-				{
-					c->detachContext();
-					c->parent.reset();
-				}
-			}
-			children.clear();
-			internal_.pendingTransition = 1;
-		}
+		virtual void removeAllChildren();
 
 		/**
 		 * \brief Retain an arbitrary type-erased object for the lifetime of this node.
@@ -561,26 +400,7 @@ namespace ZenitUI
 		 * the subtree is suppressed by `Layout::update` via the
 		 * `ancestorBlocked` chain.
 		 */
-		void setEnabled(bool e)
-		{
-			if ((config.enabled != 0) == e)
-				return;
-			config.enabled = e ? 1 : 0;
-			internal_.pendingTransition = 1;
-
-			if (!e)
-			{
-				if (auto *ctx = context())
-				{
-					if (ctx->focusedNode.lock().get() == this)
-						ctx->focusedNode.reset();
-					if (ctx->pointerCapture.lock().get() == this)
-						ctx->pointerCapture.reset();
-				}
-			}
-
-			onEnabledChanged(e);
-		}
+		void setEnabled(bool e);
 		bool getEnabled() const { return config.enabled != 0; }
 
 		/**
@@ -590,25 +410,7 @@ namespace ZenitUI
 		 * flex distribution, are skipped by `draw`, `hitTest`, and Tab focus
 		 * traversal, and release focus/capture if held by this subtree.
 		 */
-		void setVisible(bool v)
-		{
-			if ((config.visible != 0) == v)
-				return;
-			config.visible = v ? 1 : 0;
-			internal_.pendingTransition = 1;
-			lastMeasureW_ = -1.0f;
-			lastMeasureH_ = -1.0f;
-
-			if (!v)
-			{
-				rect = {0.0f, 0.0f, 0.0f, 0.0f};
-				measuredSize = {0.0f, 0.0f};
-				clearSubtreeInteractionOnHide();
-				releaseLayerCache();
-			}
-
-			markLayoutDirtyUpward();
-		}
+		void setVisible(bool v);
 		bool isVisible() const { return config.visible != 0; }
 
 		/**
@@ -1201,32 +1003,7 @@ namespace ZenitUI
 			}
 		}
 
-		void clearSubtreeInteractionOnHide()
-		{
-			state.hovered = 0;
-			state.pressed = 0;
-			state.focused = 0;
-
-			if (auto *ctx = context())
-			{
-				if (ctx->focusedNode.lock().get() == this)
-					ctx->focusedNode.reset();
-				if (ctx->pointerCapture.lock().get() == this)
-					ctx->pointerCapture.reset();
-				if (ctx->pressTarget == this)
-					ctx->pressTarget = nullptr;
-				if (ctx->releaseTarget == this)
-					ctx->releaseTarget = nullptr;
-				if (ctx->topmostConsumer == this)
-					ctx->topmostConsumer = nullptr;
-				if (ctx->hoverTarget == this)
-					ctx->hoverTarget = nullptr;
-			}
-
-			for (auto &c : children)
-				if (c)
-					c->clearSubtreeInteractionOnHide();
-		}
+		void clearSubtreeInteractionOnHide();
 
 		/// \endcond
 
@@ -1237,41 +1014,10 @@ namespace ZenitUI
 		 * symbol are marked. If the theme version changed since the last
 		 * refresh, every descendant is invalidated conservatively.
 		 */
-		void invalidateIfRelevant(SimpleSelector::Kind kind, std::string_view name)
-		{
-			if (relevantThemeVersion_ != theme().version)
-			{
-				invalidateStyleCacheRecursive();
-				return;
-			}
-
-			bool relevant = false;
-			for (auto &[k, n] : relevantSymbols_)
-			{
-				if (k == kind && n == name)
-				{
-					relevant = true;
-					break;
-				}
-			}
-			if (relevant)
-			{
-				style_.invalidateCache();
-				internal_.pendingTransition = 1;
-			}
-			for (auto &c : children)
-				c->invalidateIfRelevant(kind, name);
-		}
+		void invalidateIfRelevant(SimpleSelector::Kind kind, std::string_view name);
 
 		/** \brief Mark the whole subtree as needing style re-resolution. */
-		void invalidateStyleCacheRecursive()
-		{
-			style_.invalidateCache();
-			internal_.pendingTransition = 1;
-			for (auto &c : children)
-				c->invalidateStyleCacheRecursive();
-		}
-
+		void invalidateStyleCacheRecursive();
 		/**
 		 * \brief Resolve the style for pseudo-element \p partName.
 		 *
@@ -1345,103 +1091,7 @@ namespace ZenitUI
 		 * chrome can override, but should usually keep the default and add
 		 * their rendering to `renderContent`.
 		 */
-		virtual void renderChrome(float op, const ComputedStyle &style)
-		{
-			auto *ctx = context();
-			auto *r = ctx ? ctx->renderer : nullptr;
-			if (!r)
-				return;
-			if (rect.width <= 0 || rect.height <= 0)
-				return;
-
-			const Vec2 vp = viewportSize();
-
-			float maxRadius = std::min(rect.width, rect.height) * 0.5f;
-			float rPx = std::clamp(style.radius.resolveH(maxRadius * 2.0f, maxRadius * 2.0f, vp), 0.0f, maxRadius);
-
-			if (style.boxShadow.enabled)
-			{
-				const auto &sh = style.boxShadow;
-				float sx = sh.x.resolveSelfH(rect.width, rect.height, vp);
-				float sy = sh.y.resolveSelfV(rect.width, rect.height, vp);
-				float blur = sh.blur.resolveSelfH(rect.width, rect.height, vp);
-
-				Rect shadowRect = {
-					rect.x + sx,
-					rect.y + sy,
-					rect.width,
-					rect.height};
-
-				Color baseColor = sh.color.withAlpha(op);
-
-				if (blur <= 0.5f)
-				{
-					r->fillRoundedRect(shadowRect, rPx, baseColor);
-				}
-				else
-				{
-					constexpr int LAYERS = 5;
-					for (int i = 0; i < LAYERS; ++i)
-					{
-						float expand = blur * (float)(i + 1) / (float)LAYERS;
-						float alpha = (1.0f - (float)i / (float)LAYERS) * 0.35f;
-						Rect r2 = {
-							shadowRect.x - expand,
-							shadowRect.y - expand,
-							shadowRect.width + expand * 2.0f,
-							shadowRect.height + expand * 2.0f};
-						float rPx2 = std::clamp(rPx + expand, 0.0f, expand + maxRadius);
-						r->fillRoundedRect(r2, rPx2, sh.color.withAlpha(op * alpha));
-					}
-				}
-			}
-
-			Color bg = style.background.withAlpha(op);
-			if (bg.a > 0)
-			{
-				if (rPx > 0.0f && maxRadius > 0.0f)
-					r->fillRoundedRect(rect, rPx, bg);
-				else
-					r->fillRect(rect, bg);
-			}
-
-			auto resolved = resolveBgTexture(style, bgTexture, bgPatchInfo);
-			if (resolved.valid())
-			{
-				Color tint = style.tint.withAlpha(op);
-				if (resolved.slice.left || resolved.slice.top ||
-					resolved.slice.right || resolved.slice.bottom)
-				{
-					r->drawNineSlice(resolved.tex, resolved.slice, rect, tint);
-				}
-				else
-				{
-					Rect src{0, 0, (float)resolved.tex.width, (float)resolved.tex.height};
-					r->drawTexture(resolved.tex, src, rect, tint);
-				}
-			}
-
-			Color bc = style.borderColor.withAlpha(op);
-			const auto &bws = style.borderWidth;
-			float bwRef = maxRadius * 2.0f;
-			float bwl = bws.left.resolveH(bwRef, bwRef, vp);
-			float bwr = bws.right.resolveH(bwRef, bwRef, vp);
-			float bwt = bws.top.resolveH(bwRef, bwRef, vp);
-			float bwb = bws.bottom.resolveH(bwRef, bwRef, vp);
-
-			const bool anyBorder = (bwl > 0.0f || bwr > 0.0f || bwt > 0.0f || bwb > 0.0f);
-			const bool uniform = (bwl == bwr && bwr == bwb && bwb == bwt);
-
-			if (bc.a > 0 && anyBorder)
-			{
-				if (uniform && rPx > 0.0f && maxRadius > 0.0f)
-					r->strokeRoundedRect(rect, rPx, bwl, bc);
-				else if (uniform)
-					r->strokeRect(rect, bwl, bc);
-				else
-					r->fillBorder(rect, EdgeInsets{bwt, bwr, bwb, bwl}, bc);
-			}
-		}
+		virtual void renderChrome(float op, const ComputedStyle &style);
 
 		/** \brief Called on ancestors when a descendant gains focus. */
 		virtual void onDescendantFocused(Layout * /*descendant*/) {}

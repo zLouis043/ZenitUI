@@ -38,7 +38,7 @@ breaking the API.
 
 1. ~~**§7.7a** — Conditional `find_dependency` in `ZenitUIConfig.cmake.in`~~ ✅
 2. ~~**§4.10** — Lean `Layout` & lazy `StyleResolver` (Proposal 13)~~ ✅
-3. **§4.11** — Split heavy widgets into `src/components/*.cpp`
+3. ~~**§4.11** — Split heavy widgets into src/components/*.cpp~~ ✅
 4. **§5.45** — Widget API & overlay consistency pass
 5. **§5.43** — Per-context `ZMarkup::Registry` (Proposal 14)
 6. **§5.44** — System cursors (`IPlatform::setCursor` & ZStyle `cursor:`, Proposal 15)
@@ -1118,7 +1118,7 @@ per node), penalizing node creation, teardown, and cache locality.
 
 ### 4.11 Compile-time reduction: split heavy widgets into `.cpp`
 
-**Status:** 🟡 planned — depends on §4.10.
+**Status:** 🟢 done.
 
 **Severity:** medium-high — all 17 built-in widgets live completely in
 `include/components/*.hpp` (including ~500-line `TextInput.hpp` and

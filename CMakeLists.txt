@@ -25,6 +25,7 @@ endif()
 file(GLOB ZENITUI_SOURCES CONFIGURE_DEPENDS
     "${CMAKE_CURRENT_SOURCE_DIR}/src/*.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/src/layout/*.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/src/components/*.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/src/internal/*.cpp"
 )
 
