@@ -101,7 +101,6 @@ $(function(){initNavTree('Tooltip_8hpp.html','',''); });
 <div class="textblock"><code>#include &quot;<a class="el" href="Common_8hpp_source.html">Common.hpp</a>&quot;</code><br />
 <code>#include &quot;<a class="el" href="Layout_8hpp_source.html">Layout.hpp</a>&quot;</code><br />
 <code>#include &quot;<a class="el" href="Layouts_8hpp_source.html">Layouts.hpp</a>&quot;</code><br />
-<code>#include &quot;<a class="el" href="Text_8hpp_source.html">Text.hpp</a>&quot;</code><br />
 </div>
 <p><a href="Tooltip_8hpp_source.html">Go to the source code of this file.</a></p>
 <table class="memberdecls">
@@ -112,9 +111,7 @@ Classes</h2></td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
 <div class="textblock"><p>A hover-triggered floating label. </p>
-<p>Tooltips are created with <span class="tt">Tooltip::attach(owner, text, delay)</span>: the returned tooltip is added as a child of <code class="param">owner</code> but behaves as a portal, so it draws above everything and does not affect the owner's layout. On hover-enter the tooltip counts down <span class="tt">showDelay</span>; if the pointer is still over the owner when the timer expires, the tooltip fades in. On hover-exit, it hides immediately.</p>
-<p>The tooltip positions itself above the anchor and flips below if there is not enough room; it clamps to the viewport horizontally.</p>
-<dl class="section warning"><dt>Warning</dt><dd>The tooltip stores the anchor as a raw pointer and is owned by the anchor. <span class="tt">Tooltip::attach</span> uses <span class="tt">owner-&gt;addChild</span>, so the anchor outlives the tooltip automatically. If you ever reparent the tooltip manually, use <span class="tt">setAnchor</span> with a live anchor or the pointer will dangle. </dd></dl>
+<p>Tooltips are created with <span class="tt">Tooltip::attach(owner, text, delay)</span>: the returned tooltip is added as a child of <code class="param">owner</code> but behaves as a portal, so it draws above everything and does not affect the owner's layout. On hover-enter the tooltip counts down <span class="tt">showDelay</span>; if the pointer is still over the owner when the timer expires, the tooltip fades in. On hover-exit, it hides immediately. </p>
 </div></div><!-- contents -->
 </div><!-- doc-content -->
 <div id="page-nav" class="page-nav-panel">

@@ -394,10 +394,10 @@ const <a class="el" href="classZenitUI_1_1Theme.html">Theme</a> &amp;&#160;</td>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pro-methods" class="groupheader"><a id="pro-methods" name="pro-methods"></a>
 Protected Member Functions</h2></td></tr>
-<tr class="memitem:a7231f4db5d9ef806b44f804e029db854" id="r_a7231f4db5d9ef806b44f804e029db854"><td class="memItemLeft" align="right" valign="top"><a class="el" href="structZenitUI_1_1Vec2.html">Vec2</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a7231f4db5d9ef806b44f804e029db854">computeIntrinsicSize</a> (float, float) override</td></tr>
-<tr class="memdesc:a7231f4db5d9ef806b44f804e029db854"><td class="mdescLeft">&#160;</td><td class="mdescRight">Default intrinsic size: <span class="tt">120 x max(16, 0.8 * fontSize)</span>.  <br /></td></tr>
+<tr class="memitem:afca1353306fb532205bff1a1acc895b3" id="r_afca1353306fb532205bff1a1acc895b3"><td class="memItemLeft" align="right" valign="top"><a class="el" href="structZenitUI_1_1Vec2.html">Vec2</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#afca1353306fb532205bff1a1acc895b3">computeIntrinsicSize</a> (float availW, float availH) override</td></tr>
+<tr class="memdesc:afca1353306fb532205bff1a1acc895b3"><td class="mdescLeft">&#160;</td><td class="mdescRight">Compute the intrinsic size, excluding padding and border.  <br /></td></tr>
 <tr class="memitem:a94cddb98f1b16f59672034bd7581817c" id="r_a94cddb98f1b16f59672034bd7581817c"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a94cddb98f1b16f59672034bd7581817c">renderContent</a> (float op, const <a class="el" href="structZenitUI_1_1ComputedStyle.html">ComputedStyle</a> &amp;style) override</td></tr>
-<tr class="memdesc:a94cddb98f1b16f59672034bd7581817c"><td class="mdescLeft">&#160;</td><td class="mdescRight">Draw the track and the fill.  <br /></td></tr>
+<tr class="memdesc:a94cddb98f1b16f59672034bd7581817c"><td class="mdescLeft">&#160;</td><td class="mdescRight">Draw the node's content (text, images, custom geometry).  <br /></td></tr>
 <tr class="inherit_header pro_methods_classZenitUI_1_1TLayout"><td colspan="2" onclick="javascript:dynsection.toggleInherit('pro_methods_classZenitUI_1_1TLayout')"><span class="dynarrow"><span class="arrowhead closed"></span></span>Protected Member Functions inherited from <a class="el" href="classZenitUI_1_1TLayout.html">ZenitUI::TLayout&lt; ProgressBar &gt;</a></td></tr>
 <tr class="memitem:a2c2d04d1bcdf383f75e355dc2b3f2730 inherit pro_methods_classZenitUI_1_1TLayout" id="r_a2c2d04d1bcdf383f75e355dc2b3f2730"><td class="memItemLeft" align="right" valign="top">
 virtual void&#160;</td><td class="memItemRight" valign="bottom"><b>onBuild</b> ()</td></tr>
@@ -477,8 +477,8 @@ std::string&#160;</td><td class="memItemRight" valign="bottom"><b>ref</b></td></
 <dl class="section examples"><dt>Examples</dt><dd><a class="el" href="00_demo_2main_8cpp-example.html#_a4">00_demo/main.cpp</a>.</dd>
 </dl>
 </div><a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">Member Function Documentation</h2>
-<a id="a7231f4db5d9ef806b44f804e029db854" name="a7231f4db5d9ef806b44f804e029db854"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a7231f4db5d9ef806b44f804e029db854">&#9670;&#160;</a></span>computeIntrinsicSize()</h2>
+<a id="afca1353306fb532205bff1a1acc895b3" name="afca1353306fb532205bff1a1acc895b3"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#afca1353306fb532205bff1a1acc895b3">&#9670;&#160;</a></span>computeIntrinsicSize()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -499,13 +499,13 @@ std::string&#160;</td><td class="memItemRight" valign="bottom"><b>ref</b></td></
       </table>
   </td>
   <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel override">override</span><span class="mlabel protected">protected</span><span class="mlabel virtual">virtual</span></span>  </td>
+<span class="mlabels"><span class="mlabel override">override</span><span class="mlabel protected">protected</span><span class="mlabel virtual">virtual</span></span>  </td>
   </tr>
 </table>
 </div><div class="memdoc">
 
-<p>Default intrinsic size: <span class="tt">120 x max(16, 0.8 * fontSize)</span>. </p>
-<p>The height tracks the font size so that a progress bar sits nicely inside a text-heavy layout by default. </p>
+<p>Compute the intrinsic size, excluding padding and border. </p>
+<p>Called from <span class="tt"><a class="el" href="classZenitUI_1_1Layout.html#ae0d08a4a3bf9d9110d1c08684a8f4c0e" title="Compute the intrinsic size given available space.">measure</a></span> with the available <em>inner</em> size. Subclasses override to report content-dependent sizing (text extents, image dimensions, etc.). Default: <span class="tt">{0, 0}</span> (size to zero content). </p>
 
 <p>Reimplemented from <a class="el" href="classZenitUI_1_1Layout.html#a64992532175cef48e851af91864b7216">ZenitUI::Layout</a>.</p>
 
@@ -523,23 +523,23 @@ std::string&#160;</td><td class="memItemRight" valign="bottom"><b>ref</b></td></
         <tr>
           <td class="memname">void ZenitUI::UI::ProgressBar::renderContent </td>
           <td>(</td>
-          <td class="paramtype">float</td>          <td class="paramname"><span class="paramname"><em>op</em></span>, </td>
+          <td class="paramtype">float</td>          <td class="paramname"><span class="paramname"><em></em></span>, </td>
         </tr>
         <tr>
           <td class="paramkey"></td>
           <td></td>
-          <td class="paramtype">const <a class="el" href="structZenitUI_1_1ComputedStyle.html">ComputedStyle</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>style</em></span>&#160;)</td>
+          <td class="paramtype">const <a class="el" href="structZenitUI_1_1ComputedStyle.html">ComputedStyle</a> &amp;</td>          <td class="paramname"><span class="paramname"><em></em></span>&#160;)</td>
         </tr>
       </table>
   </td>
   <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel override">override</span><span class="mlabel protected">protected</span><span class="mlabel virtual">virtual</span></span>  </td>
+<span class="mlabels"><span class="mlabel override">override</span><span class="mlabel protected">protected</span><span class="mlabel virtual">virtual</span></span>  </td>
   </tr>
 </table>
 </div><div class="memdoc">
 
-<p>Draw the track and the fill. </p>
-<p>The fill width is <span class="tt">innerW * value</span>, so a value of <span class="tt">0</span> or <span class="tt">1</span> produces a fully collapsed or fully filled fill respectively. The fill is skipped entirely below <span class="tt">0.5</span> pixel to avoid degenerate geometry on backends that dislike zero-width rectangles. </p>
+<p>Draw the node's content (text, images, custom geometry). </p>
+<p>Called after <span class="tt"><a class="el" href="classZenitUI_1_1Layout.html#a521a1fadcadc81270eb004db6127c445" title="Draw the node&#39;s background, border, and shadow.">renderChrome</a></span> (background, border, shadow) and before children are drawn. The clip rect is already pushed if overflow requires it. </p>
 
 <p>Reimplemented from <a class="el" href="classZenitUI_1_1Layout.html#a717d10c9b181272661ee155eb6418f1a">ZenitUI::Layout</a>.</p>
 

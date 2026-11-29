@@ -110,8 +110,7 @@ Classes</h2></td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
 <div class="textblock"><p>A boolean checkbox with a drawn check mark. </p>
-<p>The visual is drawn directly by <span class="tt">renderContent</span> (a filled rounded rect for the box, plus a small white square for the check mark when checked). Theme rules can override both through the <span class="tt">::box</span> and <span class="tt">::mark</span> pseudo-elements.</p>
-<dl class="section warning"><dt>Warning</dt><dd>This component does <b>not</b> call <span class="tt">setChecked</span> in its <span class="tt">onClick</span> handler, unlike <span class="tt">Toggle</span>. As a result, the <span class="tt">:checked</span> pseudo-class is never set from user interaction; only an explicit <span class="tt">setChecked()</span> call from application code will trigger it. If you want <span class="tt">Checkbox:checked { ... }</span> to work, use <span class="tt">Toggle</span> or patch the component to call <span class="tt">setChecked(isChecked)</span> after the state flip. See <span class="tt">Toggle</span> for the intended pattern. </dd></dl>
+<p>The visual is drawn directly by <span class="tt">renderContent</span> (a filled rounded rect for the box, plus a small white square for the check mark when checked). Theme rules can override both through the <span class="tt">::box</span> and <span class="tt">::mark</span> pseudo-elements. </p>
 </div></div><!-- contents -->
 </div><!-- doc-content -->
 <div id="page-nav" class="page-nav-panel">

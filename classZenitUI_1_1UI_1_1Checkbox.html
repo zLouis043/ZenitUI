@@ -428,10 +428,10 @@ std::string&#160;</td><td class="memItemRight" valign="bottom"><b>ref</b></td></
 Protected Member Functions</h2></td></tr>
 <tr class="memitem:aff6983eb7eb01aaabf01908841eee458" id="r_aff6983eb7eb01aaabf01908841eee458"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aff6983eb7eb01aaabf01908841eee458">onCheckedChanged</a> (bool nowChecked) override</td></tr>
 <tr class="memdesc:aff6983eb7eb01aaabf01908841eee458"><td class="mdescLeft">&#160;</td><td class="mdescRight">Called from <span class="tt"><a class="el" href="classZenitUI_1_1Layout.html#a683502699acbd875fec3e43e65d0cb51" title="Set the :checked pseudo-class state.">setChecked</a></span> after the checked state changes.  <br /></td></tr>
-<tr class="memitem:a989498f2c283d32149ae94713917d39d" id="r_a989498f2c283d32149ae94713917d39d"><td class="memItemLeft" align="right" valign="top"><a class="el" href="structZenitUI_1_1Vec2.html">Vec2</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a989498f2c283d32149ae94713917d39d">computeIntrinsicSize</a> (float, float) override</td></tr>
-<tr class="memdesc:a989498f2c283d32149ae94713917d39d"><td class="mdescLeft">&#160;</td><td class="mdescRight">Default intrinsic size: <span class="tt">1.4 * fontSize</span> on each side.  <br /></td></tr>
+<tr class="memitem:acecc09438e37b456da569a54f37db42d" id="r_acecc09438e37b456da569a54f37db42d"><td class="memItemLeft" align="right" valign="top"><a class="el" href="structZenitUI_1_1Vec2.html">Vec2</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#acecc09438e37b456da569a54f37db42d">computeIntrinsicSize</a> (float availW, float availH) override</td></tr>
+<tr class="memdesc:acecc09438e37b456da569a54f37db42d"><td class="mdescLeft">&#160;</td><td class="mdescRight">Compute the intrinsic size, excluding padding and border.  <br /></td></tr>
 <tr class="memitem:a63c9c96e4e97a5a904f79eccb7d7168d" id="r_a63c9c96e4e97a5a904f79eccb7d7168d"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a63c9c96e4e97a5a904f79eccb7d7168d">renderContent</a> (float op, const <a class="el" href="structZenitUI_1_1ComputedStyle.html">ComputedStyle</a> &amp;style) override</td></tr>
-<tr class="memdesc:a63c9c96e4e97a5a904f79eccb7d7168d"><td class="mdescLeft">&#160;</td><td class="mdescRight">Draw the box and (if checked) the mark.  <br /></td></tr>
+<tr class="memdesc:a63c9c96e4e97a5a904f79eccb7d7168d"><td class="mdescLeft">&#160;</td><td class="mdescRight">Draw the node's content (text, images, custom geometry).  <br /></td></tr>
 <tr class="inherit_header pro_methods_classZenitUI_1_1TLayout"><td colspan="2" onclick="javascript:dynsection.toggleInherit('pro_methods_classZenitUI_1_1TLayout')"><span class="dynarrow"><span class="arrowhead closed"></span></span>Protected Member Functions inherited from <a class="el" href="classZenitUI_1_1TLayout.html">ZenitUI::TLayout&lt; Checkbox &gt;</a></td></tr>
 <tr class="memitem:a2c2d04d1bcdf383f75e355dc2b3f2730 inherit pro_methods_classZenitUI_1_1TLayout" id="r_a2c2d04d1bcdf383f75e355dc2b3f2730"><td class="memItemLeft" align="right" valign="top">
 virtual void&#160;</td><td class="memItemRight" valign="bottom"><b>onBuild</b> ()</td></tr>
@@ -475,7 +475,7 @@ Additional Inherited Members</h2></td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
 <div class="textblock"><p>A checkbox with a custom-painted check mark. </p>
-<p><a class="el" href="structZenitUI_1_1Style.html" title="Sparse style: every property is Opt&lt;T&gt;, unset by default.">Style</a> tag: <span class="tt">"<a class="el" href="classZenitUI_1_1UI_1_1Checkbox.html" title="A checkbox with a custom-painted check mark.">Checkbox</a>"</span>. Default intrinsic size: <span class="tt">1.4 * fontSize</span> square. Parts: <span class="tt">::box</span> (the outer square), <span class="tt">::mark</span> (the check mark glyph — currently drawn as a white square, not an actual tick). </p>
+<p><a class="el" href="structZenitUI_1_1Style.html" title="Sparse style: every property is Opt&lt;T&gt;, unset by default.">Style</a> tag: <span class="tt">"<a class="el" href="classZenitUI_1_1UI_1_1Checkbox.html" title="A checkbox with a custom-painted check mark.">Checkbox</a>"</span>. Default intrinsic size: <span class="tt">1.4 * fontSize</span> square. Parts: <span class="tt">::box</span> (the outer square), <span class="tt">::mark</span> (the check mark glyph). </p>
 <dl class="section examples"><dt>Examples</dt><dd><a class="el" href="00_demo_2main_8cpp-example.html#_a17">00_demo/main.cpp</a>.</dd>
 </dl>
 </div><a name="doc-constructors" id="doc-constructors"></a><h2 id="header-doc-constructors" class="groupheader">Constructor &amp; Destructor Documentation</h2>
@@ -497,7 +497,7 @@ Additional Inherited Members</h2></td></tr>
       </table>
   </td>
   <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel inline">inline</span></span>  </td>
+<span class="mlabels"><span class="mlabel explicit">explicit</span></span>  </td>
   </tr>
 </table>
 </div><div class="memdoc">
@@ -513,8 +513,8 @@ Additional Inherited Members</h2></td></tr>
 </div>
 </div>
 <a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">Member Function Documentation</h2>
-<a id="a989498f2c283d32149ae94713917d39d" name="a989498f2c283d32149ae94713917d39d"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a989498f2c283d32149ae94713917d39d">&#9670;&#160;</a></span>computeIntrinsicSize()</h2>
+<a id="acecc09438e37b456da569a54f37db42d" name="acecc09438e37b456da569a54f37db42d"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#acecc09438e37b456da569a54f37db42d">&#9670;&#160;</a></span>computeIntrinsicSize()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -535,13 +535,13 @@ Additional Inherited Members</h2></td></tr>
       </table>
   </td>
   <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel override">override</span><span class="mlabel protected">protected</span><span class="mlabel virtual">virtual</span></span>  </td>
+<span class="mlabels"><span class="mlabel override">override</span><span class="mlabel protected">protected</span><span class="mlabel virtual">virtual</span></span>  </td>
   </tr>
 </table>
 </div><div class="memdoc">
 
-<p>Default intrinsic size: <span class="tt">1.4 * fontSize</span> on each side. </p>
-<p>Means a checkbox tracks the font size unless the caller overrides <span class="tt">width</span> / <span class="tt">height</span>. </p>
+<p>Compute the intrinsic size, excluding padding and border. </p>
+<p>Called from <span class="tt"><a class="el" href="classZenitUI_1_1Layout.html#ae0d08a4a3bf9d9110d1c08684a8f4c0e" title="Compute the intrinsic size given available space.">measure</a></span> with the available <em>inner</em> size. Subclasses override to report content-dependent sizing (text extents, image dimensions, etc.). Default: <span class="tt">{0, 0}</span> (size to zero content). </p>
 
 <p>Reimplemented from <a class="el" href="classZenitUI_1_1Layout.html#a64992532175cef48e851af91864b7216">ZenitUI::Layout</a>.</p>
 
@@ -565,7 +565,7 @@ Additional Inherited Members</h2></td></tr>
       </table>
   </td>
   <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel override">override</span><span class="mlabel protected">protected</span><span class="mlabel virtual">virtual</span></span>  </td>
+<span class="mlabels"><span class="mlabel override">override</span><span class="mlabel protected">protected</span><span class="mlabel virtual">virtual</span></span>  </td>
   </tr>
 </table>
 </div><div class="memdoc">
@@ -588,23 +588,23 @@ Additional Inherited Members</h2></td></tr>
         <tr>
           <td class="memname">void ZenitUI::UI::Checkbox::renderContent </td>
           <td>(</td>
-          <td class="paramtype">float</td>          <td class="paramname"><span class="paramname"><em>op</em></span>, </td>
+          <td class="paramtype">float</td>          <td class="paramname"><span class="paramname"><em></em></span>, </td>
         </tr>
         <tr>
           <td class="paramkey"></td>
           <td></td>
-          <td class="paramtype">const <a class="el" href="structZenitUI_1_1ComputedStyle.html">ComputedStyle</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>style</em></span>&#160;)</td>
+          <td class="paramtype">const <a class="el" href="structZenitUI_1_1ComputedStyle.html">ComputedStyle</a> &amp;</td>          <td class="paramname"><span class="paramname"><em></em></span>&#160;)</td>
         </tr>
       </table>
   </td>
   <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel override">override</span><span class="mlabel protected">protected</span><span class="mlabel virtual">virtual</span></span>  </td>
+<span class="mlabels"><span class="mlabel override">override</span><span class="mlabel protected">protected</span><span class="mlabel virtual">virtual</span></span>  </td>
   </tr>
 </table>
 </div><div class="memdoc">
 
-<p>Draw the box and (if checked) the mark. </p>
-<p>Respects <span class="tt">::box.background</span> / <span class="tt">::box.radius</span> overrides and <span class="tt">::mark.color</span>. When the node is disabled, uses a muted palette that does not depend on theme rules — so disabled appearance is consistent across themes. </p>
+<p>Draw the node's content (text, images, custom geometry). </p>
+<p>Called after <span class="tt"><a class="el" href="classZenitUI_1_1Layout.html#a521a1fadcadc81270eb004db6127c445" title="Draw the node&#39;s background, border, and shadow.">renderChrome</a></span> (background, border, shadow) and before children are drawn. The clip rect is already pushed if overflow requires it. </p>
 
 <p>Reimplemented from <a class="el" href="classZenitUI_1_1Layout.html#a717d10c9b181272661ee155eb6418f1a">ZenitUI::Layout</a>.</p>
 

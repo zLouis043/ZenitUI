@@ -110,8 +110,9 @@ Inheritance diagram for ZenitUI::UI::Tooltip:</div>
 Public Member Functions</h2></td></tr>
 <tr class="memitem:a5bbc7888e10be08a0cdd078fbf9811bf" id="r_a5bbc7888e10be08a0cdd078fbf9811bf"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a5bbc7888e10be08a0cdd078fbf9811bf">Tooltip</a> (std::string text)</td></tr>
 <tr class="memdesc:a5bbc7888e10be08a0cdd078fbf9811bf"><td class="mdescLeft">&#160;</td><td class="mdescRight">Construct a tooltip with the given text.  <br /></td></tr>
-<tr class="memitem:aeedeb6ef90c1305e52a581f9628ce378" id="r_aeedeb6ef90c1305e52a581f9628ce378"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aeedeb6ef90c1305e52a581f9628ce378">setAnchor</a> (std::weak_ptr&lt; <a class="el" href="classZenitUI_1_1Layout.html">Layout</a> &gt; a)</td></tr>
-<tr class="memdesc:aeedeb6ef90c1305e52a581f9628ce378"><td class="mdescLeft">&#160;</td><td class="mdescRight">Change the anchor (advanced).  <br /></td></tr>
+<tr class="memitem:aeedeb6ef90c1305e52a581f9628ce378" id="r_aeedeb6ef90c1305e52a581f9628ce378"><td class="memItemLeft" align="right" valign="top"><a id="aeedeb6ef90c1305e52a581f9628ce378" name="aeedeb6ef90c1305e52a581f9628ce378"></a>
+void&#160;</td><td class="memItemRight" valign="bottom"><b>setAnchor</b> (std::weak_ptr&lt; <a class="el" href="classZenitUI_1_1Layout.html">Layout</a> &gt; a)</td></tr>
+<tr class="memdesc:aeedeb6ef90c1305e52a581f9628ce378"><td class="mdescLeft">&#160;</td><td class="mdescRight">Change the anchor (advanced). <br /></td></tr>
 <tr class="memitem:a55461566059f404f5219a2f79a6c23b5" id="r_a55461566059f404f5219a2f79a6c23b5"><td class="memItemLeft" align="right" valign="top"><a id="a55461566059f404f5219a2f79a6c23b5" name="a55461566059f404f5219a2f79a6c23b5"></a>
 void&#160;</td><td class="memItemRight" valign="bottom"><b>setShowDelay</b> (float s)</td></tr>
 <tr class="memdesc:a55461566059f404f5219a2f79a6c23b5"><td class="mdescLeft">&#160;</td><td class="mdescRight">Change the delay in seconds before the tooltip appears. <br /></td></tr>
@@ -122,7 +123,7 @@ void&#160;</td><td class="memItemRight" valign="bottom"><b>hide</b> ()</td></tr>
 <tr class="memdesc:a3b26e0609ec2354a361c3602db96b211"><td class="mdescLeft">&#160;</td><td class="mdescRight">Hide immediately and cancel any pending countdown. <br /></td></tr>
 <tr class="memitem:a009c58f6b1ab19b8f54ebcc86aa646a0" id="r_a009c58f6b1ab19b8f54ebcc86aa646a0"><td class="memItemLeft" align="right" valign="top"><a id="a009c58f6b1ab19b8f54ebcc86aa646a0" name="a009c58f6b1ab19b8f54ebcc86aa646a0"></a>
 void&#160;</td><td class="memItemRight" valign="bottom"><b>arrange</b> (<a class="el" href="structZenitUI_1_1Rect.html">Rect</a>) override</td></tr>
-<tr class="memdesc:a009c58f6b1ab19b8f54ebcc86aa646a0"><td class="mdescLeft">&#160;</td><td class="mdescRight">No-op: the tooltip owns its rect via <span class="tt"><a class="el" href="#ae9ded275674469f6b9045c3777928fdd" title="Count down the delay and position the tooltip.">onUpdate</a></span>. <br /></td></tr>
+<tr class="memdesc:a009c58f6b1ab19b8f54ebcc86aa646a0"><td class="mdescLeft">&#160;</td><td class="mdescRight">No-op: the tooltip owns its rect via <span class="tt">onUpdate</span>. <br /></td></tr>
 <tr class="inherit_header pub_methods_classZenitUI_1_1TLayout"><td colspan="2" onclick="javascript:dynsection.toggleInherit('pub_methods_classZenitUI_1_1TLayout')"><span class="dynarrow"><span class="arrowhead closed"></span></span>Public Member Functions inherited from <a class="el" href="classZenitUI_1_1TLayout.html">ZenitUI::TLayout&lt; Tooltip, Panel &gt;</a></td></tr>
 <tr class="memitem:a4225e5714ee6a1e6f804daae8d0fa319 inherit pub_methods_classZenitUI_1_1TLayout" id="r_a4225e5714ee6a1e6f804daae8d0fa319"><td class="memItemLeft" align="right" valign="top">
 &#160;</td><td class="memItemRight" valign="bottom"><b>TLayout</b> (Args &amp;&amp;...args)</td></tr>
@@ -160,13 +161,13 @@ Static Public Member Functions</h2></td></tr>
 <tr class="heading"><td colspan="2"><h2 id="header-pro-methods" class="groupheader"><a id="pro-methods" name="pro-methods"></a>
 Protected Member Functions</h2></td></tr>
 <tr class="memitem:a1bf45da4d0bd067133f5f3280d1537b7" id="r_a1bf45da4d0bd067133f5f3280d1537b7"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a1bf45da4d0bd067133f5f3280d1537b7">onBuild</a> () override</td></tr>
-<tr class="memdesc:a1bf45da4d0bd067133f5f3280d1537b7"><td class="mdescLeft">&#160;</td><td class="mdescRight">Build the internal label and initialize the visual.  <br /></td></tr>
-<tr class="memitem:ae9ded275674469f6b9045c3777928fdd" id="r_ae9ded275674469f6b9045c3777928fdd"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ae9ded275674469f6b9045c3777928fdd">onUpdate</a> (float dt) override</td></tr>
-<tr class="memdesc:ae9ded275674469f6b9045c3777928fdd"><td class="mdescLeft">&#160;</td><td class="mdescRight">Count down the delay and position the tooltip.  <br /></td></tr>
+<tr class="memdesc:a1bf45da4d0bd067133f5f3280d1537b7"><td class="mdescLeft">&#160;</td><td class="mdescRight">Hook: called once after <span class="tt"><a class="el" href="classZenitUI_1_1TLayout.html#ab3bf0250bf5a974c4ba752ad95bc7ba0">create()</a></span> finishes constructing the object.  <br /></td></tr>
+<tr class="memitem:ae9ded275674469f6b9045c3777928fdd" id="r_ae9ded275674469f6b9045c3777928fdd"><td class="memItemLeft" align="right" valign="top"><a id="ae9ded275674469f6b9045c3777928fdd" name="ae9ded275674469f6b9045c3777928fdd"></a>
+void&#160;</td><td class="memItemRight" valign="bottom"><b>onUpdate</b> (float dt) override</td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
 <div class="textblock"><p>A portal-based hover label. </p>
-<p><a class="el" href="structZenitUI_1_1Style.html" title="Sparse style: every property is Opt&lt;T&gt;, unset by default.">Style</a> tag: <span class="tt">"<a class="el" href="classZenitUI_1_1UI_1_1Tooltip.html" title="A portal-based hover label.">Tooltip</a>"</span>. Portal by default. Not interactive, does not block raycast. <span class="tt"><a class="el" href="#a009c58f6b1ab19b8f54ebcc86aa646a0" title="No-op: the tooltip owns its rect via onUpdate.">arrange()</a></span> is a no-op; the tooltip positions itself via <span class="tt"><a class="el" href="#ae9ded275674469f6b9045c3777928fdd" title="Count down the delay and position the tooltip.">onUpdate</a></span> once the label has been measured. </p>
+<p><a class="el" href="structZenitUI_1_1Style.html" title="Sparse style: every property is Opt&lt;T&gt;, unset by default.">Style</a> tag: <span class="tt">"<a class="el" href="classZenitUI_1_1UI_1_1Tooltip.html" title="A portal-based hover label.">Tooltip</a>"</span>. Portal by default. Not interactive, does not block raycast. <span class="tt"><a class="el" href="#a009c58f6b1ab19b8f54ebcc86aa646a0" title="No-op: the tooltip owns its rect via onUpdate.">arrange()</a></span> is a no-op; the tooltip positions itself via <span class="tt">onUpdate</span> once the label has been measured. </p>
 </div><a name="doc-constructors" id="doc-constructors"></a><h2 id="header-doc-constructors" class="groupheader">Constructor &amp; Destructor Documentation</h2>
 <a id="a5bbc7888e10be08a0cdd078fbf9811bf" name="a5bbc7888e10be08a0cdd078fbf9811bf"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a5bbc7888e10be08a0cdd078fbf9811bf">&#9670;&#160;</a></span>Tooltip()</h2>
@@ -186,7 +187,7 @@ Protected Member Functions</h2></td></tr>
       </table>
   </td>
   <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel inline">inline</span></span>  </td>
+<span class="mlabels"><span class="mlabel explicit">explicit</span></span>  </td>
   </tr>
 </table>
 </div><div class="memdoc">
@@ -224,18 +225,17 @@ Protected Member Functions</h2></td></tr>
       </table>
   </td>
   <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel static">static</span></span>  </td>
+<span class="mlabels"><span class="mlabel static">static</span></span>  </td>
   </tr>
 </table>
 </div><div class="memdoc">
 
 <p>Attach a tooltip to <code class="param">owner</code>. </p>
-<p>Installs <span class="tt">onHoverEnter</span> / <span class="tt">onHoverExit</span> handlers on <code class="param">owner</code> (chaining any previous ones) so that hovering the owner shows the tooltip after <code class="param">showDelay</code> and leaves immediately. The tooltip is added as a child of <code class="param">owner</code>; this is what makes its lifetime safe.</p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
     <tr><td class="paramname">owner</td><td>Node to attach to. Must be non-null. </td></tr>
     <tr><td class="paramname">text</td><td><a class="el" href="classZenitUI_1_1UI_1_1Text.html" title="A read-only text node.">Text</a> to display. </td></tr>
-    <tr><td class="paramname">showDelay</td><td>Seconds the pointer must remain over the owner before the tooltip appears. <span class="tt">0</span> shows instantly on hover. </td></tr>
+    <tr><td class="paramname">showDelay</td><td>Seconds the pointer must remain over the owner before the tooltip appears. </td></tr>
   </table>
   </dd>
 </dl>
@@ -263,71 +263,14 @@ Protected Member Functions</h2></td></tr>
       </table>
   </td>
   <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel override">override</span><span class="mlabel protected">protected</span><span class="mlabel virtual">virtual</span></span>  </td>
+<span class="mlabels"><span class="mlabel override">override</span><span class="mlabel protected">protected</span><span class="mlabel virtual">virtual</span></span>  </td>
   </tr>
 </table>
 </div><div class="memdoc">
 
-<p>Build the internal label and initialize the visual. </p>
-<p>Content is a single <span class="tt"><a class="el" href="group__grp__widgets.html#ga78ec9788f5e751cb9d9ef38e5a694f67" title="Convenience factory: a Text node.">Label</a></span> at <span class="tt">VH(2.4)</span> font size. The tooltip starts invisible (<span class="tt">opacity: 0</span>). </p>
+<p>Hook: called once after <span class="tt"><a class="el" href="classZenitUI_1_1TLayout.html#ab3bf0250bf5a974c4ba752ad95bc7ba0">create()</a></span> finishes constructing the object. </p>
 
 <p>Reimplemented from <a class="el" href="classZenitUI_1_1TLayout.html#a2c2d04d1bcdf383f75e355dc2b3f2730">ZenitUI::TLayout&lt; Tooltip, Panel &gt;</a>.</p>
-
-</div>
-</div>
-<a id="ae9ded275674469f6b9045c3777928fdd" name="ae9ded275674469f6b9045c3777928fdd"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#ae9ded275674469f6b9045c3777928fdd">&#9670;&#160;</a></span>onUpdate()</h2>
-
-<div class="memitem">
-<div class="memproto">
-<table class="mlabels">
-  <tr>
-  <td class="mlabels-left">
-      <table class="memname">
-        <tr>
-          <td class="memname">void ZenitUI::UI::Tooltip::onUpdate </td>
-          <td>(</td>
-          <td class="paramtype">float</td>          <td class="paramname"><span class="paramname"><em>dt</em></span></td><td>)</td>
-          <td></td>
-        </tr>
-      </table>
-  </td>
-  <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel override">override</span><span class="mlabel protected">protected</span></span>  </td>
-  </tr>
-</table>
-</div><div class="memdoc">
-
-<p>Count down the delay and position the tooltip. </p>
-<p>Positioning: centered above the anchor, offset 6 px. Flips below if the top would be clipped, and clamps to the viewport on both axes. Runs every frame while visible (or hovering). </p>
-
-</div>
-</div>
-<a id="aeedeb6ef90c1305e52a581f9628ce378" name="aeedeb6ef90c1305e52a581f9628ce378"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#aeedeb6ef90c1305e52a581f9628ce378">&#9670;&#160;</a></span>setAnchor()</h2>
-
-<div class="memitem">
-<div class="memproto">
-<table class="mlabels">
-  <tr>
-  <td class="mlabels-left">
-      <table class="memname">
-        <tr>
-          <td class="memname">void ZenitUI::UI::Tooltip::setAnchor </td>
-          <td>(</td>
-          <td class="paramtype">std::weak_ptr&lt; <a class="el" href="classZenitUI_1_1Layout.html">Layout</a> &gt;</td>          <td class="paramname"><span class="paramname"><em>a</em></span></td><td>)</td>
-          <td></td>
-        </tr>
-      </table>
-  </td>
-  <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel inline">inline</span></span>  </td>
-  </tr>
-</table>
-</div><div class="memdoc">
-
-<p>Change the anchor (advanced). </p>
-<p>See class warning. </p>
 
 </div>
 </div>
@@ -336,9 +279,6 @@ Protected Member Functions</h2></td></tr>
 
 <div class="memitem">
 <div class="memproto">
-<table class="mlabels">
-  <tr>
-  <td class="mlabels-left">
       <table class="memname">
         <tr>
           <td class="memname">void ZenitUI::UI::Tooltip::show </td>
@@ -347,11 +287,6 @@ Protected Member Functions</h2></td></tr>
           <td></td>
         </tr>
       </table>
-  </td>
-  <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel inline">inline</span></span>  </td>
-  </tr>
-</table>
 </div><div class="memdoc">
 
 <p>Begin the countdown to show. </p>

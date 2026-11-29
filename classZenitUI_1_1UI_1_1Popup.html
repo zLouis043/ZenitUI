@@ -113,19 +113,21 @@ Public Member Functions</h2></td></tr>
 <tr class="memitem:aa485e715276a31a89b7bc183d6ea0fba" id="r_aa485e715276a31a89b7bc183d6ea0fba"><td class="memItemLeft" align="right" valign="top"><a id="aa485e715276a31a89b7bc183d6ea0fba" name="aa485e715276a31a89b7bc183d6ea0fba"></a>
 void&#160;</td><td class="memItemRight" valign="bottom"><b>openBelow</b> (std::shared_ptr&lt; <a class="el" href="classZenitUI_1_1Layout.html">Layout</a> &gt; anchor)</td></tr>
 <tr class="memdesc:aa485e715276a31a89b7bc183d6ea0fba"><td class="mdescLeft">&#160;</td><td class="mdescRight">Open the popup just below <code class="param">anchor</code>. <br /></td></tr>
-<tr class="memitem:a97335dc0fcd18011ac3a2d3051a52f86" id="r_a97335dc0fcd18011ac3a2d3051a52f86"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a97335dc0fcd18011ac3a2d3051a52f86">openAbove</a> (std::shared_ptr&lt; <a class="el" href="classZenitUI_1_1Layout.html">Layout</a> &gt; anchor)</td></tr>
-<tr class="memdesc:a97335dc0fcd18011ac3a2d3051a52f86"><td class="mdescLeft">&#160;</td><td class="mdescRight">Open the popup just above <code class="param">anchor</code>.  <br /></td></tr>
+<tr class="memitem:a97335dc0fcd18011ac3a2d3051a52f86" id="r_a97335dc0fcd18011ac3a2d3051a52f86"><td class="memItemLeft" align="right" valign="top"><a id="a97335dc0fcd18011ac3a2d3051a52f86" name="a97335dc0fcd18011ac3a2d3051a52f86"></a>
+void&#160;</td><td class="memItemRight" valign="bottom"><b>openAbove</b> (std::shared_ptr&lt; <a class="el" href="classZenitUI_1_1Layout.html">Layout</a> &gt; anchor)</td></tr>
+<tr class="memdesc:a97335dc0fcd18011ac3a2d3051a52f86"><td class="mdescLeft">&#160;</td><td class="mdescRight">Open the popup just above <code class="param">anchor</code> (auto-flips below if clipped). <br /></td></tr>
 <tr class="memitem:a1e9e87f46d967b3b199c5b92b8fd9e76" id="r_a1e9e87f46d967b3b199c5b92b8fd9e76"><td class="memItemLeft" align="right" valign="top"><a id="a1e9e87f46d967b3b199c5b92b8fd9e76" name="a1e9e87f46d967b3b199c5b92b8fd9e76"></a>
 void&#160;</td><td class="memItemRight" valign="bottom"><b>openAt</b> (<a class="el" href="structZenitUI_1_1Vec2.html">Vec2</a> screenPos)</td></tr>
 <tr class="memdesc:a1e9e87f46d967b3b199c5b92b8fd9e76"><td class="mdescLeft">&#160;</td><td class="mdescRight">Open the popup at an absolute screen position. <br /></td></tr>
-<tr class="memitem:ade83e23bcdaa5ec496e4cf93cc532033" id="r_ade83e23bcdaa5ec496e4cf93cc532033"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ade83e23bcdaa5ec496e4cf93cc532033">close</a> ()</td></tr>
-<tr class="memdesc:ade83e23bcdaa5ec496e4cf93cc532033"><td class="mdescLeft">&#160;</td><td class="mdescRight">Close the popup, if it is open.  <br /></td></tr>
+<tr class="memitem:ade83e23bcdaa5ec496e4cf93cc532033" id="r_ade83e23bcdaa5ec496e4cf93cc532033"><td class="memItemLeft" align="right" valign="top"><a id="ade83e23bcdaa5ec496e4cf93cc532033" name="ade83e23bcdaa5ec496e4cf93cc532033"></a>
+void&#160;</td><td class="memItemRight" valign="bottom"><b>close</b> ()</td></tr>
+<tr class="memdesc:ade83e23bcdaa5ec496e4cf93cc532033"><td class="mdescLeft">&#160;</td><td class="mdescRight">Close the popup if open, fading out and firing <span class="tt"><a class="el" href="#aa6738619d8a2d244070e04a0333f3b35" title="Fired after close.">onClose</a></span>. <br /></td></tr>
 <tr class="memitem:a887151502baa1fe56318bf59d6bc5020" id="r_a887151502baa1fe56318bf59d6bc5020"><td class="memItemLeft" align="right" valign="top"><a id="a887151502baa1fe56318bf59d6bc5020" name="a887151502baa1fe56318bf59d6bc5020"></a>
 bool&#160;</td><td class="memItemRight" valign="bottom"><b>isOpen</b> () const</td></tr>
 <tr class="memdesc:a887151502baa1fe56318bf59d6bc5020"><td class="mdescLeft">&#160;</td><td class="mdescRight"><span class="tt">true</span> while the popup is visible. <br /></td></tr>
 <tr class="memitem:a946a967ea6ee7609e6a013da3bcf5548" id="r_a946a967ea6ee7609e6a013da3bcf5548"><td class="memItemLeft" align="right" valign="top"><a id="a946a967ea6ee7609e6a013da3bcf5548" name="a946a967ea6ee7609e6a013da3bcf5548"></a>
 void&#160;</td><td class="memItemRight" valign="bottom"><b>arrange</b> (<a class="el" href="structZenitUI_1_1Rect.html">Rect</a>) override</td></tr>
-<tr class="memdesc:a946a967ea6ee7609e6a013da3bcf5548"><td class="mdescLeft">&#160;</td><td class="mdescRight">No-op: the popup owns its rect via <span class="tt"><a class="el" href="#a533accc30a91ceb09bd0194f02202f5e" title="Reposition, resize, and close-on-outside / Escape.">onUpdate</a></span>. <br /></td></tr>
+<tr class="memdesc:a946a967ea6ee7609e6a013da3bcf5548"><td class="mdescLeft">&#160;</td><td class="mdescRight">No-op: the popup owns its rect via <span class="tt">onUpdate</span>. <br /></td></tr>
 <tr class="inherit_header pub_methods_classZenitUI_1_1TLayout"><td colspan="2" onclick="javascript:dynsection.toggleInherit('pub_methods_classZenitUI_1_1TLayout')"><span class="dynarrow"><span class="arrowhead closed"></span></span>Public Member Functions inherited from <a class="el" href="classZenitUI_1_1TLayout.html">ZenitUI::TLayout&lt; Popup, Panel &gt;</a></td></tr>
 <tr class="memitem:a4225e5714ee6a1e6f804daae8d0fa319 inherit pub_methods_classZenitUI_1_1TLayout" id="r_a4225e5714ee6a1e6f804daae8d0fa319"><td class="memItemLeft" align="right" valign="top">
 &#160;</td><td class="memItemRight" valign="bottom"><b>TLayout</b> (Args &amp;&amp;...args)</td></tr>
@@ -168,14 +170,14 @@ std::function&lt; void()&gt;&#160;</td><td class="memItemRight" valign="bottom">
 <tr class="memdesc:a620e48fdf10883061e2bfce65a5343bf"><td class="mdescLeft">&#160;</td><td class="mdescRight">Fired after <span class="tt">open*</span>. <br /></td></tr>
 <tr class="memitem:aa6738619d8a2d244070e04a0333f3b35" id="r_aa6738619d8a2d244070e04a0333f3b35"><td class="memItemLeft" align="right" valign="top"><a id="aa6738619d8a2d244070e04a0333f3b35" name="aa6738619d8a2d244070e04a0333f3b35"></a>
 std::function&lt; void()&gt;&#160;</td><td class="memItemRight" valign="bottom"><b>onClose</b></td></tr>
-<tr class="memdesc:aa6738619d8a2d244070e04a0333f3b35"><td class="mdescLeft">&#160;</td><td class="mdescRight">Fired after <span class="tt"><a class="el" href="#ade83e23bcdaa5ec496e4cf93cc532033" title="Close the popup, if it is open.">close</a></span>. <br /></td></tr>
+<tr class="memdesc:aa6738619d8a2d244070e04a0333f3b35"><td class="mdescLeft">&#160;</td><td class="mdescRight">Fired after <span class="tt"><a class="el" href="#ade83e23bcdaa5ec496e4cf93cc532033" title="Close the popup if open, fading out and firing onClose.">close</a></span>. <br /></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pro-methods" class="groupheader"><a id="pro-methods" name="pro-methods"></a>
 Protected Member Functions</h2></td></tr>
 <tr class="memitem:ac57abeac434932e4dc717248b27dbb64" id="r_ac57abeac434932e4dc717248b27dbb64"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ac57abeac434932e4dc717248b27dbb64">onBuild</a> () override</td></tr>
-<tr class="memdesc:ac57abeac434932e4dc717248b27dbb64"><td class="mdescLeft">&#160;</td><td class="mdescRight">Initialize the popup: portal, interactive, focusable, block-raycast, hidden.  <br /></td></tr>
-<tr class="memitem:a533accc30a91ceb09bd0194f02202f5e" id="r_a533accc30a91ceb09bd0194f02202f5e"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a533accc30a91ceb09bd0194f02202f5e">onUpdate</a> (float) override</td></tr>
-<tr class="memdesc:a533accc30a91ceb09bd0194f02202f5e"><td class="mdescLeft">&#160;</td><td class="mdescRight">Reposition, resize, and close-on-outside / Escape.  <br /></td></tr>
+<tr class="memdesc:ac57abeac434932e4dc717248b27dbb64"><td class="mdescLeft">&#160;</td><td class="mdescRight">Hook: called once after <span class="tt"><a class="el" href="classZenitUI_1_1TLayout.html#ab3bf0250bf5a974c4ba752ad95bc7ba0">create()</a></span> finishes constructing the object.  <br /></td></tr>
+<tr class="memitem:a66b39af6d0751602ae050b0d296b24fc" id="r_a66b39af6d0751602ae050b0d296b24fc"><td class="memItemLeft" align="right" valign="top"><a id="a66b39af6d0751602ae050b0d296b24fc" name="a66b39af6d0751602ae050b0d296b24fc"></a>
+void&#160;</td><td class="memItemRight" valign="bottom"><b>onUpdate</b> (float dt) override</td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-inherited" class="groupheader"><a id="inherited" name="inherited"></a>
 Additional Inherited Members</h2></td></tr>
@@ -187,34 +189,6 @@ Additional Inherited Members</h2></td></tr>
 <div class="textblock"><p>A floating, anchored panel. </p>
 <p><a class="el" href="structZenitUI_1_1Style.html" title="Sparse style: every property is Opt&lt;T&gt;, unset by default.">Style</a> tag: <span class="tt">"<a class="el" href="classZenitUI_1_1UI_1_1Popup.html" title="A floating, anchored panel.">Popup</a>"</span>. Portal by default. Content is whatever you pass to <span class="tt"><a class="el" href="#a1534982406f877da3f6be892f63f0def" title="Set the popup&#39;s content.">setContent</a></span>. </p>
 </div><a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">Member Function Documentation</h2>
-<a id="ade83e23bcdaa5ec496e4cf93cc532033" name="ade83e23bcdaa5ec496e4cf93cc532033"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#ade83e23bcdaa5ec496e4cf93cc532033">&#9670;&#160;</a></span>close()</h2>
-
-<div class="memitem">
-<div class="memproto">
-<table class="mlabels">
-  <tr>
-  <td class="mlabels-left">
-      <table class="memname">
-        <tr>
-          <td class="memname">void ZenitUI::UI::Popup::close </td>
-          <td>(</td>
-          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
-          <td></td>
-        </tr>
-      </table>
-  </td>
-  <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel inline">inline</span></span>  </td>
-  </tr>
-</table>
-</div><div class="memdoc">
-
-<p>Close the popup, if it is open. </p>
-<p>Fades out via inline style transition, disables the popup, and fires <span class="tt"><a class="el" href="#aa6738619d8a2d244070e04a0333f3b35" title="Fired after close.">onClose</a></span>. No-op if already closed. </p>
-
-</div>
-</div>
 <a id="ac57abeac434932e4dc717248b27dbb64" name="ac57abeac434932e4dc717248b27dbb64"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#ac57abeac434932e4dc717248b27dbb64">&#9670;&#160;</a></span>onBuild()</h2>
 
@@ -233,70 +207,14 @@ Additional Inherited Members</h2></td></tr>
       </table>
   </td>
   <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel override">override</span><span class="mlabel protected">protected</span><span class="mlabel virtual">virtual</span></span>  </td>
+<span class="mlabels"><span class="mlabel override">override</span><span class="mlabel protected">protected</span><span class="mlabel virtual">virtual</span></span>  </td>
   </tr>
 </table>
 </div><div class="memdoc">
 
-<p>Initialize the popup: portal, interactive, focusable, block-raycast, hidden. </p>
+<p>Hook: called once after <span class="tt"><a class="el" href="classZenitUI_1_1TLayout.html#ab3bf0250bf5a974c4ba752ad95bc7ba0">create()</a></span> finishes constructing the object. </p>
 
 <p>Reimplemented from <a class="el" href="classZenitUI_1_1TLayout.html#a2c2d04d1bcdf383f75e355dc2b3f2730">ZenitUI::TLayout&lt; Popup, Panel &gt;</a>.</p>
-
-</div>
-</div>
-<a id="a533accc30a91ceb09bd0194f02202f5e" name="a533accc30a91ceb09bd0194f02202f5e"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a533accc30a91ceb09bd0194f02202f5e">&#9670;&#160;</a></span>onUpdate()</h2>
-
-<div class="memitem">
-<div class="memproto">
-<table class="mlabels">
-  <tr>
-  <td class="mlabels-left">
-      <table class="memname">
-        <tr>
-          <td class="memname">void ZenitUI::UI::Popup::onUpdate </td>
-          <td>(</td>
-          <td class="paramtype">float</td>          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
-          <td></td>
-        </tr>
-      </table>
-  </td>
-  <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel override">override</span><span class="mlabel protected">protected</span></span>  </td>
-  </tr>
-</table>
-</div><div class="memdoc">
-
-<p>Reposition, resize, and close-on-outside / Escape. </p>
-<p>Runs every frame while open. Positions the popup based on the anchor's current rect (or <span class="tt">pos_</span> if opened with <span class="tt"><a class="el" href="#a1e9e87f46d967b3b199c5b92b8fd9e76" title="Open the popup at an absolute screen position.">openAt</a></span>), flips if necessary, and clamps to the viewport. Fires the configured close behaviours. </p>
-
-</div>
-</div>
-<a id="a97335dc0fcd18011ac3a2d3051a52f86" name="a97335dc0fcd18011ac3a2d3051a52f86"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a97335dc0fcd18011ac3a2d3051a52f86">&#9670;&#160;</a></span>openAbove()</h2>
-
-<div class="memitem">
-<div class="memproto">
-<table class="mlabels">
-  <tr>
-  <td class="mlabels-left">
-      <table class="memname">
-        <tr>
-          <td class="memname">void ZenitUI::UI::Popup::openAbove </td>
-          <td>(</td>
-          <td class="paramtype">std::shared_ptr&lt; <a class="el" href="classZenitUI_1_1Layout.html">Layout</a> &gt;</td>          <td class="paramname"><span class="paramname"><em>anchor</em></span></td><td>)</td>
-          <td></td>
-        </tr>
-      </table>
-  </td>
-  <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel inline">inline</span></span>  </td>
-  </tr>
-</table>
-</div><div class="memdoc">
-
-<p>Open the popup just above <code class="param">anchor</code>. </p>
-<p>Sets the preferred direction; <span class="tt"><a class="el" href="#a533accc30a91ceb09bd0194f02202f5e" title="Reposition, resize, and close-on-outside / Escape.">onUpdate</a></span> will flip below if there is not enough room above. </p>
 
 </div>
 </div>
@@ -305,9 +223,6 @@ Additional Inherited Members</h2></td></tr>
 
 <div class="memitem">
 <div class="memproto">
-<table class="mlabels">
-  <tr>
-  <td class="mlabels-left">
       <table class="memname">
         <tr>
           <td class="memname">void ZenitUI::UI::Popup::setContent </td>
@@ -316,16 +231,10 @@ Additional Inherited Members</h2></td></tr>
           <td></td>
         </tr>
       </table>
-  </td>
-  <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel inline">inline</span></span>  </td>
-  </tr>
-</table>
 </div><div class="memdoc">
 
 <p>Set the popup's content. </p>
-<p>Replaces any previous content.</p>
-<p>The content is added as a child of the popup; its measured size determines the popup's size on the next frame. </p>
+<p>Replaces any previous content. </p>
 
 </div>
 </div>

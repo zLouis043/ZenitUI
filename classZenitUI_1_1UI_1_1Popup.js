@@ -4,7 +4,6 @@ var classZenitUI_1_1UI_1_1Popup =
     [ "close", "classZenitUI_1_1UI_1_1Popup.html#ade83e23bcdaa5ec496e4cf93cc532033", null ],
     [ "isOpen", "classZenitUI_1_1UI_1_1Popup.html#a887151502baa1fe56318bf59d6bc5020", null ],
     [ "onBuild", "classZenitUI_1_1UI_1_1Popup.html#ac57abeac434932e4dc717248b27dbb64", null ],
-    [ "onUpdate", "classZenitUI_1_1UI_1_1Popup.html#a533accc30a91ceb09bd0194f02202f5e", null ],
     [ "openAbove", "classZenitUI_1_1UI_1_1Popup.html#a97335dc0fcd18011ac3a2d3051a52f86", null ],
     [ "openAt", "classZenitUI_1_1UI_1_1Popup.html#a1e9e87f46d967b3b199c5b92b8fd9e76", null ],
     [ "openBelow", "classZenitUI_1_1UI_1_1Popup.html#aa485e715276a31a89b7bc183d6ea0fba", null ],

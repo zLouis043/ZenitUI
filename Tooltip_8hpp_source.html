@@ -97,181 +97,62 @@ $(function(){initNavTree('Tooltip_8hpp_source.html','',''); });
 <div class="contents">
 <a href="Tooltip_8hpp.html">Go to the documentation of this file.</a><div class="fragment"><div class="line"><a id="l00001" name="l00001"></a><span class="lineno">    1</span><span class="preprocessor">#pragma once</span></div>
 <div class="line"><a id="l00002" name="l00002"></a><span class="lineno">    2</span></div>
-<div class="line"><a id="l00023" name="l00023"></a><span class="lineno">   23</span> </div>
-<div class="line"><a id="l00024" name="l00024"></a><span class="lineno">   24</span><span class="preprocessor">#include &quot;<a class="code" href="Common_8hpp.html">Common.hpp</a>&quot;</span></div>
-<div class="line"><a id="l00025" name="l00025"></a><span class="lineno">   25</span><span class="preprocessor">#include &quot;<a class="code" href="Layout_8hpp.html">Layout.hpp</a>&quot;</span></div>
-<div class="line"><a id="l00026" name="l00026"></a><span class="lineno">   26</span><span class="preprocessor">#include &quot;<a class="code" href="Layouts_8hpp.html">Layouts.hpp</a>&quot;</span></div>
-<div class="line"><a id="l00027" name="l00027"></a><span class="lineno">   27</span><span class="preprocessor">#include &quot;<a class="code" href="Text_8hpp.html">Text.hpp</a>&quot;</span></div>
-<div class="line"><a id="l00028" name="l00028"></a><span class="lineno">   28</span> </div>
-<div class="line"><a id="l00029" name="l00029"></a><span class="lineno">   29</span><span class="keyword">namespace </span>ZenitUI::UI</div>
-<div class="line"><a id="l00030" name="l00030"></a><span class="lineno">   30</span>{</div>
-<div class="line"><a id="l00034" name="l00034"></a><span class="lineno">   34</span></div>
-<div class="foldopen" id="foldopen00043" data-start="{" data-end="};">
-<div class="line"><a id="l00043" name="l00043"></a><span class="lineno"><a class="line" href="classZenitUI_1_1UI_1_1Tooltip.html">   43</a></span>    <span class="keyword">class </span><a class="code hl_function" href="classZenitUI_1_1UI_1_1Tooltip.html#a5bbc7888e10be08a0cdd078fbf9811bf">Tooltip</a> : <span class="keyword">public</span> <a class="code hl_function" href="classZenitUI_1_1TLayout.html#a4225e5714ee6a1e6f804daae8d0fa319">TLayout</a>&lt;Tooltip, Panel&gt;</div>
-<div class="line"><a id="l00044" name="l00044"></a><span class="lineno">   44</span>    {</div>
-<div class="line"><a id="l00045" name="l00045"></a><span class="lineno">   45</span>    <span class="keyword">public</span>:</div>
-<div class="foldopen" id="foldopen00051" data-start="{" data-end="}">
-<div class="line"><a id="l00051" name="l00051"></a><span class="lineno"><a class="line" href="classZenitUI_1_1UI_1_1Tooltip.html#a5bbc7888e10be08a0cdd078fbf9811bf">   51</a></span>        <a class="code hl_function" href="classZenitUI_1_1UI_1_1Tooltip.html#a5bbc7888e10be08a0cdd078fbf9811bf">Tooltip</a>(std::string text)</div>
-<div class="line"><a id="l00052" name="l00052"></a><span class="lineno">   52</span>            : <a class="code hl_function" href="classZenitUI_1_1TLayout.html#a4225e5714ee6a1e6f804daae8d0fa319">TLayout</a>&lt;<a class="code hl_function" href="classZenitUI_1_1UI_1_1Tooltip.html#a5bbc7888e10be08a0cdd078fbf9811bf">Tooltip</a>, <a class="code hl_class" href="classZenitUI_1_1UI_1_1Panel.html">Panel</a>&gt;(), text_(std::move(text)) {}</div>
+<div class="line"><a id="l00014" name="l00014"></a><span class="lineno">   14</span> </div>
+<div class="line"><a id="l00015" name="l00015"></a><span class="lineno">   15</span><span class="preprocessor">#include &quot;<a class="code" href="Common_8hpp.html">Common.hpp</a>&quot;</span></div>
+<div class="line"><a id="l00016" name="l00016"></a><span class="lineno">   16</span><span class="preprocessor">#include &quot;<a class="code" href="Layout_8hpp.html">Layout.hpp</a>&quot;</span></div>
+<div class="line"><a id="l00017" name="l00017"></a><span class="lineno">   17</span><span class="preprocessor">#include &quot;<a class="code" href="Layouts_8hpp.html">Layouts.hpp</a>&quot;</span></div>
+<div class="line"><a id="l00018" name="l00018"></a><span class="lineno">   18</span> </div>
+<div class="line"><a id="l00019" name="l00019"></a><span class="lineno">   19</span><span class="keyword">namespace </span>ZenitUI::UI</div>
+<div class="line"><a id="l00020" name="l00020"></a><span class="lineno">   20</span>{</div>
+<div class="line"><a id="l00024" name="l00024"></a><span class="lineno">   24</span></div>
+<div class="foldopen" id="foldopen00033" data-start="{" data-end="};">
+<div class="line"><a id="l00033" name="l00033"></a><span class="lineno"><a class="line" href="classZenitUI_1_1UI_1_1Tooltip.html">   33</a></span>    <span class="keyword">class </span><a class="code hl_function" href="classZenitUI_1_1UI_1_1Tooltip.html#a5bbc7888e10be08a0cdd078fbf9811bf">Tooltip</a> : <span class="keyword">public</span> <a class="code hl_function" href="classZenitUI_1_1TLayout.html#a4225e5714ee6a1e6f804daae8d0fa319">TLayout</a>&lt;Tooltip, Panel&gt;</div>
+<div class="line"><a id="l00034" name="l00034"></a><span class="lineno">   34</span>    {</div>
+<div class="line"><a id="l00035" name="l00035"></a><span class="lineno">   35</span>    <span class="keyword">public</span>:</div>
+<div class="line"><a id="l00041" name="l00041"></a><span class="lineno"><a class="line" href="classZenitUI_1_1UI_1_1Tooltip.html#a5bbc7888e10be08a0cdd078fbf9811bf">   41</a></span>        <span class="keyword">explicit</span> <a class="code hl_function" href="classZenitUI_1_1UI_1_1Tooltip.html#a5bbc7888e10be08a0cdd078fbf9811bf">Tooltip</a>(std::string text);</div>
+<div class="line"><a id="l00042" name="l00042"></a><span class="lineno">   42</span></div>
+<div class="line"><a id="l00052" name="l00052"></a><span class="lineno"><a class="line" href="classZenitUI_1_1UI_1_1Tooltip.html#a24c527c7f0d69ac9823dc43524e09378">   52</a></span>        <span class="keyword">static</span> std::shared_ptr&lt;Tooltip&gt; <a class="code hl_function" href="classZenitUI_1_1UI_1_1Tooltip.html#a24c527c7f0d69ac9823dc43524e09378">attach</a>(std::shared_ptr&lt;Layout&gt; owner,</div>
+<div class="line"><a id="l00053" name="l00053"></a><span class="lineno">   53</span>                                               std::string text,</div>
+<div class="line"><a id="l00054" name="l00054"></a><span class="lineno">   54</span>                                               <span class="keywordtype">float</span> showDelay = 0.4f);</div>
+<div class="line"><a id="l00055" name="l00055"></a><span class="lineno">   55</span></div>
+<div class="line"><a id="l00057" name="l00057"></a><span class="lineno"><a class="line" href="classZenitUI_1_1UI_1_1Tooltip.html#aeedeb6ef90c1305e52a581f9628ce378">   57</a></span>        <span class="keywordtype">void</span> <a class="code hl_function" href="classZenitUI_1_1UI_1_1Tooltip.html#aeedeb6ef90c1305e52a581f9628ce378">setAnchor</a>(std::weak_ptr&lt;Layout&gt; a) { anchor_ = std::move(a); }</div>
+<div class="line"><a id="l00059" name="l00059"></a><span class="lineno"><a class="line" href="classZenitUI_1_1UI_1_1Tooltip.html#a55461566059f404f5219a2f79a6c23b5">   59</a></span>        <span class="keywordtype">void</span> <a class="code hl_function" href="classZenitUI_1_1UI_1_1Tooltip.html#a55461566059f404f5219a2f79a6c23b5">setShowDelay</a>(<span class="keywordtype">float</span> s) { showDelay_ = s; }</div>
+<div class="line"><a id="l00060" name="l00060"></a><span class="lineno">   60</span></div>
+<div class="line"><a id="l00062" name="l00062"></a><span class="lineno"><a class="line" href="classZenitUI_1_1UI_1_1Tooltip.html#a8d4c25c4e16f43630ad6ae284b32283b">   62</a></span>        <span class="keywordtype">void</span> <a class="code hl_function" href="classZenitUI_1_1UI_1_1Tooltip.html#a8d4c25c4e16f43630ad6ae284b32283b">show</a>();</div>
+<div class="line"><a id="l00064" name="l00064"></a><span class="lineno"><a class="line" href="classZenitUI_1_1UI_1_1Tooltip.html#a3b26e0609ec2354a361c3602db96b211">   64</a></span>        <span class="keywordtype">void</span> <a class="code hl_function" href="classZenitUI_1_1UI_1_1Tooltip.html#a3b26e0609ec2354a361c3602db96b211">hide</a>();</div>
+<div class="line"><a id="l00065" name="l00065"></a><span class="lineno">   65</span></div>
+<div class="line"><a id="l00067" name="l00067"></a><span class="lineno"><a class="line" href="classZenitUI_1_1UI_1_1Tooltip.html#a009c58f6b1ab19b8f54ebcc86aa646a0">   67</a></span>        <span class="keywordtype">void</span> <a class="code hl_function" href="classZenitUI_1_1UI_1_1Tooltip.html#a009c58f6b1ab19b8f54ebcc86aa646a0">arrange</a>(<a class="code hl_struct" href="structZenitUI_1_1Rect.html">Rect</a>)<span class="keyword"> override </span>{}</div>
+<div class="line"><a id="l00068" name="l00068"></a><span class="lineno">   68</span> </div>
+<div class="line"><a id="l00069" name="l00069"></a><span class="lineno">   69</span>    <span class="keyword">protected</span>:</div>
+<div class="line"><a id="l00070" name="l00070"></a><span class="lineno"><a class="line" href="classZenitUI_1_1UI_1_1Tooltip.html#a1bf45da4d0bd067133f5f3280d1537b7">   70</a></span>        <span class="keywordtype">void</span> <a class="code hl_function" href="classZenitUI_1_1UI_1_1Tooltip.html#a1bf45da4d0bd067133f5f3280d1537b7">onBuild</a>() <span class="keyword">override</span>;</div>
+<div class="line"><a id="l00071" name="l00071"></a><span class="lineno">   71</span>        <span class="keywordtype">void</span> onUpdate(<span class="keywordtype">float</span> dt) <span class="keyword">override</span>;</div>
+<div class="line"><a id="l00072" name="l00072"></a><span class="lineno">   72</span> </div>
+<div class="line"><a id="l00073" name="l00073"></a><span class="lineno">   73</span>    <span class="keyword">private</span>:</div>
+<div class="line"><a id="l00074" name="l00074"></a><span class="lineno">   74</span>        std::string text_;</div>
+<div class="line"><a id="l00075" name="l00075"></a><span class="lineno">   75</span>        std::weak_ptr&lt;Layout&gt; anchor_;</div>
+<div class="line"><a id="l00076" name="l00076"></a><span class="lineno">   76</span>        <span class="keywordtype">float</span> showDelay_{0.4f};</div>
+<div class="line"><a id="l00077" name="l00077"></a><span class="lineno">   77</span>        <span class="keywordtype">float</span> timer_{0.0f};</div>
+<div class="line"><a id="l00078" name="l00078"></a><span class="lineno">   78</span>        <span class="keywordtype">bool</span> hovering_{<span class="keyword">false</span>};</div>
+<div class="line"><a id="l00079" name="l00079"></a><span class="lineno">   79</span>        <span class="keywordtype">bool</span> visible_{<span class="keyword">false</span>};</div>
+<div class="line"><a id="l00080" name="l00080"></a><span class="lineno">   80</span> </div>
+<div class="line"><a id="l00081" name="l00081"></a><span class="lineno">   81</span>        <span class="keywordtype">void</span> setTargetOpacity(<span class="keywordtype">float</span> op);</div>
+<div class="line"><a id="l00082" name="l00082"></a><span class="lineno">   82</span>    };</div>
 </div>
-<div class="line"><a id="l00053" name="l00053"></a><span class="lineno">   53</span></div>
-<div class="foldopen" id="foldopen00070" data-start="{" data-end="}">
-<div class="line"><a id="l00070" name="l00070"></a><span class="lineno"><a class="line" href="classZenitUI_1_1UI_1_1Tooltip.html#a24c527c7f0d69ac9823dc43524e09378">   70</a></span>        <span class="keyword">static</span> std::shared_ptr&lt;Tooltip&gt; <a class="code hl_function" href="classZenitUI_1_1UI_1_1Tooltip.html#a24c527c7f0d69ac9823dc43524e09378">attach</a>(std::shared_ptr&lt;Layout&gt; owner,</div>
-<div class="line"><a id="l00071" name="l00071"></a><span class="lineno">   71</span>                                               std::string text,</div>
-<div class="line"><a id="l00072" name="l00072"></a><span class="lineno">   72</span>                                               <span class="keywordtype">float</span> showDelay = 0.4f)</div>
-<div class="line"><a id="l00073" name="l00073"></a><span class="lineno">   73</span>        {</div>
-<div class="line"><a id="l00074" name="l00074"></a><span class="lineno">   74</span>            <span class="keyword">auto</span> tip = <a class="code hl_function" href="classZenitUI_1_1TLayout.html#ab3bf0250bf5a974c4ba752ad95bc7ba0">Tooltip::create</a>(std::move(text));</div>
-<div class="line"><a id="l00075" name="l00075"></a><span class="lineno">   75</span>            tip-&gt;anchor_ = owner;</div>
-<div class="line"><a id="l00076" name="l00076"></a><span class="lineno">   76</span>            tip-&gt;showDelay_ = showDelay;</div>
-<div class="line"><a id="l00077" name="l00077"></a><span class="lineno">   77</span> </div>
-<div class="line"><a id="l00078" name="l00078"></a><span class="lineno">   78</span>            <span class="keyword">auto</span> prevEnter = owner-&gt;onHoverEnter;</div>
-<div class="line"><a id="l00079" name="l00079"></a><span class="lineno">   79</span>            <span class="keyword">auto</span> prevExit = owner-&gt;onHoverExit;</div>
-<div class="line"><a id="l00080" name="l00080"></a><span class="lineno">   80</span>            std::weak_ptr&lt;Tooltip&gt; weakTip = tip;</div>
-<div class="line"><a id="l00081" name="l00081"></a><span class="lineno">   81</span> </div>
-<div class="line"><a id="l00082" name="l00082"></a><span class="lineno">   82</span>            owner-&gt;onHoverEnter = [weakTip, prevEnter]()</div>
-<div class="line"><a id="l00083" name="l00083"></a><span class="lineno">   83</span>            {</div>
-<div class="line"><a id="l00084" name="l00084"></a><span class="lineno">   84</span>                <span class="keywordflow">if</span> (prevEnter)</div>
-<div class="line"><a id="l00085" name="l00085"></a><span class="lineno">   85</span>                    prevEnter();</div>
-<div class="line"><a id="l00086" name="l00086"></a><span class="lineno">   86</span>                <span class="keywordflow">if</span> (<span class="keyword">auto</span> t = weakTip.lock())</div>
-<div class="line"><a id="l00087" name="l00087"></a><span class="lineno">   87</span>                    t-&gt;show();</div>
-<div class="line"><a id="l00088" name="l00088"></a><span class="lineno">   88</span>            };</div>
-<div class="line"><a id="l00089" name="l00089"></a><span class="lineno">   89</span>            owner-&gt;onHoverExit = [weakTip, prevExit]()</div>
-<div class="line"><a id="l00090" name="l00090"></a><span class="lineno">   90</span>            {</div>
-<div class="line"><a id="l00091" name="l00091"></a><span class="lineno">   91</span>                <span class="keywordflow">if</span> (prevExit)</div>
-<div class="line"><a id="l00092" name="l00092"></a><span class="lineno">   92</span>                    prevExit();</div>
-<div class="line"><a id="l00093" name="l00093"></a><span class="lineno">   93</span>                <span class="keywordflow">if</span> (<span class="keyword">auto</span> t = weakTip.lock())</div>
-<div class="line"><a id="l00094" name="l00094"></a><span class="lineno">   94</span>                    t-&gt;hide();</div>
-<div class="line"><a id="l00095" name="l00095"></a><span class="lineno">   95</span>            };</div>
-<div class="line"><a id="l00096" name="l00096"></a><span class="lineno">   96</span> </div>
-<div class="line"><a id="l00097" name="l00097"></a><span class="lineno">   97</span>            owner-&gt;addChild(tip);</div>
-<div class="line"><a id="l00098" name="l00098"></a><span class="lineno">   98</span>            <span class="keywordflow">return</span> tip;</div>
-<div class="line"><a id="l00099" name="l00099"></a><span class="lineno">   99</span>        }</div>
-</div>
-<div class="line"><a id="l00100" name="l00100"></a><span class="lineno">  100</span></div>
-<div class="line"><a id="l00102" name="l00102"></a><span class="lineno"><a class="line" href="classZenitUI_1_1UI_1_1Tooltip.html#aeedeb6ef90c1305e52a581f9628ce378">  102</a></span>        <span class="keywordtype">void</span> <a class="code hl_function" href="classZenitUI_1_1UI_1_1Tooltip.html#aeedeb6ef90c1305e52a581f9628ce378">setAnchor</a>(std::weak_ptr&lt;Layout&gt; a) { anchor_ = std::move(a); }</div>
-<div class="line"><a id="l00104" name="l00104"></a><span class="lineno"><a class="line" href="classZenitUI_1_1UI_1_1Tooltip.html#a55461566059f404f5219a2f79a6c23b5">  104</a></span>        <span class="keywordtype">void</span> <a class="code hl_function" href="classZenitUI_1_1UI_1_1Tooltip.html#a55461566059f404f5219a2f79a6c23b5">setShowDelay</a>(<span class="keywordtype">float</span> s) { showDelay_ = s; }</div>
-<div class="line"><a id="l00105" name="l00105"></a><span class="lineno">  105</span></div>
-<div class="foldopen" id="foldopen00107" data-start="{" data-end="}">
-<div class="line"><a id="l00107" name="l00107"></a><span class="lineno"><a class="line" href="classZenitUI_1_1UI_1_1Tooltip.html#a8d4c25c4e16f43630ad6ae284b32283b">  107</a></span>        <span class="keywordtype">void</span> <a class="code hl_function" href="classZenitUI_1_1UI_1_1Tooltip.html#a8d4c25c4e16f43630ad6ae284b32283b">show</a>()</div>
-<div class="line"><a id="l00108" name="l00108"></a><span class="lineno">  108</span>        {</div>
-<div class="line"><a id="l00109" name="l00109"></a><span class="lineno">  109</span>            hovering_ = <span class="keyword">true</span>;</div>
-<div class="line"><a id="l00110" name="l00110"></a><span class="lineno">  110</span>            timer_ = 0.0f;</div>
-<div class="line"><a id="l00111" name="l00111"></a><span class="lineno">  111</span>        }</div>
-</div>
-<div class="line"><a id="l00112" name="l00112"></a><span class="lineno">  112</span></div>
-<div class="foldopen" id="foldopen00113" data-start="{" data-end="}">
-<div class="line"><a id="l00113" name="l00113"></a><span class="lineno"><a class="line" href="classZenitUI_1_1UI_1_1Tooltip.html#a3b26e0609ec2354a361c3602db96b211">  113</a></span>        <span class="keywordtype">void</span> <a class="code hl_function" href="classZenitUI_1_1UI_1_1Tooltip.html#a3b26e0609ec2354a361c3602db96b211">hide</a>()</div>
-<div class="line"><a id="l00114" name="l00114"></a><span class="lineno">  114</span>        {</div>
-<div class="line"><a id="l00115" name="l00115"></a><span class="lineno">  115</span>            hovering_ = <span class="keyword">false</span>;</div>
-<div class="line"><a id="l00116" name="l00116"></a><span class="lineno">  116</span>            visible_ = <span class="keyword">false</span>;</div>
-<div class="line"><a id="l00117" name="l00117"></a><span class="lineno">  117</span>            timer_ = 0.0f;</div>
-<div class="line"><a id="l00118" name="l00118"></a><span class="lineno">  118</span>            setTargetOpacity(0.0f);</div>
-<div class="line"><a id="l00119" name="l00119"></a><span class="lineno">  119</span>        }</div>
-</div>
-<div class="line"><a id="l00120" name="l00120"></a><span class="lineno">  120</span></div>
-<div class="line"><a id="l00122" name="l00122"></a><span class="lineno"><a class="line" href="classZenitUI_1_1UI_1_1Tooltip.html#a009c58f6b1ab19b8f54ebcc86aa646a0">  122</a></span>        <span class="keywordtype">void</span> <a class="code hl_function" href="classZenitUI_1_1UI_1_1Tooltip.html#a009c58f6b1ab19b8f54ebcc86aa646a0">arrange</a>(<a class="code hl_struct" href="structZenitUI_1_1Rect.html">Rect</a>)<span class="keyword"> override </span>{}</div>
-<div class="line"><a id="l00123" name="l00123"></a><span class="lineno">  123</span> </div>
-<div class="line"><a id="l00124" name="l00124"></a><span class="lineno">  124</span>    <span class="keyword">protected</span>:</div>
-<div class="foldopen" id="foldopen00131" data-start="{" data-end="}">
-<div class="line"><a id="l00131" name="l00131"></a><span class="lineno"><a class="line" href="classZenitUI_1_1UI_1_1Tooltip.html#a1bf45da4d0bd067133f5f3280d1537b7">  131</a></span>        <span class="keywordtype">void</span> <a class="code hl_function" href="classZenitUI_1_1UI_1_1Tooltip.html#a1bf45da4d0bd067133f5f3280d1537b7">onBuild</a>()<span class="keyword"> override</span></div>
-<div class="line"><a id="l00132" name="l00132"></a><span class="lineno">  132</span><span class="keyword">        </span>{</div>
-<div class="line"><a id="l00133" name="l00133"></a><span class="lineno">  133</span>            setStyleTag(<span class="stringliteral">&quot;Tooltip&quot;</span>);</div>
-<div class="line"><a id="l00134" name="l00134"></a><span class="lineno">  134</span>            setPortal(<span class="keyword">true</span>);</div>
-<div class="line"><a id="l00135" name="l00135"></a><span class="lineno">  135</span>            setInteractive(<span class="keyword">false</span>);</div>
-<div class="line"><a id="l00136" name="l00136"></a><span class="lineno">  136</span>            setBlocksRaycast(<span class="keyword">false</span>);</div>
-<div class="line"><a id="l00137" name="l00137"></a><span class="lineno">  137</span>            <span class="keyword">auto</span> &amp;ib = style_.ensureInlineBase();</div>
-<div class="line"><a id="l00138" name="l00138"></a><span class="lineno">  138</span>            ib.position = Position::Absolute;</div>
-<div class="line"><a id="l00139" name="l00139"></a><span class="lineno">  139</span>            ib.opacity = 0.0f;</div>
-<div class="line"><a id="l00140" name="l00140"></a><span class="lineno">  140</span>            getInlineDefaults().fontSize = VH(2.4f);</div>
-<div class="line"><a id="l00141" name="l00141"></a><span class="lineno">  141</span> </div>
-<div class="line"><a id="l00142" name="l00142"></a><span class="lineno">  142</span>            addChild(<a class="code hl_function" href="group__grp__widgets.html#ga78ec9788f5e751cb9d9ef38e5a694f67">Label</a>(text_));</div>
-<div class="line"><a id="l00143" name="l00143"></a><span class="lineno">  143</span>        }</div>
-</div>
-<div class="line"><a id="l00144" name="l00144"></a><span class="lineno">  144</span></div>
-<div class="foldopen" id="foldopen00152" data-start="{" data-end="}">
-<div class="line"><a id="l00152" name="l00152"></a><span class="lineno"><a class="line" href="classZenitUI_1_1UI_1_1Tooltip.html#ae9ded275674469f6b9045c3777928fdd">  152</a></span>        <span class="keywordtype">void</span> <a class="code hl_function" href="classZenitUI_1_1UI_1_1Tooltip.html#ae9ded275674469f6b9045c3777928fdd">onUpdate</a>(<span class="keywordtype">float</span> dt)<span class="keyword"> override</span></div>
-<div class="line"><a id="l00153" name="l00153"></a><span class="lineno">  153</span><span class="keyword">        </span>{</div>
-<div class="line"><a id="l00154" name="l00154"></a><span class="lineno">  154</span>            <span class="keywordflow">if</span> (hovering_ &amp;&amp; !visible_)</div>
-<div class="line"><a id="l00155" name="l00155"></a><span class="lineno">  155</span>            {</div>
-<div class="line"><a id="l00156" name="l00156"></a><span class="lineno">  156</span>                timer_ += dt;</div>
-<div class="line"><a id="l00157" name="l00157"></a><span class="lineno">  157</span>                <span class="keywordflow">if</span> (timer_ &gt;= showDelay_)</div>
-<div class="line"><a id="l00158" name="l00158"></a><span class="lineno">  158</span>                {</div>
-<div class="line"><a id="l00159" name="l00159"></a><span class="lineno">  159</span>                    visible_ = <span class="keyword">true</span>;</div>
-<div class="line"><a id="l00160" name="l00160"></a><span class="lineno">  160</span>                    setTargetOpacity(1.0f);</div>
-<div class="line"><a id="l00161" name="l00161"></a><span class="lineno">  161</span>                }</div>
-<div class="line"><a id="l00162" name="l00162"></a><span class="lineno">  162</span>            }</div>
-<div class="line"><a id="l00163" name="l00163"></a><span class="lineno">  163</span> </div>
-<div class="line"><a id="l00164" name="l00164"></a><span class="lineno">  164</span>            <span class="keyword">const</span> <a class="code hl_struct" href="structZenitUI_1_1Vec2.html">Vec2</a> vp = viewportSize();</div>
-<div class="line"><a id="l00165" name="l00165"></a><span class="lineno">  165</span> </div>
-<div class="line"><a id="l00166" name="l00166"></a><span class="lineno">  166</span>            <span class="keywordflow">if</span> (<span class="keyword">auto</span> anchor = anchor_.lock())</div>
-<div class="line"><a id="l00167" name="l00167"></a><span class="lineno">  167</span>            {</div>
-<div class="line"><a id="l00168" name="l00168"></a><span class="lineno">  168</span>                <a class="code hl_struct" href="structZenitUI_1_1Rect.html">Rect</a> a = anchor-&gt;getRect();</div>
-<div class="line"><a id="l00169" name="l00169"></a><span class="lineno">  169</span>                <a class="code hl_struct" href="structZenitUI_1_1Vec2.html">Vec2</a> ms = getMeasuredSize();</div>
-<div class="line"><a id="l00170" name="l00170"></a><span class="lineno">  170</span>                <span class="keywordflow">if</span> (ms.x &gt; 0.0f &amp;&amp; ms.y &gt; 0.0f)</div>
-<div class="line"><a id="l00171" name="l00171"></a><span class="lineno">  171</span>                {</div>
-<div class="line"><a id="l00172" name="l00172"></a><span class="lineno">  172</span>                    <span class="keywordtype">float</span> targetX = a.x + a.width * 0.5f - ms.x * 0.5f;</div>
-<div class="line"><a id="l00173" name="l00173"></a><span class="lineno">  173</span>                    <span class="keywordtype">float</span> targetY = a.y - ms.y - 6.0f;</div>
-<div class="line"><a id="l00174" name="l00174"></a><span class="lineno">  174</span> </div>
-<div class="line"><a id="l00175" name="l00175"></a><span class="lineno">  175</span>                    <span class="keywordflow">if</span> (targetX &lt; 0.0f)</div>
-<div class="line"><a id="l00176" name="l00176"></a><span class="lineno">  176</span>                        targetX = 0.0f;</div>
-<div class="line"><a id="l00177" name="l00177"></a><span class="lineno">  177</span>                    <span class="keywordflow">if</span> (targetX + ms.x &gt; vp.x)</div>
-<div class="line"><a id="l00178" name="l00178"></a><span class="lineno">  178</span>                        targetX = vp.x - ms.x;</div>
-<div class="line"><a id="l00179" name="l00179"></a><span class="lineno">  179</span> </div>
-<div class="line"><a id="l00180" name="l00180"></a><span class="lineno">  180</span>                    <span class="keywordflow">if</span> (targetY &lt; 0.0f)</div>
-<div class="line"><a id="l00181" name="l00181"></a><span class="lineno">  181</span>                    {</div>
-<div class="line"><a id="l00182" name="l00182"></a><span class="lineno">  182</span>                        targetY = a.y + a.height + 6.0f;</div>
-<div class="line"><a id="l00183" name="l00183"></a><span class="lineno">  183</span>                    }</div>
-<div class="line"><a id="l00184" name="l00184"></a><span class="lineno">  184</span>                    <span class="keywordflow">if</span> (targetY + ms.y &gt; vp.y)</div>
-<div class="line"><a id="l00185" name="l00185"></a><span class="lineno">  185</span>                    {</div>
-<div class="line"><a id="l00186" name="l00186"></a><span class="lineno">  186</span>                        targetY = vp.y - ms.y;</div>
-<div class="line"><a id="l00187" name="l00187"></a><span class="lineno">  187</span>                    }</div>
-<div class="line"><a id="l00188" name="l00188"></a><span class="lineno">  188</span> </div>
-<div class="line"><a id="l00189" name="l00189"></a><span class="lineno">  189</span>                    rect = {targetX, targetY, ms.x, ms.y};</div>
-<div class="line"><a id="l00190" name="l00190"></a><span class="lineno">  190</span>                    arrangeInto(rect);</div>
-<div class="line"><a id="l00191" name="l00191"></a><span class="lineno">  191</span>                }</div>
-<div class="line"><a id="l00192" name="l00192"></a><span class="lineno">  192</span>            }</div>
-<div class="line"><a id="l00193" name="l00193"></a><span class="lineno">  193</span>        }</div>
-</div>
-<div class="line"><a id="l00194" name="l00194"></a><span class="lineno">  194</span> </div>
-<div class="line"><a id="l00195" name="l00195"></a><span class="lineno">  195</span>    <span class="keyword">private</span>:</div>
-<div class="line"><a id="l00196" name="l00196"></a><span class="lineno">  196</span>        std::string text_;</div>
-<div class="line"><a id="l00197" name="l00197"></a><span class="lineno">  197</span>        std::weak_ptr&lt;Layout&gt; anchor_;</div>
-<div class="line"><a id="l00198" name="l00198"></a><span class="lineno">  198</span>        <span class="keywordtype">float</span> showDelay_{0.4f};</div>
-<div class="line"><a id="l00199" name="l00199"></a><span class="lineno">  199</span>        <span class="keywordtype">float</span> timer_{0.0f};</div>
-<div class="line"><a id="l00200" name="l00200"></a><span class="lineno">  200</span>        <span class="keywordtype">bool</span> hovering_{<span class="keyword">false</span>};</div>
-<div class="line"><a id="l00201" name="l00201"></a><span class="lineno">  201</span>        <span class="keywordtype">bool</span> visible_{<span class="keyword">false</span>};</div>
-<div class="line"><a id="l00202" name="l00202"></a><span class="lineno">  202</span></div>
-<div class="line"><a id="l00204" name="l00204"></a><span class="lineno">  204</span>        <span class="keywordtype">void</span> setTargetOpacity(<span class="keywordtype">float</span> op)</div>
-<div class="line"><a id="l00205" name="l00205"></a><span class="lineno">  205</span>        {</div>
-<div class="line"><a id="l00206" name="l00206"></a><span class="lineno">  206</span>            <span class="keywordflow">if</span> (<span class="keyword">const</span> Style *ib = style_.inlineBasePtr();</div>
-<div class="line"><a id="l00207" name="l00207"></a><span class="lineno">  207</span>                ib &amp;&amp; ib-&gt;opacity.is_set &amp;&amp; ib-&gt;opacity.value == op)</div>
-<div class="line"><a id="l00208" name="l00208"></a><span class="lineno">  208</span>                <span class="keywordflow">return</span>;</div>
-<div class="line"><a id="l00209" name="l00209"></a><span class="lineno">  209</span>            style_.ensureInlineBase().opacity = op;</div>
-<div class="line"><a id="l00210" name="l00210"></a><span class="lineno">  210</span>            beginTransition();</div>
-<div class="line"><a id="l00211" name="l00211"></a><span class="lineno">  211</span>        }</div>
-<div class="line"><a id="l00212" name="l00212"></a><span class="lineno">  212</span>    };</div>
-</div>
-<div class="line"><a id="l00213" name="l00213"></a><span class="lineno">  213</span></div>
-<div class="line"><a id="l00214" name="l00214"></a><span class="lineno">  214</span>} <span class="comment">// namespace ZenitUI::UI</span></div>
+<div class="line"><a id="l00083" name="l00083"></a><span class="lineno">   83</span></div>
+<div class="line"><a id="l00084" name="l00084"></a><span class="lineno">   84</span>} <span class="comment">// namespace ZenitUI::UI</span></div>
 <div class="ttc" id="aCommon_8hpp_html"><div class="ttname"><a href="Common_8hpp.html">Common.hpp</a></div><div class="ttdoc">Centralized standard library includes used throughout ZenitUI.</div></div>
 <div class="ttc" id="aLayout_8hpp_html"><div class="ttname"><a href="Layout_8hpp.html">Layout.hpp</a></div><div class="ttdoc">The node class: tree structure, layout pass, style resolution, input dispatch, render orchestration,...</div></div>
 <div class="ttc" id="aLayouts_8hpp_html"><div class="ttname"><a href="Layouts_8hpp.html">Layouts.hpp</a></div><div class="ttdoc">Basic layout containers: VStack, HStack, Panel.</div></div>
-<div class="ttc" id="aText_8hpp_html"><div class="ttname"><a href="Text_8hpp.html">Text.hpp</a></div><div class="ttdoc">A read-only text node backed by UIContext::textEngine.</div></div>
-<div class="ttc" id="aclassZenitUI_1_1TLayout_html_a4225e5714ee6a1e6f804daae8d0fa319"><div class="ttname"><a href="classZenitUI_1_1TLayout.html#a4225e5714ee6a1e6f804daae8d0fa319">ZenitUI::TLayout&lt; Tooltip, Panel &gt;::TLayout</a></div><div class="ttdeci">TLayout(Args &amp;&amp;...args)</div><div class="ttdef"><b>Definition</b> Layout.hpp:1673</div></div>
-<div class="ttc" id="aclassZenitUI_1_1TLayout_html_ab3bf0250bf5a974c4ba752ad95bc7ba0"><div class="ttname"><a href="classZenitUI_1_1TLayout.html#ab3bf0250bf5a974c4ba752ad95bc7ba0">ZenitUI::TLayout&lt; Tooltip, Panel &gt;::create</a></div><div class="ttdeci">static std::shared_ptr&lt; Tooltip &gt; create(Args &amp;&amp;...args)</div><div class="ttdef"><b>Definition</b> Layout.hpp:1682</div></div>
-<div class="ttc" id="aclassZenitUI_1_1UI_1_1Panel_html"><div class="ttname"><a href="classZenitUI_1_1UI_1_1Panel.html">ZenitUI::UI::Panel</a></div><div class="ttdoc">A generic Stack container that blocks raycasts.</div><div class="ttdef"><b>Definition</b> Layouts.hpp:74</div></div>
-<div class="ttc" id="aclassZenitUI_1_1UI_1_1Tooltip_html_a009c58f6b1ab19b8f54ebcc86aa646a0"><div class="ttname"><a href="classZenitUI_1_1UI_1_1Tooltip.html#a009c58f6b1ab19b8f54ebcc86aa646a0">ZenitUI::UI::Tooltip::arrange</a></div><div class="ttdeci">void arrange(Rect) override</div><div class="ttdoc">No-op: the tooltip owns its rect via onUpdate.</div><div class="ttdef"><b>Definition</b> Tooltip.hpp:122</div></div>
-<div class="ttc" id="aclassZenitUI_1_1UI_1_1Tooltip_html_a1bf45da4d0bd067133f5f3280d1537b7"><div class="ttname"><a href="classZenitUI_1_1UI_1_1Tooltip.html#a1bf45da4d0bd067133f5f3280d1537b7">ZenitUI::UI::Tooltip::onBuild</a></div><div class="ttdeci">void onBuild() override</div><div class="ttdoc">Build the internal label and initialize the visual.</div><div class="ttdef"><b>Definition</b> Tooltip.hpp:131</div></div>
-<div class="ttc" id="aclassZenitUI_1_1UI_1_1Tooltip_html_a24c527c7f0d69ac9823dc43524e09378"><div class="ttname"><a href="classZenitUI_1_1UI_1_1Tooltip.html#a24c527c7f0d69ac9823dc43524e09378">ZenitUI::UI::Tooltip::attach</a></div><div class="ttdeci">static std::shared_ptr&lt; Tooltip &gt; attach(std::shared_ptr&lt; Layout &gt; owner, std::string text, float showDelay=0.4f)</div><div class="ttdoc">Attach a tooltip to owner.</div><div class="ttdef"><b>Definition</b> Tooltip.hpp:70</div></div>
-<div class="ttc" id="aclassZenitUI_1_1UI_1_1Tooltip_html_a3b26e0609ec2354a361c3602db96b211"><div class="ttname"><a href="classZenitUI_1_1UI_1_1Tooltip.html#a3b26e0609ec2354a361c3602db96b211">ZenitUI::UI::Tooltip::hide</a></div><div class="ttdeci">void hide()</div><div class="ttdoc">Hide immediately and cancel any pending countdown.</div><div class="ttdef"><b>Definition</b> Tooltip.hpp:113</div></div>
-<div class="ttc" id="aclassZenitUI_1_1UI_1_1Tooltip_html_a55461566059f404f5219a2f79a6c23b5"><div class="ttname"><a href="classZenitUI_1_1UI_1_1Tooltip.html#a55461566059f404f5219a2f79a6c23b5">ZenitUI::UI::Tooltip::setShowDelay</a></div><div class="ttdeci">void setShowDelay(float s)</div><div class="ttdoc">Change the delay in seconds before the tooltip appears.</div><div class="ttdef"><b>Definition</b> Tooltip.hpp:104</div></div>
-<div class="ttc" id="aclassZenitUI_1_1UI_1_1Tooltip_html_a5bbc7888e10be08a0cdd078fbf9811bf"><div class="ttname"><a href="classZenitUI_1_1UI_1_1Tooltip.html#a5bbc7888e10be08a0cdd078fbf9811bf">ZenitUI::UI::Tooltip::Tooltip</a></div><div class="ttdeci">Tooltip(std::string text)</div><div class="ttdoc">Construct a tooltip with the given text.</div><div class="ttdef"><b>Definition</b> Tooltip.hpp:51</div></div>
-<div class="ttc" id="aclassZenitUI_1_1UI_1_1Tooltip_html_a8d4c25c4e16f43630ad6ae284b32283b"><div class="ttname"><a href="classZenitUI_1_1UI_1_1Tooltip.html#a8d4c25c4e16f43630ad6ae284b32283b">ZenitUI::UI::Tooltip::show</a></div><div class="ttdeci">void show()</div><div class="ttdoc">Begin the countdown to show.</div><div class="ttdef"><b>Definition</b> Tooltip.hpp:107</div></div>
-<div class="ttc" id="aclassZenitUI_1_1UI_1_1Tooltip_html_ae9ded275674469f6b9045c3777928fdd"><div class="ttname"><a href="classZenitUI_1_1UI_1_1Tooltip.html#ae9ded275674469f6b9045c3777928fdd">ZenitUI::UI::Tooltip::onUpdate</a></div><div class="ttdeci">void onUpdate(float dt) override</div><div class="ttdoc">Count down the delay and position the tooltip.</div><div class="ttdef"><b>Definition</b> Tooltip.hpp:152</div></div>
-<div class="ttc" id="aclassZenitUI_1_1UI_1_1Tooltip_html_aeedeb6ef90c1305e52a581f9628ce378"><div class="ttname"><a href="classZenitUI_1_1UI_1_1Tooltip.html#aeedeb6ef90c1305e52a581f9628ce378">ZenitUI::UI::Tooltip::setAnchor</a></div><div class="ttdeci">void setAnchor(std::weak_ptr&lt; Layout &gt; a)</div><div class="ttdoc">Change the anchor (advanced).</div><div class="ttdef"><b>Definition</b> Tooltip.hpp:102</div></div>
-<div class="ttc" id="agroup__grp__widgets_html_ga78ec9788f5e751cb9d9ef38e5a694f67"><div class="ttname"><a href="group__grp__widgets.html#ga78ec9788f5e751cb9d9ef38e5a694f67">ZenitUI::UI::Label</a></div><div class="ttdeci">std::shared_ptr&lt; Text &gt; Label(std::string t)</div><div class="ttdoc">Convenience factory: a Text node.</div><div class="ttdef"><b>Definition</b> Text.hpp:227</div></div>
+<div class="ttc" id="aclassZenitUI_1_1TLayout_html_a4225e5714ee6a1e6f804daae8d0fa319"><div class="ttname"><a href="classZenitUI_1_1TLayout.html#a4225e5714ee6a1e6f804daae8d0fa319">ZenitUI::TLayout&lt; Tooltip, Panel &gt;::TLayout</a></div><div class="ttdeci">TLayout(Args &amp;&amp;...args)</div><div class="ttdef"><b>Definition</b> Layout.hpp:1323</div></div>
+<div class="ttc" id="aclassZenitUI_1_1UI_1_1Tooltip_html_a009c58f6b1ab19b8f54ebcc86aa646a0"><div class="ttname"><a href="classZenitUI_1_1UI_1_1Tooltip.html#a009c58f6b1ab19b8f54ebcc86aa646a0">ZenitUI::UI::Tooltip::arrange</a></div><div class="ttdeci">void arrange(Rect) override</div><div class="ttdoc">No-op: the tooltip owns its rect via onUpdate.</div><div class="ttdef"><b>Definition</b> Tooltip.hpp:67</div></div>
+<div class="ttc" id="aclassZenitUI_1_1UI_1_1Tooltip_html_a1bf45da4d0bd067133f5f3280d1537b7"><div class="ttname"><a href="classZenitUI_1_1UI_1_1Tooltip.html#a1bf45da4d0bd067133f5f3280d1537b7">ZenitUI::UI::Tooltip::onBuild</a></div><div class="ttdeci">void onBuild() override</div><div class="ttdoc">Hook: called once after create() finishes constructing the object.</div></div>
+<div class="ttc" id="aclassZenitUI_1_1UI_1_1Tooltip_html_a24c527c7f0d69ac9823dc43524e09378"><div class="ttname"><a href="classZenitUI_1_1UI_1_1Tooltip.html#a24c527c7f0d69ac9823dc43524e09378">ZenitUI::UI::Tooltip::attach</a></div><div class="ttdeci">static std::shared_ptr&lt; Tooltip &gt; attach(std::shared_ptr&lt; Layout &gt; owner, std::string text, float showDelay=0.4f)</div><div class="ttdoc">Attach a tooltip to owner.</div></div>
+<div class="ttc" id="aclassZenitUI_1_1UI_1_1Tooltip_html_a3b26e0609ec2354a361c3602db96b211"><div class="ttname"><a href="classZenitUI_1_1UI_1_1Tooltip.html#a3b26e0609ec2354a361c3602db96b211">ZenitUI::UI::Tooltip::hide</a></div><div class="ttdeci">void hide()</div><div class="ttdoc">Hide immediately and cancel any pending countdown.</div></div>
+<div class="ttc" id="aclassZenitUI_1_1UI_1_1Tooltip_html_a55461566059f404f5219a2f79a6c23b5"><div class="ttname"><a href="classZenitUI_1_1UI_1_1Tooltip.html#a55461566059f404f5219a2f79a6c23b5">ZenitUI::UI::Tooltip::setShowDelay</a></div><div class="ttdeci">void setShowDelay(float s)</div><div class="ttdoc">Change the delay in seconds before the tooltip appears.</div><div class="ttdef"><b>Definition</b> Tooltip.hpp:59</div></div>
+<div class="ttc" id="aclassZenitUI_1_1UI_1_1Tooltip_html_a5bbc7888e10be08a0cdd078fbf9811bf"><div class="ttname"><a href="classZenitUI_1_1UI_1_1Tooltip.html#a5bbc7888e10be08a0cdd078fbf9811bf">ZenitUI::UI::Tooltip::Tooltip</a></div><div class="ttdeci">Tooltip(std::string text)</div><div class="ttdoc">Construct a tooltip with the given text.</div></div>
+<div class="ttc" id="aclassZenitUI_1_1UI_1_1Tooltip_html_a8d4c25c4e16f43630ad6ae284b32283b"><div class="ttname"><a href="classZenitUI_1_1UI_1_1Tooltip.html#a8d4c25c4e16f43630ad6ae284b32283b">ZenitUI::UI::Tooltip::show</a></div><div class="ttdeci">void show()</div><div class="ttdoc">Begin the countdown to show.</div></div>
+<div class="ttc" id="aclassZenitUI_1_1UI_1_1Tooltip_html_aeedeb6ef90c1305e52a581f9628ce378"><div class="ttname"><a href="classZenitUI_1_1UI_1_1Tooltip.html#aeedeb6ef90c1305e52a581f9628ce378">ZenitUI::UI::Tooltip::setAnchor</a></div><div class="ttdeci">void setAnchor(std::weak_ptr&lt; Layout &gt; a)</div><div class="ttdoc">Change the anchor (advanced).</div><div class="ttdef"><b>Definition</b> Tooltip.hpp:57</div></div>
 <div class="ttc" id="astructZenitUI_1_1Rect_html"><div class="ttname"><a href="structZenitUI_1_1Rect.html">ZenitUI::Rect</a></div><div class="ttdoc">Axis-aligned rectangle in screen coordinates.</div><div class="ttdef"><b>Definition</b> CoreTypes.hpp:45</div></div>
-<div class="ttc" id="astructZenitUI_1_1Vec2_html"><div class="ttname"><a href="structZenitUI_1_1Vec2.html">ZenitUI::Vec2</a></div><div class="ttdoc">2D vector with component-wise arithmetic.</div><div class="ttdef"><b>Definition</b> CoreTypes.hpp:24</div></div>
 </div><!-- fragment --></div><!-- contents -->
 </div><!-- doc-content -->
 </div><!-- container -->

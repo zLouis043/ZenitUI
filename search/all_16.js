@@ -26,7 +26,7 @@ var searchData=
   ['released_23',['released',['../structZenitUI_1_1ButtonState.html#aba063f55356a7eae2bd833dd3e7bf665',1,'ZenitUI::ButtonState']]],
   ['releasefocus_24',['releaseFocus',['../structZenitUI_1_1UIContext.html#a4787a68f0c89cbe5527f010d579f22e9',1,'ZenitUI::UIContext']]],
   ['releasepointer_25',['releasePointer',['../classZenitUI_1_1Layout.html#ad9a5cd8a14e7224fb071c08ea74e1b1a',1,'ZenitUI::Layout']]],
-  ['removeallchildren_26',['removeAllChildren',['../group__grp__widgets.html#ga8ab94fa368d20648ccba1a6edef8fcaf',1,'ZenitUI::UI::VirtualView::removeAllChildren()'],['../classZenitUI_1_1Layout.html#a98c0c39310be798050f8ef5320c037f4',1,'ZenitUI::Layout::removeAllChildren()']]],
+  ['removeallchildren_26',['removeAllChildren',['../classZenitUI_1_1UI_1_1VirtualView.html#a8ab94fa368d20648ccba1a6edef8fcaf',1,'ZenitUI::UI::VirtualView::removeAllChildren()'],['../classZenitUI_1_1Layout.html#a98c0c39310be798050f8ef5320c037f4',1,'ZenitUI::Layout::removeAllChildren()']]],
   ['removechild_27',['removeChild',['../classZenitUI_1_1Layout.html#a6fb1969516639fff733938b2180ae901',1,'ZenitUI::Layout']]],
   ['removeclass_28',['removeClass',['../classZenitUI_1_1Layout.html#ad45a83995e453fe14de06d7d84d7e01b',1,'ZenitUI::Layout']]],
   ['removefromparent_29',['removeFromParent',['../classZenitUI_1_1Layout.html#a21ed7a32affca770bf854c6dcd813222',1,'ZenitUI::Layout']]],

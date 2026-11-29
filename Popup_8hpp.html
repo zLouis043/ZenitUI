@@ -101,7 +101,6 @@ $(function(){initNavTree('Popup_8hpp.html','',''); });
 <div class="textblock"><code>#include &quot;<a class="el" href="Common_8hpp_source.html">Common.hpp</a>&quot;</code><br />
 <code>#include &quot;<a class="el" href="Layout_8hpp_source.html">Layout.hpp</a>&quot;</code><br />
 <code>#include &quot;<a class="el" href="Layouts_8hpp_source.html">Layouts.hpp</a>&quot;</code><br />
-<code>#include &quot;<a class="el" href="Button_8hpp_source.html">Button.hpp</a>&quot;</code><br />
 </div>
 <p><a href="Popup_8hpp_source.html">Go to the source code of this file.</a></p>
 <table class="memberdecls">
@@ -122,10 +121,8 @@ Functions</h2></td></tr>
 <li>is hidden by default (<span class="tt">enabled = false</span>, <span class="tt">opacity = 0</span>);</li>
 <li>on open, sizes itself to its content's measured size and positions itself adjacent to an anchor widget (or at a screen position);</li>
 <li>auto-flips above / below the anchor when there is not enough room;</li>
-<li>closes itself on outside-click or Escape when configured to do so.</li>
+<li>closes itself on outside-click or Escape when configured to do so. </li>
 </ul>
-<p>The popup never participates in the parent layout: its <span class="tt">arrange</span> override is a no-op, and it takes full ownership of its own rect via <span class="tt">onUpdate</span>.</p>
-<dl class="section note"><dt>Note</dt><dd><span class="tt">openAbove</span> sets a flag but does not measure anything: the actual positioning decision happens in <span class="tt">onUpdate</span> on the next frame, once the content has been measured. This two-step design lets a popup adapt to content that is only known after the first <span class="tt">measure</span> pass. </dd></dl>
 </div></div><!-- contents -->
 </div><!-- doc-content -->
 <div id="page-nav" class="page-nav-panel">

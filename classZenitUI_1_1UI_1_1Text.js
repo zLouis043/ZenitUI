@@ -1,7 +1,7 @@
 var classZenitUI_1_1UI_1_1Text =
 [
     [ "Text", "classZenitUI_1_1UI_1_1Text.html#ae0ce0ae202fa1a237430cf2eb55ae220", null ],
-    [ "computeIntrinsicSize", "classZenitUI_1_1UI_1_1Text.html#a4d4ec62a4d3007e0d54484236ac4e65b", null ],
+    [ "computeIntrinsicSize", "classZenitUI_1_1UI_1_1Text.html#a2680045829f55d870e5ca4300359da81", null ],
     [ "getText", "classZenitUI_1_1UI_1_1Text.html#a4b00a4eaa60b59f0e32a5944095dcd44", null ],
     [ "getWrap", "classZenitUI_1_1UI_1_1Text.html#a0d070f59f5f54949b17f684d1bfab82b", null ],
     [ "onLayout", "classZenitUI_1_1UI_1_1Text.html#a9073b080c8d4b8f9758781172613a5e0", null ],

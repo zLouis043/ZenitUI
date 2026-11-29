@@ -108,8 +108,9 @@ Inheritance diagram for ZenitUI::UI::Slider:</div>
 <table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pub-methods" class="groupheader"><a id="pub-methods" name="pub-methods"></a>
 Public Member Functions</h2></td></tr>
-<tr class="memitem:a0df6682dadefe1021b4e17ad5e201808" id="r_a0df6682dadefe1021b4e17ad5e201808"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a0df6682dadefe1021b4e17ad5e201808">Slider</a> (float val=0.5f)</td></tr>
-<tr class="memdesc:a0df6682dadefe1021b4e17ad5e201808"><td class="mdescLeft">&#160;</td><td class="mdescRight">Construct with an initial value.  <br /></td></tr>
+<tr class="memitem:a0df6682dadefe1021b4e17ad5e201808" id="r_a0df6682dadefe1021b4e17ad5e201808"><td class="memItemLeft" align="right" valign="top"><a id="a0df6682dadefe1021b4e17ad5e201808" name="a0df6682dadefe1021b4e17ad5e201808"></a>
+&#160;</td><td class="memItemRight" valign="bottom"><b>Slider</b> (float val=0.5f)</td></tr>
+<tr class="memdesc:a0df6682dadefe1021b4e17ad5e201808"><td class="mdescLeft">&#160;</td><td class="mdescRight">Construct with an initial value, clamped to <span class="tt">[0, 1]</span>. <br /></td></tr>
 <tr class="memitem:a8057013c0ab95f6641466b54740fd848" id="r_a8057013c0ab95f6641466b54740fd848"><td class="memItemLeft" align="right" valign="top"><a id="a8057013c0ab95f6641466b54740fd848" name="a8057013c0ab95f6641466b54740fd848"></a>
 float&#160;</td><td class="memItemRight" valign="bottom"><b>getValue</b> () const</td></tr>
 <tr class="memdesc:a8057013c0ab95f6641466b54740fd848"><td class="mdescLeft">&#160;</td><td class="mdescRight">Current value in <span class="tt">[0, 1]</span>. <br /></td></tr>
@@ -428,12 +429,12 @@ std::string&#160;</td><td class="memItemRight" valign="bottom"><b>ref</b></td></
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pro-methods" class="groupheader"><a id="pro-methods" name="pro-methods"></a>
 Protected Member Functions</h2></td></tr>
-<tr class="memitem:ad91766aba5933487e7c66d338165fca9" id="r_ad91766aba5933487e7c66d338165fca9"><td class="memItemLeft" align="right" valign="top"><a class="el" href="structZenitUI_1_1Vec2.html">Vec2</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ad91766aba5933487e7c66d338165fca9">computeIntrinsicSize</a> (float, float) override</td></tr>
-<tr class="memdesc:ad91766aba5933487e7c66d338165fca9"><td class="mdescLeft">&#160;</td><td class="mdescRight">Default intrinsic size: <span class="tt">120 x max(24, 1.2*fontSize)</span>.  <br /></td></tr>
-<tr class="memitem:a74194cd6ada376b181859d81f5e73aa6" id="r_a74194cd6ada376b181859d81f5e73aa6"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a74194cd6ada376b181859d81f5e73aa6">onUpdate</a> (float) override</td></tr>
-<tr class="memdesc:a74194cd6ada376b181859d81f5e73aa6"><td class="mdescLeft">&#160;</td><td class="mdescRight">Handle keyboard stepping and pointer dragging.  <br /></td></tr>
+<tr class="memitem:a2a3bfb993e1d887abef7958851938fd4" id="r_a2a3bfb993e1d887abef7958851938fd4"><td class="memItemLeft" align="right" valign="top"><a class="el" href="structZenitUI_1_1Vec2.html">Vec2</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a2a3bfb993e1d887abef7958851938fd4">computeIntrinsicSize</a> (float availW, float availH) override</td></tr>
+<tr class="memdesc:a2a3bfb993e1d887abef7958851938fd4"><td class="mdescLeft">&#160;</td><td class="mdescRight">Compute the intrinsic size, excluding padding and border.  <br /></td></tr>
+<tr class="memitem:a06c32ef39771c328943dbb2e914255fe" id="r_a06c32ef39771c328943dbb2e914255fe"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a06c32ef39771c328943dbb2e914255fe">onUpdate</a> (float dt) override</td></tr>
+<tr class="memdesc:a06c32ef39771c328943dbb2e914255fe"><td class="mdescLeft">&#160;</td><td class="mdescRight">Called every frame from <span class="tt"><a class="el" href="classZenitUI_1_1Layout.html#a07a63785ef109234f1db33077f91e305" title="Per-frame update: input, style, animation, then recurse into children.">update</a></span>, after input dispatch.  <br /></td></tr>
 <tr class="memitem:accd60777251fee92034abd44bb23151c" id="r_accd60777251fee92034abd44bb23151c"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#accd60777251fee92034abd44bb23151c">renderContent</a> (float op, const <a class="el" href="structZenitUI_1_1ComputedStyle.html">ComputedStyle</a> &amp;style) override</td></tr>
-<tr class="memdesc:accd60777251fee92034abd44bb23151c"><td class="mdescLeft">&#160;</td><td class="mdescRight">Draw the track, fill and knob.  <br /></td></tr>
+<tr class="memdesc:accd60777251fee92034abd44bb23151c"><td class="mdescLeft">&#160;</td><td class="mdescRight">Draw the node's content (text, images, custom geometry).  <br /></td></tr>
 <tr class="inherit_header pro_methods_classZenitUI_1_1TLayout"><td colspan="2" onclick="javascript:dynsection.toggleInherit('pro_methods_classZenitUI_1_1TLayout')"><span class="dynarrow"><span class="arrowhead closed"></span></span>Protected Member Functions inherited from <a class="el" href="classZenitUI_1_1TLayout.html">ZenitUI::TLayout&lt; Slider &gt;</a></td></tr>
 <tr class="memitem:a2c2d04d1bcdf383f75e355dc2b3f2730 inherit pro_methods_classZenitUI_1_1TLayout" id="r_a2c2d04d1bcdf383f75e355dc2b3f2730"><td class="memItemLeft" align="right" valign="top">
 virtual void&#160;</td><td class="memItemRight" valign="bottom"><b>onBuild</b> ()</td></tr>
@@ -480,43 +481,9 @@ Additional Inherited Members</h2></td></tr>
 <p><a class="el" href="structZenitUI_1_1Style.html" title="Sparse style: every property is Opt&lt;T&gt;, unset by default.">Style</a> tag: <span class="tt">"<a class="el" href="classZenitUI_1_1UI_1_1Slider.html" title="A [0, 1] slider with keyboard and pointer control.">Slider</a>"</span>. Default intrinsic size: <span class="tt">120 x max(24, 1.2*fontSize)</span>. Parts: <span class="tt">::track</span>, <span class="tt">::fill</span>, <span class="tt">::knob</span>. </p>
 <dl class="section examples"><dt>Examples</dt><dd><a class="el" href="00_demo_2main_8cpp-example.html#_a18">00_demo/main.cpp</a>, and <a class="el" href="12_bindable_2main_8cpp-example.html#_a11">12_bindable/main.cpp</a>.</dd>
 </dl>
-</div><a name="doc-constructors" id="doc-constructors"></a><h2 id="header-doc-constructors" class="groupheader">Constructor &amp; Destructor Documentation</h2>
-<a id="a0df6682dadefe1021b4e17ad5e201808" name="a0df6682dadefe1021b4e17ad5e201808"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a0df6682dadefe1021b4e17ad5e201808">&#9670;&#160;</a></span>Slider()</h2>
-
-<div class="memitem">
-<div class="memproto">
-<table class="mlabels">
-  <tr>
-  <td class="mlabels-left">
-      <table class="memname">
-        <tr>
-          <td class="memname">ZenitUI::UI::Slider::Slider </td>
-          <td>(</td>
-          <td class="paramtype">float</td>          <td class="paramname"><span class="paramname"><em>val</em></span><span class="paramdefsep"> = </span><span class="paramdefval">0.5f</span></td><td>)</td>
-          <td></td>
-        </tr>
-      </table>
-  </td>
-  <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel inline">inline</span></span>  </td>
-  </tr>
-</table>
-</div><div class="memdoc">
-
-<p>Construct with an initial value. </p>
-<dl class="params"><dt>Parameters</dt><dd>
-  <table class="params">
-    <tr><td class="paramname">val</td><td>Initial value; clamped to <span class="tt">[0, 1]</span> on construction. </td></tr>
-  </table>
-  </dd>
-</dl>
-
-</div>
-</div>
-<a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">Member Function Documentation</h2>
-<a id="ad91766aba5933487e7c66d338165fca9" name="ad91766aba5933487e7c66d338165fca9"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#ad91766aba5933487e7c66d338165fca9">&#9670;&#160;</a></span>computeIntrinsicSize()</h2>
+</div><a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">Member Function Documentation</h2>
+<a id="a2a3bfb993e1d887abef7958851938fd4" name="a2a3bfb993e1d887abef7958851938fd4"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a2a3bfb993e1d887abef7958851938fd4">&#9670;&#160;</a></span>computeIntrinsicSize()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -537,19 +504,20 @@ Additional Inherited Members</h2></td></tr>
       </table>
   </td>
   <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel override">override</span><span class="mlabel protected">protected</span><span class="mlabel virtual">virtual</span></span>  </td>
+<span class="mlabels"><span class="mlabel override">override</span><span class="mlabel protected">protected</span><span class="mlabel virtual">virtual</span></span>  </td>
   </tr>
 </table>
 </div><div class="memdoc">
 
-<p>Default intrinsic size: <span class="tt">120 x max(24, 1.2*fontSize)</span>. </p>
+<p>Compute the intrinsic size, excluding padding and border. </p>
+<p>Called from <span class="tt"><a class="el" href="classZenitUI_1_1Layout.html#ae0d08a4a3bf9d9110d1c08684a8f4c0e" title="Compute the intrinsic size given available space.">measure</a></span> with the available <em>inner</em> size. Subclasses override to report content-dependent sizing (text extents, image dimensions, etc.). Default: <span class="tt">{0, 0}</span> (size to zero content). </p>
 
 <p>Reimplemented from <a class="el" href="classZenitUI_1_1Layout.html#a64992532175cef48e851af91864b7216">ZenitUI::Layout</a>.</p>
 
 </div>
 </div>
-<a id="a74194cd6ada376b181859d81f5e73aa6" name="a74194cd6ada376b181859d81f5e73aa6"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a74194cd6ada376b181859d81f5e73aa6">&#9670;&#160;</a></span>onUpdate()</h2>
+<a id="a06c32ef39771c328943dbb2e914255fe" name="a06c32ef39771c328943dbb2e914255fe"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a06c32ef39771c328943dbb2e914255fe">&#9670;&#160;</a></span>onUpdate()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -566,13 +534,12 @@ Additional Inherited Members</h2></td></tr>
       </table>
   </td>
   <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel override">override</span><span class="mlabel protected">protected</span><span class="mlabel virtual">virtual</span></span>  </td>
+<span class="mlabels"><span class="mlabel override">override</span><span class="mlabel protected">protected</span><span class="mlabel virtual">virtual</span></span>  </td>
   </tr>
 </table>
 </div><div class="memdoc">
 
-<p>Handle keyboard stepping and pointer dragging. </p>
-<p>Keyboard handling runs whenever the node has focus (regardless of pointer state); pointer handling captures the pointer on first <span class="tt">state.pressed</span> and releases on button-up (which happens implicitly in <span class="tt"><a class="el" href="classZenitUI_1_1Layout.html#abbc59a92125d89a5b1600c8d2a4e156e" title="Root-of-tree update: refresh pointer state and recurse.">Layout::updateTree</a></span>). </p>
+<p>Called every frame from <span class="tt"><a class="el" href="classZenitUI_1_1Layout.html#a07a63785ef109234f1db33077f91e305" title="Per-frame update: input, style, animation, then recurse into children.">update</a></span>, after input dispatch. </p>
 
 <p>Reimplemented from <a class="el" href="classZenitUI_1_1Layout.html#abf2e395c9c951d1c5343ddd082da23f3">ZenitUI::Layout</a>.</p>
 
@@ -590,23 +557,23 @@ Additional Inherited Members</h2></td></tr>
         <tr>
           <td class="memname">void ZenitUI::UI::Slider::renderContent </td>
           <td>(</td>
-          <td class="paramtype">float</td>          <td class="paramname"><span class="paramname"><em>op</em></span>, </td>
+          <td class="paramtype">float</td>          <td class="paramname"><span class="paramname"><em></em></span>, </td>
         </tr>
         <tr>
           <td class="paramkey"></td>
           <td></td>
-          <td class="paramtype">const <a class="el" href="structZenitUI_1_1ComputedStyle.html">ComputedStyle</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>style</em></span>&#160;)</td>
+          <td class="paramtype">const <a class="el" href="structZenitUI_1_1ComputedStyle.html">ComputedStyle</a> &amp;</td>          <td class="paramname"><span class="paramname"><em></em></span>&#160;)</td>
         </tr>
       </table>
   </td>
   <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel override">override</span><span class="mlabel protected">protected</span><span class="mlabel virtual">virtual</span></span>  </td>
+<span class="mlabels"><span class="mlabel override">override</span><span class="mlabel protected">protected</span><span class="mlabel virtual">virtual</span></span>  </td>
   </tr>
 </table>
 </div><div class="memdoc">
 
-<p>Draw the track, fill and knob. </p>
-<p>All three pieces honor their respective <span class="tt">::part</span> overrides. The knob is drawn on top of the fill and the track. </p>
+<p>Draw the node's content (text, images, custom geometry). </p>
+<p>Called after <span class="tt"><a class="el" href="classZenitUI_1_1Layout.html#a521a1fadcadc81270eb004db6127c445" title="Draw the node&#39;s background, border, and shadow.">renderChrome</a></span> (background, border, shadow) and before children are drawn. The clip rect is already pushed if overflow requires it. </p>
 
 <p>Reimplemented from <a class="el" href="classZenitUI_1_1Layout.html#a717d10c9b181272661ee155eb6418f1a">ZenitUI::Layout</a>.</p>
 
@@ -617,9 +584,6 @@ Additional Inherited Members</h2></td></tr>
 
 <div class="memitem">
 <div class="memproto">
-<table class="mlabels">
-  <tr>
-  <td class="mlabels-left">
       <table class="memname">
         <tr>
           <td class="memname">void ZenitUI::UI::Slider::setValue </td>
@@ -632,22 +596,16 @@ Additional Inherited Members</h2></td></tr>
           <td class="paramtype">bool</td>          <td class="paramname"><span class="paramname"><em>notify</em></span><span class="paramdefsep"> = </span><span class="paramdefval">true</span>&#160;)</td>
         </tr>
       </table>
-  </td>
-  <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel inline">inline</span></span>  </td>
-  </tr>
-</table>
 </div><div class="memdoc">
 
 <p>Set the value and optionally fire <span class="tt"><a class="el" href="#a4e0cdd0584233f327e86a8ec1be617de" title="Fired whenever the value changes, with the new value in [0, 1].">onValueChanged</a></span>. </p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
     <tr><td class="paramname">v</td><td>New value; clamped to <span class="tt">[0, 1]</span>. </td></tr>
-    <tr><td class="paramname">notify</td><td>When <span class="tt">true</span> (default), fires <span class="tt"><a class="el" href="#a4e0cdd0584233f327e86a8ec1be617de" title="Fired whenever the value changes, with the new value in [0, 1].">onValueChanged</a></span> if the value actually changed.</td></tr>
+    <tr><td class="paramname">notify</td><td>When <span class="tt">true</span> (default), fires <span class="tt"><a class="el" href="#a4e0cdd0584233f327e86a8ec1be617de" title="Fired whenever the value changes, with the new value in [0, 1].">onValueChanged</a></span> if the value actually changed. </td></tr>
   </table>
   </dd>
 </dl>
-<p>Setting the same value is a no-op: no callback, no pending transition. This makes binding idempotent. </p>
 
 </div>
 </div>

@@ -108,10 +108,8 @@ Inheritance diagram for ZenitUI::UI::CanvasLayout:</div>
 <table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pub-methods" class="groupheader"><a id="pub-methods" name="pub-methods"></a>
 Public Member Functions</h2></td></tr>
-<tr class="memitem:a5c62ae85c573b5a1e53827ee3598adb9" id="r_a5c62ae85c573b5a1e53827ee3598adb9"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a5c62ae85c573b5a1e53827ee3598adb9">~CanvasLayout</a> ()</td></tr>
-<tr class="memdesc:a5c62ae85c573b5a1e53827ee3598adb9"><td class="mdescLeft">&#160;</td><td class="mdescRight">Destroy the off-screen target if one was created.  <br /></td></tr>
-<tr class="memitem:a115c7729c7748fd6796c205add7e9bee" id="r_a115c7729c7748fd6796c205add7e9bee"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a115c7729c7748fd6796c205add7e9bee">draw</a> (float parentOp) override</td></tr>
-<tr class="memdesc:a115c7729c7748fd6796c205add7e9bee"><td class="mdescLeft">&#160;</td><td class="mdescRight">Render the subtree into the target, then blit with effect.  <br /></td></tr>
+<tr class="memitem:a0bb9819bcf7ca084abf66ef6996287ff" id="r_a0bb9819bcf7ca084abf66ef6996287ff"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a0bb9819bcf7ca084abf66ef6996287ff">draw</a> (float parentOp=1.0f) override</td></tr>
+<tr class="memdesc:a0bb9819bcf7ca084abf66ef6996287ff"><td class="mdescLeft">&#160;</td><td class="mdescRight">Render the subtree into the off-screen target, then blit with effect.  <br /></td></tr>
 <tr class="inherit_header pub_methods_classZenitUI_1_1TLayout"><td colspan="2" onclick="javascript:dynsection.toggleInherit('pub_methods_classZenitUI_1_1TLayout')"><span class="dynarrow"><span class="arrowhead closed"></span></span>Public Member Functions inherited from <a class="el" href="classZenitUI_1_1TLayout.html">ZenitUI::TLayout&lt; CanvasLayout &gt;</a></td></tr>
 <tr class="memitem:a4225e5714ee6a1e6f804daae8d0fa319 inherit pub_methods_classZenitUI_1_1TLayout" id="r_a4225e5714ee6a1e6f804daae8d0fa319"><td class="memItemLeft" align="right" valign="top">
 &#160;</td><td class="memItemRight" valign="bottom"><b>TLayout</b> (Args &amp;&amp;...args)</td></tr>
@@ -466,40 +464,10 @@ std::string&#160;</td><td class="memItemRight" valign="bottom"><b>ref</b></td></
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
 <div class="textblock"><p>A subtree rendered into an off-screen target. </p>
-<p><a class="el" href="structZenitUI_1_1Style.html" title="Sparse style: every property is Opt&lt;T&gt;, unset by default.">Style</a> tag: <span class="tt">"Canvas"</span>. Interactive (clicks are hit-tested normally against the canvas rect, not against the transformed content — hit testing does <b>not</b> account for the effect).</p>
-<p>The canvas's own rect defines both the target size and the blit destination. Content is translated by <span class="tt">(-rect.x, -rect.y)</span> inside the target so that absolutely-positioned children at <span class="tt">(0, 0)</span> land at the target origin. </p>
-</div><a name="doc-constructors" id="doc-constructors"></a><h2 id="header-doc-constructors" class="groupheader">Constructor &amp; Destructor Documentation</h2>
-<a id="a5c62ae85c573b5a1e53827ee3598adb9" name="a5c62ae85c573b5a1e53827ee3598adb9"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a5c62ae85c573b5a1e53827ee3598adb9">&#9670;&#160;</a></span>~CanvasLayout()</h2>
-
-<div class="memitem">
-<div class="memproto">
-<table class="mlabels">
-  <tr>
-  <td class="mlabels-left">
-      <table class="memname">
-        <tr>
-          <td class="memname">ZenitUI::UI::CanvasLayout::~CanvasLayout </td>
-          <td>(</td>
-          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
-          <td></td>
-        </tr>
-      </table>
-  </td>
-  <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel inline">inline</span></span>  </td>
-  </tr>
-</table>
-</div><div class="memdoc">
-
-<p>Destroy the off-screen target if one was created. </p>
-<dl class="section warning"><dt>Warning</dt><dd>Does not check <span class="tt"><a class="el" href="classZenitUI_1_1Layout.html#a78d0e5cc79562836c90d9e0b2d5d1cc9" title="Return the UIContext this node is attached to, or nullptr if unmounted.">context()</a>.renderer</span> for null. See the class-level warning about shutdown order. </dd></dl>
-
-</div>
-</div>
-<a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">Member Function Documentation</h2>
-<a id="a115c7729c7748fd6796c205add7e9bee" name="a115c7729c7748fd6796c205add7e9bee"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a115c7729c7748fd6796c205add7e9bee">&#9670;&#160;</a></span>draw()</h2>
+<p><a class="el" href="structZenitUI_1_1Style.html" title="Sparse style: every property is Opt&lt;T&gt;, unset by default.">Style</a> tag: <span class="tt">"Canvas"</span>. Interactive. </p>
+</div><a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">Member Function Documentation</h2>
+<a id="a0bb9819bcf7ca084abf66ef6996287ff" name="a0bb9819bcf7ca084abf66ef6996287ff"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a0bb9819bcf7ca084abf66ef6996287ff">&#9670;&#160;</a></span>draw()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -510,26 +478,18 @@ std::string&#160;</td><td class="memItemRight" valign="bottom"><b>ref</b></td></
         <tr>
           <td class="memname">void ZenitUI::UI::CanvasLayout::draw </td>
           <td>(</td>
-          <td class="paramtype">float</td>          <td class="paramname"><span class="paramname"><em>parentOp</em></span></td><td>)</td>
+          <td class="paramtype">float</td>          <td class="paramname"><span class="paramname"><em>parentOp</em></span><span class="paramdefsep"> = </span><span class="paramdefval">1.0f</span></td><td>)</td>
           <td></td>
         </tr>
       </table>
   </td>
   <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel override">override</span><span class="mlabel virtual">virtual</span></span>  </td>
+<span class="mlabels"><span class="mlabel override">override</span><span class="mlabel virtual">virtual</span></span>  </td>
   </tr>
 </table>
 </div><div class="memdoc">
 
-<p>Render the subtree into the target, then blit with effect. </p>
-<p>Steps:</p><ol type="1">
-<li>Ensure the target exists and matches the canvas size.</li>
-<li>Push the target, push a <span class="tt">(-rect.x, -rect.y)</span> translate so that content positioned in absolute screen coords lands at target origin.</li>
-<li>Draw chrome, content, and children into the target.</li>
-<li>Pop the target and the translate.</li>
-<li>Push the canvas's own transform (rotate / scale / translate), push the effect if any, blit the target into <span class="tt">rect</span>, pop effect and transform.</li>
-</ol>
-<p>Note that the <span class="tt">opacity</span> multiplies through: children are drawn at <span class="tt">opacity</span>, and the final blit also applies <span class="tt">opacity</span> — this is intentional so that a fading canvas fades both its content and its chrome simultaneously. </p>
+<p>Render the subtree into the off-screen target, then blit with effect. </p>
 
 <p>Reimplemented from <a class="el" href="classZenitUI_1_1Layout.html#a88571f053d662594f49e1a3d8014dec2">ZenitUI::Layout</a>.</p>
 
@@ -553,7 +513,7 @@ std::string&#160;</td><td class="memItemRight" valign="bottom"><b>ref</b></td></
       </table>
   </td>
   <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel override">override</span><span class="mlabel protected">protected</span><span class="mlabel virtual">virtual</span></span>  </td>
+<span class="mlabels"><span class="mlabel override">override</span><span class="mlabel protected">protected</span><span class="mlabel virtual">virtual</span></span>  </td>
   </tr>
 </table>
 </div><div class="memdoc">

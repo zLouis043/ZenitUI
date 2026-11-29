@@ -100,7 +100,6 @@ $(function(){initNavTree('Modal_8hpp.html','',''); });
 <a href="#details">More...</a></p>
 <div class="textblock"><code>#include &quot;<a class="el" href="Common_8hpp_source.html">Common.hpp</a>&quot;</code><br />
 <code>#include &quot;<a class="el" href="Layout_8hpp_source.html">Layout.hpp</a>&quot;</code><br />
-<code>#include &quot;<a class="el" href="Layouts_8hpp_source.html">Layouts.hpp</a>&quot;</code><br />
 </div>
 <p><a href="Modal_8hpp_source.html">Go to the source code of this file.</a></p>
 <table class="memberdecls">
@@ -111,8 +110,7 @@ Classes</h2></td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
 <div class="textblock"><p>A full-screen overlay with an animated content panel. </p>
-<p><span class="tt">Modal</span> is a <span class="tt">Stack</span> that covers the screen (once sized to <span class="tt">100%</span> by the caller), paints a semi-transparent black backdrop, and hosts a single content panel in its <span class="tt">content</span> slot. Show / hide animate both the backdrop opacity (via inline style transition) and a slide-in of the content (via an imperative <span class="tt">UIAnimation</span> named <span class="tt">"Intro"</span>).</p>
-<dl class="section note"><dt>Note</dt><dd><span class="tt">Modal::onBuild</span> sets <span class="tt">interactive = false</span> — clicks pass through the backdrop unless a child under the pointer is interactive. This is usually the opposite of what a modal wants; see the <span class="tt">Interaction_modal</span> tests for how the framework currently behaves in practice. Also note that <span class="tt">setEnabled(false)</span> is used to disable a hidden modal so its subtree does not receive input. </dd></dl>
+<p><span class="tt">Modal</span> is a <span class="tt">Stack</span> that covers the screen (once sized to <span class="tt">100%</span> by the caller), paints a semi-transparent black backdrop, and hosts a single content panel in its <span class="tt">content</span> slot. Show / hide animate both the backdrop opacity (via inline style transition) and a slide-in of the content (via an imperative <span class="tt">UIAnimation</span> named <span class="tt">"Intro"</span>). </p>
 </div></div><!-- contents -->
 </div><!-- doc-content -->
 <div id="page-nav" class="page-nav-panel">

@@ -6,13 +6,12 @@ var group__grp__widgets =
       [ "text", "classZenitUI_1_1UI_1_1Button.html#a787b7c23ff1620ff67edb3096eaebe92", null ]
     ] ],
     [ "ZenitUI::UI::CanvasLayout", "classZenitUI_1_1UI_1_1CanvasLayout.html", [
-      [ "~CanvasLayout", "classZenitUI_1_1UI_1_1CanvasLayout.html#a5c62ae85c573b5a1e53827ee3598adb9", null ],
-      [ "draw", "classZenitUI_1_1UI_1_1CanvasLayout.html#a115c7729c7748fd6796c205add7e9bee", null ],
+      [ "draw", "classZenitUI_1_1UI_1_1CanvasLayout.html#a0bb9819bcf7ca084abf66ef6996287ff", null ],
       [ "onDetachContext", "classZenitUI_1_1UI_1_1CanvasLayout.html#a7aebafcfd513ca1e18d6499ec88107c9", null ]
     ] ],
     [ "ZenitUI::UI::Checkbox", "classZenitUI_1_1UI_1_1Checkbox.html", [
       [ "Checkbox", "classZenitUI_1_1UI_1_1Checkbox.html#a2b43501d23ed33e8a752f1732b4643cd", null ],
-      [ "computeIntrinsicSize", "classZenitUI_1_1UI_1_1Checkbox.html#a989498f2c283d32149ae94713917d39d", null ],
+      [ "computeIntrinsicSize", "classZenitUI_1_1UI_1_1Checkbox.html#acecc09438e37b456da569a54f37db42d", null ],
       [ "onCheckedChanged", "classZenitUI_1_1UI_1_1Checkbox.html#aff6983eb7eb01aaabf01908841eee458", null ],
       [ "renderContent", "classZenitUI_1_1UI_1_1Checkbox.html#a63c9c96e4e97a5a904f79eccb7d7168d", null ],
       [ "isChecked", "classZenitUI_1_1UI_1_1Checkbox.html#acd5ea28ee112662df37a72ebf3fb9347", null ],
@@ -27,7 +26,7 @@ var group__grp__widgets =
       [ "getSelectedText", "classZenitUI_1_1UI_1_1Dropdown.html#a799e088c5316a4607539c4d764b7af8b", null ],
       [ "onBuild", "classZenitUI_1_1UI_1_1Dropdown.html#a7703ba121e067968626f5c81efbf0552", null ],
       [ "onEnabledChanged", "classZenitUI_1_1UI_1_1Dropdown.html#a260af993a92cb6175f4307a7b9c50c24", null ],
-      [ "onUpdate", "classZenitUI_1_1UI_1_1Dropdown.html#a217c1a75c2c348a09c883fde525cff68", null ],
+      [ "onUpdate", "classZenitUI_1_1UI_1_1Dropdown.html#adc63742e15d8b75350ad616e8706dc33", null ],
       [ "setOpen", "classZenitUI_1_1UI_1_1Dropdown.html#a702cfe9ffbb494c8e5e7f113042fec93", null ],
       [ "setOptions", "classZenitUI_1_1UI_1_1Dropdown.html#a4b819990ad854f31f70d603ad3a52af7", null ],
       [ "setSelected", "classZenitUI_1_1UI_1_1Dropdown.html#aca132debcc4e66993f2e611094ea2efe", null ],
@@ -55,7 +54,6 @@ var group__grp__widgets =
       [ "close", "classZenitUI_1_1UI_1_1Popup.html#ade83e23bcdaa5ec496e4cf93cc532033", null ],
       [ "isOpen", "classZenitUI_1_1UI_1_1Popup.html#a887151502baa1fe56318bf59d6bc5020", null ],
       [ "onBuild", "classZenitUI_1_1UI_1_1Popup.html#ac57abeac434932e4dc717248b27dbb64", null ],
-      [ "onUpdate", "classZenitUI_1_1UI_1_1Popup.html#a533accc30a91ceb09bd0194f02202f5e", null ],
       [ "openAbove", "classZenitUI_1_1UI_1_1Popup.html#a97335dc0fcd18011ac3a2d3051a52f86", null ],
       [ "openAt", "classZenitUI_1_1UI_1_1Popup.html#a1e9e87f46d967b3b199c5b92b8fd9e76", null ],
       [ "openBelow", "classZenitUI_1_1UI_1_1Popup.html#aa485e715276a31a89b7bc183d6ea0fba", null ],
@@ -68,7 +66,7 @@ var group__grp__widgets =
     ] ],
     [ "ZenitUI::UI::ProgressBar", "classZenitUI_1_1UI_1_1ProgressBar.html", [
       [ "ProgressBar", "classZenitUI_1_1UI_1_1ProgressBar.html#ac26f36c3a16348000ea0b3589dc6cb48", null ],
-      [ "computeIntrinsicSize", "classZenitUI_1_1UI_1_1ProgressBar.html#a7231f4db5d9ef806b44f804e029db854", null ],
+      [ "computeIntrinsicSize", "classZenitUI_1_1UI_1_1ProgressBar.html#afca1353306fb532205bff1a1acc895b3", null ],
       [ "getValue", "classZenitUI_1_1UI_1_1ProgressBar.html#a10eee8f41a5dd825b056eaa87a0a545f", null ],
       [ "renderContent", "classZenitUI_1_1UI_1_1ProgressBar.html#a94cddb98f1b16f59672034bd7581817c", null ],
       [ "setValue", "classZenitUI_1_1UI_1_1ProgressBar.html#a320ee2a92b12a7844d8cf77520c14ea0", null ]
@@ -78,16 +76,16 @@ var group__grp__widgets =
     ] ],
     [ "ZenitUI::UI::Slider", "classZenitUI_1_1UI_1_1Slider.html", [
       [ "Slider", "classZenitUI_1_1UI_1_1Slider.html#a0df6682dadefe1021b4e17ad5e201808", null ],
-      [ "computeIntrinsicSize", "classZenitUI_1_1UI_1_1Slider.html#ad91766aba5933487e7c66d338165fca9", null ],
+      [ "computeIntrinsicSize", "classZenitUI_1_1UI_1_1Slider.html#a2a3bfb993e1d887abef7958851938fd4", null ],
       [ "getValue", "classZenitUI_1_1UI_1_1Slider.html#a8057013c0ab95f6641466b54740fd848", null ],
-      [ "onUpdate", "classZenitUI_1_1UI_1_1Slider.html#a74194cd6ada376b181859d81f5e73aa6", null ],
+      [ "onUpdate", "classZenitUI_1_1UI_1_1Slider.html#a06c32ef39771c328943dbb2e914255fe", null ],
       [ "renderContent", "classZenitUI_1_1UI_1_1Slider.html#accd60777251fee92034abd44bb23151c", null ],
       [ "setValue", "classZenitUI_1_1UI_1_1Slider.html#a783c20636d0deb735d2a29c3252ba066", null ],
       [ "onValueChanged", "classZenitUI_1_1UI_1_1Slider.html#a4e0cdd0584233f327e86a8ec1be617de", null ]
     ] ],
     [ "ZenitUI::UI::Text", "classZenitUI_1_1UI_1_1Text.html", [
       [ "Text", "classZenitUI_1_1UI_1_1Text.html#ae0ce0ae202fa1a237430cf2eb55ae220", null ],
-      [ "computeIntrinsicSize", "classZenitUI_1_1UI_1_1Text.html#a4d4ec62a4d3007e0d54484236ac4e65b", null ],
+      [ "computeIntrinsicSize", "classZenitUI_1_1UI_1_1Text.html#a2680045829f55d870e5ca4300359da81", null ],
       [ "getText", "classZenitUI_1_1UI_1_1Text.html#a4b00a4eaa60b59f0e32a5944095dcd44", null ],
       [ "getWrap", "classZenitUI_1_1UI_1_1Text.html#a0d070f59f5f54949b17f684d1bfab82b", null ],
       [ "onLayout", "classZenitUI_1_1UI_1_1Text.html#a9073b080c8d4b8f9758781172613a5e0", null ],
@@ -97,7 +95,7 @@ var group__grp__widgets =
       [ "setWrap", "classZenitUI_1_1UI_1_1Text.html#aa2bbdeb6aff39c138a75f9310d53aee2", null ]
     ] ],
     [ "ZenitUI::UI::TextArea", "classZenitUI_1_1UI_1_1TextArea.html", [
-      [ "computeIntrinsicSize", "classZenitUI_1_1UI_1_1TextArea.html#a39001e8a56b2e498874aeb2bf4a53c47", null ],
+      [ "computeIntrinsicSize", "classZenitUI_1_1UI_1_1TextArea.html#aade0c6dd33577d3448d1089c0b2197ab", null ],
       [ "onEnabledChanged", "classZenitUI_1_1UI_1_1TextArea.html#a77db66338f81f77ffb471136d05d662f", null ],
       [ "onUpdate", "classZenitUI_1_1UI_1_1TextArea.html#a04a6330441ff82e8979b8a670c0049f2", null ],
       [ "renderContent", "classZenitUI_1_1UI_1_1TextArea.html#af7fb8adeb0a15a86ff91991f19573796", null ]
@@ -105,7 +103,7 @@ var group__grp__widgets =
     [ "ZenitUI::UI::TextInput", "classZenitUI_1_1UI_1_1TextInput.html", [
       [ "TextInput", "classZenitUI_1_1UI_1_1TextInput.html#a3f7f752aa08cc4418961e1b1e483274e", null ],
       [ "clear", "classZenitUI_1_1UI_1_1TextInput.html#a65e674ca00d7d3303d1878878fed179f", null ],
-      [ "computeIntrinsicSize", "classZenitUI_1_1UI_1_1TextInput.html#ae3fee144b0744c66b2f25e1355dd4ca8", null ],
+      [ "computeIntrinsicSize", "classZenitUI_1_1UI_1_1TextInput.html#a95c2b86259ceddc96f80c9df07d748fc", null ],
       [ "getCursorPos", "classZenitUI_1_1UI_1_1TextInput.html#aecc4376405d2fa5d342f036f5a1b44c4", null ],
       [ "getPlaceholder", "classZenitUI_1_1UI_1_1TextInput.html#ae5232c1a536052ec33d8a2824c744787", null ],
       [ "getPlaceholderWrap", "classZenitUI_1_1UI_1_1TextInput.html#a6e12461ede79a817a49058398651ec4e", null ],
@@ -134,7 +132,6 @@ var group__grp__widgets =
       [ "attach", "classZenitUI_1_1UI_1_1Tooltip.html#a24c527c7f0d69ac9823dc43524e09378", null ],
       [ "hide", "classZenitUI_1_1UI_1_1Tooltip.html#a3b26e0609ec2354a361c3602db96b211", null ],
       [ "onBuild", "classZenitUI_1_1UI_1_1Tooltip.html#a1bf45da4d0bd067133f5f3280d1537b7", null ],
-      [ "onUpdate", "classZenitUI_1_1UI_1_1Tooltip.html#ae9ded275674469f6b9045c3777928fdd", null ],
       [ "setAnchor", "classZenitUI_1_1UI_1_1Tooltip.html#aeedeb6ef90c1305e52a581f9628ce378", null ],
       [ "setShowDelay", "classZenitUI_1_1UI_1_1Tooltip.html#a55461566059f404f5219a2f79a6c23b5", null ],
       [ "show", "classZenitUI_1_1UI_1_1Tooltip.html#a8d4c25c4e16f43630ad6ae284b32283b", null ]
@@ -142,33 +139,24 @@ var group__grp__widgets =
     [ "ZenitUI::UI::VirtualView", "classZenitUI_1_1UI_1_1VirtualView.html", [
       [ "ItemFactory", "classZenitUI_1_1UI_1_1VirtualView.html#a21cc06c3b3ea577f64905e872cfaec39", null ],
       [ "VirtualView", "classZenitUI_1_1UI_1_1VirtualView.html#a13f42c7a4fc1882d77e7f82802e4ae72", null ],
-      [ "arrange", "group__grp__widgets.html#ga0c520c07d2a975893a42d20633012dea", null ],
       [ "create", "classZenitUI_1_1UI_1_1VirtualView.html#a00141b4bd568ade745ad342adcfcaf9d", null ],
       [ "create", "classZenitUI_1_1UI_1_1VirtualView.html#aa797f5142b05b9d0dd909e8d71e1f863", null ],
-      [ "getFirstVisibleItem", "group__grp__widgets.html#ga26c1db115e5bb00e67513d0e8ce5c256", null ],
+      [ "getFirstVisibleItem", "classZenitUI_1_1UI_1_1VirtualView.html#a26c1db115e5bb00e67513d0e8ce5c256", null ],
       [ "getItemCount", "classZenitUI_1_1UI_1_1VirtualView.html#aa67808d00c5618f698330b6a70446e71", null ],
-      [ "getLastVisibleItem", "group__grp__widgets.html#gad4a5f2c43e4beb127af536eea39d4a4b", null ],
+      [ "getLastVisibleItem", "classZenitUI_1_1UI_1_1VirtualView.html#ad4a5f2c43e4beb127af536eea39d4a4b", null ],
       [ "getUniformHeight", "classZenitUI_1_1UI_1_1VirtualView.html#a9154756c314c5f157799b36422a02146", null ],
-      [ "onBuild", "group__grp__widgets.html#ga2440ae63bb1b4f6fb2d2910e684de679", null ],
-      [ "removeAllChildren", "group__grp__widgets.html#ga8ab94fa368d20648ccba1a6edef8fcaf", null ],
-      [ "scrollToItem", "group__grp__widgets.html#gad8aea759d477623a1d7a06dce1130a30", null ],
-      [ "setItemCount", "group__grp__widgets.html#ga88cf6ec84b3cea2aa1530f1c36d84324", null ],
-      [ "setUniformHeight", "group__grp__widgets.html#ga9c04bb2f6f12faf81ed4cf0947ddd6d5", null ],
+      [ "onBuild", "classZenitUI_1_1UI_1_1VirtualView.html#a2440ae63bb1b4f6fb2d2910e684de679", null ],
+      [ "removeAllChildren", "classZenitUI_1_1UI_1_1VirtualView.html#a8ab94fa368d20648ccba1a6edef8fcaf", null ],
+      [ "scrollToItem", "classZenitUI_1_1UI_1_1VirtualView.html#ad8aea759d477623a1d7a06dce1130a30", null ],
+      [ "setItemCount", "classZenitUI_1_1UI_1_1VirtualView.html#a88cf6ec84b3cea2aa1530f1c36d84324", null ],
+      [ "setUniformHeight", "classZenitUI_1_1UI_1_1VirtualView.html#a9c04bb2f6f12faf81ed4cf0947ddd6d5", null ],
       [ "onItemCreated", "classZenitUI_1_1UI_1_1VirtualView.html#adbf68f5bb4e953c9e20720c4bfa03125", null ]
     ] ],
-    [ "ZenitUI::UI::VirtualView::arrange", "group__grp__widgets.html#ga0c520c07d2a975893a42d20633012dea", null ],
     [ "ZenitUI::UI::Box", "group__grp__widgets.html#gae0c53a867aed43cff14c742574f493de", null ],
     [ "ZenitUI::UI::Btn", "group__grp__widgets.html#gaec8576d8da5dee1119f06d87271e3ccd", null ],
     [ "ZenitUI::UI::ContextMenu", "group__grp__widgets.html#ga052bbb115558b16a7ab5b2174d83f41d", null ],
-    [ "ZenitUI::UI::VirtualView::getFirstVisibleItem", "group__grp__widgets.html#ga26c1db115e5bb00e67513d0e8ce5c256", null ],
-    [ "ZenitUI::UI::VirtualView::getLastVisibleItem", "group__grp__widgets.html#gad4a5f2c43e4beb127af536eea39d4a4b", null ],
     [ "ZenitUI::UI::HStack", "group__grp__widgets.html#gab7c2e63fd323f4eaa177e7066f415db8", null ],
     [ "ZenitUI::UI::Label", "group__grp__widgets.html#ga78ec9788f5e751cb9d9ef38e5a694f67", null ],
-    [ "ZenitUI::UI::VirtualView::onBuild", "group__grp__widgets.html#ga2440ae63bb1b4f6fb2d2910e684de679", null ],
     [ "ZenitUI::UI::Pan", "group__grp__widgets.html#gade891996e631c54421125e8266398f5c", null ],
-    [ "ZenitUI::UI::VirtualView::removeAllChildren", "group__grp__widgets.html#ga8ab94fa368d20648ccba1a6edef8fcaf", null ],
-    [ "ZenitUI::UI::VirtualView::scrollToItem", "group__grp__widgets.html#gad8aea759d477623a1d7a06dce1130a30", null ],
-    [ "ZenitUI::UI::VirtualView::setItemCount", "group__grp__widgets.html#ga88cf6ec84b3cea2aa1530f1c36d84324", null ],
-    [ "ZenitUI::UI::VirtualView::setUniformHeight", "group__grp__widgets.html#ga9c04bb2f6f12faf81ed4cf0947ddd6d5", null ],
     [ "ZenitUI::UI::VStack", "group__grp__widgets.html#gaac4e85376513ca6e4bf89008d4385e79", null ]
 ];

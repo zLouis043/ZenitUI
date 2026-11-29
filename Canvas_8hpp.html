@@ -110,15 +110,7 @@ Classes</h2></td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
 <div class="textblock"><p>An off-screen rendering surface with optional post-effect. </p>
-<p><span class="tt">CanvasLayout</span> renders its entire subtree into an off-screen target, then blits the target into its own rect with an optional shader effect applied. This lets you build things that plain clip-and-draw cannot express:</p>
-<ul>
-<li>content that spills outside its own rect and should be clipped to it;</li>
-<li>per-subtree post-processing (<span class="tt">effect</span> from style, or a shader set via <span class="tt">setShader</span>) applied as a single pass;</li>
-<li>transforms that would otherwise bleed into siblings.</li>
-</ul>
-<p>The target is created lazily on first draw and re-created only when the canvas size changes. It is destroyed in the destructor.</p>
-<dl class="section note"><dt>Note</dt><dd><span class="tt">CanvasLayout::draw</span> overrides the base implementation entirely: it does <b>not</b> apply CSS animations to the chrome (background, border, shadow), does not apply filters from the style, and does not draw scrollbars. If you need those, use a plain <span class="tt">Layout</span> with <span class="tt">effect</span> instead of a <span class="tt">CanvasLayout</span>.</dd></dl>
-<dl class="section warning"><dt>Warning</dt><dd>The destructor dereferences <span class="tt">context().renderer</span> without a null check after <span class="tt">target.valid()</span> returns true. If the renderer has already been destroyed when the canvas is destroyed (a shutdown-order bug), this will crash. Ensure canvases outlive their renderer or explicitly destroy them before tearing down the backend. </dd></dl>
+<p><span class="tt">CanvasLayout</span> renders its entire subtree into an off-screen target, then blits the target into its own rect with an optional shader effect applied. The target is created lazily on first draw, re-created when the canvas size changes, and released on detach or destruction. </p>
 </div></div><!-- contents -->
 </div><!-- doc-content -->
 <div id="page-nav" class="page-nav-panel">
