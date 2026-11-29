@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1795982098254,
+  "lastUpdate": 1795983766593,
   "repoUrl": "https://github.com/zLouis043/ZenitUI",
   "entries": {
     "ZenitUI benchmarks": [
@@ -20324,6 +20324,170 @@ window.BENCHMARK_DATA = {
           {
             "name": "system.frame.filtered50.rotAnim",
             "value": 56.6052,
+            "unit": "us"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "louis.003.lt@gmail.com",
+            "name": "zLouis043",
+            "username": "zLouis043"
+          },
+          "committer": {
+            "email": "louis.003.lt@gmail.com",
+            "name": "zLouis043",
+            "username": "zLouis043"
+          },
+          "distinct": true,
+          "id": "578412871f7c07ab7c5c7e4eb992dae61affe8e7",
+          "message": "feat(zmarkup): add per-context ZMarkup::Registry with isolated prefabs and Each bindings (§5.43)\n\n- UIContext: add lazy markupRegistry() and non-allocating markupRegistryPtr()\n- ZMarkup: inherit enable_shared_from_this on Registry, add withBuiltins/hasTag/unregisterPrefab/clearPrefabs/build/loadMarkupFile, and pin BuildContext to its originating registry\n- ZMarkup: route syncEach/syncEachKeyed/bindEach and fallbacks through BuildContext::resolveRegistry() with safe no-op on expired UIContext\n- ZMarkup: add UIContext& and const Registry& overloads while keeping global free functions backwards-compatible\n- Tests/Docs: add 5 multi-context isolation/lifetime tests in test_multi_context.cpp and mark §5.43 / Proposal 14 shipped",
+          "timestamp": "2026-11-29T21:20:25+01:00",
+          "tree_id": "1dd4040a8f8e1d8039cf8be31ea5938dbd6228af",
+          "url": "https://github.com/zLouis043/ZenitUI/commit/578412871f7c07ab7c5c7e4eb992dae61affe8e7"
+        },
+        "date": 1795983764613,
+        "tool": "customSmallerIsBetter",
+        "benches": [
+          {
+            "name": "parse.zstyle.200rules",
+            "value": 257.916,
+            "unit": "us"
+          },
+          {
+            "name": "parse.zmarkup.100elements",
+            "value": 1.08919,
+            "unit": "us"
+          },
+          {
+            "name": "micro.Value.construct_1term",
+            "value": 0.00437757,
+            "unit": "us"
+          },
+          {
+            "name": "micro.Value.construct_2term",
+            "value": 0.0351237,
+            "unit": "us"
+          },
+          {
+            "name": "micro.Value.lerp",
+            "value": 0.0256653,
+            "unit": "us"
+          },
+          {
+            "name": "micro.ComputedStyle.from",
+            "value": 0.586958,
+            "unit": "us"
+          },
+          {
+            "name": "micro.ComputedStyle.copy",
+            "value": 0.751963,
+            "unit": "us"
+          },
+          {
+            "name": "micro.ComputedStyle.from_with_parent",
+            "value": 0.65441,
+            "unit": "us"
+          },
+          {
+            "name": "micro.evaluateKeyframes",
+            "value": 0.370668,
+            "unit": "us"
+          },
+          {
+            "name": "micro.tickCss.100",
+            "value": 0.99143,
+            "unit": "us"
+          },
+          {
+            "name": "micro.tickCssAndOverlay.100",
+            "value": 36.5262,
+            "unit": "us"
+          },
+          {
+            "name": "micro.tickImperative.100",
+            "value": 31.6378,
+            "unit": "us"
+          },
+          {
+            "name": "micro.tree.addChild.1000",
+            "value": 9.43863,
+            "unit": "us"
+          },
+          {
+            "name": "micro.tree.removeAllChildren.1000",
+            "value": 0.977715,
+            "unit": "us"
+          },
+          {
+            "name": "micro.tree.drawChildren.500",
+            "value": 31.6431,
+            "unit": "us"
+          },
+          {
+            "name": "micro.SmallVector.push_back_inline",
+            "value": 0.0032728,
+            "unit": "us"
+          },
+          {
+            "name": "system.frame.static100",
+            "value": 39.5896,
+            "unit": "us"
+          },
+          {
+            "name": "system.frame.200rules",
+            "value": 99.5157,
+            "unit": "us"
+          },
+          {
+            "name": "system.frame.transitions100",
+            "value": 49.3188,
+            "unit": "us"
+          },
+          {
+            "name": "system.frame.animated100",
+            "value": 103.048,
+            "unit": "us"
+          },
+          {
+            "name": "system.frame.wide200",
+            "value": 82.9799,
+            "unit": "us"
+          },
+          {
+            "name": "system.frame.layout_stress",
+            "value": 65.0951,
+            "unit": "us"
+          },
+          {
+            "name": "system.frame.mixed200",
+            "value": 94.6579,
+            "unit": "us"
+          },
+          {
+            "name": "system.frame.large1000",
+            "value": 444.61,
+            "unit": "us"
+          },
+          {
+            "name": "system.frame.classChange.1000",
+            "value": 446.59,
+            "unit": "us"
+          },
+          {
+            "name": "system.frame.filtered50.static",
+            "value": 38.8225,
+            "unit": "us"
+          },
+          {
+            "name": "system.frame.filtered50.scaleAnim",
+            "value": 71.7273,
+            "unit": "us"
+          },
+          {
+            "name": "system.frame.filtered50.rotAnim",
+            "value": 64.305,
             "unit": "us"
           }
         ]
