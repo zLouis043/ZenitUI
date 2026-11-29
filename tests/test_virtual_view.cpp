@@ -257,3 +257,31 @@ TEST(VirtualView, first_visible_before_measure_is_minus_one)
     CHECK(v->getFirstVisibleItem() == -1);
     CHECK(v->getLastVisibleItem()  == -1);
 }
+
+TEST(VirtualView_dirty, idle_arrange_does_not_force_subtree_dirty)
+{
+    struct InspectableVirtualView : public UI::VirtualView
+    {
+        using UI::VirtualView::VirtualView;
+        void initBuild() { onBuild(); }
+        bool isSubtreeDirty() const { return internal_.subtreeDirty != 0; }
+    };
+
+    Env env;
+    auto root = std::make_shared<Layout>(LayoutType::Stack);
+    root->size(Percent(100), Percent(100));
+
+    auto vv = std::make_shared<InspectableVirtualView>(
+        [](int) { return UI::Label("row"); }, 100);
+    vv->initBuild();
+    vv->setUniformHeight(24.0f);
+    vv->size(Px(300.0f), Px(240.0f));
+    root->addChild(vv);
+
+    // Warm up initial materialization and settle dirty flags.
+    env.frame(root);
+    env.frame(root);
+    env.frame(root);
+
+    CHECK(!vv->isSubtreeDirty());
+}

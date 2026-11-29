@@ -34,9 +34,12 @@ namespace ZenitUI::UI
          */
         explicit Checkbox(bool state = false);
 
-        /** \brief Fired after the checked state changes, with the new value. */
+        /** \brief Flip the checked state and optionally fire `onToggle`. */
+        void toggle(bool notify = true);
+
+        /** \brief Fired after the checked state changes via user interaction or `toggle(true)`. */
         std::function<void(bool)> onToggle = nullptr;
-        /** \brief Current checked state. */
+        /** \brief Legacy mirror of `getChecked()`. Prefer `getChecked()` / `setChecked()`. */
         bool isChecked;
 
     protected:

@@ -159,14 +159,15 @@ namespace ZenitUI::UI
         {
             std::shared_ptr<Layout> node;
             int index{-1};
+            float naturalWidth{0.0f};
         };
         std::vector<Entry> materialized;
 
         void rebuildCumulative(float availW);
         int itemAtY(float y) const;
-        void updateMaterialization();
+        bool updateMaterialization();
         bool hasMaterialized(int index) const;
-        void addMaterialized(int index);
+        bool addMaterialized(int index);
     };
     /** @} */
 } // namespace ZenitUI::UI

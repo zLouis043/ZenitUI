@@ -1,8 +1,28 @@
 #include "components/Popup.hpp"
 #include "components/Button.hpp"
 
+#include <algorithm>
+
 namespace ZenitUI::UI
 {
+    namespace
+    {
+        bool focusBelongsToSubtree(const Layout &root, const Layout *focused)
+        {
+            return focused && (focused == &root || root.isAncestorOf(focused));
+        }
+
+        bool consumeEscapeKey(UIContext &ctx)
+        {
+            auto &keys = ctx.inputEvents.keys;
+            auto it = std::find(keys.begin(), keys.end(), Key::Escape);
+            if (it == keys.end())
+                return false;
+            keys.erase(it);
+            return true;
+        }
+    } // namespace
+
     Popup::Popup() : TLayout<Popup, Panel>()
     {
     }
@@ -43,10 +63,39 @@ namespace ZenitUI::UI
 
     void Popup::close()
     {
+        closeInternal(true);
+    }
+
+    void Popup::closeInternal(bool restoreFocus)
+    {
         if (!isOpen_)
             return;
         isOpen_ = false;
         anchor_.reset();
+
+        if (auto *ctx = context())
+        {
+            auto cur = ctx->focusedNode.lock();
+            const bool owned = focusBelongsToSubtree(*this, cur.get());
+            if (owned)
+                ctx->releaseFocus();
+
+            if (restoreFocus && (owned || !cur))
+            {
+                if (auto prev = prevFocus_.lock())
+                {
+                    if (prev.get() != this &&
+                        !isAncestorOf(prev.get()) &&
+                        prev->context() == ctx &&
+                        prev->isFocusable())
+                    {
+                        ctx->requestFocus(prev);
+                    }
+                }
+            }
+        }
+        prevFocus_.reset();
+
         style_.ensureInlineBase().opacity = 0.0f;
         beginTransition();
         setEnabled(false);
@@ -113,25 +162,25 @@ namespace ZenitUI::UI
         if (closeOnClickOutside && ctx->pointer[MouseButton::Left].pressed)
         {
             if (!rect.contains(ctx->pointer.pos))
-                close();
+            {
+                closeInternal(false);
+                return;
+            }
         }
 
         if (closeOnClickOutside && ctx->pointer[MouseButton::Right].pressed)
         {
             if (!rect.contains(ctx->pointer.pos))
-                close();
+            {
+                closeInternal(false);
+                return;
+            }
         }
 
-        if (closeOnEscape)
+        if (closeOnEscape && consumeEscapeKey(*ctx))
         {
-            for (int k : ctx->inputEvents.keys)
-            {
-                if (k == Key::Escape)
-                {
-                    close();
-                    return;
-                }
-            }
+            closeInternal(true);
+            return;
         }
     }
 
@@ -140,6 +189,14 @@ namespace ZenitUI::UI
         auto *ctx = context();
         if (!ctx)
             return;
+        if (!isOpen_)
+        {
+            auto cur = ctx->focusedNode.lock();
+            if (cur && !focusBelongsToSubtree(*this, cur.get()))
+                prevFocus_ = cur;
+            else
+                prevFocus_.reset();
+        }
         isOpen_ = true;
         above_ = (above_ && !anchor_.expired());
         setEnabled(true);

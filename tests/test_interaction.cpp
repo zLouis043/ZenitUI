@@ -969,3 +969,115 @@ TEST(Widget_checkbox, click_sets_checked_pseudo_and_css_overrides_defaults)
     cb->setChecked(false);
     CHECK(!cb->isChecked);
 }
+
+TEST(Widget_consistency, button_setText_works_with_leading_icon)
+{
+    auto btn = UI::Button::create(nullptr);
+    auto icon = std::make_shared<Layout>();
+    btn->addChild(icon);
+    btn->addChild(UI::Label("Save"));
+
+    CHECK(btn->text() == "Save");
+    btn->setText("Saved!");
+    CHECK(btn->text() == "Saved!");
+    CHECK(btn->children.size() == 2);
+}
+
+TEST(Widget_consistency, checkbox_and_toggle_sync_getChecked_and_toggle)
+{
+    auto cb = UI::Checkbox::create(false);
+    int cbCalls = 0;
+    cb->onToggle = [&](bool) { cbCalls++; };
+
+    cb->setChecked(true);
+    CHECK(cb->getChecked());
+    CHECK(cb->isChecked);
+    CHECK(cbCalls == 0);
+
+    cb->toggle(true);
+    CHECK(!cb->getChecked());
+    CHECK(!cb->isChecked);
+    CHECK(cbCalls == 1);
+
+    auto tg = UI::Toggle::create(false);
+    int tgCalls = 0;
+    tg->onToggle = [&](bool) { tgCalls++; };
+
+    tg->setChecked(true);
+    CHECK(tg->getChecked());
+    CHECK(tg->isChecked);
+    CHECK(tgCalls == 0);
+
+    tg->toggle(true);
+    CHECK(!tg->getChecked());
+    CHECK(!tg->isChecked);
+    CHECK(tgCalls == 1);
+}
+
+TEST(Widget_consistency, popup_escape_from_child_restores_previous_focus)
+{
+    Env env;
+    auto root = UI::VStack();
+    root->size(Percent(100), Percent(100));
+    auto trigger = UI::Btn("Open");
+    auto popup = UI::Popup::create();
+    auto innerBtn = UI::Btn("Inner");
+    popup->setContent(innerBtn);
+
+    root->addChild(trigger);
+    root->addChild(popup);
+    env.frame(root);
+
+    env.ctx.requestFocus(trigger);
+    CHECK(env.ctx.hasFocus(trigger.get()));
+
+    popup->openBelow(trigger);
+    env.frame(root);
+    CHECK(popup->isOpen());
+
+    env.ctx.requestFocus(innerBtn);
+    CHECK(env.ctx.hasFocus(innerBtn.get()));
+
+    env.platform.pressKey(Key::Escape);
+    env.frame(root);
+
+    CHECK(!popup->isOpen());
+    CHECK(env.ctx.hasFocus(trigger.get()));
+}
+
+TEST(Widget_consistency, nested_popup_inside_modal_consumes_escape_first)
+{
+    Env env;
+    auto root = std::make_shared<Layout>(LayoutType::Stack);
+    root->size(Percent(100), Percent(100));
+    auto trigger = UI::Btn("Launch");
+    auto modal = UI::Modal::create();
+    auto popup = UI::Popup::create();
+    popup->setContent(UI::Btn("Action"));
+
+    modal->contentTarget()->addChild(popup);
+    root->addChild(trigger);
+    root->addChild(modal);
+    env.frame(root);
+
+    env.ctx.requestFocus(trigger);
+    modal->show();
+    env.frame(root);
+    CHECK(modal->isOpen());
+
+    popup->openAt({40.0f, 40.0f});
+    env.frame(root);
+    CHECK(popup->isOpen());
+
+    // First Escape closes only the inner Popup.
+    env.platform.pressKey(Key::Escape);
+    env.frame(root);
+    CHECK(!popup->isOpen());
+    CHECK(modal->isOpen());
+
+    // Second Escape closes the Modal and restores focus to trigger.
+    env.platform.pressKey(Key::Escape);
+    env.frame(root);
+    CHECK(!modal->isOpen());
+    CHECK(env.ctx.hasFocus(trigger.get()));
+}

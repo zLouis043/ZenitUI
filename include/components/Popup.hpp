@@ -71,11 +71,13 @@ namespace ZenitUI::UI
     private:
         std::shared_ptr<Layout> content_;
         std::weak_ptr<Layout> anchor_;
+        std::weak_ptr<Layout> prevFocus_;
         Vec2 pos_{0.0f, 0.0f};
         bool isOpen_{false};
         bool above_{false};
 
         void openInternal();
+        void closeInternal(bool restoreFocus);
         Vec2 computePopupSize();
     };
 

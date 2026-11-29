@@ -18,12 +18,16 @@ namespace ZenitUI::UI
 
         onClick = [this]()
         {
-            isChecked = !isChecked;
-            setChecked(isChecked);
-            invalidateLayerCache();
-            if (onToggle)
-                onToggle(isChecked);
+            toggle(true);
         };
+    }
+
+    void Checkbox::toggle(bool notify)
+    {
+        const bool next = !getChecked();
+        setChecked(next);
+        if (notify && onToggle)
+            onToggle(next);
     }
 
     void Checkbox::onCheckedChanged(bool nowChecked)
@@ -64,7 +68,8 @@ namespace ZenitUI::UI
         float innerH = std::max(0.0f, rect.height - pt - pb);
         Rect innerRect = {innerX, innerY, innerW, innerH};
 
-        Color box = isChecked ? Colors::Green : style.background;
+        const bool checked = getChecked();
+        Color box = checked ? Colors::Green : style.background;
         if (!config.enabled)
             box = Color{70, 70, 75, 255};
         if (boxStyle.background.is_set)
@@ -77,7 +82,7 @@ namespace ZenitUI::UI
 
         r->fillRoundedRect(innerRect, rPx, box.withAlpha(op));
 
-        if (isChecked)
+        if (checked)
         {
             Color mark = Colors::White;
             if (!config.enabled)

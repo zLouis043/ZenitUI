@@ -9,8 +9,9 @@ It's derived from a full code + documentation review. The **blocking**
 items (bugs, missing API, critical test gaps) are prioritized. The
 **nice-to-have** items are collected at the end.
 
-Last updated: after §7.7a (conditional `find_dependency` in `ZenitUIConfig`
-+ CI install smoke test) and §4.10 (lean `Layout` & lazy `StyleResolver`).
+Last updated: after §7.7a (conditional `find_dependency` in `ZenitUIConfig`),
+§4.10 (lean `Layout` & lazy `StyleResolver`), §4.11 (`src/components/*.cpp`
+split), and §5.45 (widget API & overlay consistency pass).
 
 ---
 
@@ -38,8 +39,8 @@ breaking the API.
 
 1. ~~**§7.7a** — Conditional `find_dependency` in `ZenitUIConfig.cmake.in`~~ ✅
 2. ~~**§4.10** — Lean `Layout` & lazy `StyleResolver` (Proposal 13)~~ ✅
-3. ~~**§4.11** — Split heavy widgets into src/components/*.cpp~~ ✅
-4. **§5.45** — Widget API & overlay consistency pass
+3. ~~**§4.11** — Split heavy widgets into `src/components/*.cpp`~~ ✅
+4. ~~**§5.45** — Widget API & overlay consistency pass~~ ✅
 5. **§5.43** — Per-context `ZMarkup::Registry` (Proposal 14)
 6. **§5.44** — System cursors (`IPlatform::setCursor` & ZStyle `cursor:`, Proposal 15)
 7. **§5.46** — Extended ZStyle selectors (`>`, `+`, `:not()`, Proposal 16)
@@ -2606,19 +2607,40 @@ or widget interaction, making interactive controls feel non-native.
 
 ### 5.45 Widget API & overlay consistency pass
 
-**Status:** 🟡 planned — depends on §4.11.
+**Status:** 🟢 done.
 
-**Problem:** historical widget layers still diverge in small, surprising
-ways: `Button::setText()` only inspects `children.front()`, `Checkbox`
-and `Toggle` duplicate checked state in a public `bool isChecked`,
-`Modal`/`Popup`/`Dropdown` handle Escape/focus-restore inconsistently,
-and `VirtualView::arrange()` unconditionally sets `subtreeDirty = 1`.
+**Problem:** historical widget layers diverged in small, surprising ways:
+`Button::setText()` only inspected `children.front()`, `Checkbox` and
+`Toggle` duplicated checked state in a public `bool isChecked`,
+`Modal`/`Popup`/`Dropdown` handled Escape and focus restoration
+inconsistently, and `VirtualView::arrange()` unconditionally set
+`subtreeDirty = 1` (while `computeIntrinsicSize()` mutated child inline
+styles every frame, keeping `VirtualView` permanently dirty).
 
-- [ ] `Button`: track label via `std::weak_ptr<Text>` (or find first `Text` child) so icons before text don't break `setText()` / `text()`
-- [ ] `Checkbox` / `Toggle`: standardize on `getChecked()` / `setChecked()` (keep `isChecked` synchronized or deprecated cleanly)
-- [ ] `Modal` / `Popup` / `Dropdown`: unify Escape dismissal (including when focus is on a child inside a `Popup`) and previous-focus restoration on close
-- [ ] `VirtualView`: only set `subtreeDirty = 1` when `updateMaterialization()` actually adds or removes items
-- [ ] Regression tests for each widget fix
+**What landed:**
+
+- `Button`: tracks its `Text` child via cached `std::weak_ptr<Text>` with
+  a full-children fallback scan, so leading icons no longer break
+  `text()` / `setText()`.
+- `Checkbox` / `Toggle`: standardized on `getChecked()` / `setChecked()`
+  plus a unified `toggle(bool notify = true)` helper while keeping
+  `isChecked` synchronized for backwards compatibility.
+- `Modal` / `Popup` / `Dropdown`: unified Escape dismissal (including when
+  focus is inside a child), event consumption so nested overlays close one
+  layer per Escape press, and previous-focus restoration on close; added
+  `Modal::isOpen()` and `Modal::closeOnEscape`.
+- `VirtualView`: only sets `subtreeDirty = 1` when `updateMaterialization()`
+  actually adds or removes items, and caches per-entry `naturalWidth` at
+  materialization time to stop `computeIntrinsicSize()` from re-dirtying
+  children every frame.
+- Regression tests added in `tests/test_interaction.cpp`,
+  `tests/test_zmarkup_build.cpp`, and `tests/test_virtual_view.cpp`.
+
+- [x] `Button`: track label via `std::weak_ptr<Text>` (or find first `Text` child) so icons before text don't break `setText()` / `text()`
+- [x] `Checkbox` / `Toggle`: standardize on `getChecked()` / `setChecked()` / `toggle()` (keep `isChecked` synchronized cleanly)
+- [x] `Modal` / `Popup` / `Dropdown`: unify Escape dismissal (including when focus is on a child inside a `Popup`) and previous-focus restoration on close
+- [x] `VirtualView`: only set `subtreeDirty = 1` when `updateMaterialization()` actually adds or removes items
+- [x] Regression tests for each widget fix
 
 ### 5.46 Extended ZStyle selectors (`>`, `+`, `:not()`)
 
@@ -2919,7 +2941,6 @@ require a bigger design decision.
 | `pointerCapture` and `focusedNode` are weak, but `topmostConsumer` etc. are raw | `UIContext.hpp` | Raw pointers can dangle in theory. |
 | `Style` macro-driven is verbose | `Style.hpp` | Adding a property touches ~1 line but generates cryptic errors. |
 | `renderFrame` doesn't clear the framebuffer | `Layout.cpp` | User is responsible. |
-| `Popup` `closeOnEscape` doesn't reach the popup if focus is elsewhere | `Popup.hpp` | Known limitation. |
 | `pressTarget` shared across mouse buttons | `Layout.cpp`, `Input.cpp` | A press on Middle overwrites `pressTarget` from a still-held Left. Multi-button simultaneous drags not supported. |
 
 ---

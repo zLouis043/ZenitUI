@@ -36,24 +36,28 @@ namespace ZenitUI::UI
         /**
          * \brief Show the modal: enable, fade in, play the intro animation.
          *
-         * Fires `onShow`. Note: this does not request focus; if the modal is
-         * meant to be modal-with-focus, add a focusable child and call
-         * `context()->requestFocus(child)` in `onShow`.
+         * Fires `onShow`. Saves the previously focused external node so it can
+         * be restored when the modal closes.
          */
         void show();
 
         /**
          * \brief Hide the modal: fade out, play the intro animation in reverse.
          *
-         * Fires `onHide`. The modal is disabled (which releases focus and
-         * pointer capture if held) after the fade-out begins.
+         * Fires `onHide`, disables the modal, and restores previous focus if
+         * focus was still inside the modal (or cleared).
          */
         void hide();
+
+        /** \brief `true` while the modal is open. */
+        bool isOpen() const { return isOpen_; }
 
         /**
          * \brief Return the internal content panel (`VStack` with class `"modal-content"`).
          */
         Layout *contentTarget() override;
+
+        bool closeOnEscape{true}; ///< Close when Escape is pressed while open.
 
         /** \brief Fired after `show()`. */
         std::function<void()> onShow;
@@ -62,8 +66,13 @@ namespace ZenitUI::UI
 
     protected:
         void onBuild() override;
+        void onUpdate(float dt) override;
 
         std::shared_ptr<Layout> content;
+
+    private:
+        bool isOpen_{false};
+        std::weak_ptr<Layout> prevFocus_;
     };
     /** @} */
 } // namespace ZenitUI::UI

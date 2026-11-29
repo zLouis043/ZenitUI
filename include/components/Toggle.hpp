@@ -6,12 +6,7 @@
  *
  * The visual is a `Layout` container with a single child `Layout` whose
  * class is `"toggle-knob"`. The knob's position is driven entirely by CSS
- * through the `Toggle:checked .toggle-knob` selector; there is no
- * C++-side layout logic for the knob.
- *
- * \note Unlike `Checkbox`, `Toggle` calls `setChecked` in the constructor and
- *       on click. This makes the `:checked` pseudo-class fire correctly for
- *       theme rules like `Toggle:checked .toggle-knob { left: 60px; }`.
+ * through the `Toggle:checked .toggle-knob` selector.
  */
 
 #include "Common.hpp"
@@ -19,7 +14,6 @@
 
 namespace ZenitUI::UI
 {
-
     /** \addtogroup grp_widgets
      *  @{
      */
@@ -28,7 +22,7 @@ namespace ZenitUI::UI
      * \class Toggle
      * \brief A toggle switch.
      *
-     * Style tag: `"Toggle"`. Emitted checked state: `:checked` when `isChecked`.
+     * Style tag: `"Toggle"`. Emits `:checked` when active.
      * Keyboard: activated by Enter/Space (`setKeyboardActivates(true)`).
      */
     class Toggle : public TLayout<Toggle>
@@ -50,16 +44,22 @@ namespace ZenitUI::UI
 
             onClick = [this]()
             {
-                isChecked = !isChecked;
-                setChecked(isChecked);
-                if (onToggle)
-                    onToggle(isChecked);
+                toggle(true);
             };
         }
 
-        /** \brief Fired after the checked state changes, with the new value. */
+        /** \brief Flip the checked state and optionally fire `onToggle`. */
+        void toggle(bool notify = true)
+        {
+            const bool next = !getChecked();
+            setChecked(next);
+            if (notify && onToggle)
+                onToggle(next);
+        }
+
+        /** \brief Fired after the checked state changes via user interaction or `toggle(true)`. */
         std::function<void(bool)> onToggle = nullptr;
-        /** \brief Current checked state. Prefer `getChecked()` for consistency. */
+        /** \brief Legacy mirror of `getChecked()`. Prefer `getChecked()` / `setChecked()`. */
         bool isChecked;
 
     protected:
@@ -68,13 +68,6 @@ namespace ZenitUI::UI
             isChecked = nowChecked;
         }
 
-        /**
-         * \brief Create the knob child.
-         *
-         * The knob is not interactive and does not block raycasts, so clicks on
-         * the knob reach the Toggle and toggle it. This is what allows
-         * `Toggle:checked .toggle-knob` to be a pure CSS effect.
-         */
         void onBuild() override
         {
             knob = std::make_shared<Layout>(LayoutType::Stack);

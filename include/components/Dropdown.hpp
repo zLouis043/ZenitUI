@@ -20,7 +20,7 @@
  *  - Click on the trigger toggles the list.
  *  - Click on an item selects it and closes the list.
  *  - Click outside the trigger and list closes the list.
- *  - Escape closes the list when the dropdown has focus.
+ *  - Escape closes the list when open and restores previous focus.
  *  - Up / Down navigate options when the dropdown has focus and the list is
  *    open; Down also opens the list from the closed state.
  *  - Enter / Space toggle the list.
@@ -110,8 +110,10 @@ namespace ZenitUI::UI
         bool isOpen{false};
         std::shared_ptr<Button> button;
         std::shared_ptr<ScrollView> listContainer;
+        std::weak_ptr<Layout> prevFocus_;
 
         void toggleOpen();
+        void closeInternal(bool restoreFocus);
         void applyOpenState();
         void rebuildList();
         void positionList(float scrollX, float scrollY);

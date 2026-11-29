@@ -147,65 +147,86 @@ namespace ZenitUI::UI
         return false;
     }
 
-    void VirtualView::addMaterialized(int index)
+    bool VirtualView::addMaterialized(int index)
     {
         if (hasMaterialized(index))
-            return;
+            return false;
         if (!itemFactory)
-            return;
+            return false;
         if (cumulativeHeights.size() != (size_t)itemCount + 1)
-            return;
+            return false;
 
         auto node = itemFactory(index);
         if (!node)
-            return;
+            return false;
 
         float top = cumulativeHeights[index];
         float bot = cumulativeHeights[index + 1];
+        float rowH = std::max(1.0f, bot - top);
 
-        auto &ib = node->getInlineBase();
-        ib.position = Position::Absolute;
-        ib.left = Px(0.0f);
-        ib.width = Percent(100.0f);
-        ib.top = Px(top);
-        ib.height = Px(std::max(1.0f, bot - top));
+        {
+            auto &ib = node->getInlineBase();
+            ib.position = Position::Absolute;
+            ib.left = Px(0.0f);
+            ib.width = Percent(100.0f);
+            ib.top = Px(top);
+            ib.height = Px(rowH);
+        }
         node->setEnabled(true);
 
         addChild(node);
-        node->measure(rect.width, std::max(1.0f, bot - top));
-        materialized.push_back({node, index});
 
         if (onItemCreated)
             onItemCreated(node.get(), index);
+
+        float naturalW = 0.0f;
+        const auto &st = getStyle();
+        if (st.overflowX == Overflow::Auto || st.overflowX == Overflow::Scroll)
+        {
+            auto &ib = node->getInlineBase();
+            auto prevW = ib.width;
+            ib.width = Auto();
+            naturalW = node->measure(1e9f, rowH).x;
+            ib.width = prevW;
+        }
+
+        node->getInlineBase().width = Percent(100.0f);
+        node->measure(rect.width, rowH);
+        materialized.push_back({node, index, naturalW});
+        return true;
     }
 
-    void VirtualView::updateMaterialization()
+    bool VirtualView::updateMaterialization()
     {
         if (itemCount <= 0)
         {
+            if (materialized.empty())
+                return false;
             for (auto &e : materialized)
                 e.node->removeFromParent();
             materialized.clear();
-            return;
+            return true;
         }
 
         if (cumulativeHeights.size() != (size_t)itemCount + 1)
-            return;
+            return false;
 
         int first = getFirstVisibleItem();
         int last = getLastVisibleItem();
         if (first < 0 || last < 0)
-            return;
+            return false;
 
         int start = std::max(0, first - 2);
         int end = std::min(itemCount - 1, last + 2);
 
+        bool changed = false;
         for (auto it = materialized.begin(); it != materialized.end();)
         {
             if (it->index < start || it->index > end)
             {
                 it->node->removeFromParent();
                 it = materialized.erase(it);
+                changed = true;
             }
             else
             {
@@ -214,7 +235,20 @@ namespace ZenitUI::UI
         }
 
         for (int i = start; i <= end; ++i)
-            addMaterialized(i);
+            if (addMaterialized(i))
+                changed = true;
+
+        return changed;
+    }
+
+    void VirtualView::arrange(Rect space)
+    {
+        rect = space;
+
+        if (updateMaterialization())
+            internal_.subtreeDirty = 1;
+
+        TLayout<VirtualView, ScrollView>::arrange(space);
     }
 
     Vec2 VirtualView::computeIntrinsicSize(float availW, float /*availH*/)
@@ -230,29 +264,10 @@ namespace ZenitUI::UI
         if (st.overflowX == Overflow::Auto || st.overflowX == Overflow::Scroll)
         {
             for (const auto &e : materialized)
-            {
-                if (!e.node)
-                    continue;
-                auto &ib = e.node->getInlineBase();
-                auto prevW = ib.width;
-                ib.width = Auto();
-                Vec2 sz = e.node->measure(1e9f, 1e9f);
-                ib.width = prevW;
-                maxW = std::max(maxW, sz.x);
-            }
+                maxW = std::max(maxW, e.naturalWidth);
         }
 
         float totalH = cumulativeHeights.empty() ? 0.0f : cumulativeHeights.back();
         return {maxW, totalH};
-    }
-
-    void VirtualView::arrange(Rect space)
-    {
-        rect = space;
-
-        updateMaterialization();
-
-        internal_.subtreeDirty = 1;
-        TLayout<VirtualView, ScrollView>::arrange(space);
     }
 } // namespace ZenitUI::UI

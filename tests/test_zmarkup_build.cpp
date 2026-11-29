@@ -199,7 +199,12 @@ TEST(Widget_button, setText_does_not_touch_non_text_first_child)
     btn->setText("label");
     CHECK((int)btn->children.size() == 2);
     CHECK(btn->children[0] == img);
-    CHECK(btn->text() == "");
+    CHECK(btn->text() == "label");
+
+    btn->setText("updated");
+    CHECK((int)btn->children.size() == 2);
+    CHECK(btn->children[0] == img);
+    CHECK(btn->text() == "updated");
 }
 
 TEST(Widget_layout, removeAllChildren_clears_children)

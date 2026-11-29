@@ -4,6 +4,24 @@
 
 namespace ZenitUI::UI
 {
+    namespace
+    {
+        bool focusBelongsToSubtree(const Layout &root, const Layout *focused)
+        {
+            return focused && (focused == &root || root.isAncestorOf(focused));
+        }
+
+        bool consumeEscapeKey(UIContext &ctx)
+        {
+            auto &keys = ctx.inputEvents.keys;
+            auto it = std::find(keys.begin(), keys.end(), Key::Escape);
+            if (it == keys.end())
+                return false;
+            keys.erase(it);
+            return true;
+        }
+    } // namespace
+
     Dropdown::Dropdown(std::vector<std::string> options, int selected)
         : TLayout<Dropdown>(LayoutType::Vertical),
           options(std::move(options)),
@@ -67,10 +85,61 @@ namespace ZenitUI::UI
     {
         if (isOpen == o)
             return;
-        isOpen = o;
+        if (o)
+        {
+            if (auto *ctx = context())
+            {
+                auto cur = ctx->focusedNode.lock();
+                if (cur && !focusBelongsToSubtree(*this, cur.get()))
+                    prevFocus_ = cur;
+                else
+                    prevFocus_.reset();
+            }
+            isOpen = true;
+            applyOpenState();
+            if (onOpenChanged)
+                onOpenChanged(true);
+            return;
+        }
+        closeInternal(true);
+    }
+
+    void Dropdown::closeInternal(bool restoreFocus)
+    {
+        if (!isOpen)
+            return;
+        isOpen = false;
+
+        if (auto *ctx = context())
+        {
+            auto cur = ctx->focusedNode.lock();
+            const bool inList = listContainer && focusBelongsToSubtree(*listContainer, cur.get());
+            if (inList)
+                ctx->releaseFocus();
+
+            if (restoreFocus && (inList || !cur))
+            {
+                if (auto prev = prevFocus_.lock())
+                {
+                    if (prev.get() != this &&
+                        !isAncestorOf(prev.get()) &&
+                        prev->context() == ctx &&
+                        prev->isFocusable())
+                    {
+                        ctx->requestFocus(prev);
+                    }
+                }
+                else if (inList && isFocusable())
+                {
+                    ctx->requestFocus(shared_from_this());
+                }
+            }
+        }
+        prevFocus_.reset();
+
         applyOpenState();
         if (onOpenChanged)
-            onOpenChanged(isOpen);
+            onOpenChanged(false);
     }
 
     void Dropdown::onEnabledChanged(bool nowEnabled)
@@ -90,16 +159,17 @@ namespace ZenitUI::UI
         if (!ctx)
             return;
 
+        if (isOpen && consumeEscapeKey(*ctx))
+        {
+            closeInternal(true);
+            return;
+        }
+
         if (ctx->hasFocus(this))
         {
             for (int k : ctx->inputEvents.keys)
             {
-                if (k == Key::Escape)
-                {
-                    if (isOpen)
-                        setOpen(false);
-                }
-                else if (k == Key::Down)
+                if (k == Key::Down)
                 {
                     if (!isOpen)
                     {
@@ -155,7 +225,7 @@ namespace ZenitUI::UI
                     if (br.y + br.height <= pr.y || br.y >= pr.y + pr.height ||
                         br.x + br.width <= pr.x || br.x >= pr.x + pr.width)
                     {
-                        setOpen(false);
+                        closeInternal(false);
                         return;
                     }
                 }
@@ -168,7 +238,7 @@ namespace ZenitUI::UI
             if (!rect.contains(ctx->pointer.pos) &&
                 !listContainer->getRect().contains(ctx->pointer.pos))
             {
-                setOpen(false);
+                closeInternal(false);
             }
         }
     }
@@ -346,15 +416,12 @@ namespace ZenitUI::UI
 
     void Dropdown::refreshButtonText()
     {
-        if (!button || button->children.empty())
-            return;
-        auto t = std::dynamic_pointer_cast<Text>(button->children.front());
-        if (!t)
+        if (!button)
             return;
         if (selected < 0 || selected >= (int)options.size())
-            t->setText("");
+            button->setText("");
         else
-            t->setText(options[selected]);
+            button->setText(options[selected]);
     }
 
     void Dropdown::updateListStyles()
