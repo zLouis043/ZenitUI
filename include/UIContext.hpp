@@ -43,6 +43,11 @@ namespace ZenitUI
 
 	class Layout;
 
+	namespace ZMarkup
+	{
+		class Registry;
+	}
+
 	/**
 	 * \enum Feature
 	 * \brief Optional renderer capabilities queried via `IRenderer::supports`.
@@ -720,6 +725,17 @@ namespace ZenitUI
 		Theme theme;			///< Per-context stylesheet (rules, keyframes, and `:root` style).
 		TextEngine textEngine;	///< Per-context FreeType/HarfBuzz shaper, glyph atlas, and layout cache.
 
+		/**
+		 * \brief Return this context's isolated `ZMarkup::Registry`, lazily initialized with built-in widgets.
+		 *
+		 * Prefabs and custom tags registered here are scoped strictly to this `UIContext`
+		 * and never leak to other contexts or the global registry.
+		 */
+		ZMarkup::Registry &markupRegistry();
+
+		/** \brief Return this context's `ZMarkup::Registry` if initialized, or `nullptr` without allocating. */
+		const ZMarkup::Registry *markupRegistryPtr() const noexcept { return markupRegistry_.get(); }
+
 		uint32_t viewportGeneration{0};
 
 		/** \brief Force style-cache invalidation across the tree. */
@@ -905,6 +921,7 @@ namespace ZenitUI
 		std::vector<Layout *> attachedRoots_;
 		Layout *primaryRoot_{nullptr};
 		UIContext **backendOwnerSlot_{nullptr};
+		std::shared_ptr<ZMarkup::Registry> markupRegistry_;
 	};
 
 	/** @} */

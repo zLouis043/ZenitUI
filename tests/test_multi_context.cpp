@@ -287,3 +287,160 @@ TEST(MultiContext, mounted_primary_root_short_overloads)
     env.ctx.runFrame(1.0f / 60.0f);
     env.ctx.renderFrame();
 }
+
+TEST(MultiContext, zmarkup_prefabs_are_isolated_per_context)
+{
+    UIContext ctxA;
+    UIContext ctxB;
+    UIContext ctxC;
+
+    CHECK(ctxA.markupRegistryPtr() == nullptr);
+    CHECK(!ZMarkup::hasPrefab(ctxA, "ScopedCard"));
+    CHECK(ctxA.markupRegistryPtr() == nullptr); // hasPrefab must not allocate lazily
+
+    ZMarkup::registerPrefab(ctxA, "ScopedCard", R"(
+        VStack.card-a {
+            Text@title "From A"
+        }
+    )");
+    ZMarkup::registerPrefab(ctxB, "ScopedCard", R"(
+        HStack.card-b {
+            Text@title "From B"
+        }
+    )");
+
+    CHECK(ZMarkup::hasPrefab(ctxA, "ScopedCard"));
+    CHECK(ZMarkup::hasPrefab(ctxB, "ScopedCard"));
+    CHECK(!ZMarkup::hasPrefab(ctxC, "ScopedCard"));
+    CHECK(!ZMarkup::hasPrefab("ScopedCard")); // never leaks into global registry
+
+    auto uiA = ZMarkup::build(R"(ScopedCard)", ctxA);
+    auto uiB = ZMarkup::instantiate(ctxB, "ScopedCard", {"extra"});
+    auto uiC = ZMarkup::instantiate(ctxC, "ScopedCard");
+
+    CHECK(uiA.root() != nullptr);
+    CHECK(uiA.root()->hasClass("card-a"));
+    CHECK(uiA.ref<UI::Text>("title")->getText() == "From A");
+
+    CHECK(uiB.root() != nullptr);
+    CHECK(uiB.root()->hasClass("card-b"));
+    CHECK(uiB.root()->hasClass("extra"));
+    CHECK(uiB.ref<UI::Text>("title")->getText() == "From B");
+
+    CHECK(uiC.root() == nullptr);
+}
+
+TEST(MultiContext, zmarkup_custom_tags_are_isolated_per_context)
+{
+    UIContext ctxA;
+    UIContext ctxB;
+
+    ctxA.markupRegistry().reg("CustomBadge", [](const ZMarkup::Element &e)
+    {
+        auto lbl = UI::Label("BADGE:" + e.text);
+        lbl->cls("custom-badge");
+        return lbl;
+    });
+
+    CHECK(ctxA.markupRegistry().hasTag("CustomBadge"));
+    CHECK(!ctxB.markupRegistry().hasTag("CustomBadge"));
+    CHECK(!ZMarkup::getGlobalRegistry().hasTag("CustomBadge"));
+
+    auto uiA = ZMarkup::build(R"(CustomBadge "OK")", ctxA);
+    auto uiB = ZMarkup::build(R"(CustomBadge "OK")", ctxB);
+
+    CHECK(uiA.root() != nullptr);
+    CHECK(uiA.root()->hasClass("custom-badge"));
+    CHECK(std::dynamic_pointer_cast<UI::Text>(uiA.root())->getText() == "BADGE:OK");
+    CHECK(uiB.root() == nullptr);
+}
+
+TEST(MultiContext, zmarkup_each_and_keyed_use_context_registry)
+{
+    UIContext ctx;
+    ZMarkup::registerPrefab(ctx, "CtxRow", R"(
+        HStack.ctx-row {
+            Text@lbl ""
+        }
+    )");
+    CHECK(!ZMarkup::hasPrefab("CtxRow"));
+
+    auto ui = ZMarkup::build(R"(
+        VStack@list {
+            Each@rows prefab="CtxRow" {
+                Text@empty "Empty"
+            }
+        }
+    )", ctx);
+
+    auto list = ui.ref("list");
+    CHECK(list != nullptr);
+    CHECK(list->children.size() == 2); // fallback + anchor
+
+    std::vector<std::string> items = {"One", "Two"};
+    ui.syncEach("rows", items, [](ZMarkup::UINode &row, const std::string &s)
+    {
+        row.setTextRef("lbl", s);
+    });
+    CHECK(list->children.size() == 3);
+    CHECK(list->children[0]->hasClass("ctx-row"));
+    CHECK(std::dynamic_pointer_cast<UI::Text>(list->children[0]->children[0])->getText() == "One");
+
+    // Clearing restores fallback using the same registry.
+    items.clear();
+    ui.syncEach("rows", items, [](ZMarkup::UINode &, const std::string &) {});
+    CHECK(list->children.size() == 2);
+
+    // Keyed sync also resolves from the per-context registry.
+    struct Row { int id; std::string label; };
+    std::vector<Row> keyed = {{1, "K1"}, {2, "K2"}};
+    ui.syncEachKeyed(
+        "rows", keyed,
+        [](const Row &r) { return r.id; },
+        [](ZMarkup::UINode &, const Row &) {},
+        [](ZMarkup::UINode &row, const Row &r) { row.setTextRef("lbl", r.label); });
+    CHECK(list->children.size() == 3);
+    CHECK(std::dynamic_pointer_cast<UI::Text>(list->children[1]->children[0])->getText() == "K2");
+}
+
+TEST(MultiContext, zmarkup_bindEach_safe_after_context_destroyed)
+{
+    Bindable<std::vector<std::string>> model(std::vector<std::string>{"Init"});
+    auto holder = std::make_shared<Layout>(LayoutType::Vertical);
+
+    {
+        UIContext ctx;
+        ZMarkup::registerPrefab(ctx, "EphemeralRow", R"(Text@t "")");
+        auto ui = ZMarkup::build(R"(
+            VStack@list {
+                Each@items prefab="EphemeralRow"
+            }
+        )", ctx);
+        ui.bindEach("items", model, [](ZMarkup::UINode &item, const std::string &s)
+        {
+            item.setTextRef("t", s);
+        });
+        CHECK(ui.ref("list")->children.size() == 2);
+        holder->addChild(ui.root());
+    }
+
+    // Owning UIContext is gone: further updates must be a safe no-op.
+    model.set({"AfterA", "AfterB"});
+    CHECK(holder->children[0]->children.size() == 2);
+}
+
+TEST(MultiContext, zmarkup_standalone_registry_withBuiltins_and_unregister)
+{
+    auto reg = ZMarkup::Registry::withBuiltins();
+    reg.registerPrefab("StandalonePill", R"(Text.pill "Hi")");
+    CHECK(reg.hasPrefab("StandalonePill"));
+    CHECK(!ZMarkup::hasPrefab("StandalonePill"));
+
+    auto ui = ZMarkup::build(R"(StandalonePill)", reg);
+    CHECK(ui.root() != nullptr);
+    CHECK(ui.root()->hasClass("pill"));
+
+    CHECK(reg.unregisterPrefab("StandalonePill"));
+    CHECK(!reg.hasPrefab("StandalonePill"));
+    CHECK(ZMarkup::instantiate(reg, "StandalonePill").root() == nullptr);
+}

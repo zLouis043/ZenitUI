@@ -241,11 +241,33 @@ namespace ZenitUI::ZMarkup
         return it != conditions.end() ? it->second.effectiveVisible : true;
     }
 
+    const Registry *BuildContext::resolveRegistry(std::shared_ptr<const Registry> &keepAlive) const
+    {
+        if (usesOwnedRegistry)
+        {
+            keepAlive = registryOwner.lock();
+            return keepAlive.get();
+        }
+        return registry ? registry : &getGlobalRegistry();
+    }
+
     // ---- Registry ----
+
+    Registry Registry::withBuiltins()
+    {
+        Registry r;
+        registerBuiltins(r);
+        return r;
+    }
 
     void Registry::reg(const std::string &tag, Factory f)
     {
         factories[tag] = std::move(f);
+    }
+
+    bool Registry::hasTag(const std::string &tagName) const
+    {
+        return factories.count(tagName) > 0;
     }
 
     bool Registry::hasPrefab(const std::string &tagName) const
@@ -273,9 +295,37 @@ namespace ZenitUI::ZMarkup
         return true;
     }
 
+    bool Registry::unregisterPrefab(const std::string &tagName)
+    {
+        return prefabs.erase(tagName) > 0;
+    }
+
+    void Registry::clearPrefabs()
+    {
+        prefabs.clear();
+    }
+
+    void Registry::bindContext(BuildContext &ctx) const
+    {
+        if (auto weakSelf = weak_from_this(); !weakSelf.expired())
+        {
+            ctx.registryOwner = std::move(weakSelf);
+            ctx.usesOwnedRegistry = true;
+            ctx.registry = nullptr;
+        }
+        else
+        {
+            ctx.registry = this;
+            ctx.usesOwnedRegistry = false;
+            ctx.registryOwner.reset();
+        }
+    }
+
     std::vector<std::shared_ptr<Layout>> Registry::create_impl(
         const Element &el, BuildContext &ctx, bool isPrefabRoot) const
     {
+        if (!ctx.usesOwnedRegistry && !ctx.registry)
+            bindContext(ctx);
         auto created = create_nodes_impl(el, ctx, isPrefabRoot);
         std::vector<std::shared_ptr<Layout>> out;
         out.reserve(created.size());
@@ -451,6 +501,7 @@ namespace ZenitUI::ZMarkup
             if (!el.children.empty())
             {
                 auto fbCtx = std::make_shared<BuildContext>();
+                bindContext(*fbCtx);
                 binding.showingFallback = true;
                 for (const auto &fbEl : el.children)
                 {
@@ -605,6 +656,30 @@ namespace ZenitUI::ZMarkup
         return nodes;
     }
 
+    UINode Registry::build(std::string_view source) const
+    {
+        auto ctx = std::make_shared<BuildContext>();
+        bindContext(*ctx);
+        auto el = parse(source);
+        auto root = create(el, *ctx);
+        return UINode(root, ctx);
+    }
+
+    UINode Registry::loadMarkupFile(const std::filesystem::path &path) const
+    {
+        std::ifstream f(path, std::ios::binary);
+        if (!f)
+        {
+            logError("ZMarkup", path.string(), 0, 0, "cannot open file");
+            auto ctx = std::make_shared<BuildContext>();
+            bindContext(*ctx);
+            return UINode(nullptr, ctx);
+        }
+        std::stringstream ss;
+        ss << f.rdbuf();
+        return build(ss.str());
+    }
+
     UINode Registry::instantiate(
         const std::string &tagName,
         const std::vector<std::string> &extraClasses,
@@ -612,6 +687,7 @@ namespace ZenitUI::ZMarkup
         const std::string &ref) const
     {
         auto ctx = std::make_shared<BuildContext>();
+        bindContext(*ctx);
         auto it = prefabs.find(tagName);
         if (it == prefabs.end())
         {
@@ -633,14 +709,12 @@ namespace ZenitUI::ZMarkup
               {
                   auto l = std::make_shared<Layout>(LayoutType::Stack);
                   l->setStyleTag("Stack");
-                  return l;
-              });
+                  return l; });
         r.reg("Spacer", [](const Element &)
               {
                   auto l = std::make_shared<Layout>(LayoutType::Stack);
                   l->setStyleTag("Spacer");
-                  return l;
-              });
+                  return l; });
         r.reg("VStack", [](const Element &)
               { return VStack(); });
         r.reg("HStack", [](const Element &)
@@ -653,15 +727,13 @@ namespace ZenitUI::ZMarkup
                   auto t = Text::create(e.text);
                   if (e.has("wrap"))
                       t->setWrap(e.attrBool("wrap", true));
-                  return t;
-              });
+                  return t; });
         r.reg("Label", [](const Element &e)
               {
                   auto t = Text::create(e.text);
                   if (e.has("wrap"))
                       t->setWrap(e.attrBool("wrap", true));
-                  return t;
-              });
+                  return t; });
 
         r.reg("TextInput", [](const Element &e)
               {
@@ -670,8 +742,7 @@ namespace ZenitUI::ZMarkup
                       ti->setPlaceholder(e.attr("placeholder", ""));
                   if (e.has("placeholder-wrap"))
                       ti->setPlaceholderWrap(e.attr("placeholder-wrap", "false") == "true");
-                  return ti;
-              });
+                  return ti; });
         r.reg("TextArea", [](const Element &e)
               {
                   auto ta = TextArea::create(e.attr("value", e.text),
@@ -680,8 +751,7 @@ namespace ZenitUI::ZMarkup
                       ta->setPlaceholder(e.attr("placeholder", ""));
                   if (e.has("placeholder-wrap"))
                       ta->setPlaceholderWrap(e.attr("placeholder-wrap", "true") != "false");
-                  return ta;
-              });
+                  return ta; });
         r.reg("Checkbox", [](const Element &e)
               { return Checkbox::create(e.attrBool("checked", false)); });
         r.reg("ProgressBar", [](const Element &e)
@@ -709,8 +779,7 @@ namespace ZenitUI::ZMarkup
                   if (opts.empty())
                       opts.push_back("Default");
                   int sel = std::clamp((int)e.attrFloat("selected", 0.0f), 0, (int)opts.size() - 1);
-                  return Dropdown::create(std::move(opts), sel);
-              });
+                  return Dropdown::create(std::move(opts), sel); });
         r.reg("Button", [](const Element &e)
               { return Btn(e.text); });
         r.reg("Panel", [](const Element &)
@@ -1070,13 +1139,12 @@ namespace ZenitUI::ZMarkup
         binding.showingFallback = false;
     }
 
-    void UINode::mountEachFallback_(EachBinding &binding, Layout &parent, const Layout *anchor, bool effVis)
+    void UINode::mountEachFallback_(const Registry &reg, EachBinding &binding, Layout &parent, const Layout *anchor, bool effVis)
     {
         if (binding.fallbackAst.empty())
             return;
         auto fbCtx = std::make_shared<BuildContext>();
         binding.showingFallback = true;
-        auto &reg = getGlobalRegistry();
         for (const auto &fbEl : binding.fallbackAst)
         {
             auto fbNodes = reg.create_impl(fbEl, *fbCtx);
@@ -1126,23 +1194,12 @@ namespace ZenitUI::ZMarkup
 
     UINode build(std::string_view source)
     {
-        auto ctx = std::make_shared<BuildContext>();
-        auto el = parse(source);
-        auto root = getGlobalRegistry().create(el, *ctx);
-        return UINode(root, ctx);
+        return getGlobalRegistry().build(source);
     }
 
     UINode loadMarkupFile(const std::filesystem::path &path)
     {
-        std::ifstream f(path, std::ios::binary);
-        if (!f)
-        {
-            logError("ZMarkup", path.string(), 0, 0, "cannot open file");
-            return UINode(nullptr, std::make_shared<BuildContext>());
-        }
-        std::stringstream ss;
-        ss << f.rdbuf();
-        return build(ss.str());
+        return getGlobalRegistry().loadMarkupFile(path);
     }
 
     UINode instantiate(
@@ -1154,4 +1211,73 @@ namespace ZenitUI::ZMarkup
         return getGlobalRegistry().instantiate(tagName, extraClasses, id, ref);
     }
 
+    void registerPrefab(UIContext &ctx, const std::string &tagName, const std::string &markupSource)
+    {
+        ctx.markupRegistry().registerPrefab(tagName, markupSource);
+    }
+
+    bool registerPrefabFile(UIContext &ctx, const std::string &tagName, const std::filesystem::path &path)
+    {
+        return ctx.markupRegistry().registerPrefabFile(tagName, path);
+    }
+
+    bool hasPrefab(const UIContext &ctx, const std::string &tagName)
+    {
+        const auto *reg = ctx.markupRegistryPtr();
+        return reg && reg->hasPrefab(tagName);
+    }
+
+    UINode build(std::string_view source, const Registry &registry)
+    {
+        return registry.build(source);
+    }
+
+    UINode build(std::string_view source, UIContext &ctx)
+    {
+        return ctx.markupRegistry().build(source);
+    }
+
+    UINode loadMarkupFile(const std::filesystem::path &path, const Registry &registry)
+    {
+        return registry.loadMarkupFile(path);
+    }
+
+    UINode loadMarkupFile(const std::filesystem::path &path, UIContext &ctx)
+    {
+        return ctx.markupRegistry().loadMarkupFile(path);
+    }
+
+    UINode instantiate(
+        const Registry &registry,
+        const std::string &tagName,
+        const std::vector<std::string> &extraClasses,
+        const std::string &id,
+        const std::string &ref)
+    {
+        return registry.instantiate(tagName, extraClasses, id, ref);
+    }
+
+    UINode instantiate(
+        UIContext &ctx,
+        const std::string &tagName,
+        const std::vector<std::string> &extraClasses,
+        const std::string &id,
+        const std::string &ref)
+    {
+        return ctx.markupRegistry().instantiate(tagName, extraClasses, id, ref);
+    }
+
 } // namespace ZenitUI::ZMarkup
+
+namespace ZenitUI
+{
+    ZMarkup::Registry &UIContext::markupRegistry()
+    {
+        if (!markupRegistry_)
+        {
+            markupRegistry_ = std::make_shared<ZMarkup::Registry>();
+            ZMarkup::registerBuiltins(*markupRegistry_);
+        }
+        return *markupRegistry_;
+    }
+} // namespace ZenitUI

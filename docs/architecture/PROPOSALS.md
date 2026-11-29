@@ -45,6 +45,9 @@ implementation.
 - ✅ **Proposal 13 — Lean `Layout` and lazy `StyleResolver`**: shipped as
   roadmap §4.10. See `include/StyleResolver.hpp`, `tests/test_style.cpp`,
   and the change log at the end of this file.
+- ✅ **Proposal 14 — Per-context `ZMarkup::Registry`**: shipped as
+  roadmap §5.43. See `include/UIContext.hpp`, `include/ZMarkup.hpp`,
+  `tests/test_multi_context.cpp`, and the change log at the end of this file.
 
 ---
 
@@ -2922,7 +2925,7 @@ Keep only `currentStyle` (and compact scalar/flag metadata) inline on `StyleReso
 
 **Depends on:** §5.40 (per-instance `UIContext`).
 
-**Status:** 🟡 proposed.
+**Status:** ✅ shipped as roadmap §5.43.
 
 **Roadmap mapping:** ships as §5.43.
 
@@ -3047,7 +3050,7 @@ re-discussing them.
 
 ---
 
-**Shipped** (roadmap §4.9–§4.10, §5.16–§5.24, §5.35–§5.37):
+**Shipped** (roadmap §4.9–§4.10, §5.16–§5.24, §5.35–§5.37, §5.43):
 
 1. Proposal 1 — `ref` → §5.16
 2. Proposal 2 — `Bindable<T>` → §5.17
@@ -3061,10 +3064,10 @@ re-discussing them.
 10. Proposal 11 — `UINode` `@ref`-based helpers → §5.36
 11. Proposal 12 — Runtime structural `If` & `Each` → §5.37 (steps a–d)
 12. Proposal 13 — Lean `Layout` & lazy `StyleResolver` → §4.10
+13. Proposal 14 — Per-context `ZMarkup::Registry` → §5.43
 
 **Proposed** (next, ordered by dependency):
 
-13. Proposal 14 — Per-context `ZMarkup::Registry` → §5.43 (unblocks isolated `VirtualList`).
 14. Proposal 15 — System cursors → §5.44 (unblocks Drag & Drop cursor feedback).
 15. Proposal 16 — Extended ZStyle selectors (`>`, `+`, `:not()`) → §5.46.
 16. Proposal 6 — VirtualList → §5.23 (depends on §4.10, §5.18, §5.19, §5.43).
@@ -3459,3 +3462,28 @@ VirtualList ships.
   `include/components/{Modal,Popup,Tooltip,TextInput,TextArea}.hpp` —
   migrated to the lazy accessors.
 - `tests/test_style.cpp` — `StyleResolver_footprint.lean_sizeof_and_lazy_storage`.
+
+### Proposal 14 — Per-context `ZMarkup::Registry`
+
+**Shipped:** roadmap §5.43.
+
+**Changes from the proposal:**
+
+- **Lazy `shared_ptr` ownership + weak pinning in `BuildContext`.**
+  `UIContext` stores `std::shared_ptr<ZMarkup::Registry>` lazily allocated
+  on first `markupRegistry()` call (`hasPrefab(const UIContext&, ...)` never
+  allocates). `BuildContext` stores a `std::weak_ptr<const Registry>` so
+  `Bindable`-driven `Each` updates become safe no-ops if the owning
+  `UIContext` is destroyed before the `Bindable`.
+- **Registry management helpers.** Added `Registry::withBuiltins()`,
+  `hasTag()`, `unregisterPrefab()`, `clearPrefabs()`, `build()`, and
+  `loadMarkupFile()` so standalone registries work without touching the
+  global singleton.
+
+**What landed:**
+
+- `include/UIContext.hpp` — lazy `markupRegistry()` and non-allocating `markupRegistryPtr()`.
+- `include/ZMarkup.hpp` / `src/zMarkup.cpp` — `Registry` ownership/pinning,
+  `BuildContext::resolveRegistry()`, `Each` isolation, and per-context /
+  explicit-registry free-function overloads.
+- `tests/test_multi_context.cpp` — 5 isolation and lifetime tests.

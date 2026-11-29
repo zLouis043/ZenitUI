@@ -4,7 +4,7 @@
  * \file ZMarkup.hpp
  * \brief Declarative UI markup: parser, registry, prefab system, UINode, and WeakUINode.
  *
- * Non-template implementation lives in `src/ZMarkup.cpp` (compiled into `libZenitUI`).
+ * Non-template implementation lives in `src/zMarkup.cpp` (compiled into `libZenitUI`).
  * This header retains type definitions, declarations, and template methods only.
  */
 
@@ -83,6 +83,7 @@ namespace ZenitUI::ZMarkup
     /** \brief Parse \p src into a single root `Element`. */
     Element parse(std::string_view src);
 
+    class Registry;
     class UINode;
     class WeakUINode;
 
@@ -161,9 +162,23 @@ namespace ZenitUI::ZMarkup
         std::unordered_map<std::string, std::shared_ptr<void>> conditionSubs;
         std::unordered_map<std::string, std::shared_ptr<void>> eachSubs;
 
+        // Registry that built this context (weakly pinned when owned by a UIContext).
+        const Registry *registry{nullptr};
+        std::weak_ptr<const Registry> registryOwner;
+        bool usesOwnedRegistry{false};
+
         bool attachedToRoot{false};
 
         bool isConditionVisible(const std::string &condName) const;
+
+        /**
+         * \brief Resolve the active `Registry` for runtime structural operations (`Each`).
+         *
+         * If this context was built from a `UIContext`-owned registry, locks `registryOwner`
+         * into \p keepAlive and returns `nullptr` if the owning `UIContext` has expired.
+         * Otherwise returns `registry` (falling back to `getGlobalRegistry()`).
+         */
+        const Registry *resolveRegistry(std::shared_ptr<const Registry> &keepAlive) const;
     };
 
     template <typename KeyT>
@@ -179,16 +194,22 @@ namespace ZenitUI::ZMarkup
 
     /**
      * \class Registry
-     * \brief Global tag → factory map plus the prefab table.
+     * \brief Tag → factory map plus the prefab table (either per-`UIContext` or standalone/global).
      */
-    class Registry
+    class Registry : public std::enable_shared_from_this<Registry>
     {
     public:
         /** \brief Signature for tag factories: `Element` → node. */
         using Factory = std::function<std::shared_ptr<Layout>(const Element &)>;
 
+        /** \brief Create a standalone `Registry` pre-populated with all built-in widgets. */
+        static Registry withBuiltins();
+
         /** \brief Register or replace a tag factory. */
         void reg(const std::string &tag, Factory f);
+
+        /** \brief `true` if a tag factory is registered under \p tagName. */
+        bool hasTag(const std::string &tagName) const;
 
         /** \brief `true` if a prefab is registered under \p tagName. */
         bool hasPrefab(const std::string &tagName) const;
@@ -202,6 +223,15 @@ namespace ZenitUI::ZMarkup
          */
         bool registerPrefabFile(const std::string &tagName, const std::filesystem::path &path);
 
+        /**
+         * \brief Remove a previously registered prefab.
+         * \return `true` if a prefab named \p tagName existed and was removed.
+         */
+        bool unregisterPrefab(const std::string &tagName);
+
+        /** \brief Remove all registered prefabs (leaves tag factories intact). */
+        void clearPrefabs();
+
         /** \brief Build one or more nodes from \p el. */
         std::vector<std::shared_ptr<Layout>> create_impl(
             const Element &el, BuildContext &ctx, bool isPrefabRoot = false) const;
@@ -211,6 +241,12 @@ namespace ZenitUI::ZMarkup
          * \return `nullptr` if the element expanded to zero nodes.
          */
         std::shared_ptr<Layout> create(const Element &el, BuildContext &ctx) const;
+
+        /** \brief Parse and build a `UINode` from inline markup \p source using this registry. */
+        UINode build(std::string_view source) const;
+
+        /** \brief Load, parse, and build a `UINode` from \p path using this registry. */
+        UINode loadMarkupFile(const std::filesystem::path &path) const;
 
         /** \brief Directly instantiate a registered prefab without invoking the parser. */
         UINode instantiate(
@@ -225,6 +261,8 @@ namespace ZenitUI::ZMarkup
             std::shared_ptr<Layout> node;
             bool ownedByStructural{false};
         };
+
+        void bindContext(BuildContext &ctx) const;
 
         std::vector<CreatedNode> create_nodes_impl(
             const Element &el, BuildContext &ctx, bool isPrefabRoot = false) const;
@@ -393,6 +431,11 @@ namespace ZenitUI::ZMarkup
             if (!parent)
                 return *this;
 
+            std::shared_ptr<const Registry> regKeepAlive;
+            const Registry *reg = ctx_->resolveRegistry(regKeepAlive);
+            if (!reg)
+                return *this;
+
             binding.keyedStore.reset();
             clearEachNodes_(binding, *parent);
 
@@ -401,7 +444,7 @@ namespace ZenitUI::ZMarkup
 
             if (isEmpty)
             {
-                mountEachFallback_(binding, *parent, anchor.get(), effVis);
+                mountEachFallback_(*reg, binding, *parent, anchor.get(), effVis);
                 return *this;
             }
 
@@ -409,7 +452,7 @@ namespace ZenitUI::ZMarkup
             size_t idx = 0;
             for (const auto &elem : items)
             {
-                UINode itemUi = getGlobalRegistry().instantiate(binding.prefabName);
+                UINode itemUi = reg->instantiate(binding.prefabName);
                 auto itemRoot = itemUi.root();
                 if (!itemRoot)
                     break;
@@ -480,6 +523,11 @@ namespace ZenitUI::ZMarkup
             if (!parent)
                 return *this;
 
+            std::shared_ptr<const Registry> regKeepAlive;
+            const Registry *reg = ctx_->resolveRegistry(regKeepAlive);
+            if (!reg)
+                return *this;
+
             using ElemT = std::decay_t<decltype(*std::begin(items))>;
             using KeyT = std::decay_t<std::invoke_result_t<KeyFn &, const ElemT &>>;
 
@@ -490,7 +538,7 @@ namespace ZenitUI::ZMarkup
             {
                 binding.keyedStore.reset();
                 clearEachNodes_(binding, *parent);
-                mountEachFallback_(binding, *parent, anchor.get(), effVis);
+                mountEachFallback_(*reg, binding, *parent, anchor.get(), effVis);
                 return *this;
             }
 
@@ -538,7 +586,7 @@ namespace ZenitUI::ZMarkup
                 }
                 else
                 {
-                    UINode itemUi = getGlobalRegistry().instantiate(binding.prefabName);
+                    UINode itemUi = reg->instantiate(binding.prefabName);
                     auto itemRoot = itemUi.root();
                     if (!itemRoot)
                         break;
@@ -647,7 +695,7 @@ namespace ZenitUI::ZMarkup
 
         static void propagateCondition_(BuildContext &ctx, const std::string &condName, bool parentEffective);
         static void clearEachNodes_(EachBinding &binding, Layout &parent);
-        static void mountEachFallback_(EachBinding &binding, Layout &parent, const Layout *anchor, bool effVis);
+        static void mountEachFallback_(const Registry &reg, EachBinding &binding, Layout &parent, const Layout *anchor, bool effVis);
 
         template <typename Fn, typename Elem>
         static void invokeEachCallback_(Fn &fn, UINode &itemUi, const Elem &elem, size_t idx)
@@ -684,7 +732,7 @@ namespace ZenitUI::ZMarkup
         std::weak_ptr<BuildContext> ctx_;
     };
 
-    // --- Free-function entry points ---
+    // --- Global registry entry points (backwards-compatible) ---
 
     void registerPrefab(const std::string &tagName, const std::string &markupSource);
     bool registerPrefabFile(const std::string &tagName, const std::filesystem::path &path);
@@ -697,5 +745,41 @@ namespace ZenitUI::ZMarkup
         const std::vector<std::string> &extraClasses = {},
         const std::string &id = "",
         const std::string &ref = "");
-        /** @} */
+
+    // --- Per-context / explicit-registry entry points (§5.43) ---
+
+    /** \brief Register a prefab scoped to \p ctx's `ZMarkup::Registry`. */
+    void registerPrefab(UIContext &ctx, const std::string &tagName, const std::string &markupSource);
+    /** \brief Register a prefab from file into \p ctx's `ZMarkup::Registry`. */
+    bool registerPrefabFile(UIContext &ctx, const std::string &tagName, const std::filesystem::path &path);
+    /** \brief `true` if \p ctx's `ZMarkup::Registry` has a prefab named \p tagName (never allocates lazily). */
+    bool hasPrefab(const UIContext &ctx, const std::string &tagName);
+
+    /** \brief Build markup \p source using an explicit \p registry. */
+    UINode build(std::string_view source, const Registry &registry);
+    /** \brief Build markup \p source using \p ctx's `ZMarkup::Registry`. */
+    UINode build(std::string_view source, UIContext &ctx);
+
+    /** \brief Load and build markup from \p path using an explicit \p registry. */
+    UINode loadMarkupFile(const std::filesystem::path &path, const Registry &registry);
+    /** \brief Load and build markup from \p path using \p ctx's `ZMarkup::Registry`. */
+    UINode loadMarkupFile(const std::filesystem::path &path, UIContext &ctx);
+
+    /** \brief Instantiate prefab \p tagName from an explicit \p registry. */
+    UINode instantiate(
+        const Registry &registry,
+        const std::string &tagName,
+        const std::vector<std::string> &extraClasses = {},
+        const std::string &id = "",
+        const std::string &ref = "");
+
+    /** \brief Instantiate prefab \p tagName from \p ctx's `ZMarkup::Registry`. */
+    UINode instantiate(
+        UIContext &ctx,
+        const std::string &tagName,
+        const std::vector<std::string> &extraClasses = {},
+        const std::string &id = "",
+        const std::string &ref = "");
+
+    /** @} */
 } // namespace ZenitUI::ZMarkup

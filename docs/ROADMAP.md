@@ -11,7 +11,8 @@ items (bugs, missing API, critical test gaps) are prioritized. The
 
 Last updated: after §7.7a (conditional `find_dependency` in `ZenitUIConfig`),
 §4.10 (lean `Layout` & lazy `StyleResolver`), §4.11 (`src/components/*.cpp`
-split), and §5.45 (widget API & overlay consistency pass).
+split), §5.45 (widget API & overlay consistency pass), and §5.43
+(per-context `ZMarkup::Registry`).
 
 ---
 
@@ -41,7 +42,7 @@ breaking the API.
 2. ~~**§4.10** — Lean `Layout` & lazy `StyleResolver` (Proposal 13)~~ ✅
 3. ~~**§4.11** — Split heavy widgets into `src/components/*.cpp`~~ ✅
 4. ~~**§5.45** — Widget API & overlay consistency pass~~ ✅
-5. **§5.43** — Per-context `ZMarkup::Registry` (Proposal 14)
+5. ~~**§5.43** — Per-context `ZMarkup::Registry` (Proposal 14)~~ ✅
 6. **§5.44** — System cursors (`IPlatform::setCursor` & ZStyle `cursor:`, Proposal 15)
 7. **§5.46** — Extended ZStyle selectors (`>`, `+`, `:not()`, Proposal 16)
 8. **§5.23** — `VirtualList` with node recycling (Proposal 6)
@@ -2578,17 +2579,34 @@ inline `getGlobalRegistry()` singleton across TUs.
 
 ### 5.43 Per-context `ZMarkup::Registry`
 
-**Status:** 🟡 planned — design in
+**Status:** 🟢 done — design in
 [PROPOSALS.md, Proposal 14](architecture/PROPOSALS.md#proposal-14--per-context-zmarkupregistry).
 
-**Problem:** `ZMarkup::getGlobalRegistry()` is the last process-wide
-mutable singleton left after §5.40. Two independent `UIContext`
-instances registering prefabs with the same tag name collide.
+**Problem:** `ZMarkup::getGlobalRegistry()` was a process-wide singleton,
+so prefabs and custom tag factories registered in one `UIContext` leaked
+across multi-context apps and tests.
 
-- [ ] Allow `ZMarkup::Registry` instances to be owned per `UIContext` (or passed explicitly to `build` / `instantiate` / `loadMarkupFile`)
-- [ ] Store non-owning registry reference on `BuildContext` so `Each` / `syncEach` / `syncEachKeyed` instantiate from the same registry
-- [ ] Keep `ZMarkup::getGlobalRegistry()` as backwards-compatible default fallback
-- [ ] Add multi-context prefab isolation test in `tests/test_multi_context.cpp`
+**What landed:**
+
+- `UIContext` now owns a lazily initialized `std::shared_ptr<ZMarkup::Registry>`
+  exposed via `markupRegistry()` / `markupRegistryPtr()`, with zero overhead
+  when unused.
+- `ZMarkup::Registry` inherits `std::enable_shared_from_this<Registry>` and
+  adds `withBuiltins()`, `hasTag()`, `unregisterPrefab()`, `clearPrefabs()`,
+  `build()`, and `loadMarkupFile()`.
+- `BuildContext` pins a weak reference to the owning `UIContext` registry
+  (`resolveRegistry()`), so runtime `Each` / `syncEach` / `syncEachKeyed` /
+  `bindEach` operations always instantiate from the originating registry and
+  become safe no-ops if the owning `UIContext` is destroyed.
+- Added per-context and explicit-registry overloads for `registerPrefab`,
+  `registerPrefabFile`, `hasPrefab`, `build`, `loadMarkupFile`, and
+  `instantiate` while keeping all global free functions backwards-compatible.
+- Added 5 isolation and lifetime tests in `tests/test_multi_context.cpp`.
+
+- [x] Add lazy `UIContext::markupRegistry()` initialized with built-in widgets
+- [x] Add `ZMarkup::build(..., UIContext&)` / `registerPrefab(UIContext&, ...)` / `instantiate(UIContext&, ...)` and explicit-`Registry` overloads
+- [x] Bind `BuildContext` to its originating registry so `Each` / `syncEachKeyed` / `bindEach` stay isolated and lifetime-safe
+- [x] Add multi-context isolation and destruction-safety tests in `tests/test_multi_context.cpp`
 
 ### 5.44 System cursors (`IPlatform::setCursor` & ZStyle `cursor:`)
 
