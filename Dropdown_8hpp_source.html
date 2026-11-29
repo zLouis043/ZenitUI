@@ -145,17 +145,19 @@ $(function(){initNavTree('Dropdown_8hpp_source.html','',''); });
 <div class="line"><a id="l00110" name="l00110"></a><span class="lineno">  110</span>        <span class="keywordtype">bool</span> isOpen{<span class="keyword">false</span>};</div>
 <div class="line"><a id="l00111" name="l00111"></a><span class="lineno">  111</span>        std::shared_ptr&lt;Button&gt; button;</div>
 <div class="line"><a id="l00112" name="l00112"></a><span class="lineno">  112</span>        std::shared_ptr&lt;ScrollView&gt; listContainer;</div>
-<div class="line"><a id="l00113" name="l00113"></a><span class="lineno">  113</span> </div>
-<div class="line"><a id="l00114" name="l00114"></a><span class="lineno">  114</span>        <span class="keywordtype">void</span> toggleOpen();</div>
-<div class="line"><a id="l00115" name="l00115"></a><span class="lineno">  115</span>        <span class="keywordtype">void</span> applyOpenState();</div>
-<div class="line"><a id="l00116" name="l00116"></a><span class="lineno">  116</span>        <span class="keywordtype">void</span> rebuildList();</div>
-<div class="line"><a id="l00117" name="l00117"></a><span class="lineno">  117</span>        <span class="keywordtype">void</span> positionList(<span class="keywordtype">float</span> scrollX, <span class="keywordtype">float</span> scrollY);</div>
-<div class="line"><a id="l00118" name="l00118"></a><span class="lineno">  118</span>        <span class="keywordtype">void</span> refreshButtonText();</div>
-<div class="line"><a id="l00119" name="l00119"></a><span class="lineno">  119</span>        <span class="keywordtype">void</span> updateListStyles();</div>
-<div class="line"><a id="l00120" name="l00120"></a><span class="lineno">  120</span>    };</div>
+<div class="line"><a id="l00113" name="l00113"></a><span class="lineno">  113</span>        std::weak_ptr&lt;Layout&gt; prevFocus_;</div>
+<div class="line"><a id="l00114" name="l00114"></a><span class="lineno">  114</span> </div>
+<div class="line"><a id="l00115" name="l00115"></a><span class="lineno">  115</span>        <span class="keywordtype">void</span> toggleOpen();</div>
+<div class="line"><a id="l00116" name="l00116"></a><span class="lineno">  116</span>        <span class="keywordtype">void</span> closeInternal(<span class="keywordtype">bool</span> restoreFocus);</div>
+<div class="line"><a id="l00117" name="l00117"></a><span class="lineno">  117</span>        <span class="keywordtype">void</span> applyOpenState();</div>
+<div class="line"><a id="l00118" name="l00118"></a><span class="lineno">  118</span>        <span class="keywordtype">void</span> rebuildList();</div>
+<div class="line"><a id="l00119" name="l00119"></a><span class="lineno">  119</span>        <span class="keywordtype">void</span> positionList(<span class="keywordtype">float</span> scrollX, <span class="keywordtype">float</span> scrollY);</div>
+<div class="line"><a id="l00120" name="l00120"></a><span class="lineno">  120</span>        <span class="keywordtype">void</span> refreshButtonText();</div>
+<div class="line"><a id="l00121" name="l00121"></a><span class="lineno">  121</span>        <span class="keywordtype">void</span> updateListStyles();</div>
+<div class="line"><a id="l00122" name="l00122"></a><span class="lineno">  122</span>    };</div>
 </div>
-<div class="line"><a id="l00121" name="l00121"></a><span class="lineno">  121</span></div>
-<div class="line"><a id="l00122" name="l00122"></a><span class="lineno">  122</span>} <span class="comment">// namespace ZenitUI::UI</span></div>
+<div class="line"><a id="l00123" name="l00123"></a><span class="lineno">  123</span></div>
+<div class="line"><a id="l00124" name="l00124"></a><span class="lineno">  124</span>} <span class="comment">// namespace ZenitUI::UI</span></div>
 <div class="ttc" id="aButton_8hpp_html"><div class="ttname"><a href="Button_8hpp.html">Button.hpp</a></div><div class="ttdoc">A clickable button with an optional text label.</div></div>
 <div class="ttc" id="aCommon_8hpp_html"><div class="ttname"><a href="Common_8hpp.html">Common.hpp</a></div><div class="ttdoc">Centralized standard library includes used throughout ZenitUI.</div></div>
 <div class="ttc" id="aLayout_8hpp_html"><div class="ttname"><a href="Layout_8hpp.html">Layout.hpp</a></div><div class="ttdoc">The node class: tree structure, layout pass, style resolution, input dispatch, render orchestration,...</div></div>

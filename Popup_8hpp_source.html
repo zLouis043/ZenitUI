@@ -138,18 +138,20 @@ $(function(){initNavTree('Popup_8hpp_source.html','',''); });
 <div class="line"><a id="l00071" name="l00071"></a><span class="lineno">   71</span>    <span class="keyword">private</span>:</div>
 <div class="line"><a id="l00072" name="l00072"></a><span class="lineno">   72</span>        std::shared_ptr&lt;Layout&gt; content_;</div>
 <div class="line"><a id="l00073" name="l00073"></a><span class="lineno">   73</span>        std::weak_ptr&lt;Layout&gt; anchor_;</div>
-<div class="line"><a id="l00074" name="l00074"></a><span class="lineno">   74</span>        <a class="code hl_struct" href="structZenitUI_1_1Vec2.html">Vec2</a> pos_{0.0f, 0.0f};</div>
-<div class="line"><a id="l00075" name="l00075"></a><span class="lineno">   75</span>        <span class="keywordtype">bool</span> isOpen_{<span class="keyword">false</span>};</div>
-<div class="line"><a id="l00076" name="l00076"></a><span class="lineno">   76</span>        <span class="keywordtype">bool</span> above_{<span class="keyword">false</span>};</div>
-<div class="line"><a id="l00077" name="l00077"></a><span class="lineno">   77</span> </div>
-<div class="line"><a id="l00078" name="l00078"></a><span class="lineno">   78</span>        <span class="keywordtype">void</span> openInternal();</div>
-<div class="line"><a id="l00079" name="l00079"></a><span class="lineno">   79</span>        Vec2 computePopupSize();</div>
-<div class="line"><a id="l00080" name="l00080"></a><span class="lineno">   80</span>    };</div>
+<div class="line"><a id="l00074" name="l00074"></a><span class="lineno">   74</span>        std::weak_ptr&lt;Layout&gt; prevFocus_;</div>
+<div class="line"><a id="l00075" name="l00075"></a><span class="lineno">   75</span>        <a class="code hl_struct" href="structZenitUI_1_1Vec2.html">Vec2</a> pos_{0.0f, 0.0f};</div>
+<div class="line"><a id="l00076" name="l00076"></a><span class="lineno">   76</span>        <span class="keywordtype">bool</span> isOpen_{<span class="keyword">false</span>};</div>
+<div class="line"><a id="l00077" name="l00077"></a><span class="lineno">   77</span>        <span class="keywordtype">bool</span> above_{<span class="keyword">false</span>};</div>
+<div class="line"><a id="l00078" name="l00078"></a><span class="lineno">   78</span> </div>
+<div class="line"><a id="l00079" name="l00079"></a><span class="lineno">   79</span>        <span class="keywordtype">void</span> openInternal();</div>
+<div class="line"><a id="l00080" name="l00080"></a><span class="lineno">   80</span>        <span class="keywordtype">void</span> closeInternal(<span class="keywordtype">bool</span> restoreFocus);</div>
+<div class="line"><a id="l00081" name="l00081"></a><span class="lineno">   81</span>        Vec2 computePopupSize();</div>
+<div class="line"><a id="l00082" name="l00082"></a><span class="lineno">   82</span>    };</div>
 </div>
-<div class="line"><a id="l00081" name="l00081"></a><span class="lineno">   81</span></div>
-<div class="line"><a id="l00090" name="l00090"></a><span class="lineno"><a class="line" href="group__grp__widgets.html#ga052bbb115558b16a7ab5b2174d83f41d">   90</a></span>    std::shared_ptr&lt;Popup&gt; <a class="code hl_function" href="group__grp__widgets.html#ga052bbb115558b16a7ab5b2174d83f41d">ContextMenu</a>(</div>
-<div class="line"><a id="l00091" name="l00091"></a><span class="lineno">   91</span>        std::vector&lt;std::pair&lt;std::string, std::function&lt;<span class="keywordtype">void</span>()&gt;&gt;&gt; items);</div>
-<div class="line"><a id="l00093" name="l00093"></a><span class="lineno">   93</span>} <span class="comment">// namespace ZenitUI::UI</span></div>
+<div class="line"><a id="l00083" name="l00083"></a><span class="lineno">   83</span></div>
+<div class="line"><a id="l00092" name="l00092"></a><span class="lineno"><a class="line" href="group__grp__widgets.html#ga052bbb115558b16a7ab5b2174d83f41d">   92</a></span>    std::shared_ptr&lt;Popup&gt; <a class="code hl_function" href="group__grp__widgets.html#ga052bbb115558b16a7ab5b2174d83f41d">ContextMenu</a>(</div>
+<div class="line"><a id="l00093" name="l00093"></a><span class="lineno">   93</span>        std::vector&lt;std::pair&lt;std::string, std::function&lt;<span class="keywordtype">void</span>()&gt;&gt;&gt; items);</div>
+<div class="line"><a id="l00095" name="l00095"></a><span class="lineno">   95</span>} <span class="comment">// namespace ZenitUI::UI</span></div>
 <div class="ttc" id="aCommon_8hpp_html"><div class="ttname"><a href="Common_8hpp.html">Common.hpp</a></div><div class="ttdoc">Centralized standard library includes used throughout ZenitUI.</div></div>
 <div class="ttc" id="aLayout_8hpp_html"><div class="ttname"><a href="Layout_8hpp.html">Layout.hpp</a></div><div class="ttdoc">The node class: tree structure, layout pass, style resolution, input dispatch, render orchestration,...</div></div>
 <div class="ttc" id="aLayouts_8hpp_html"><div class="ttname"><a href="Layouts_8hpp.html">Layouts.hpp</a></div><div class="ttdoc">Basic layout containers: VStack, HStack, Panel.</div></div>

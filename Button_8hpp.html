@@ -112,16 +112,13 @@ Classes</h2></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-func-members" class="groupheader"><a id="func-members" name="func-members"></a>
 Functions</h2></td></tr>
-<tr class="memitem:gaec8576d8da5dee1119f06d87271e3ccd" id="r_gaec8576d8da5dee1119f06d87271e3ccd"><td class="memItemLeft" align="right" valign="top">std::shared_ptr&lt; <a class="el" href="classZenitUI_1_1UI_1_1Button.html">Button</a> &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group__grp__widgets.html#gaec8576d8da5dee1119f06d87271e3ccd">ZenitUI::UI::Btn</a> (std::string text, std::function&lt; void()&gt; cb=nullptr)</td></tr>
-<tr class="memdesc:gaec8576d8da5dee1119f06d87271e3ccd"><td class="mdescLeft">&#160;</td><td class="mdescRight">Convenience factory: a <span class="tt"><a class="el" href="classZenitUI_1_1UI_1_1Button.html" title="A push button.">Button</a></span> with a <span class="tt"><a class="el" href="classZenitUI_1_1UI_1_1Text.html" title="A read-only text node.">Text</a></span> label and a click handler.  <br /></td></tr>
+<tr class="memitem:gaec8576d8da5dee1119f06d87271e3ccd" id="r_gaec8576d8da5dee1119f06d87271e3ccd"><td class="memItemLeft" align="right" valign="top">
+std::shared_ptr&lt; <a class="el" href="classZenitUI_1_1UI_1_1Button.html">Button</a> &gt;&#160;</td><td class="memItemRight" valign="bottom"><b>ZenitUI::UI::Btn</b> (std::string text, std::function&lt; void()&gt; cb=nullptr)</td></tr>
+<tr class="memdesc:gaec8576d8da5dee1119f06d87271e3ccd"><td class="mdescLeft">&#160;</td><td class="mdescRight">Convenience factory: a <span class="tt"><a class="el" href="classZenitUI_1_1UI_1_1Button.html" title="A push button.">Button</a></span> with a <span class="tt"><a class="el" href="classZenitUI_1_1UI_1_1Text.html" title="A read-only text node.">Text</a></span> label and a click handler. <br /></td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
 <div class="textblock"><p>A clickable button with an optional text label. </p>
-<p>The visual is delegated to the base <span class="tt">Panel</span> (background, border, radius, shadow all come from <span class="tt">Panel</span> / <span class="tt">Button</span> theme rules). The button only adds:</p><ul>
-<li>interactive + focusable + keyboard-activatable configuration;</li>
-<li>a single <span class="tt">Text</span> child whose content can be queried / set via <span class="tt">text()</span> / <span class="tt">setText()</span>.</li>
-</ul>
-<dl class="section note"><dt>Note</dt><dd>The text child is the <em>first</em> child if it is a <span class="tt">Text</span> instance. <span class="tt">setText</span> will not touch a non-Text first child; it will add a new <span class="tt">Label</span> at the end instead. This means adding an icon as the first child will silently break <span class="tt">setText</span> updates — set the label first (as <span class="tt">Btn</span> does), or use the <span class="tt">Button::setText</span> return value to check for success. </dd></dl>
+<p>The visual is delegated to the base <span class="tt">Panel</span> (background, border, radius, shadow all come from <span class="tt">Panel</span> / <span class="tt">Button</span> theme rules). The button tracks its <span class="tt">Text</span> label child via a <span class="tt">weak_ptr</span> fallback scan, so placing icons or other children before the label does not break <span class="tt">text()</span> or <span class="tt">setText()</span>. </p>
 </div></div><!-- contents -->
 </div><!-- doc-content -->
 <div id="page-nav" class="page-nav-panel">

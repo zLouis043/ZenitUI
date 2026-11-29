@@ -110,6 +110,9 @@ Inheritance diagram for ZenitUI::UI::Toggle:</div>
 Public Member Functions</h2></td></tr>
 <tr class="memitem:aeeffc5fe0771b56a3635a999248ce5f8" id="r_aeeffc5fe0771b56a3635a999248ce5f8"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aeeffc5fe0771b56a3635a999248ce5f8">Toggle</a> (bool state=false)</td></tr>
 <tr class="memdesc:aeeffc5fe0771b56a3635a999248ce5f8"><td class="mdescLeft">&#160;</td><td class="mdescRight">Construct with an initial state.  <br /></td></tr>
+<tr class="memitem:a384a3e8cd4fd134b8c798114a256666d" id="r_a384a3e8cd4fd134b8c798114a256666d"><td class="memItemLeft" align="right" valign="top"><a id="a384a3e8cd4fd134b8c798114a256666d" name="a384a3e8cd4fd134b8c798114a256666d"></a>
+void&#160;</td><td class="memItemRight" valign="bottom"><b>toggle</b> (bool notify=true)</td></tr>
+<tr class="memdesc:a384a3e8cd4fd134b8c798114a256666d"><td class="mdescLeft">&#160;</td><td class="mdescRight">Flip the checked state and optionally fire <span class="tt"><a class="el" href="#a2234311a1b6a47a9b6f9d8a95455a795" title="Fired after the checked state changes via user interaction or toggle(true).">onToggle</a></span>. <br /></td></tr>
 <tr class="inherit_header pub_methods_classZenitUI_1_1TLayout"><td colspan="2" onclick="javascript:dynsection.toggleInherit('pub_methods_classZenitUI_1_1TLayout')"><span class="dynarrow"><span class="arrowhead closed"></span></span>Public Member Functions inherited from <a class="el" href="classZenitUI_1_1TLayout.html">ZenitUI::TLayout&lt; Toggle &gt;</a></td></tr>
 <tr class="memitem:a4225e5714ee6a1e6f804daae8d0fa319 inherit pub_methods_classZenitUI_1_1TLayout" id="r_a4225e5714ee6a1e6f804daae8d0fa319"><td class="memItemLeft" align="right" valign="top">
 &#160;</td><td class="memItemRight" valign="bottom"><b>TLayout</b> (Args &amp;&amp;...args)</td></tr>
@@ -389,9 +392,9 @@ const <a class="el" href="classZenitUI_1_1Theme.html">Theme</a> &amp;&#160;</td>
 Public Attributes</h2></td></tr>
 <tr class="memitem:a2234311a1b6a47a9b6f9d8a95455a795" id="r_a2234311a1b6a47a9b6f9d8a95455a795"><td class="memItemLeft" align="right" valign="top"><a id="a2234311a1b6a47a9b6f9d8a95455a795" name="a2234311a1b6a47a9b6f9d8a95455a795"></a>
 std::function&lt; void(bool)&gt;&#160;</td><td class="memItemRight" valign="bottom"><b>onToggle</b> = nullptr</td></tr>
-<tr class="memdesc:a2234311a1b6a47a9b6f9d8a95455a795"><td class="mdescLeft">&#160;</td><td class="mdescRight">Fired after the checked state changes, with the new value. <br /></td></tr>
+<tr class="memdesc:a2234311a1b6a47a9b6f9d8a95455a795"><td class="mdescLeft">&#160;</td><td class="mdescRight">Fired after the checked state changes via user interaction or <span class="tt">toggle(true)</span>. <br /></td></tr>
 <tr class="memitem:a1c2491bca1cd1a868f5497a93eed87e5" id="r_a1c2491bca1cd1a868f5497a93eed87e5"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a1c2491bca1cd1a868f5497a93eed87e5">isChecked</a></td></tr>
-<tr class="memdesc:a1c2491bca1cd1a868f5497a93eed87e5"><td class="mdescLeft">&#160;</td><td class="mdescRight">Current checked state.  <br /></td></tr>
+<tr class="memdesc:a1c2491bca1cd1a868f5497a93eed87e5"><td class="mdescLeft">&#160;</td><td class="mdescRight">Legacy mirror of <span class="tt">getChecked()</span>.  <br /></td></tr>
 <tr class="inherit_header pub_attribs_classZenitUI_1_1Layout"><td colspan="2" onclick="javascript:dynsection.toggleInherit('pub_attribs_classZenitUI_1_1Layout')"><span class="dynarrow"><span class="arrowhead closed"></span></span>Public Attributes inherited from <a class="el" href="classZenitUI_1_1Layout.html">ZenitUI::Layout</a></td></tr>
 <tr class="memitem:af002c282f777dcdab19ece4d97f5b02f inherit pub_attribs_classZenitUI_1_1Layout" id="r_af002c282f777dcdab19ece4d97f5b02f"><td class="memItemLeft" align="right" valign="top">
 std::function&lt; void()&gt;&#160;</td><td class="memItemRight" valign="bottom"><b>onHoverEnter</b></td></tr>
@@ -428,7 +431,7 @@ Protected Member Functions</h2></td></tr>
 <tr class="memitem:a3c5aaba5faf98711d4ba7e9945426c11" id="r_a3c5aaba5faf98711d4ba7e9945426c11"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a3c5aaba5faf98711d4ba7e9945426c11">onCheckedChanged</a> (bool nowChecked) override</td></tr>
 <tr class="memdesc:a3c5aaba5faf98711d4ba7e9945426c11"><td class="mdescLeft">&#160;</td><td class="mdescRight">Called from <span class="tt"><a class="el" href="classZenitUI_1_1Layout.html#a683502699acbd875fec3e43e65d0cb51" title="Set the :checked pseudo-class state.">setChecked</a></span> after the checked state changes.  <br /></td></tr>
 <tr class="memitem:a1ebab1574353e96e7fd01f2e677ae53e" id="r_a1ebab1574353e96e7fd01f2e677ae53e"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a1ebab1574353e96e7fd01f2e677ae53e">onBuild</a> () override</td></tr>
-<tr class="memdesc:a1ebab1574353e96e7fd01f2e677ae53e"><td class="mdescLeft">&#160;</td><td class="mdescRight">Create the knob child.  <br /></td></tr>
+<tr class="memdesc:a1ebab1574353e96e7fd01f2e677ae53e"><td class="mdescLeft">&#160;</td><td class="mdescRight">Hook: called once after <span class="tt"><a class="el" href="classZenitUI_1_1TLayout.html#ab3bf0250bf5a974c4ba752ad95bc7ba0">create()</a></span> finishes constructing the object.  <br /></td></tr>
 <tr class="inherit_header pro_methods_classZenitUI_1_1Layout"><td colspan="2" onclick="javascript:dynsection.toggleInherit('pro_methods_classZenitUI_1_1Layout')"><span class="dynarrow"><span class="arrowhead closed"></span></span>Protected Member Functions inherited from <a class="el" href="classZenitUI_1_1Layout.html">ZenitUI::Layout</a></td></tr>
 <tr class="memitem:a5782ee0432840cdebbea4cd893bdbde1 inherit pro_methods_classZenitUI_1_1Layout" id="r_a5782ee0432840cdebbea4cd893bdbde1"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classZenitUI_1_1Layout.html#a5782ee0432840cdebbea4cd893bdbde1">invalidateIfRelevant</a> (SimpleSelector::Kind kind, std::string_view name)</td></tr>
 <tr class="memdesc:a5782ee0432840cdebbea4cd893bdbde1 inherit pro_methods_classZenitUI_1_1Layout"><td class="mdescLeft">&#160;</td><td class="mdescRight">Propagate a class/tag change to descendants that may match it.  <br /></td></tr>
@@ -472,7 +475,7 @@ Additional Inherited Members</h2></td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
 <div class="textblock"><p>A toggle switch. </p>
-<p><a class="el" href="structZenitUI_1_1Style.html" title="Sparse style: every property is Opt&lt;T&gt;, unset by default.">Style</a> tag: <span class="tt">"<a class="el" href="classZenitUI_1_1UI_1_1Toggle.html" title="A toggle switch.">Toggle</a>"</span>. Emitted checked state: <span class="tt">:checked</span> when <span class="tt"><a class="el" href="#a1c2491bca1cd1a868f5497a93eed87e5" title="Current checked state.">isChecked</a></span>. Keyboard: activated by Enter/Space (<span class="tt">setKeyboardActivates(true)</span>). </p>
+<p><a class="el" href="structZenitUI_1_1Style.html" title="Sparse style: every property is Opt&lt;T&gt;, unset by default.">Style</a> tag: <span class="tt">"<a class="el" href="classZenitUI_1_1UI_1_1Toggle.html" title="A toggle switch.">Toggle</a>"</span>. Emits <span class="tt">:checked</span> when active. Keyboard: activated by Enter/Space (<span class="tt">setKeyboardActivates(true)</span>). </p>
 <dl class="section examples"><dt>Examples</dt><dd><a class="el" href="00_demo_2main_8cpp-example.html#_a19">00_demo/main.cpp</a>, and <a class="el" href="12_bindable_2main_8cpp-example.html#_a13">12_bindable/main.cpp</a>.</dd>
 </dl>
 </div><a name="doc-constructors" id="doc-constructors"></a><h2 id="header-doc-constructors" class="groupheader">Constructor &amp; Destructor Documentation</h2>
@@ -533,8 +536,7 @@ Additional Inherited Members</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p>Create the knob child. </p>
-<p>The knob is not interactive and does not block raycasts, so clicks on the knob reach the <a class="el" href="classZenitUI_1_1UI_1_1Toggle.html" title="A toggle switch.">Toggle</a> and toggle it. This is what allows <span class="tt"><a class="el" href="classZenitUI_1_1UI_1_1Toggle.html" title="A toggle switch.">Toggle</a>:checked .toggle-knob</span> to be a pure CSS effect. </p>
+<p>Hook: called once after <span class="tt"><a class="el" href="classZenitUI_1_1TLayout.html#ab3bf0250bf5a974c4ba752ad95bc7ba0">create()</a></span> finishes constructing the object. </p>
 
 <p>Reimplemented from <a class="el" href="classZenitUI_1_1TLayout.html#a2c2d04d1bcdf383f75e355dc2b3f2730">ZenitUI::TLayout&lt; Toggle &gt;</a>.</p>
 
@@ -582,8 +584,8 @@ Additional Inherited Members</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p>Current checked state. </p>
-<p>Prefer <span class="tt">getChecked()</span> for consistency. </p>
+<p>Legacy mirror of <span class="tt">getChecked()</span>. </p>
+<p>Prefer <span class="tt">getChecked()</span> / <span class="tt"><a class="el" href="classZenitUI_1_1Layout.html#a683502699acbd875fec3e43e65d0cb51" title="Set the :checked pseudo-class state.">setChecked()</a></span>. </p>
 
 </div>
 </div>

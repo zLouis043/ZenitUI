@@ -14,10 +14,11 @@ var searchData=
   ['time_11',['time',['../classZenitUI_1_1IPlatform.html#aaf9c903d4b0b70e742c06bfc8095339d',1,'ZenitUI::IPlatform::time()'],['../classZenitUI_1_1Test_1_1MockPlatform.html#a2db7597be2da2a157a5c410a4e0f8644',1,'ZenitUI::Test::MockPlatform::time()'],['../classZenitUI_1_1RaylibPlatform.html#a88da7baa67734d5ee9926721a9897f0a',1,'ZenitUI::RaylibPlatform::time()'],['../classZenitUI_1_1SDL3Platform.html#a57416f2b1010a28999cdcdddeba3ef09',1,'ZenitUI::SDL3Platform::time()']]],
   ['tlayout_12',['TLayout',['../classZenitUI_1_1TLayout.html#a4225e5714ee6a1e6f804daae8d0fa319',1,'ZenitUI::TLayout']]],
   ['toggle_13',['Toggle',['../classZenitUI_1_1UI_1_1Toggle.html#aeeffc5fe0771b56a3635a999248ce5f8',1,'ZenitUI::UI::Toggle']]],
-  ['tooltip_14',['Tooltip',['../classZenitUI_1_1UI_1_1Tooltip.html#a5bbc7888e10be08a0cdd078fbf9811bf',1,'ZenitUI::UI::Tooltip']]],
-  ['transformcliptoscreen_15',['transformClipToScreen',['../classZenitUI_1_1RaylibRenderer.html#ac729470843fd38d79575d343ceffefca',1,'ZenitUI::RaylibRenderer']]],
-  ['transitionprogress_16',['transitionProgress',['../structZenitUI_1_1StyleResolver.html#abfacd74d11e32d37c92f5605fd2ec08f',1,'ZenitUI::StyleResolver']]],
-  ['translatesubtree_17',['translateSubtree',['../classZenitUI_1_1UI_1_1Dropdown.html#afa638f14816b42df0471cfa77f7aa02f',1,'ZenitUI::UI::Dropdown::translateSubtree()'],['../classZenitUI_1_1Layout.html#a7e36c2d73ad2298c4cf330a86715c2e7',1,'ZenitUI::Layout::translateSubtree()']]],
-  ['trim_18',['trim',['../group__grp__zstyle.html#gaefe5d21f5a53c4bee62772282c260974',1,'ZenitUI::ZMarkup']]],
-  ['typography_19',['typography',['../classZenitUI_1_1CodepointSet.html#a7650c656823aefdcad9d7f1a3a4aae9b',1,'ZenitUI::CodepointSet']]]
+  ['toggle_14',['toggle',['../classZenitUI_1_1UI_1_1Checkbox.html#a78f2b9d750c298d97db31c70af955724',1,'ZenitUI::UI::Checkbox::toggle()'],['../classZenitUI_1_1UI_1_1Toggle.html#a384a3e8cd4fd134b8c798114a256666d',1,'ZenitUI::UI::Toggle::toggle()']]],
+  ['tooltip_15',['Tooltip',['../classZenitUI_1_1UI_1_1Tooltip.html#a5bbc7888e10be08a0cdd078fbf9811bf',1,'ZenitUI::UI::Tooltip']]],
+  ['transformcliptoscreen_16',['transformClipToScreen',['../classZenitUI_1_1RaylibRenderer.html#ac729470843fd38d79575d343ceffefca',1,'ZenitUI::RaylibRenderer']]],
+  ['transitionprogress_17',['transitionProgress',['../structZenitUI_1_1StyleResolver.html#abfacd74d11e32d37c92f5605fd2ec08f',1,'ZenitUI::StyleResolver']]],
+  ['translatesubtree_18',['translateSubtree',['../classZenitUI_1_1UI_1_1Dropdown.html#afa638f14816b42df0471cfa77f7aa02f',1,'ZenitUI::UI::Dropdown::translateSubtree()'],['../classZenitUI_1_1Layout.html#a7e36c2d73ad2298c4cf330a86715c2e7',1,'ZenitUI::Layout::translateSubtree()']]],
+  ['trim_19',['trim',['../group__grp__zstyle.html#gaefe5d21f5a53c4bee62772282c260974',1,'ZenitUI::ZMarkup']]],
+  ['typography_20',['typography',['../classZenitUI_1_1CodepointSet.html#a7650c656823aefdcad9d7f1a3a4aae9b',1,'ZenitUI::CodepointSet']]]
 ];

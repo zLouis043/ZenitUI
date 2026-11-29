@@ -30,7 +30,7 @@ var searchData=
   ['click_27',['click',['../structZenitUI_1_1Test_1_1Env.html#afe54ce9257b4b19ad21c9da30a5581b2',1,'ZenitUI::Test::Env']]],
   ['close_28',['close',['../classZenitUI_1_1UI_1_1Popup.html#ade83e23bcdaa5ec496e4cf93cc532033',1,'ZenitUI::UI::Popup']]],
   ['closeonclickoutside_29',['closeOnClickOutside',['../classZenitUI_1_1UI_1_1Popup.html#af69a3cf2c0a12fdfdd47b209d2ec671b',1,'ZenitUI::UI::Popup']]],
-  ['closeonescape_30',['closeOnEscape',['../classZenitUI_1_1UI_1_1Popup.html#ae4d7ecba6378560808fe611ec5ee519a',1,'ZenitUI::UI::Popup']]],
+  ['closeonescape_30',['closeOnEscape',['../classZenitUI_1_1UI_1_1Modal.html#a8ab4fab6a269305ccc77d576e944e890',1,'ZenitUI::UI::Modal::closeOnEscape'],['../classZenitUI_1_1UI_1_1Popup.html#ae4d7ecba6378560808fe611ec5ee519a',1,'ZenitUI::UI::Popup::closeOnEscape']]],
   ['cls_31',['cls',['../classZenitUI_1_1Layout.html#a3527816c22a46f320510fcb5c01b1cf9',1,'ZenitUI::Layout::cls()'],['../classZenitUI_1_1TLayout.html#a761c138f6036050628d7d754b6689c2a',1,'ZenitUI::TLayout::cls()']]],
   ['cluster_32',['cluster',['../structZenitUI_1_1ShapedGlyph.html#a7013c9a13a5b4f99341719eef59f99b6',1,'ZenitUI::ShapedGlyph']]],
   ['clusterboundaries_33',['clusterBoundaries',['../group__grp__backends.html#gac25a60a5464e36b9a20fd03e5f762476',1,'ZenitUI::Utf8']]],

@@ -14,6 +14,7 @@ var group__grp__widgets =
       [ "computeIntrinsicSize", "classZenitUI_1_1UI_1_1Checkbox.html#acecc09438e37b456da569a54f37db42d", null ],
       [ "onCheckedChanged", "classZenitUI_1_1UI_1_1Checkbox.html#aff6983eb7eb01aaabf01908841eee458", null ],
       [ "renderContent", "classZenitUI_1_1UI_1_1Checkbox.html#a63c9c96e4e97a5a904f79eccb7d7168d", null ],
+      [ "toggle", "classZenitUI_1_1UI_1_1Checkbox.html#a78f2b9d750c298d97db31c70af955724", null ],
       [ "isChecked", "classZenitUI_1_1UI_1_1Checkbox.html#acd5ea28ee112662df37a72ebf3fb9347", null ],
       [ "onToggle", "classZenitUI_1_1UI_1_1Checkbox.html#a621bcd9de3a305be55fa09dd1a8ccd69", null ]
     ] ],
@@ -44,8 +45,11 @@ var group__grp__widgets =
     [ "ZenitUI::UI::Modal", "classZenitUI_1_1UI_1_1Modal.html", [
       [ "contentTarget", "classZenitUI_1_1UI_1_1Modal.html#ad8a27ca52b3c5485e6220d0edb3c8c23", null ],
       [ "hide", "classZenitUI_1_1UI_1_1Modal.html#a508b9522d9aff9be7bc4ad8ff78e9d70", null ],
+      [ "isOpen", "classZenitUI_1_1UI_1_1Modal.html#a8518bc8874bb9ae3fad1f7b3b11ea423", null ],
       [ "onBuild", "classZenitUI_1_1UI_1_1Modal.html#aadacac65b032e5c6e11c0f3ce85ca3b5", null ],
+      [ "onUpdate", "classZenitUI_1_1UI_1_1Modal.html#abb5dbd8201b271866347b9ae0ed8eb15", null ],
       [ "show", "classZenitUI_1_1UI_1_1Modal.html#aacca1a8cad6433ec42c78e0d82cd5732", null ],
+      [ "closeOnEscape", "classZenitUI_1_1UI_1_1Modal.html#a8ab4fab6a269305ccc77d576e944e890", null ],
       [ "onHide", "classZenitUI_1_1UI_1_1Modal.html#aecbefe6b7e3f4b5b5725d558586815c6", null ],
       [ "onShow", "classZenitUI_1_1UI_1_1Modal.html#a84da9c6440d80a01a41228227e501b17", null ]
     ] ],
@@ -123,6 +127,7 @@ var group__grp__widgets =
       [ "Toggle", "classZenitUI_1_1UI_1_1Toggle.html#aeeffc5fe0771b56a3635a999248ce5f8", null ],
       [ "onBuild", "classZenitUI_1_1UI_1_1Toggle.html#a1ebab1574353e96e7fd01f2e677ae53e", null ],
       [ "onCheckedChanged", "classZenitUI_1_1UI_1_1Toggle.html#a3c5aaba5faf98711d4ba7e9945426c11", null ],
+      [ "toggle", "classZenitUI_1_1UI_1_1Toggle.html#a384a3e8cd4fd134b8c798114a256666d", null ],
       [ "isChecked", "classZenitUI_1_1UI_1_1Toggle.html#a1c2491bca1cd1a868f5497a93eed87e5", null ],
       [ "onToggle", "classZenitUI_1_1UI_1_1Toggle.html#a2234311a1b6a47a9b6f9d8a95455a795", null ]
     ] ],

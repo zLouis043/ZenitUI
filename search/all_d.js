@@ -41,7 +41,7 @@ var searchData=
   ['iscontinuation_38',['isContinuation',['../group__grp__backends.html#ga096d41652456b959967f3a741b56f7ad',1,'ZenitUI::Utf8']]],
   ['isinheritedprop_39',['isInheritedProp',['../group__grp__zstyle.html#gab7c403369c75e598e59e5cc6898b6344',1,'ZenitUI']]],
   ['isnumber_40',['isNumber',['../structZenitUI_1_1Value.html#a869e1fa558dfedf2952c289d6f6329b4',1,'ZenitUI::Value']]],
-  ['isopen_41',['isOpen',['../classZenitUI_1_1UI_1_1Popup.html#a887151502baa1fe56318bf59d6bc5020',1,'ZenitUI::UI::Popup']]],
+  ['isopen_41',['isOpen',['../classZenitUI_1_1UI_1_1Modal.html#a8518bc8874bb9ae3fad1f7b3b11ea423',1,'ZenitUI::UI::Modal::isOpen()'],['../classZenitUI_1_1UI_1_1Popup.html#a887151502baa1fe56318bf59d6bc5020',1,'ZenitUI::UI::Popup::isOpen()']]],
   ['ispresstarget_42',['isPressTarget',['../structZenitUI_1_1UIContext.html#afeddbe732b94c595f2c3b917e97677ff',1,'ZenitUI::UIContext']]],
   ['isprintable_43',['isPrintable',['../group__grp__backends.html#ga34c1cd69883f294c0919a1e276c2c4d8',1,'ZenitUI::Utf8']]],
   ['isready_44',['isReady',['../classZenitUI_1_1SDL3Renderer.html#a2b8b7039326d382905dd0eb90cb38bbc',1,'ZenitUI::SDL3Renderer']]],
