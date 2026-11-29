@@ -93,6 +93,7 @@ var hierarchy =
       [ "ZenitUI::ConsoleLogger", "classZenitUI_1_1ConsoleLogger.html", null ]
     ] ],
     [ "ZenitUI::StyleResolver::InheritedSnapshot", "structZenitUI_1_1StyleResolver_1_1InheritedSnapshot.html", null ],
+    [ "ZenitUI::StyleResolver::InlineStateStyles", "structZenitUI_1_1StyleResolver_1_1InlineStateStyles.html", null ],
     [ "ZenitUI::InputAccumulator", "classZenitUI_1_1InputAccumulator.html", null ],
     [ "ZenitUI::InputController", "structZenitUI_1_1InputController.html", null ],
     [ "ZenitUI::InputEvents", "structZenitUI_1_1InputEvents.html", null ],
@@ -178,12 +179,14 @@ var hierarchy =
     [ "ZenitUI::TextureHandle", "structZenitUI_1_1TextureHandle.html", null ],
     [ "ZenitUI::TextureRef", "structZenitUI_1_1TextureRef.html", null ],
     [ "ZenitUI::Theme", "classZenitUI_1_1Theme.html", null ],
+    [ "ZenitUI::StyleResolver::ThemeCache", "structZenitUI_1_1StyleResolver_1_1ThemeCache.html", null ],
     [ "ZenitUI::ThemeRule", "structZenitUI_1_1ThemeRule.html", null ],
     [ "ZenitUI::UIAnimation::TrackBase", "structZenitUI_1_1UIAnimation_1_1TrackBase.html", [
       [ "ZenitUI::UIAnimation::Track< T >", "structZenitUI_1_1UIAnimation_1_1Track.html", null ]
     ] ],
     [ "ZenitUI::Transform2D", "structZenitUI_1_1Transform2D.html", null ],
     [ "ZenitUI::TransitionSpec", "structZenitUI_1_1TransitionSpec.html", null ],
+    [ "ZenitUI::StyleResolver::TransitionState", "structZenitUI_1_1StyleResolver_1_1TransitionState.html", null ],
     [ "ZenitUI::UIAnimation", "classZenitUI_1_1UIAnimation.html", null ],
     [ "ZenitUI::UIContext", "structZenitUI_1_1UIContext.html", null ],
     [ "ZenitUI::ZMarkup::UINode", "classZenitUI_1_1ZMarkup_1_1UINode.html", null ],

@@ -34,7 +34,8 @@ var searchData=
   ['resolveselfv_31',['resolveSelfV',['../structZenitUI_1_1Value.html#a679031814f2d5311a5ba3f9be663cf54',1,'ZenitUI::Value']]],
   ['resolveunresolvedprops_32',['resolveUnresolvedProps',['../group__grp__zstyle.html#ga5c79d7fb621baadf6022f21f2d37df11',1,'ZenitUI']]],
   ['resolvev_33',['resolveV',['../structZenitUI_1_1Value.html#aae62774a8ee82bf7443c7b5a0b96465d',1,'ZenitUI::Value']]],
-  ['retainobject_34',['retainObject',['../classZenitUI_1_1Layout.html#a5448d53fa04b95bf0ea6d7770c3fa234',1,'ZenitUI::Layout']]],
-  ['rulematches_35',['ruleMatches',['../group__grp__core.html#ga726d61167fb87085933d4f51ecb6007c',1,'ZenitUI']]],
-  ['runframe_36',['runFrame',['../classZenitUI_1_1Layout.html#a79b315b1be72aab5b323df07cff4732d',1,'ZenitUI::Layout::runFrame()'],['../structZenitUI_1_1UIContext.html#a44015b5a106a074212fedb6d5394a764',1,'ZenitUI::UIContext::runFrame(float dt)'],['../structZenitUI_1_1UIContext.html#aa8db3965f90fa983ed6d7f23fb343343',1,'ZenitUI::UIContext::runFrame(Layout &amp;root, float dt)']]]
+  ['restarttransition_34',['restartTransition',['../structZenitUI_1_1StyleResolver.html#a9f76b9f310bc9c5d2dcb23ad7ac8fb46',1,'ZenitUI::StyleResolver']]],
+  ['retainobject_35',['retainObject',['../classZenitUI_1_1Layout.html#a5448d53fa04b95bf0ea6d7770c3fa234',1,'ZenitUI::Layout']]],
+  ['rulematches_36',['ruleMatches',['../group__grp__core.html#ga726d61167fb87085933d4f51ecb6007c',1,'ZenitUI']]],
+  ['runframe_37',['runFrame',['../classZenitUI_1_1Layout.html#a79b315b1be72aab5b323df07cff4732d',1,'ZenitUI::Layout::runFrame()'],['../structZenitUI_1_1UIContext.html#a44015b5a106a074212fedb6d5394a764',1,'ZenitUI::UIContext::runFrame(float dt)'],['../structZenitUI_1_1UIContext.html#aa8db3965f90fa983ed6d7f23fb343343',1,'ZenitUI::UIContext::runFrame(Layout &amp;root, float dt)']]]
 ];

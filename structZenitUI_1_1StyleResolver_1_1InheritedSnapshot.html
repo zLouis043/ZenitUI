@@ -96,7 +96,7 @@ $(function(){initNavTree('structZenitUI_1_1StyleResolver_1_1InheritedSnapshot.ht
 </div><!--header-->
 <div class="contents">
 
-<p>Last-seen inherited values, used to detect changes worth propagating.  
+<p>Last-seen inherited values on container nodes with children.  
  <a href="#details">More...</a></p>
 
 <p><code>#include &lt;<a class="el" href="StyleResolver_8hpp_source.html">StyleResolver.hpp</a>&gt;</code></p>
@@ -123,16 +123,11 @@ bool&#160;</td><td class="memItemRight" valign="bottom"><b>checked</b> {false}</
 <a class="el" href="structZenitUI_1_1Value.html">Value</a>&#160;</td><td class="memItemRight" valign="bottom"><b>letterSpacing</b></td></tr>
 <tr class="memitem:ab317d1c6cb8bca34babc009b80b0b7de" id="r_ab317d1c6cb8bca34babc009b80b0b7de"><td class="memItemLeft" align="right" valign="top"><a id="ab317d1c6cb8bca34babc009b80b0b7de" name="ab317d1c6cb8bca34babc009b80b0b7de"></a>
 <a class="el" href="group__grp__core.html#ga0f6a074d868a17d846a8e99282b084a5">Align</a>&#160;</td><td class="memItemRight" valign="bottom"><b>textAlign</b> {<a class="el" href="group__grp__core.html#gga0f6a074d868a17d846a8e99282b084a5a06b9281e396db002010bde1de57262eb">Align::Auto</a>}</td></tr>
-<tr class="memitem:a5c82a52eaddb756f0ee184229c669df1" id="r_a5c82a52eaddb756f0ee184229c669df1"><td class="memItemLeft" align="right" valign="top"><a id="a5c82a52eaddb756f0ee184229c669df1" name="a5c82a52eaddb756f0ee184229c669df1"></a>
-<a class="el" href="group__grp__zstyle.html#gada49a5d270525bd8ccc73cd680f9dc5d">Overflow</a>&#160;</td><td class="memItemRight" valign="bottom"><b>overflowX</b> {Overflow::Visible}</td></tr>
-<tr class="memitem:a027606a4fd1db5a0a7e33a5f4541dddd" id="r_a027606a4fd1db5a0a7e33a5f4541dddd"><td class="memItemLeft" align="right" valign="top"><a id="a027606a4fd1db5a0a7e33a5f4541dddd" name="a027606a4fd1db5a0a7e33a5f4541dddd"></a>
-<a class="el" href="group__grp__zstyle.html#gada49a5d270525bd8ccc73cd680f9dc5d">Overflow</a>&#160;</td><td class="memItemRight" valign="bottom"><b>overflowY</b> {Overflow::Visible}</td></tr>
 <tr class="memitem:a09b4f3ca7df8a98a3cd9e2a3a38637f3" id="r_a09b4f3ca7df8a98a3cd9e2a3a38637f3"><td class="memItemLeft" align="right" valign="top"><a id="a09b4f3ca7df8a98a3cd9e2a3a38637f3" name="a09b4f3ca7df8a98a3cd9e2a3a38637f3"></a>
 std::unordered_map&lt; std::string, std::string &gt;&#160;</td><td class="memItemRight" valign="bottom"><b>customProps</b></td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
-<div class="textblock"><p>Last-seen inherited values, used to detect changes worth propagating. </p>
-<p><span class="tt"><a class="el" href="structZenitUI_1_1StyleResolver.html#ad8ada536a783ab7025e5ccfa152af2fa" title="Propagate inherited property changes to children.">propagateInheritance</a></span> compares the node's current inherited values with this snapshot; if any differ, every child is marked inheritance-dirty. This avoids an O(tree) walk on every frame. </p>
+<div class="textblock"><p>Last-seen inherited values on container nodes with children. </p>
 </div><hr/>The documentation for this struct was generated from the following file:<ul>
 <li>include/<a class="el" href="StyleResolver_8hpp_source.html">StyleResolver.hpp</a></li>
 </ul>

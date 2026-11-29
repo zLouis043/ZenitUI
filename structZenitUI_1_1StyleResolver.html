@@ -103,212 +103,79 @@ $(function(){initNavTree('structZenitUI_1_1StyleResolver.html','','structZenitUI
 <table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-nested-classes" class="groupheader"><a id="nested-classes" name="nested-classes"></a>
 Classes</h2></td></tr>
+<tr class="memitem:InlineStateStyles" id="r_InlineStateStyles"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structZenitUI_1_1StyleResolver_1_1InlineStateStyles.html">InlineStateStyles</a></td></tr>
+<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">Inline style overrides for interaction states (allocated lazily).  <a href="structZenitUI_1_1StyleResolver_1_1InlineStateStyles.html#details">More...</a><br /></td></tr>
+<tr class="memitem:TransitionState" id="r_TransitionState"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structZenitUI_1_1StyleResolver_1_1TransitionState.html">TransitionState</a></td></tr>
+<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">Active state-transition buffers (allocated only while transitioning).  <a href="structZenitUI_1_1StyleResolver_1_1TransitionState.html#details">More...</a><br /></td></tr>
+<tr class="memitem:ThemeCache" id="r_ThemeCache"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structZenitUI_1_1StyleResolver_1_1ThemeCache.html">ThemeCache</a></td></tr>
+<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">Cached theme-only resolution result before inline overlays.  <a href="structZenitUI_1_1StyleResolver_1_1ThemeCache.html#details">More...</a><br /></td></tr>
 <tr class="memitem:PartTransition" id="r_PartTransition"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structZenitUI_1_1StyleResolver_1_1PartTransition.html">PartTransition</a></td></tr>
 <tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">Independent transition state for one pseudo-element (<span class="tt">::part</span>).  <a href="structZenitUI_1_1StyleResolver_1_1PartTransition.html#details">More...</a><br /></td></tr>
 <tr class="memitem:InheritedSnapshot" id="r_InheritedSnapshot"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structZenitUI_1_1StyleResolver_1_1InheritedSnapshot.html">InheritedSnapshot</a></td></tr>
-<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">Last-seen inherited values, used to detect changes worth propagating.  <a href="structZenitUI_1_1StyleResolver_1_1InheritedSnapshot.html#details">More...</a><br /></td></tr>
+<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">Last-seen inherited values on container nodes with children.  <a href="structZenitUI_1_1StyleResolver_1_1InheritedSnapshot.html#details">More...</a><br /></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pub-methods" class="groupheader"><a id="pub-methods" name="pub-methods"></a>
 Public Member Functions</h2></td></tr>
-<tr class="memitem:a3c2aa9709f8eae36cb105f0476bb13a0" id="r_a3c2aa9709f8eae36cb105f0476bb13a0"><td class="memItemLeft" align="right" valign="top"><a class="el" href="structZenitUI_1_1ComputedStyle.html">ComputedStyle</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a3c2aa9709f8eae36cb105f0476bb13a0">resolveFor</a> (<a class="el" href="classZenitUI_1_1Layout.html">Layout</a> &amp;node)</td></tr>
-<tr class="memdesc:a3c2aa9709f8eae36cb105f0476bb13a0"><td class="mdescLeft">&#160;</td><td class="mdescRight">Compute the fully resolved <span class="tt"><a class="el" href="structZenitUI_1_1ComputedStyle.html" title="Dense style: every property has a concrete value.">ComputedStyle</a></span> for <code class="param">node</code>.  <br /></td></tr>
-<tr class="memitem:a280de842b378ae5994f9f59a2a969da2" id="r_a280de842b378ae5994f9f59a2a969da2"><td class="memItemLeft" align="right" valign="top"><a class="el" href="structZenitUI_1_1Style.html">Style</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a280de842b378ae5994f9f59a2a969da2">partFor</a> (<a class="el" href="classZenitUI_1_1Layout.html">Layout</a> &amp;node, const std::string &amp;partName)</td></tr>
-<tr class="memdesc:a280de842b378ae5994f9f59a2a969da2"><td class="mdescLeft">&#160;</td><td class="mdescRight">Resolve the style for pseudo-element <code class="param">partName</code> on <code class="param">node</code>.  <br /></td></tr>
-<tr class="memitem:a3c2ef98dd15805ea83998e4dd338ca19" id="r_a3c2ef98dd15805ea83998e4dd338ca19"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a3c2ef98dd15805ea83998e4dd338ca19">beginStateTransition</a> (<a class="el" href="classZenitUI_1_1Layout.html">Layout</a> &amp;node, <a class="el" href="group__grp__core.html#ga84d5f553430837fc0d9c2c026ee04665">UIState</a> newState)</td></tr>
-<tr class="memdesc:a3c2ef98dd15805ea83998e4dd338ca19"><td class="mdescLeft">&#160;</td><td class="mdescRight">Start a transition from the current style to <code class="param">newState's</code> style.  <br /></td></tr>
-<tr class="memitem:ad1c52be1e4bc73c56b45331a62519867" id="r_ad1c52be1e4bc73c56b45331a62519867"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ad1c52be1e4bc73c56b45331a62519867">resolvePendingTransition</a> (<a class="el" href="classZenitUI_1_1Layout.html">Layout</a> &amp;node, bool instant=false)</td></tr>
-<tr class="memdesc:ad1c52be1e4bc73c56b45331a62519867"><td class="mdescLeft">&#160;</td><td class="mdescRight">Re-resolve the target style after a theme or ancestor change.  <br /></td></tr>
+<tr class="memitem:a700fa3e5cc5db6ffa852fc0a556a2717" id="r_a700fa3e5cc5db6ffa852fc0a556a2717"><td class="memItemLeft" align="right" valign="top"><a id="a700fa3e5cc5db6ffa852fc0a556a2717" name="a700fa3e5cc5db6ffa852fc0a556a2717"></a>
+<a class="el" href="structZenitUI_1_1Style.html">Style</a> &amp;&#160;</td><td class="memItemRight" valign="bottom"><b>ensureInlineDefaults</b> ()</td></tr>
+<tr class="memitem:a0e7e515103432732bac5f4fad914641c" id="r_a0e7e515103432732bac5f4fad914641c"><td class="memItemLeft" align="right" valign="top"><a id="a0e7e515103432732bac5f4fad914641c" name="a0e7e515103432732bac5f4fad914641c"></a>
+<a class="el" href="structZenitUI_1_1Style.html">Style</a> &amp;&#160;</td><td class="memItemRight" valign="bottom"><b>ensureInlineBase</b> ()</td></tr>
+<tr class="memitem:a690d6b1bf840e8053ace859eb147a20c" id="r_a690d6b1bf840e8053ace859eb147a20c"><td class="memItemLeft" align="right" valign="top"><a id="a690d6b1bf840e8053ace859eb147a20c" name="a690d6b1bf840e8053ace859eb147a20c"></a>
+<a class="el" href="structZenitUI_1_1StyleResolver_1_1InlineStateStyles.html">InlineStateStyles</a> &amp;&#160;</td><td class="memItemRight" valign="bottom"><b>ensureInlineStates</b> ()</td></tr>
+<tr class="memitem:a8f020a96a622900d1a3bdc800f033ca7" id="r_a8f020a96a622900d1a3bdc800f033ca7"><td class="memItemLeft" align="right" valign="top"><a id="a8f020a96a622900d1a3bdc800f033ca7" name="a8f020a96a622900d1a3bdc800f033ca7"></a>
+const <a class="el" href="structZenitUI_1_1Style.html">Style</a> *&#160;</td><td class="memItemRight" valign="bottom"><b>inlineDefaultsPtr</b> () const noexcept</td></tr>
+<tr class="memitem:a5f5043c6505d7d5d3c06ef51ada952c2" id="r_a5f5043c6505d7d5d3c06ef51ada952c2"><td class="memItemLeft" align="right" valign="top"><a id="a5f5043c6505d7d5d3c06ef51ada952c2" name="a5f5043c6505d7d5d3c06ef51ada952c2"></a>
+const <a class="el" href="structZenitUI_1_1Style.html">Style</a> *&#160;</td><td class="memItemRight" valign="bottom"><b>inlineBasePtr</b> () const noexcept</td></tr>
+<tr class="memitem:ac2361d9d0a69c46f97f5194bc19a9dbe" id="r_ac2361d9d0a69c46f97f5194bc19a9dbe"><td class="memItemLeft" align="right" valign="top"><a id="ac2361d9d0a69c46f97f5194bc19a9dbe" name="ac2361d9d0a69c46f97f5194bc19a9dbe"></a>
+const <a class="el" href="structZenitUI_1_1StyleResolver_1_1InlineStateStyles.html">InlineStateStyles</a> *&#160;</td><td class="memItemRight" valign="bottom"><b>inlineStatesPtr</b> () const noexcept</td></tr>
+<tr class="memitem:a947329b810e93311b334a7ab8e7a60c9" id="r_a947329b810e93311b334a7ab8e7a60c9"><td class="memItemLeft" align="right" valign="top"><a id="a947329b810e93311b334a7ab8e7a60c9" name="a947329b810e93311b334a7ab8e7a60c9"></a>
+const <a class="el" href="structZenitUI_1_1ComputedStyle.html">ComputedStyle</a> &amp;&#160;</td><td class="memItemRight" valign="bottom"><b>effectiveTargetStyle</b> () const noexcept</td></tr>
+<tr class="memdesc:a947329b810e93311b334a7ab8e7a60c9"><td class="mdescLeft">&#160;</td><td class="mdescRight">Return the active transition target, or <span class="tt"><a class="el" href="#a25e820af891eab5be02707dc07b4362b" title="The value consumed by layout and render.">currentStyle</a></span> when settled. <br /></td></tr>
+<tr class="memitem:a0a42294178066f94415958aea6551849" id="r_a0a42294178066f94415958aea6551849"><td class="memItemLeft" align="right" valign="top"><a id="a0a42294178066f94415958aea6551849" name="a0a42294178066f94415958aea6551849"></a>
+bool&#160;</td><td class="memItemRight" valign="bottom"><b>isTransitioning</b> () const noexcept</td></tr>
+<tr class="memdesc:a0a42294178066f94415958aea6551849"><td class="mdescLeft">&#160;</td><td class="mdescRight"><span class="tt">true</span> while a property transition is actively interpolating. <br /></td></tr>
+<tr class="memitem:abfacd74d11e32d37c92f5605fd2ec08f" id="r_abfacd74d11e32d37c92f5605fd2ec08f"><td class="memItemLeft" align="right" valign="top"><a id="abfacd74d11e32d37c92f5605fd2ec08f" name="abfacd74d11e32d37c92f5605fd2ec08f"></a>
+float&#160;</td><td class="memItemRight" valign="bottom"><b>transitionProgress</b> () const noexcept</td></tr>
+<tr class="memdesc:abfacd74d11e32d37c92f5605fd2ec08f"><td class="mdescLeft">&#160;</td><td class="mdescRight">Normalized transition progress in <span class="tt">[0, 1]</span> (<span class="tt">1.0f</span> when settled). <br /></td></tr>
+<tr class="memitem:a153844c3bc1bf7e2e2435d35fb590580" id="r_a153844c3bc1bf7e2e2435d35fb590580"><td class="memItemLeft" align="right" valign="top"><a id="a153844c3bc1bf7e2e2435d35fb590580" name="a153844c3bc1bf7e2e2435d35fb590580"></a>
+void&#160;</td><td class="memItemRight" valign="bottom"><b>initImmediate</b> (<a class="el" href="classZenitUI_1_1Layout.html">Layout</a> &amp;node)</td></tr>
+<tr class="memdesc:a153844c3bc1bf7e2e2435d35fb590580"><td class="mdescLeft">&#160;</td><td class="mdescRight">Resolve and snap <span class="tt"><a class="el" href="#a25e820af891eab5be02707dc07b4362b" title="The value consumed by layout and render.">currentStyle</a></span> immediately, clearing any transition buffer. <br /></td></tr>
+<tr class="memitem:a9f76b9f310bc9c5d2dcb23ad7ac8fb46" id="r_a9f76b9f310bc9c5d2dcb23ad7ac8fb46"><td class="memItemLeft" align="right" valign="top"><a id="a9f76b9f310bc9c5d2dcb23ad7ac8fb46" name="a9f76b9f310bc9c5d2dcb23ad7ac8fb46"></a>
+void&#160;</td><td class="memItemRight" valign="bottom"><b>restartTransition</b> ()</td></tr>
+<tr class="memdesc:a9f76b9f310bc9c5d2dcb23ad7ac8fb46"><td class="mdescLeft">&#160;</td><td class="mdescRight">Reset the transition timer to <span class="tt">0</span> and snapshot <span class="tt"><a class="el" href="#a25e820af891eab5be02707dc07b4362b" title="The value consumed by layout and render.">currentStyle</a></span> as start. <br /></td></tr>
+<tr class="memitem:a3c2aa9709f8eae36cb105f0476bb13a0" id="r_a3c2aa9709f8eae36cb105f0476bb13a0"><td class="memItemLeft" align="right" valign="top"><a id="a3c2aa9709f8eae36cb105f0476bb13a0" name="a3c2aa9709f8eae36cb105f0476bb13a0"></a>
+<a class="el" href="structZenitUI_1_1ComputedStyle.html">ComputedStyle</a>&#160;</td><td class="memItemRight" valign="bottom"><b>resolveFor</b> (<a class="el" href="classZenitUI_1_1Layout.html">Layout</a> &amp;node)</td></tr>
+<tr class="memdesc:a3c2aa9709f8eae36cb105f0476bb13a0"><td class="mdescLeft">&#160;</td><td class="mdescRight">Compute the fully resolved <span class="tt"><a class="el" href="structZenitUI_1_1ComputedStyle.html" title="Dense style: every property has a concrete value.">ComputedStyle</a></span> for <code class="param">node</code>. <br /></td></tr>
+<tr class="memitem:a280de842b378ae5994f9f59a2a969da2" id="r_a280de842b378ae5994f9f59a2a969da2"><td class="memItemLeft" align="right" valign="top"><a id="a280de842b378ae5994f9f59a2a969da2" name="a280de842b378ae5994f9f59a2a969da2"></a>
+<a class="el" href="structZenitUI_1_1Style.html">Style</a>&#160;</td><td class="memItemRight" valign="bottom"><b>partFor</b> (<a class="el" href="classZenitUI_1_1Layout.html">Layout</a> &amp;node, const std::string &amp;partName)</td></tr>
+<tr class="memdesc:a280de842b378ae5994f9f59a2a969da2"><td class="mdescLeft">&#160;</td><td class="mdescRight">Resolve the style for pseudo-element <code class="param">partName</code> on <code class="param">node</code>. <br /></td></tr>
+<tr class="memitem:a3c2ef98dd15805ea83998e4dd338ca19" id="r_a3c2ef98dd15805ea83998e4dd338ca19"><td class="memItemLeft" align="right" valign="top"><a id="a3c2ef98dd15805ea83998e4dd338ca19" name="a3c2ef98dd15805ea83998e4dd338ca19"></a>
+void&#160;</td><td class="memItemRight" valign="bottom"><b>beginStateTransition</b> (<a class="el" href="classZenitUI_1_1Layout.html">Layout</a> &amp;node, <a class="el" href="group__grp__core.html#ga84d5f553430837fc0d9c2c026ee04665">UIState</a> newState)</td></tr>
+<tr class="memdesc:a3c2ef98dd15805ea83998e4dd338ca19"><td class="mdescLeft">&#160;</td><td class="mdescRight">Start a transition from the current style to <code class="param">newState's</code> style. <br /></td></tr>
+<tr class="memitem:ad1c52be1e4bc73c56b45331a62519867" id="r_ad1c52be1e4bc73c56b45331a62519867"><td class="memItemLeft" align="right" valign="top"><a id="ad1c52be1e4bc73c56b45331a62519867" name="ad1c52be1e4bc73c56b45331a62519867"></a>
+void&#160;</td><td class="memItemRight" valign="bottom"><b>resolvePendingTransition</b> (<a class="el" href="classZenitUI_1_1Layout.html">Layout</a> &amp;node, bool instant=false)</td></tr>
+<tr class="memdesc:ad1c52be1e4bc73c56b45331a62519867"><td class="mdescLeft">&#160;</td><td class="mdescRight">Re-resolve the target style after a theme or ancestor change. <br /></td></tr>
 <tr class="memitem:a5d7794a19ebce343c5912eb1e31b877f" id="r_a5d7794a19ebce343c5912eb1e31b877f"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a5d7794a19ebce343c5912eb1e31b877f">tick</a> (<a class="el" href="classZenitUI_1_1Layout.html">Layout</a> &amp;node, float dt)</td></tr>
 <tr class="memdesc:a5d7794a19ebce343c5912eb1e31b877f"><td class="mdescLeft">&#160;</td><td class="mdescRight">Advance the state transition by <code class="param">dt</code> seconds.  <br /></td></tr>
-<tr class="memitem:ad8ada536a783ab7025e5ccfa152af2fa" id="r_ad8ada536a783ab7025e5ccfa152af2fa"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ad8ada536a783ab7025e5ccfa152af2fa">propagateInheritance</a> (<a class="el" href="classZenitUI_1_1Layout.html">Layout</a> &amp;node)</td></tr>
-<tr class="memdesc:ad8ada536a783ab7025e5ccfa152af2fa"><td class="mdescLeft">&#160;</td><td class="mdescRight">Propagate inherited property changes to children.  <br /></td></tr>
+<tr class="memitem:ad8ada536a783ab7025e5ccfa152af2fa" id="r_ad8ada536a783ab7025e5ccfa152af2fa"><td class="memItemLeft" align="right" valign="top"><a id="ad8ada536a783ab7025e5ccfa152af2fa" name="ad8ada536a783ab7025e5ccfa152af2fa"></a>
+void&#160;</td><td class="memItemRight" valign="bottom"><b>propagateInheritance</b> (<a class="el" href="classZenitUI_1_1Layout.html">Layout</a> &amp;node)</td></tr>
+<tr class="memdesc:ad8ada536a783ab7025e5ccfa152af2fa"><td class="mdescLeft">&#160;</td><td class="mdescRight">Propagate inherited property changes to children. <br /></td></tr>
 <tr class="memitem:a94b48c82862dc3dd555411194a824491" id="r_a94b48c82862dc3dd555411194a824491"><td class="memItemLeft" align="right" valign="top"><a id="a94b48c82862dc3dd555411194a824491" name="a94b48c82862dc3dd555411194a824491"></a>
 void&#160;</td><td class="memItemRight" valign="bottom"><b>invalidateCache</b> () noexcept</td></tr>
-<tr class="memdesc:a94b48c82862dc3dd555411194a824491"><td class="mdescLeft">&#160;</td><td class="mdescRight">Invalidate <span class="tt">cachedValid_</span>; called on inline setter changes. <br /></td></tr>
+<tr class="memdesc:a94b48c82862dc3dd555411194a824491"><td class="mdescLeft">&#160;</td><td class="mdescRight">Invalidate the theme style cache; called on selector/inline changes. <br /></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pub-attribs" class="groupheader"><a id="pub-attribs" name="pub-attribs"></a>
 Public Attributes</h2></td></tr>
-<tr class="memitem:abadf5168dd51b0e34020d1cb55c092fb" id="r_abadf5168dd51b0e34020d1cb55c092fb"><td class="memItemLeft" align="right" valign="top"><a id="abadf5168dd51b0e34020d1cb55c092fb" name="abadf5168dd51b0e34020d1cb55c092fb"></a>
-<a class="el" href="structZenitUI_1_1Style.html">Style</a>&#160;</td><td class="memItemRight" valign="bottom"><b>inlineDefaults</b></td></tr>
-<tr class="memdesc:abadf5168dd51b0e34020d1cb55c092fb"><td class="mdescLeft">&#160;</td><td class="mdescRight">Lowest-priority inline: applied first, overridable by rules. <br /></td></tr>
-<tr class="memitem:a39eeb62adac8670ecc8ab5220c3a7b74" id="r_a39eeb62adac8670ecc8ab5220c3a7b74"><td class="memItemLeft" align="right" valign="top"><a id="a39eeb62adac8670ecc8ab5220c3a7b74" name="a39eeb62adac8670ecc8ab5220c3a7b74"></a>
-<a class="el" href="structZenitUI_1_1Style.html">Style</a>&#160;</td><td class="memItemRight" valign="bottom"><b>inlineBase</b></td></tr>
-<tr class="memdesc:a39eeb62adac8670ecc8ab5220c3a7b74"><td class="mdescLeft">&#160;</td><td class="mdescRight">Highest-priority inline: applied last, after all overlays. <br /></td></tr>
-<tr class="memitem:a98e7f754444835af01de54981b0d11f0" id="r_a98e7f754444835af01de54981b0d11f0"><td class="memItemLeft" align="right" valign="top"><a id="a98e7f754444835af01de54981b0d11f0" name="a98e7f754444835af01de54981b0d11f0"></a>
-<a class="el" href="structZenitUI_1_1Style.html">Style</a>&#160;</td><td class="memItemRight" valign="bottom"><b>inlineHover</b></td></tr>
-<tr class="memdesc:a98e7f754444835af01de54981b0d11f0"><td class="mdescLeft">&#160;</td><td class="mdescRight">Applied when the node is hovered or pressed. <br /></td></tr>
-<tr class="memitem:a7097cca6399b1b0f53ed3f1258076c43" id="r_a7097cca6399b1b0f53ed3f1258076c43"><td class="memItemLeft" align="right" valign="top"><a id="a7097cca6399b1b0f53ed3f1258076c43" name="a7097cca6399b1b0f53ed3f1258076c43"></a>
-<a class="el" href="structZenitUI_1_1Style.html">Style</a>&#160;</td><td class="memItemRight" valign="bottom"><b>inlinePressed</b></td></tr>
-<tr class="memdesc:a7097cca6399b1b0f53ed3f1258076c43"><td class="mdescLeft">&#160;</td><td class="mdescRight">Applied on top of <span class="tt"><a class="el" href="#a98e7f754444835af01de54981b0d11f0" title="Applied when the node is hovered or pressed.">inlineHover</a></span> when pressed. <br /></td></tr>
-<tr class="memitem:a55033db9437c9317bd92c61786a111f0" id="r_a55033db9437c9317bd92c61786a111f0"><td class="memItemLeft" align="right" valign="top"><a id="a55033db9437c9317bd92c61786a111f0" name="a55033db9437c9317bd92c61786a111f0"></a>
-<a class="el" href="structZenitUI_1_1Style.html">Style</a>&#160;</td><td class="memItemRight" valign="bottom"><b>inlineDisabled</b></td></tr>
-<tr class="memdesc:a55033db9437c9317bd92c61786a111f0"><td class="mdescLeft">&#160;</td><td class="mdescRight">Applied instead of state overlays when <span class="tt">enabled == false</span>. <br /></td></tr>
-<tr class="memitem:a66d4285d11377202173df3081ac93b97" id="r_a66d4285d11377202173df3081ac93b97"><td class="memItemLeft" align="right" valign="top"><a id="a66d4285d11377202173df3081ac93b97" name="a66d4285d11377202173df3081ac93b97"></a>
-<a class="el" href="structZenitUI_1_1Style.html">Style</a>&#160;</td><td class="memItemRight" valign="bottom"><b>inlineFocus</b></td></tr>
-<tr class="memdesc:a66d4285d11377202173df3081ac93b97"><td class="mdescLeft">&#160;</td><td class="mdescRight">Applied when the node has keyboard focus. <br /></td></tr>
-<tr class="memitem:afb5af91932e23f6ad6d90d411d0e7ecb" id="r_afb5af91932e23f6ad6d90d411d0e7ecb"><td class="memItemLeft" align="right" valign="top"><a id="afb5af91932e23f6ad6d90d411d0e7ecb" name="afb5af91932e23f6ad6d90d411d0e7ecb"></a>
-<a class="el" href="structZenitUI_1_1Style.html">Style</a>&#160;</td><td class="memItemRight" valign="bottom"><b>inlineChecked</b></td></tr>
-<tr class="memdesc:afb5af91932e23f6ad6d90d411d0e7ecb"><td class="mdescLeft">&#160;</td><td class="mdescRight">Applied when the node is in the <span class="tt">:checked</span> state. <br /></td></tr>
 <tr class="memitem:a25e820af891eab5be02707dc07b4362b" id="r_a25e820af891eab5be02707dc07b4362b"><td class="memItemLeft" align="right" valign="top"><a id="a25e820af891eab5be02707dc07b4362b" name="a25e820af891eab5be02707dc07b4362b"></a>
 <a class="el" href="structZenitUI_1_1ComputedStyle.html">ComputedStyle</a>&#160;</td><td class="memItemRight" valign="bottom"><b>currentStyle</b></td></tr>
 <tr class="memdesc:a25e820af891eab5be02707dc07b4362b"><td class="mdescLeft">&#160;</td><td class="mdescRight">The value consumed by layout and render. <br /></td></tr>
-<tr class="memitem:a17902630a3515233aac592761f33d1c0" id="r_a17902630a3515233aac592761f33d1c0"><td class="memItemLeft" align="right" valign="top"><a id="a17902630a3515233aac592761f33d1c0" name="a17902630a3515233aac592761f33d1c0"></a>
-<a class="el" href="structZenitUI_1_1ComputedStyle.html">ComputedStyle</a>&#160;</td><td class="memItemRight" valign="bottom"><b>targetStyle</b></td></tr>
-<tr class="memdesc:a17902630a3515233aac592761f33d1c0"><td class="mdescLeft">&#160;</td><td class="mdescRight">The value the transition is heading toward. <br /></td></tr>
-<tr class="memitem:a67706481e2c2c3638d116cc99cd70efd" id="r_a67706481e2c2c3638d116cc99cd70efd"><td class="memItemLeft" align="right" valign="top"><a id="a67706481e2c2c3638d116cc99cd70efd" name="a67706481e2c2c3638d116cc99cd70efd"></a>
-<a class="el" href="structZenitUI_1_1ComputedStyle.html">ComputedStyle</a>&#160;</td><td class="memItemRight" valign="bottom"><b>transitionStartStyle</b></td></tr>
-<tr class="memdesc:a67706481e2c2c3638d116cc99cd70efd"><td class="mdescLeft">&#160;</td><td class="mdescRight">The value at <span class="tt"><a class="el" href="#afe378f63cfe4c2c111cd478a7308fdd1" title="Normalized [0, 1]; 1 means &quot;settled&quot;.">transitionTimer</a> == 0</span>. <br /></td></tr>
 <tr class="memitem:a9ab34e0367289d8c5cf6132557cac246" id="r_a9ab34e0367289d8c5cf6132557cac246"><td class="memItemLeft" align="right" valign="top"><a id="a9ab34e0367289d8c5cf6132557cac246" name="a9ab34e0367289d8c5cf6132557cac246"></a>
 <a class="el" href="group__grp__core.html#ga84d5f553430837fc0d9c2c026ee04665">UIState</a>&#160;</td><td class="memItemRight" valign="bottom"><b>currentState</b> {<a class="el" href="group__grp__core.html#gga84d5f553430837fc0d9c2c026ee04665ae599161956d626eda4cb0a5ffb85271c">UIState::Idle</a>}</td></tr>
 <tr class="memdesc:a9ab34e0367289d8c5cf6132557cac246"><td class="mdescLeft">&#160;</td><td class="mdescRight">Last observed interaction state. <br /></td></tr>
-<tr class="memitem:afe378f63cfe4c2c111cd478a7308fdd1" id="r_afe378f63cfe4c2c111cd478a7308fdd1"><td class="memItemLeft" align="right" valign="top"><a id="afe378f63cfe4c2c111cd478a7308fdd1" name="afe378f63cfe4c2c111cd478a7308fdd1"></a>
-float&#160;</td><td class="memItemRight" valign="bottom"><b>transitionTimer</b> {1.0f}</td></tr>
-<tr class="memdesc:afe378f63cfe4c2c111cd478a7308fdd1"><td class="mdescLeft">&#160;</td><td class="mdescRight">Normalized <span class="tt">[0, 1]</span>; 1 means "settled". <br /></td></tr>
-<tr class="memitem:a9cd9295481167cb9decd98e33352b5fc" id="r_a9cd9295481167cb9decd98e33352b5fc"><td class="memItemLeft" align="right" valign="top"><a id="a9cd9295481167cb9decd98e33352b5fc" name="a9cd9295481167cb9decd98e33352b5fc"></a>
-uint64_t&#160;</td><td class="memItemRight" valign="bottom"><b>transitionDirtyMask_</b> {0}</td></tr>
-<tr class="memdesc:a9cd9295481167cb9decd98e33352b5fc"><td class="mdescLeft">&#160;</td><td class="mdescRight">Bit per property, 1 = currently transitioning. <br /></td></tr>
-<tr class="memitem:a95bcd029b5134684dc810deb3ee6e6e6" id="r_a95bcd029b5134684dc810deb3ee6e6e6"><td class="memItemLeft" align="right" valign="top"><a id="a95bcd029b5134684dc810deb3ee6e6e6" name="a95bcd029b5134684dc810deb3ee6e6e6"></a>
-std::unordered_map&lt; std::string, <a class="el" href="structZenitUI_1_1StyleResolver_1_1PartTransition.html">PartTransition</a> &gt;&#160;</td><td class="memItemRight" valign="bottom"><b>partTransitions</b></td></tr>
-<tr class="memdesc:a95bcd029b5134684dc810deb3ee6e6e6"><td class="mdescLeft">&#160;</td><td class="mdescRight">One entry per accessed part. <br /></td></tr>
-<tr class="memitem:ac7166349965d107264f1eec5d51a2d90" id="r_ac7166349965d107264f1eec5d51a2d90"><td class="memItemLeft" align="right" valign="top"><a id="ac7166349965d107264f1eec5d51a2d90" name="ac7166349965d107264f1eec5d51a2d90"></a>
-<a class="el" href="structZenitUI_1_1StyleResolver_1_1InheritedSnapshot.html">InheritedSnapshot</a>&#160;</td><td class="memItemRight" valign="bottom"><b>lastInherited</b> {}</td></tr>
-<tr class="memitem:a3d25699b7be96d09f87e19744889ea72" id="r_a3d25699b7be96d09f87e19744889ea72"><td class="memItemLeft" align="right" valign="top"><a id="a3d25699b7be96d09f87e19744889ea72" name="a3d25699b7be96d09f87e19744889ea72"></a>
-<a class="el" href="structZenitUI_1_1ComputedStyle.html">ComputedStyle</a>&#160;</td><td class="memItemRight" valign="bottom"><b>cachedThemeStyle_</b></td></tr>
-<tr class="memdesc:a3d25699b7be96d09f87e19744889ea72"><td class="mdescLeft">&#160;</td><td class="mdescRight">Result including theme rules but <em>before</em> inline overlays. <br /></td></tr>
-<tr class="memitem:afe0a8239e0d25bfae236a6757b0883bd" id="r_afe0a8239e0d25bfae236a6757b0883bd"><td class="memItemLeft" align="right" valign="top"><a id="afe0a8239e0d25bfae236a6757b0883bd" name="afe0a8239e0d25bfae236a6757b0883bd"></a>
-uint64_t&#160;</td><td class="memItemRight" valign="bottom"><b>cachedKey_</b> {0}</td></tr>
-<tr class="memdesc:afe0a8239e0d25bfae236a6757b0883bd"><td class="mdescLeft">&#160;</td><td class="mdescRight">Hash of every input that can change <span class="tt"><a class="el" href="#a3d25699b7be96d09f87e19744889ea72" title="Result including theme rules but before inline overlays.">cachedThemeStyle_</a></span>. <br /></td></tr>
-<tr class="memitem:aa6bc3e977a99c7f8726e8c3c5b34518c" id="r_aa6bc3e977a99c7f8726e8c3c5b34518c"><td class="memItemLeft" align="right" valign="top"><a id="aa6bc3e977a99c7f8726e8c3c5b34518c" name="aa6bc3e977a99c7f8726e8c3c5b34518c"></a>
-bool&#160;</td><td class="memItemRight" valign="bottom"><b>cachedValid_</b> {false}</td></tr>
-<tr class="memitem:a4efb70cc07e6960c9ba70fb2e6615522" id="r_a4efb70cc07e6960c9ba70fb2e6615522"><td class="memItemLeft" align="right" valign="top"><a id="a4efb70cc07e6960c9ba70fb2e6615522" name="a4efb70cc07e6960c9ba70fb2e6615522"></a>
-bool&#160;</td><td class="memItemRight" valign="bottom"><b>cachedAlignItemsSet_</b> {false}</td></tr>
-<tr class="memitem:a6d6d8f3b04ac506a336419ef064af6aa" id="r_a6d6d8f3b04ac506a336419ef064af6aa"><td class="memItemLeft" align="right" valign="top"><a id="a6d6d8f3b04ac506a336419ef064af6aa" name="a6d6d8f3b04ac506a336419ef064af6aa"></a>
-bool&#160;</td><td class="memItemRight" valign="bottom"><b>cachedItemsHSet_</b> {false}</td></tr>
-<tr class="memitem:a58736bb31dd0313b7c13b6254696b9d4" id="r_a58736bb31dd0313b7c13b6254696b9d4"><td class="memItemLeft" align="right" valign="top"><a id="a58736bb31dd0313b7c13b6254696b9d4" name="a58736bb31dd0313b7c13b6254696b9d4"></a>
-bool&#160;</td><td class="memItemRight" valign="bottom"><b>cachedItemsVSet_</b> {false}</td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
 <div class="textblock"><p>Resolves, caches, and transitions the style of a single node. </p>
-<dl class="section note"><dt>Note</dt><dd>The resolver does not own the node: it is embedded in <span class="tt"><a class="el" href="classZenitUI_1_1Layout.html" title="The base node type: tree, style, layout, input, scroll, render.">Layout</a></span> and receives <span class="tt">*this</span> as an argument to every method that needs node state (tag, classes, ancestry, enabled flags, interaction flags). This keeps it stateless w.r.t. the tree shape, which is what allows the cache key to be small and stable. </dd></dl>
 </div><a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">Member Function Documentation</h2>
-<a id="a3c2ef98dd15805ea83998e4dd338ca19" name="a3c2ef98dd15805ea83998e4dd338ca19"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a3c2ef98dd15805ea83998e4dd338ca19">&#9670;&#160;</a></span>beginStateTransition()</h2>
-
-<div class="memitem">
-<div class="memproto">
-      <table class="memname">
-        <tr>
-          <td class="memname">void ZenitUI::StyleResolver::beginStateTransition </td>
-          <td>(</td>
-          <td class="paramtype"><a class="el" href="classZenitUI_1_1Layout.html">Layout</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>node</em></span>, </td>
-        </tr>
-        <tr>
-          <td class="paramkey"></td>
-          <td></td>
-          <td class="paramtype"><a class="el" href="group__grp__core.html#ga84d5f553430837fc0d9c2c026ee04665">UIState</a></td>          <td class="paramname"><span class="paramname"><em>newState</em></span>&#160;)</td>
-        </tr>
-      </table>
-</div><div class="memdoc">
-
-<p>Start a transition from the current style to <code class="param">newState's</code> style. </p>
-<p>Called by <span class="tt"><a class="el" href="classZenitUI_1_1Layout.html#a07a63785ef109234f1db33077f91e305" title="Per-frame update: input, style, animation, then recurse into children.">Layout::update</a></span> when <span class="tt">computeNextState</span> differs from <span class="tt"><a class="el" href="#a9ab34e0367289d8c5cf6132557cac246" title="Last observed interaction state.">currentState</a></span>. Records the pre-transition style, resolves the post-transition target, and marks every differing property in <span class="tt"><a class="el" href="#a9cd9295481167cb9decd98e33352b5fc" title="Bit per property, 1 = currently transitioning.">transitionDirtyMask_</a></span>. </p>
-
-</div>
-</div>
-<a id="a280de842b378ae5994f9f59a2a969da2" name="a280de842b378ae5994f9f59a2a969da2"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a280de842b378ae5994f9f59a2a969da2">&#9670;&#160;</a></span>partFor()</h2>
-
-<div class="memitem">
-<div class="memproto">
-      <table class="memname">
-        <tr>
-          <td class="memname"><a class="el" href="structZenitUI_1_1Style.html">Style</a> ZenitUI::StyleResolver::partFor </td>
-          <td>(</td>
-          <td class="paramtype"><a class="el" href="classZenitUI_1_1Layout.html">Layout</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>node</em></span>, </td>
-        </tr>
-        <tr>
-          <td class="paramkey"></td>
-          <td></td>
-          <td class="paramtype">const std::string &amp;</td>          <td class="paramname"><span class="paramname"><em>partName</em></span>&#160;)</td>
-        </tr>
-      </table>
-</div><div class="memdoc">
-
-<p>Resolve the style for pseudo-element <code class="param">partName</code> on <code class="param">node</code>. </p>
-<p>Runs an independent cascade, then advances that part's transition state (lazily initialized on first call). The returned <span class="tt"><a class="el" href="structZenitUI_1_1Style.html" title="Sparse style: every property is Opt&lt;T&gt;, unset by default.">Style</a></span> is a live value: callers should apply it, not hold references. </p>
-
-</div>
-</div>
-<a id="ad8ada536a783ab7025e5ccfa152af2fa" name="ad8ada536a783ab7025e5ccfa152af2fa"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#ad8ada536a783ab7025e5ccfa152af2fa">&#9670;&#160;</a></span>propagateInheritance()</h2>
-
-<div class="memitem">
-<div class="memproto">
-      <table class="memname">
-        <tr>
-          <td class="memname">void ZenitUI::StyleResolver::propagateInheritance </td>
-          <td>(</td>
-          <td class="paramtype"><a class="el" href="classZenitUI_1_1Layout.html">Layout</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>node</em></span></td><td>)</td>
-          <td></td>
-        </tr>
-      </table>
-</div><div class="memdoc">
-
-<p>Propagate inherited property changes to children. </p>
-<p>Compares the current inherited values against <span class="tt">lastInherited</span>; on any change, marks every child as inheritance-dirty so they re-resolve on the next frame. Also updates the snapshot. </p>
-
-</div>
-</div>
-<a id="a3c2aa9709f8eae36cb105f0476bb13a0" name="a3c2aa9709f8eae36cb105f0476bb13a0"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a3c2aa9709f8eae36cb105f0476bb13a0">&#9670;&#160;</a></span>resolveFor()</h2>
-
-<div class="memitem">
-<div class="memproto">
-      <table class="memname">
-        <tr>
-          <td class="memname"><a class="el" href="structZenitUI_1_1ComputedStyle.html">ComputedStyle</a> ZenitUI::StyleResolver::resolveFor </td>
-          <td>(</td>
-          <td class="paramtype"><a class="el" href="classZenitUI_1_1Layout.html">Layout</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>node</em></span></td><td>)</td>
-          <td></td>
-        </tr>
-      </table>
-</div><div class="memdoc">
-
-<p>Compute the fully resolved <span class="tt"><a class="el" href="structZenitUI_1_1ComputedStyle.html" title="Dense style: every property has a concrete value.">ComputedStyle</a></span> for <code class="param">node</code>. </p>
-<p>Algorithm:</p><ol type="1">
-<li>Build a cache key from theme version, viewport generation, node identity, ancestor state flags, style tag, and class list.</li>
-<li>On cache hit, skip the stylesheet walk and apply the state / inline overlays directly on top of <span class="tt"><a class="el" href="#a3d25699b7be96d09f87e19744889ea72" title="Result including theme rules but before inline overlays.">cachedThemeStyle_</a></span>.</li>
-<li>On miss, gather matching rules, sort by specificity then order, overlay them, resolve <span class="tt">var()</span> references, then call <span class="tt"><a class="el" href="structZenitUI_1_1ComputedStyle.html#a5e12447215f93ec4dc6b155549612a7d" title="Build a ComputedStyle from a sparse Style and its context.">ComputedStyle::from</a></span> with parent and theme root.</li>
-<li>Refresh <span class="tt">node.relevantSymbols_</span> for <span class="tt">invalidateIfRelevant</span>.</li>
-</ol>
-<dl class="section return"><dt>Returns</dt><dd>The resolved <span class="tt"><a class="el" href="structZenitUI_1_1ComputedStyle.html" title="Dense style: every property has a concrete value.">ComputedStyle</a></span>. The node's <span class="tt">style_</span> is <em>not</em> modified; callers decide whether to assign it to <span class="tt"><a class="el" href="#a25e820af891eab5be02707dc07b4362b" title="The value consumed by layout and render.">currentStyle</a></span>/<span class="tt"><a class="el" href="#a17902630a3515233aac592761f33d1c0" title="The value the transition is heading toward.">targetStyle</a></span>. </dd></dl>
-
-</div>
-</div>
-<a id="ad1c52be1e4bc73c56b45331a62519867" name="ad1c52be1e4bc73c56b45331a62519867"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#ad1c52be1e4bc73c56b45331a62519867">&#9670;&#160;</a></span>resolvePendingTransition()</h2>
-
-<div class="memitem">
-<div class="memproto">
-      <table class="memname">
-        <tr>
-          <td class="memname">void ZenitUI::StyleResolver::resolvePendingTransition </td>
-          <td>(</td>
-          <td class="paramtype"><a class="el" href="classZenitUI_1_1Layout.html">Layout</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>node</em></span>, </td>
-        </tr>
-        <tr>
-          <td class="paramkey"></td>
-          <td></td>
-          <td class="paramtype">bool</td>          <td class="paramname"><span class="paramname"><em>instant</em></span><span class="paramdefsep"> = </span><span class="paramdefval">false</span>&#160;)</td>
-        </tr>
-      </table>
-</div><div class="memdoc">
-
-<p>Re-resolve the target style after a theme or ancestor change. </p>
-<p>Unlike <span class="tt"><a class="el" href="#a3c2ef98dd15805ea83998e4dd338ca19" title="Start a transition from the current style to newState&#39;s style.">beginStateTransition</a></span>, this preserves an in-flight transition: if the new target differs from the current target and the node has an active imperative animation, the transition is short-circuited. Otherwise only the properties that changed are marked dirty and the timer is reset. </p>
-
-</div>
-</div>
 <a id="a5d7794a19ebce343c5912eb1e31b877f" name="a5d7794a19ebce343c5912eb1e31b877f"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a5d7794a19ebce343c5912eb1e31b877f">&#9670;&#160;</a></span>tick()</h2>
 
@@ -329,7 +196,6 @@ bool&#160;</td><td class="memItemRight" valign="bottom"><b>cachedItemsVSet_</b> 
 </div><div class="memdoc">
 
 <p>Advance the state transition by <code class="param">dt</code> seconds. </p>
-<p>Called every frame while <span class="tt"><a class="el" href="#afe378f63cfe4c2c111cd478a7308fdd1" title="Normalized [0, 1]; 1 means &quot;settled&quot;.">transitionTimer</a> &lt; 1</span>. Interpolates only the properties whose bit is set in <span class="tt"><a class="el" href="#a9cd9295481167cb9decd98e33352b5fc" title="Bit per property, 1 = currently transitioning.">transitionDirtyMask_</a></span>, using per-property durations from <span class="tt">targetStyle.transitions</span> (falling back to <span class="tt">transitionTime</span> / <span class="tt">ease</span> for properties not listed).</p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
     <tr><td class="paramname">node</td><td>Unused today; reserved for future per-node easing. </td></tr>

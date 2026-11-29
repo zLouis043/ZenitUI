@@ -36,36 +36,36 @@ var group__grp__zstyle =
       [ "setStrict", "classZenitUI_1_1ZMarkup_1_1StyleParser.html#afbcd0984a297efc504d75639f309b019", null ]
     ] ],
     [ "ZenitUI::StyleResolver", "structZenitUI_1_1StyleResolver.html", [
-      [ "PartTransition", "structZenitUI_1_1StyleResolver_1_1PartTransition.html", [
-        [ "current", "structZenitUI_1_1StyleResolver_1_1PartTransition.html#a662c42340f142015fd87c9be22714cfc", null ],
-        [ "duration", "structZenitUI_1_1StyleResolver_1_1PartTransition.html#aeedc55abee30b93aa79454490b20655d", null ],
-        [ "startTime", "structZenitUI_1_1StyleResolver_1_1PartTransition.html#a9075d6fbef2d601d3a4d26fa66c9559d", null ],
-        [ "target", "structZenitUI_1_1StyleResolver_1_1PartTransition.html#af8dbe7f5ace0d70dcb6c3c5a646895b0", null ]
+      [ "InlineStateStyles", "structZenitUI_1_1StyleResolver_1_1InlineStateStyles.html", [
+        [ "checked", "structZenitUI_1_1StyleResolver_1_1InlineStateStyles.html#a9744d567a76b480ee7c11fcd43666db9", null ],
+        [ "disabled", "structZenitUI_1_1StyleResolver_1_1InlineStateStyles.html#a8c1203093bb0edbe7f036032efc260f7", null ],
+        [ "focus", "structZenitUI_1_1StyleResolver_1_1InlineStateStyles.html#a4e36aa9c8939241cdea0f9fd454ae53a", null ],
+        [ "hover", "structZenitUI_1_1StyleResolver_1_1InlineStateStyles.html#ab605e87fdd2e7b4497370a0e364bd1ba", null ],
+        [ "pressed", "structZenitUI_1_1StyleResolver_1_1InlineStateStyles.html#a131ef36f57dd4bc241ff58ae07a95d03", null ]
       ] ],
+      [ "TransitionState", "structZenitUI_1_1StyleResolver_1_1TransitionState.html", [
+        [ "dirtyMask", "structZenitUI_1_1StyleResolver_1_1TransitionState.html#a7115d726e1e38abe0eb798043c89e515", null ],
+        [ "start", "structZenitUI_1_1StyleResolver_1_1TransitionState.html#a2423e554ed8378dadc929a9f530713cb", null ],
+        [ "target", "structZenitUI_1_1StyleResolver_1_1TransitionState.html#a6b40aa84d2602e607677ba326403f3ea", null ],
+        [ "timer", "structZenitUI_1_1StyleResolver_1_1TransitionState.html#a4474fde6eca24db8337368487474a255", null ]
+      ] ],
+      [ "ThemeCache", "structZenitUI_1_1StyleResolver_1_1ThemeCache.html", null ],
+      [ "PartTransition", "structZenitUI_1_1StyleResolver_1_1PartTransition.html", null ],
       [ "InheritedSnapshot", "structZenitUI_1_1StyleResolver_1_1InheritedSnapshot.html", null ],
       [ "beginStateTransition", "structZenitUI_1_1StyleResolver.html#a3c2ef98dd15805ea83998e4dd338ca19", null ],
+      [ "effectiveTargetStyle", "structZenitUI_1_1StyleResolver.html#a947329b810e93311b334a7ab8e7a60c9", null ],
+      [ "initImmediate", "structZenitUI_1_1StyleResolver.html#a153844c3bc1bf7e2e2435d35fb590580", null ],
       [ "invalidateCache", "structZenitUI_1_1StyleResolver.html#a94b48c82862dc3dd555411194a824491", null ],
+      [ "isTransitioning", "structZenitUI_1_1StyleResolver.html#a0a42294178066f94415958aea6551849", null ],
       [ "partFor", "structZenitUI_1_1StyleResolver.html#a280de842b378ae5994f9f59a2a969da2", null ],
       [ "propagateInheritance", "structZenitUI_1_1StyleResolver.html#ad8ada536a783ab7025e5ccfa152af2fa", null ],
       [ "resolveFor", "structZenitUI_1_1StyleResolver.html#a3c2aa9709f8eae36cb105f0476bb13a0", null ],
       [ "resolvePendingTransition", "structZenitUI_1_1StyleResolver.html#ad1c52be1e4bc73c56b45331a62519867", null ],
+      [ "restartTransition", "structZenitUI_1_1StyleResolver.html#a9f76b9f310bc9c5d2dcb23ad7ac8fb46", null ],
       [ "tick", "structZenitUI_1_1StyleResolver.html#a5d7794a19ebce343c5912eb1e31b877f", null ],
-      [ "cachedKey_", "structZenitUI_1_1StyleResolver.html#afe0a8239e0d25bfae236a6757b0883bd", null ],
-      [ "cachedThemeStyle_", "structZenitUI_1_1StyleResolver.html#a3d25699b7be96d09f87e19744889ea72", null ],
+      [ "transitionProgress", "structZenitUI_1_1StyleResolver.html#abfacd74d11e32d37c92f5605fd2ec08f", null ],
       [ "currentState", "structZenitUI_1_1StyleResolver.html#a9ab34e0367289d8c5cf6132557cac246", null ],
-      [ "currentStyle", "structZenitUI_1_1StyleResolver.html#a25e820af891eab5be02707dc07b4362b", null ],
-      [ "inlineBase", "structZenitUI_1_1StyleResolver.html#a39eeb62adac8670ecc8ab5220c3a7b74", null ],
-      [ "inlineChecked", "structZenitUI_1_1StyleResolver.html#afb5af91932e23f6ad6d90d411d0e7ecb", null ],
-      [ "inlineDefaults", "structZenitUI_1_1StyleResolver.html#abadf5168dd51b0e34020d1cb55c092fb", null ],
-      [ "inlineDisabled", "structZenitUI_1_1StyleResolver.html#a55033db9437c9317bd92c61786a111f0", null ],
-      [ "inlineFocus", "structZenitUI_1_1StyleResolver.html#a66d4285d11377202173df3081ac93b97", null ],
-      [ "inlineHover", "structZenitUI_1_1StyleResolver.html#a98e7f754444835af01de54981b0d11f0", null ],
-      [ "inlinePressed", "structZenitUI_1_1StyleResolver.html#a7097cca6399b1b0f53ed3f1258076c43", null ],
-      [ "partTransitions", "structZenitUI_1_1StyleResolver.html#a95bcd029b5134684dc810deb3ee6e6e6", null ],
-      [ "targetStyle", "structZenitUI_1_1StyleResolver.html#a17902630a3515233aac592761f33d1c0", null ],
-      [ "transitionDirtyMask_", "structZenitUI_1_1StyleResolver.html#a9cd9295481167cb9decd98e33352b5fc", null ],
-      [ "transitionStartStyle", "structZenitUI_1_1StyleResolver.html#a67706481e2c2c3638d116cc99cd70efd", null ],
-      [ "transitionTimer", "structZenitUI_1_1StyleResolver.html#afe378f63cfe4c2c111cd478a7308fdd1", null ]
+      [ "currentStyle", "structZenitUI_1_1StyleResolver.html#a25e820af891eab5be02707dc07b4362b", null ]
     ] ],
     [ "ZenitUI::Specificity", "structZenitUI_1_1Specificity.html", null ],
     [ "ZenitUI::ThemeRule", "structZenitUI_1_1ThemeRule.html", null ],

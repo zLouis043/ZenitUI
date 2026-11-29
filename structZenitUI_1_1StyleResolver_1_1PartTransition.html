@@ -107,16 +107,12 @@ Public Attributes</h2></td></tr>
 bool&#160;</td><td class="memItemRight" valign="bottom"><b>initialized</b> {false}</td></tr>
 <tr class="memitem:af8dbe7f5ace0d70dcb6c3c5a646895b0" id="r_af8dbe7f5ace0d70dcb6c3c5a646895b0"><td class="memItemLeft" align="right" valign="top"><a id="af8dbe7f5ace0d70dcb6c3c5a646895b0" name="af8dbe7f5ace0d70dcb6c3c5a646895b0"></a>
 <a class="el" href="structZenitUI_1_1Style.html">Style</a>&#160;</td><td class="memItemRight" valign="bottom"><b>target</b></td></tr>
-<tr class="memdesc:af8dbe7f5ace0d70dcb6c3c5a646895b0"><td class="mdescLeft">&#160;</td><td class="mdescRight">The most recent part style from the cascade. <br /></td></tr>
 <tr class="memitem:a662c42340f142015fd87c9be22714cfc" id="r_a662c42340f142015fd87c9be22714cfc"><td class="memItemLeft" align="right" valign="top"><a id="a662c42340f142015fd87c9be22714cfc" name="a662c42340f142015fd87c9be22714cfc"></a>
 <a class="el" href="structZenitUI_1_1Style.html">Style</a>&#160;</td><td class="memItemRight" valign="bottom"><b>current</b></td></tr>
-<tr class="memdesc:a662c42340f142015fd87c9be22714cfc"><td class="mdescLeft">&#160;</td><td class="mdescRight">Interpolated value between <span class="tt"><a class="el" href="#af8dbe7f5ace0d70dcb6c3c5a646895b0" title="The most recent part style from the cascade.">target</a></span> changes. <br /></td></tr>
 <tr class="memitem:a9075d6fbef2d601d3a4d26fa66c9559d" id="r_a9075d6fbef2d601d3a4d26fa66c9559d"><td class="memItemLeft" align="right" valign="top"><a id="a9075d6fbef2d601d3a4d26fa66c9559d" name="a9075d6fbef2d601d3a4d26fa66c9559d"></a>
 double&#160;</td><td class="memItemRight" valign="bottom"><b>startTime</b> {0.0}</td></tr>
-<tr class="memdesc:a9075d6fbef2d601d3a4d26fa66c9559d"><td class="mdescLeft">&#160;</td><td class="mdescRight"><span class="tt">UIContext::time</span> at the last target change. <br /></td></tr>
 <tr class="memitem:aeedc55abee30b93aa79454490b20655d" id="r_aeedc55abee30b93aa79454490b20655d"><td class="memItemLeft" align="right" valign="top"><a id="aeedc55abee30b93aa79454490b20655d" name="aeedc55abee30b93aa79454490b20655d"></a>
 float&#160;</td><td class="memItemRight" valign="bottom"><b>duration</b> {0.0f}</td></tr>
-<tr class="memdesc:aeedc55abee30b93aa79454490b20655d"><td class="mdescLeft">&#160;</td><td class="mdescRight">Duration of the currently-running transition. <br /></td></tr>
 <tr class="memitem:abf97bb2421f2a7d92b0dec9e728672b1" id="r_abf97bb2421f2a7d92b0dec9e728672b1"><td class="memItemLeft" align="right" valign="top"><a id="abf97bb2421f2a7d92b0dec9e728672b1" name="abf97bb2421f2a7d92b0dec9e728672b1"></a>
 <a class="el" href="group__grp__anim.html#gae27ff9cac1e9b8ddc267881d389bcdf8">TransitionFunction</a>&#160;</td><td class="memItemRight" valign="bottom"><b>ease</b> {TransitionFunction::Linear}</td></tr>
 <tr class="memitem:a85966dba1aa221d4793cb243548c0d83" id="r_a85966dba1aa221d4793cb243548c0d83"><td class="memItemLeft" align="right" valign="top"><a id="a85966dba1aa221d4793cb243548c0d83" name="a85966dba1aa221d4793cb243548c0d83"></a>
@@ -124,7 +120,6 @@ bool&#160;</td><td class="memItemRight" valign="bottom"><b>active</b> {false}</t
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
 <div class="textblock"><p>Independent transition state for one pseudo-element (<span class="tt">::part</span>). </p>
-<p>Parts are resolved lazily via <span class="tt"><a class="el" href="structZenitUI_1_1StyleResolver.html#a280de842b378ae5994f9f59a2a969da2" title="Resolve the style for pseudo-element partName on node.">partFor</a></span>. They live outside the node's main style and are updated only on demand, so a component that never draws a given part pays no cost for it. </p>
 </div><hr/>The documentation for this struct was generated from the following file:<ul>
 <li>include/<a class="el" href="StyleResolver_8hpp_source.html">StyleResolver.hpp</a></li>
 </ul>

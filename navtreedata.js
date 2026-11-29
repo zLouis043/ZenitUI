@@ -59,7 +59,7 @@ var NAVTREEINDEX =
 "classZenitUI_1_1Test_1_1MockAssetProvider.html#a4d4b1fd707388ddfe54b7d8258597e6a",
 "classZenitUI_1_1ZMarkup_1_1WeakUINode.html",
 "structZenitUI_1_1AnimationPlayer.html#aee2591d41d0b98fe8e4e140acc288782",
-"structZenitUI_1_1WindowConfig.html#af32baae03f4c0382eea0abd3c763fe6a"
+"structZenitUI_1_1ZIndex.html"
 ];
 
 var SYNCONMSG = 'click to disable panel synchronization';

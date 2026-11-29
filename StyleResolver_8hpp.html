@@ -105,6 +105,7 @@ $(function(){initNavTree('StyleResolver_8hpp.html','',''); });
 <code>#include &quot;<a class="el" href="Theme_8hpp_source.html">Theme.hpp</a>&quot;</code><br />
 <code>#include &quot;<a class="el" href="AnimPrimitives_8hpp_source.html">AnimPrimitives.hpp</a>&quot;</code><br />
 <code>#include &quot;<a class="el" href="StyleAttr_8hpp_source.html">StyleAttr.hpp</a>&quot;</code><br />
+<code>#include &lt;memory&gt;</code><br />
 </div>
 <p><a href="StyleResolver_8hpp_source.html">Go to the source code of this file.</a></p>
 <table class="memberdecls">
@@ -112,20 +113,20 @@ $(function(){initNavTree('StyleResolver_8hpp.html','',''); });
 Classes</h2></td></tr>
 <tr class="memitem:ZenitUI_3A_3AStyleResolver" id="r_ZenitUI_3A_3AStyleResolver"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structZenitUI_1_1StyleResolver.html">ZenitUI::StyleResolver</a></td></tr>
 <tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">Resolves, caches, and transitions the style of a single node.  <a href="structZenitUI_1_1StyleResolver.html#details">More...</a><br /></td></tr>
+<tr class="memitem:ZenitUI_3A_3AStyleResolver_3A_3AInlineStateStyles" id="r_ZenitUI_3A_3AStyleResolver_3A_3AInlineStateStyles"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structZenitUI_1_1StyleResolver_1_1InlineStateStyles.html">ZenitUI::StyleResolver::InlineStateStyles</a></td></tr>
+<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">Inline style overrides for interaction states (allocated lazily).  <a href="structZenitUI_1_1StyleResolver_1_1InlineStateStyles.html#details">More...</a><br /></td></tr>
+<tr class="memitem:ZenitUI_3A_3AStyleResolver_3A_3ATransitionState" id="r_ZenitUI_3A_3AStyleResolver_3A_3ATransitionState"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structZenitUI_1_1StyleResolver_1_1TransitionState.html">ZenitUI::StyleResolver::TransitionState</a></td></tr>
+<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">Active state-transition buffers (allocated only while transitioning).  <a href="structZenitUI_1_1StyleResolver_1_1TransitionState.html#details">More...</a><br /></td></tr>
+<tr class="memitem:ZenitUI_3A_3AStyleResolver_3A_3AThemeCache" id="r_ZenitUI_3A_3AStyleResolver_3A_3AThemeCache"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structZenitUI_1_1StyleResolver_1_1ThemeCache.html">ZenitUI::StyleResolver::ThemeCache</a></td></tr>
+<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">Cached theme-only resolution result before inline overlays.  <a href="structZenitUI_1_1StyleResolver_1_1ThemeCache.html#details">More...</a><br /></td></tr>
 <tr class="memitem:ZenitUI_3A_3AStyleResolver_3A_3APartTransition" id="r_ZenitUI_3A_3AStyleResolver_3A_3APartTransition"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structZenitUI_1_1StyleResolver_1_1PartTransition.html">ZenitUI::StyleResolver::PartTransition</a></td></tr>
 <tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">Independent transition state for one pseudo-element (<span class="tt">::part</span>).  <a href="structZenitUI_1_1StyleResolver_1_1PartTransition.html#details">More...</a><br /></td></tr>
 <tr class="memitem:ZenitUI_3A_3AStyleResolver_3A_3AInheritedSnapshot" id="r_ZenitUI_3A_3AStyleResolver_3A_3AInheritedSnapshot"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structZenitUI_1_1StyleResolver_1_1InheritedSnapshot.html">ZenitUI::StyleResolver::InheritedSnapshot</a></td></tr>
-<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">Last-seen inherited values, used to detect changes worth propagating.  <a href="structZenitUI_1_1StyleResolver_1_1InheritedSnapshot.html#details">More...</a><br /></td></tr>
+<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">Last-seen inherited values on container nodes with children.  <a href="structZenitUI_1_1StyleResolver_1_1InheritedSnapshot.html#details">More...</a><br /></td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
 <div class="textblock"><p>Per-node style resolution, state transitions and per-part animations. </p>
-<p>A <span class="tt">StyleResolver</span> lives inside every <span class="tt">Layout</span> (as <span class="tt">style_</span>). It exposes three responsibilities:</p>
-<ol type="1">
-<li><b>Resolve</b> sparse <span class="tt">Style</span> inputs (theme rules + inline overlays) into a dense <span class="tt">ComputedStyle</span>, with caching keyed by theme version, viewport generation, and the full ancestor-state vector.</li>
-<li><b>Transition</b> between two <span class="tt">ComputedStyle</span> when the node's interaction state changes, interpolating only the properties that actually differ (tracked via <span class="tt">transitionDirtyMask_</span>).</li>
-<li><b>Part styles</b>: resolve <span class="tt">Slider::track</span>, <span class="tt">Checkbox::mark</span>, etc., with their own independent transition state per part name.</li>
-</ol>
-<p>The struct deliberately keeps its fields public: <span class="tt">Layout</span>, <span class="tt">Measure.cpp</span> and <span class="tt">Render.cpp</span> are friend structs and read/write them directly to avoid accessor overhead in hot paths. </p>
+<p>A <span class="tt">StyleResolver</span> lives inside every <span class="tt">Layout</span> (as <span class="tt">style_</span>). Cold storage (inline overrides, transition buffers, theme cache, part transitions, and inheritance snapshots) is allocated lazily via <span class="tt">std::unique_ptr</span> so idle and leaf nodes keep a minimal memory footprint. </p>
 </div></div><!-- contents -->
 </div><!-- doc-content -->
 <div id="page-nav" class="page-nav-panel">
