@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1795982308641,
+  "lastUpdate": 1795983983603,
   "repoUrl": "https://github.com/zLouis043/ZenitUI",
   "entries": {
     "ZenitUI backend benchmarks (Raylib & SDL3)": [
@@ -1997,6 +1997,80 @@ window.BENCHMARK_DATA = {
           {
             "name": "sdl3.frame.filters_10",
             "value": 2626.83,
+            "unit": "us"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "louis.003.lt@gmail.com",
+            "name": "zLouis043",
+            "username": "zLouis043"
+          },
+          "committer": {
+            "email": "louis.003.lt@gmail.com",
+            "name": "zLouis043",
+            "username": "zLouis043"
+          },
+          "distinct": true,
+          "id": "578412871f7c07ab7c5c7e4eb992dae61affe8e7",
+          "message": "feat(zmarkup): add per-context ZMarkup::Registry with isolated prefabs and Each bindings (§5.43)\n\n- UIContext: add lazy markupRegistry() and non-allocating markupRegistryPtr()\n- ZMarkup: inherit enable_shared_from_this on Registry, add withBuiltins/hasTag/unregisterPrefab/clearPrefabs/build/loadMarkupFile, and pin BuildContext to its originating registry\n- ZMarkup: route syncEach/syncEachKeyed/bindEach and fallbacks through BuildContext::resolveRegistry() with safe no-op on expired UIContext\n- ZMarkup: add UIContext& and const Registry& overloads while keeping global free functions backwards-compatible\n- Tests/Docs: add 5 multi-context isolation/lifetime tests in test_multi_context.cpp and mark §5.43 / Proposal 14 shipped",
+          "timestamp": "2026-11-29T21:20:25+01:00",
+          "tree_id": "1dd4040a8f8e1d8039cf8be31ea5938dbd6228af",
+          "url": "https://github.com/zLouis043/ZenitUI/commit/578412871f7c07ab7c5c7e4eb992dae61affe8e7"
+        },
+        "date": 1795983981765,
+        "tool": "customSmallerIsBetter",
+        "benches": [
+          {
+            "name": "raylib.frame.static_dashboard",
+            "value": 6937.92,
+            "unit": "us"
+          },
+          {
+            "name": "raylib.render.static_dashboard",
+            "value": 6853.62,
+            "unit": "us"
+          },
+          {
+            "name": "raylib.frame.rounded_cards_200",
+            "value": 14697.2,
+            "unit": "us"
+          },
+          {
+            "name": "raylib.frame.virtual_scroll_10k",
+            "value": 6792.02,
+            "unit": "us"
+          },
+          {
+            "name": "raylib.frame.filters_10",
+            "value": 3521.46,
+            "unit": "us"
+          },
+          {
+            "name": "sdl3.frame.static_dashboard",
+            "value": 7104.87,
+            "unit": "us"
+          },
+          {
+            "name": "sdl3.render.static_dashboard",
+            "value": 7047.64,
+            "unit": "us"
+          },
+          {
+            "name": "sdl3.frame.rounded_cards_200",
+            "value": 13232.4,
+            "unit": "us"
+          },
+          {
+            "name": "sdl3.frame.virtual_scroll_10k",
+            "value": 6265.65,
+            "unit": "us"
+          },
+          {
+            "name": "sdl3.frame.filters_10",
+            "value": 3280.16,
             "unit": "us"
           }
         ]
