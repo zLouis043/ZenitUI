@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1795965620708,
+  "lastUpdate": 1795970108427,
   "repoUrl": "https://github.com/zLouis043/ZenitUI",
   "entries": {
     "ZenitUI benchmarks": [
@@ -19012,6 +19012,170 @@ window.BENCHMARK_DATA = {
           {
             "name": "system.frame.filtered50.rotAnim",
             "value": 77.2873,
+            "unit": "us"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "louis.003.lt@gmail.com",
+            "name": "zLouis043",
+            "username": "zLouis043"
+          },
+          "committer": {
+            "email": "louis.003.lt@gmail.com",
+            "name": "zLouis043",
+            "username": "zLouis043"
+          },
+          "distinct": true,
+          "id": "9d6af1fd8b2293377cc656f10ee669e62bfa7eda",
+          "message": "chore(build,ci,backends): isolate CMake deps, optimize Makefile, harden backends, and update CI\n\n- Build: detect existing targets / opt-in find_package before FetchContent across core, raylib, and sdl3; stop mutating cached ZENITUI_BACKENDS; add Makefile config marker and automatic MinGW C/C++ pairing\n- Backends: clean up unused LCD constants, apply dpiScale in RaylibRenderer::getClipRect(), restore active target in clearTarget(), and filter OS key repeats in SDL3Platform\n- Core: count stacked pseudo-classes in computeSpecificity(), reset moved-from SmallVector state, fix missing includes and Doxygen warnings, remove obsolete mkdocs.yml\n- CI: cache FetchContent sources, build 00_demo with SDL3 across all platforms, guard PR benchmark concurrency, and bump actions-gh-pages to v4\n- Tests: add regression tests for SmallVector move reuse and stacked pseudo-class specificity",
+          "timestamp": "2026-11-29T17:32:30+01:00",
+          "tree_id": "c0af52088b9ce6ebb342a531c77c60c6be1e0f9f",
+          "url": "https://github.com/zLouis043/ZenitUI/commit/9d6af1fd8b2293377cc656f10ee669e62bfa7eda"
+        },
+        "date": 1795970106545,
+        "tool": "customSmallerIsBetter",
+        "benches": [
+          {
+            "name": "parse.zstyle.200rules",
+            "value": 343.398,
+            "unit": "us"
+          },
+          {
+            "name": "parse.zmarkup.100elements",
+            "value": 6.1121,
+            "unit": "us"
+          },
+          {
+            "name": "micro.Value.construct_1term",
+            "value": 0.00425607,
+            "unit": "us"
+          },
+          {
+            "name": "micro.Value.construct_2term",
+            "value": 0.0245651,
+            "unit": "us"
+          },
+          {
+            "name": "micro.Value.lerp",
+            "value": 0.0219195,
+            "unit": "us"
+          },
+          {
+            "name": "micro.ComputedStyle.from",
+            "value": 0.715799,
+            "unit": "us"
+          },
+          {
+            "name": "micro.ComputedStyle.copy",
+            "value": 0.927085,
+            "unit": "us"
+          },
+          {
+            "name": "micro.ComputedStyle.from_with_parent",
+            "value": 0.815125,
+            "unit": "us"
+          },
+          {
+            "name": "micro.evaluateKeyframes",
+            "value": 0.428042,
+            "unit": "us"
+          },
+          {
+            "name": "micro.tickCss.100",
+            "value": 1.03374,
+            "unit": "us"
+          },
+          {
+            "name": "micro.tickCssAndOverlay.100",
+            "value": 46.7745,
+            "unit": "us"
+          },
+          {
+            "name": "micro.tickImperative.100",
+            "value": 50.0951,
+            "unit": "us"
+          },
+          {
+            "name": "micro.tree.addChild.1000",
+            "value": 15.0967,
+            "unit": "us"
+          },
+          {
+            "name": "micro.tree.removeAllChildren.1000",
+            "value": 15.3443,
+            "unit": "us"
+          },
+          {
+            "name": "micro.tree.drawChildren.500",
+            "value": 38.6627,
+            "unit": "us"
+          },
+          {
+            "name": "micro.SmallVector.push_back_inline",
+            "value": 0.00269345,
+            "unit": "us"
+          },
+          {
+            "name": "system.frame.static100",
+            "value": 60.5304,
+            "unit": "us"
+          },
+          {
+            "name": "system.frame.200rules",
+            "value": 197.939,
+            "unit": "us"
+          },
+          {
+            "name": "system.frame.transitions100",
+            "value": 70.5947,
+            "unit": "us"
+          },
+          {
+            "name": "system.frame.animated100",
+            "value": 133.941,
+            "unit": "us"
+          },
+          {
+            "name": "system.frame.wide200",
+            "value": 117.543,
+            "unit": "us"
+          },
+          {
+            "name": "system.frame.layout_stress",
+            "value": 91.1737,
+            "unit": "us"
+          },
+          {
+            "name": "system.frame.mixed200",
+            "value": 144.347,
+            "unit": "us"
+          },
+          {
+            "name": "system.frame.large1000",
+            "value": 804.731,
+            "unit": "us"
+          },
+          {
+            "name": "system.frame.classChange.1000",
+            "value": 812.165,
+            "unit": "us"
+          },
+          {
+            "name": "system.frame.filtered50.static",
+            "value": 51.7431,
+            "unit": "us"
+          },
+          {
+            "name": "system.frame.filtered50.scaleAnim",
+            "value": 132.765,
+            "unit": "us"
+          },
+          {
+            "name": "system.frame.filtered50.rotAnim",
+            "value": 115.07,
             "unit": "us"
           }
         ]
