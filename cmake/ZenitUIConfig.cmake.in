@@ -9,8 +9,12 @@ if(_zenit_external_freetype AND NOT TARGET Freetype::Freetype AND NOT TARGET fre
     find_dependency(Freetype)
 endif()
 
-if(_zenit_external_harfbuzz AND NOT TARGET harfbuzz::harfbuzz AND NOT TARGET harfbuzz)
-    find_dependency(harfbuzz CONFIG)
+if(_zenit_external_harfbuzz)
+    if(NOT TARGET harfbuzz::harfbuzz AND NOT TARGET harfbuzz)
+        find_dependency(harfbuzz CONFIG)
+    endif()
+elseif(NOT TARGET Threads::Threads)
+    find_dependency(Threads)
 endif()
 
 unset(_zenit_external_freetype)
