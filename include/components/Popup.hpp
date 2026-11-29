@@ -53,6 +53,10 @@ namespace ZenitUI::UI
          */
         void setContent(std::shared_ptr<Layout> content)
         {
+            if (content_ == content)
+                return;
+            if (content_)
+                removeChild(content_.get());
             content_ = std::move(content);
             if (content_)
                 addChild(content_);
@@ -61,8 +65,9 @@ namespace ZenitUI::UI
         /** \brief Open the popup just below \p anchor. */
         void openBelow(std::shared_ptr<Layout> anchor)
         {
-            anchor_ = anchor.get();
+            anchor_ = anchor;
             pos_ = {0.0f, 0.0f};
+            above_ = false;
             openInternal();
         }
 
@@ -74,7 +79,7 @@ namespace ZenitUI::UI
          */
         void openAbove(std::shared_ptr<Layout> anchor)
         {
-            anchor_ = anchor.get();
+            anchor_ = anchor;
             above_ = true;
             openInternal();
         }
@@ -82,7 +87,7 @@ namespace ZenitUI::UI
         /** \brief Open the popup at an absolute screen position. */
         void openAt(Vec2 screenPos)
         {
-            anchor_ = nullptr;
+            anchor_.reset();
             pos_ = screenPos;
             above_ = false;
             openInternal();
@@ -99,7 +104,7 @@ namespace ZenitUI::UI
             if (!isOpen_)
                 return;
             isOpen_ = false;
-            anchor_ = nullptr;
+            anchor_.reset();
             style_.inlineBase.opacity = 0.0f;
             beginTransition();
             setEnabled(false);
@@ -156,9 +161,9 @@ namespace ZenitUI::UI
 
             Vec2 size = computePopupSize();
             float x = pos_.x, y = pos_.y;
-            if (anchor_)
+            if (auto anchor = anchor_.lock())
             {
-                Rect a = anchor_->getRect();
+                Rect a = anchor->getRect();
                 x = a.x;
 
                 if (above_)
@@ -214,7 +219,7 @@ namespace ZenitUI::UI
 
     private:
         std::shared_ptr<Layout> content_;
-        Layout *anchor_{nullptr};
+        std::weak_ptr<Layout> anchor_;
         Vec2 pos_{0.0f, 0.0f};
         bool isOpen_{false};
         bool above_{false};
@@ -229,7 +234,7 @@ namespace ZenitUI::UI
             if (!ctx)
                 return;
             isOpen_ = true;
-            above_ = (above_ && anchor_);
+            above_ = (above_ && !anchor_.expired());
             setEnabled(true);
             style_.inlineBase.opacity = 1.0f;
             beginTransition();

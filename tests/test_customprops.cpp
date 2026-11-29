@@ -2,9 +2,11 @@
 #include "StyleParser.hpp"
 #include "StyleAttr.hpp"
 #include "Theme.hpp"
+#include "Mocks.hpp"
 
 using namespace ZenitUI;
 using namespace ZenitUI::ZMarkup;
+using namespace ZenitUI::Test;
 
 
 TEST(CustomProps_parse, root_stores_prop)
@@ -133,4 +135,21 @@ TEST(CustomProps_inherit, merges_parent_and_local)
     CHECK(c.customProps.size() == 2);
     CHECK(c.customProps.at("--a") == "1");
     CHECK(c.customProps.at("--b") == "2");
+}
+
+TEST(CustomProps, static_override_beats_earlier_var_and_vice_versa)
+{
+    Env env;
+    ZMarkup::loadStyleString(R"(
+        :root { --c: #112233; --b: #445566; }
+        .box { background: var(--c); border-color: #ff0000; }
+        .box.solid { background: #00ff00; border-color: var(--b); }
+    )", env.ctx.theme);
+
+    auto box = std::make_shared<Layout>(LayoutType::Stack);
+    box->cls("box")->cls("solid");
+    env.frame(box);
+
+    CHECK((box->getStyle().background == Color{0, 255, 0, 255}));
+    CHECK((box->getStyle().borderColor == Color{0x44, 0x55, 0x66, 255}));
 }

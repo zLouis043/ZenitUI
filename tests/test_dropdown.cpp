@@ -313,3 +313,23 @@ TEST(Dropdown_styling, items_use_checked_state) {
     CHECK(listContainer->children[1]->isCheckedState());
     CHECK(!listContainer->children[2]->isCheckedState());
 }
+
+TEST(Dropdown_edge, empty_options_keyboard_navigation_no_crash)
+{
+    Env env;
+    auto dd = UI::Dropdown::create(std::vector<std::string>{"A"}, 0);
+    dd->setOptions({});
+    auto root = std::make_shared<Layout>(LayoutType::Stack);
+    root->size(Px(400), Px(300));
+    root->addChild(dd);
+    env.frame(root);
+
+    env.ctx.requestFocus(dd);
+    env.platform.pressKey(Key::Enter);
+    env.frame(root);
+    env.platform.pressKey(Key::Down);
+    env.frame(root);
+    env.platform.pressKey(Key::Up);
+    env.frame(root);
+    CHECK(dd->getSelected() == -1);
+}

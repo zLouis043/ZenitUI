@@ -294,3 +294,24 @@ TEST(Bindable_constraints, subscription_is_move_only)
     static_assert(!std::is_copy_assignable_v<Bindable<int>::Subscription>);
     CHECK(true);
 }
+
+TEST(Bindable, unsubscribe_first_keeps_second_active_and_unsubscribable)
+{
+    Bindable<int> b(0);
+    int c1 = 0, c2 = 0;
+    auto s1 = b.onChanged([&](const int &) { ++c1; });
+    auto s2 = b.onChanged([&](const int &) { ++c2; });
+
+    s1.unsubscribe();
+    CHECK(!s1.active());
+    CHECK(s2.active());
+
+    b.set(1);
+    CHECK(c1 == 0);
+    CHECK(c2 == 1);
+
+    s2.unsubscribe();
+    CHECK(!s2.active());
+    b.set(2);
+    CHECK(c2 == 1);
+}

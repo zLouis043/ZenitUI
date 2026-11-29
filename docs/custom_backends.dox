@@ -57,7 +57,8 @@
  * Returning `false` from `supports()` causes ZenitUI to skip shader/filter passes
  * gracefully while keeping layout, widgets, animations, and clipping functional.
  * Start from \ref ZenitUI::Test::MockRenderer to see the smallest valid skeleton,
- * then consult \ref ZenitUI::RaylibRenderer for a full GPU implementation.
+ * then consult \ref ZenitUI::RaylibRenderer or \ref ZenitUI::SDL3Renderer for
+ * full GPU implementations.
  *
  * ---
  *

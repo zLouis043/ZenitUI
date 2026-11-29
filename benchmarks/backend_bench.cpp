@@ -65,13 +65,14 @@ namespace
             padding: 16px;
             gap: 12px;
             background: #111217;
-            font-family: inter;
+            font: inter;
             color: #e6e8f0;
         }
         .card {
             background: #1c1f2b;
-            border: 1px solid #32384c;
-            border-radius: 8px;
+            border-width: 1px;
+            border-color: #32384c;
+            radius: 8px;
             padding: 10px 12px;
             gap: 6px;
         }
@@ -85,26 +86,28 @@ namespace
         }
         .grid-wrap {
             width: 100%;
-            flex-wrap: wrap;
+            wrap: true;
             gap: 8px;
         }
         .mini-card {
             width: 112px;
             height: 48px;
             background: #1e2333;
-            border: 1px solid #3a425c;
-            border-radius: 10px;
+            border-width: 1px;
+            border-color: #3a425c;
+            radius: 10px;
             padding: 6px 8px;
-            justify-content: center;
+            justify: center;
         }
         .vrow {
             width: 100%;
             height: 40px;
-            padding: 0 12px;
+            padding: 0px 12px;
             gap: 12px;
             align-items: center;
             background: #181b25;
-            border-bottom: 1px solid #262b3b;
+            border-bottom-width: 1px;
+            border-color: #262b3b;
         }
         .vrow.alt {
             background: #1d212e;
@@ -113,11 +116,12 @@ namespace
             width: 160px;
             height: 90px;
             background: #2b3554;
-            border: 1px solid #5a72b8;
-            border-radius: 10px;
+            border-width: 1px;
+            border-color: #5a72b8;
+            radius: 10px;
             padding: 10px;
             align-items: center;
-            justify-content: center;
+            justify: center;
         }
     )zstyle";
 
@@ -265,6 +269,10 @@ int main(int argc, char **argv)
     // Load shared real assets (same paths as 00_demo, run from repo root).
     ctx.textEngine.loadFont("inter", "assets/fonts/Inter_18pt-Regular.ttf");
 
+    auto &assets = backend->assets();
+    assets.loadEffect("blur", "assets/shaders/blur.fs");
+    assets.loadEffect("dropShadow", "assets/shaders/drop_shadow.fs");
+
     ctx.filters.add(FilterDef{
         .name = "sepia",
         .shader = "sepia",
@@ -286,7 +294,12 @@ int main(int argc, char **argv)
             ctx.detachAllRoots();
             ctx.targetPool.clear(backend->renderer(), &ctx.renderStats);
             ctx.theme.clear();
-            ZenitUI::ZMarkup::loadStyleString(kBenchStyle, ctx.theme);
+            ZenitUI::CollectingDiagnosticSink sink;
+            if (!ZenitUI::ZMarkup::loadStyleString(kBenchStyle, ctx.theme, "bench.zstyle", &sink, true))
+            {
+                for (const auto &d : sink.sorted())
+                    ZenitUI::formatDiagnostic(d, std::cerr);
+            }
         };
 
         Bench::Runner runner(repeats);

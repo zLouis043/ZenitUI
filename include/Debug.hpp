@@ -634,7 +634,7 @@ namespace ZenitUI::Debug
     // No-op fallbacks. Kept as inline functions so the symbols always exist.
     inline void dumpStyle(const Layout &, std::ostream & = std::cerr) {}
     inline void dumpTree(const Layout &, std::ostream & = std::cerr, int = -1, int = 0) {}
-    inline void dumpTheme(std::ostream & = std::cerr) {}
+    inline void dumpTheme(const Theme &, std::ostream & = std::cerr) {}
     inline void dumpParts(const Layout &, std::ostream & = std::cerr) {}
     inline std::string renderStatsToString(const RenderStats &) { return {}; }
     inline void dumpRenderStats(const RenderStats &, std::ostream & = std::cerr) {}

@@ -135,15 +135,18 @@ namespace ZenitUI::Test
 			pushClipCount = 0;
 			popClipCount = 0;
 			pushEffectCount = 0;
-			createTargetCount = 0;
-			destroyTargetCount = 0;
+			createTextureCount = 0;
+			updateTextureCount = 0;
+			destroyTextureCount = 0;
+			liveTextures = 0;
+			dynamicTextures.clear();
 			pushTargetCount = 0;
 			liveTargets = 0;
 			activeTargetDepth = 0;
 			lastCreatedTargetW = 0;
 			lastCreatedTargetH = 0;
-			drawGeometryCalls = 0; 
-			verticesSubmitted = 0; 
+			drawGeometryCalls = 0;
+			verticesSubmitted = 0;
 			indicesSubmitted = 0;
 
 			lastPushedEffect = {};
@@ -268,7 +271,7 @@ namespace ZenitUI::Test
 					--liveTextures;
 			}
 		}
-		
+
 		/// @}
 
 		/// \name Transform, Clip & Effect Stacks
@@ -503,7 +506,6 @@ namespace ZenitUI::Test
 	class MockAssetProvider : public IAssetProvider
 	{
 	public:
-
 		/// \name Test Registration Helpers
 		/// @{
 		void registerEffect(std::string name)
@@ -588,10 +590,9 @@ namespace ZenitUI::Test
 		{
 			ctx.attachBackend(&renderer, &platform, &assets);
 			ctx.textEngine.setSyntheticDrawCallback([this](std::string_view s)
-			{
+													{
 				++renderer.drawTextCount;
-				renderer.drawnTexts.emplace_back(s);
-			});
+				renderer.drawnTexts.emplace_back(s); });
 			reset();
 		}
 

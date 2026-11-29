@@ -88,10 +88,10 @@ namespace ZenitUI
             /** \brief Remove the callback from the owning `Bindable`. Idempotent. */
             void unsubscribe()
             {
-                if (!ctrl_ || !ctrl_->alive_ || !ctrl_->owner_)
-                    return;
-                ctrl_->owner_->unsubscribe_(token_);
-                ctrl_->owner_ = nullptr;
+                if (ctrl_ && ctrl_->alive_ && ctrl_->owner_ && token_ != 0)
+                    ctrl_->owner_->unsubscribe_(token_);
+                ctrl_.reset();
+                token_ = 0;
             }
 
             /** \brief `true` while the underlying callback is still registered. */

@@ -171,6 +171,9 @@ namespace ZenitUI::ZMarkup
             return;
         }
 
+        if (!st.unresolvedProps.empty())
+            st.unresolvedProps.erase(std::string(k));
+
         if (k == "wrap")
         {
             st.wrap = (v == "true" || v == "1" || v == "wrap");

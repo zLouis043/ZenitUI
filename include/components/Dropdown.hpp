@@ -201,10 +201,10 @@ namespace ZenitUI::UI
                         {
                             setOpen(true);
                         }
-                        else
+                        else if (!options.empty())
                         {
                             int next = std::min(selected + 1, (int)options.size() - 1);
-                            if (next != selected)
+                            if (next >= 0 && next != selected)
                             {
                                 setSelected(next);
                                 if (listContainer && next < (int)listContainer->children.size())
@@ -214,10 +214,10 @@ namespace ZenitUI::UI
                     }
                     else if (k == Key::Up)
                     {
-                        if (isOpen)
+                        if (isOpen && !options.empty())
                         {
                             int prev = std::max(selected - 1, 0);
-                            if (prev != selected)
+                            if (prev < (int)options.size() && prev != selected)
                             {
                                 setSelected(prev);
                                 if (listContainer && prev < (int)listContainer->children.size())
@@ -228,7 +228,8 @@ namespace ZenitUI::UI
                     else if (k == Key::Enter || k == Key::Space)
                     {
                         setOpen(!isOpen);
-                        if (isOpen && listContainer && selected < (int)listContainer->children.size())
+                        if (isOpen && listContainer &&
+                            selected >= 0 && selected < (int)listContainer->children.size())
                             listContainer->children[selected]->scrollIntoView();
                     }
                 }

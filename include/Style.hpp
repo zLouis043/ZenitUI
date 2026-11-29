@@ -359,6 +359,45 @@ namespace ZenitUI
     struct Style;
     inline bool clearStyleProp(Style &s, std::string_view name);
 
+    inline std::string kebabToCamel(std::string_view s)
+    {
+        std::string out;
+        out.reserve(s.size());
+        bool upperNext = false;
+        for (char c : s)
+        {
+            if (c == '-')
+                upperNext = true;
+            else
+            {
+                out.push_back(upperNext && c >= 'a' && c <= 'z'
+                                  ? static_cast<char>(c - 'a' + 'A')
+                                  : c);
+                upperNext = false;
+            }
+        }
+        return out;
+    }
+
+    inline std::string camelToKebab(std::string_view s)
+    {
+        std::string out;
+        out.reserve(s.size() + 4);
+        for (char c : s)
+        {
+            if (c >= 'A' && c <= 'Z')
+            {
+                out.push_back('-');
+                out.push_back(static_cast<char>(c - 'A' + 'a'));
+            }
+            else
+            {
+                out.push_back(c);
+            }
+        }
+        return out;
+    }
+
     /**
      * \struct Style
      * \brief Sparse style: every property is `Opt<T>`, unset by default.
@@ -377,11 +416,23 @@ namespace ZenitUI
         /** \brief Merge \p o into `*this`; every set field of \p o wins. */
         Style &overlay(const Style &o)
         {
-#define X(T, name, def) \
-    if (o.name.is_set)  \
-        name = o.name;
+            const bool hadUnresolved = !unresolvedProps.empty();
+#define X(T, name, def)                     \
+    if (o.name.is_set)                      \
+    {                                       \
+        name = o.name;                      \
+        if (hadUnresolved)                  \
+            eraseUnresolvedForProp_(#name); \
+    }
             BUBBLE_STYLE_PROPS(X)
 #undef X
+            if (hadUnresolved)
+            {
+                if (o.overflowX.is_set && o.overflowY.is_set)
+                    unresolvedProps.erase("overflow");
+                if (o.grow.is_set && o.shrink.is_set && o.flexBasis.is_set)
+                    unresolvedProps.erase("flex");
+            }
             if (o.transitions.is_set)
                 transitions = o.transitions;
             if (o.animations.is_set)
@@ -399,6 +450,19 @@ namespace ZenitUI
 
             return *this;
         }
+
+    private:
+        void eraseUnresolvedForProp_(std::string_view camelName)
+        {
+            if (unresolvedProps.empty())
+                return;
+            unresolvedProps.erase(std::string(camelName));
+            unresolvedProps.erase(camelToKebab(camelName));
+            if (camelName == "filters")
+                unresolvedProps.erase("filter");
+            else if (camelName == "direction")
+                unresolvedProps.erase("flex-direction");
+        }
     };
 
     /**
@@ -407,12 +471,32 @@ namespace ZenitUI
      */
     inline bool clearStyleProp(Style &s, std::string_view name)
     {
+        if (name == "overflow")
+        {
+            s.overflowX.reset();
+            s.overflowY.reset();
+            return true;
+        }
+        if (name == "flex")
+        {
+            s.grow.reset();
+            s.shrink.reset();
+            s.flexBasis.reset();
+            return true;
+        }
+
+        std::string normalized = kebabToCamel(name);
+        if (normalized == "filter")
+            normalized = "filters";
+        else if (normalized == "flexDirection")
+            normalized = "direction";
+
         bool cleared = false;
-#define X(T, n, def)            \
-    if (!cleared && name == #n) \
-    {                           \
-        s.n.reset();            \
-        cleared = true;         \
+#define X(T, n, def)                  \
+    if (!cleared && normalized == #n) \
+    {                                 \
+        s.n.reset();                  \
+        cleared = true;               \
     }
         BUBBLE_STYLE_PROPS(X)
 #undef X

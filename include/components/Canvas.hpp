@@ -101,9 +101,16 @@ namespace ZenitUI::UI
          */
         void draw(float parentOp) override
         {
+            if (!config.visible)
+                return;
+
             auto *ctx = context();
             auto *r = ctx ? ctx->renderer : nullptr;
             if (!r || rect.width <= 0.0f || rect.height <= 0.0f)
+                return;
+
+            const float op = style_.currentStyle.opacity * parentOp;
+            if (op <= 0.001f)
                 return;
 
             const float snapX = std::floor(rect.x);
@@ -121,23 +128,23 @@ namespace ZenitUI::UI
                     return;
             }
 
-            const float op = style_.currentStyle.opacity * parentOp;
             const Vec2 vp = viewportSize();
 
             Transform2D offsetTr;
             offsetTr.pivot = {0.0f, 0.0f};
             offsetTr.translate = {-snapX, -snapY};
 
-            r->pushTarget(target);
+            ctx->pushLayerTarget(target);
             r->pushTransform(offsetTr);
 
-            renderChrome(op, style_.currentStyle);
-            renderContent(op, style_.currentStyle);
+            renderChrome(1.0f, style_.currentStyle);
+            renderContent(1.0f, style_.currentStyle);
             for (auto &c : children)
-                c->draw(op);
+                if (c)
+                    c->draw(1.0f);
 
             r->popTransform();
-            r->popTarget();
+            ctx->popLayerTarget();
 
             Transform2D tr;
             tr.pivot = snapRect.center();
@@ -163,6 +170,17 @@ namespace ZenitUI::UI
                 r->popEffect();
             if (!identity)
                 r->popTransform();
+        }
+
+    protected:
+        void onDetachContext(UIContext *oldCtx) override
+        {
+            if (target.valid())
+            {
+                if (oldCtx && oldCtx->renderer)
+                    oldCtx->renderer->destroyTarget(target);
+                target = {};
+            }
         }
 
     private:

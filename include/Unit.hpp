@@ -140,11 +140,11 @@ namespace ZenitUI
         }
 
         /** \brief `true` if the value has no terms and no AST node (CSS `auto`). */
-        bool isAuto() const { return terms.empty(); }
+        bool isAuto() const { return terms.empty() && op == ValueOp::None; }
         /** \brief `true` if the value is a single term. */
-        bool isSimple() const { return terms.size() == 1; }
+        bool isSimple() const { return op == ValueOp::None && terms.size() == 1; }
         /** \brief `true` if the value is a unitless number. */
-        bool isNumber() const { return terms.size() == 1 && terms[0].unit == Unit::Number; }
+        bool isNumber() const { return op == ValueOp::None && terms.size() == 1 && terms[0].unit == Unit::Number; }
         /** \brief Return the scalar coefficient, or 0 if not a number. */
         float asNumber() const { return isNumber() ? terms[0].coeff : 0.0f; }
 
@@ -554,6 +554,19 @@ namespace ZenitUI
 
         bool operator==(const Value &o) const
         {
+            if (op != o.op)
+                return false;
+            if (op != ValueOp::None)
+            {
+                if (args == o.args)
+                    return true;
+                if (!args || !o.args || args->size() != o.args->size())
+                    return false;
+                for (size_t i = 0; i < args->size(); ++i)
+                    if (!((*args)[i] == (*o.args)[i]))
+                        return false;
+                return true;
+            }
             if (terms.size() != o.terms.size())
                 return false;
             for (size_t i = 0; i < terms.size(); ++i)

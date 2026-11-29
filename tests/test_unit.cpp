@@ -1,5 +1,6 @@
 #include "TestFramework.hpp"
 #include "Unit.hpp"
+#include "StyleAttr.hpp"
 
 using namespace ZenitUI;
 
@@ -143,4 +144,17 @@ TEST(Unit, divWith_number) {
     Value b = Value::number(4.0f);
     Value c = a.divWith(b);
     CHECK_NEAR(c.resolveH(100, 100, {1280.0f, 720.0f}), 25.0f, 1e-6);
+}
+
+TEST(Unit_ast, ast_value_is_not_auto_and_compares_args)
+{
+    auto v1 = parseValueToken("min(50%, 400px)");
+    auto v2 = parseValueToken("min(50%, 400px)");
+    auto v3 = parseValueToken("min(50%, 300px)");
+    auto v4 = parseValueToken("max(50%, 400px)");
+    CHECK(v1.has_value() && v2.has_value() && v3.has_value() && v4.has_value());
+    CHECK(!v1->isAuto());
+    CHECK(*v1 == *v2);
+    CHECK(*v1 != *v3);
+    CHECK(*v1 != *v4);
 }

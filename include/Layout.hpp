@@ -1286,6 +1286,9 @@ namespace ZenitUI
 		/** \brief Called from `setEnabled` after the state change. */
 		virtual void onEnabledChanged(bool /*nowEnabled*/) {}
 
+		/** \brief Called from `detachContext()` right before clearing `ctx_`. */
+		virtual void onDetachContext(UIContext * /*oldCtx*/) {}
+
 		/**
 		 * \brief Resolve the currently active effect handle.
 		 *

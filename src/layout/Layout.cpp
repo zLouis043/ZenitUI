@@ -349,6 +349,7 @@ namespace ZenitUI
 		if (oldCtx->pointerCapture.lock().get() == this)
 			oldCtx->pointerCapture.reset();
 
+		onDetachContext(oldCtx);
 		releaseLayerCache();
 		ctx_ = nullptr;
 

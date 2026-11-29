@@ -103,3 +103,32 @@ TEST(Canvas, no_effect_means_no_push)
 
     CHECK(env.renderer.pushEffectCount == 0);
 }
+
+TEST(Canvas, off_origin_canvas_does_not_cull_children_and_cleans_target_on_detach)
+{
+    Env env;
+    env.renderer.supportsEffects = true;
+    env.renderer.supportsNestedTargets = true;
+
+    auto root = std::make_shared<Layout>(LayoutType::Stack);
+    root->size(Px(800), Px(600));
+
+    auto canvas = UI::CanvasLayout::create();
+    canvas->getInlineBase().position = Position::Absolute;
+    canvas->getInlineBase().left = Px(500);
+    canvas->getInlineBase().top = Px(300);
+    canvas->size(Px(100), Px(100));
+
+    auto child = std::make_shared<Layout>(LayoutType::Stack);
+    child->size(Px(40), Px(40));
+    child->getInlineBase().background = Colors::Red;
+    canvas->addChild(child);
+    root->addChild(canvas);
+
+    env.frame(root);
+    CHECK(env.renderer.fillRectCount >= 1);
+    CHECK(env.renderer.liveTargets == 1);
+
+    root->removeChild(canvas.get());
+    CHECK(env.renderer.liveTargets == 0);
+}
