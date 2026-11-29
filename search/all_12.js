@@ -17,6 +17,7 @@ var searchData=
   ['none_14',['None',['../group__grp__core.html#gga544be25d4522a6a93f8e7a6300def03ea6adf97f83acf6453d4a6a4b1070f3754',1,'ZenitUI']]],
   ['normalize_15',['normalize',['../structZenitUI_1_1Value.html#a2edf2bdf6939fc31e78c1371123db93c',1,'ZenitUI::Value']]],
   ['normalizekeyframes_16',['normalizeKeyframes',['../group__grp__zstyle.html#ga77d30165c1ff680d89b64166035db1c1',1,'ZenitUI::ZMarkup']]],
-  ['notifydescendantfocused_17',['notifyDescendantFocused',['../classZenitUI_1_1Layout.html#a1db2fe0c0851859b2f054d8fbe6d124d',1,'ZenitUI::Layout']]],
-  ['nulldiagnosticsink_18',['NullDiagnosticSink',['../classZenitUI_1_1NullDiagnosticSink.html',1,'ZenitUI']]]
+  ['notallowed_17',['NotAllowed',['../group__grp__core.html#ggaf524a64f20c77d932214bfed383b3289afa89fcc81e9dcfd52671c968fe4e6ddf',1,'ZenitUI']]],
+  ['notifydescendantfocused_18',['notifyDescendantFocused',['../classZenitUI_1_1Layout.html#a1db2fe0c0851859b2f054d8fbe6d124d',1,'ZenitUI::Layout']]],
+  ['nulldiagnosticsink_19',['NullDiagnosticSink',['../classZenitUI_1_1NullDiagnosticSink.html',1,'ZenitUI']]]
 ];

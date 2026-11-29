@@ -250,6 +250,27 @@ Enumerations</h2></td></tr>
 , <a class="el" href="#gga84d5f553430837fc0d9c2c026ee04665ab9f5c797ebbf55adccdd8539a65a0241">UIState::Disabled</a>
  }</td></tr>
 <tr class="memdesc:ga84d5f553430837fc0d9c2c026ee04665"><td class="mdescLeft">&#160;</td><td class="mdescRight">Interaction state computed per node and consumed by the style resolver to select pseudo-class overlays.  <a href="#ga84d5f553430837fc0d9c2c026ee04665">More...</a><br /></td></tr>
+<tr class="memitem:gaf524a64f20c77d932214bfed383b3289" id="r_gaf524a64f20c77d932214bfed383b3289"><td class="memItemLeft" align="right" valign="top">enum class &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#gaf524a64f20c77d932214bfed383b3289">ZenitUI::CursorShape</a> { <br />
+&#160;&#160;<a class="el" href="#ggaf524a64f20c77d932214bfed383b3289a06b9281e396db002010bde1de57262eb">CursorShape::Auto</a>
+, <a class="el" href="#ggaf524a64f20c77d932214bfed383b3289a7a1920d61156abc05a60135aefe8bc67">CursorShape::Default</a>
+, <a class="el" href="#ggaf524a64f20c77d932214bfed383b3289a61cf8510205077b6f5491d38cd44c0f7">CursorShape::Pointer</a>
+, <a class="el" href="#ggaf524a64f20c77d932214bfed383b3289a9dffbf69ffba8bc38bc4e01abf4b1675">CursorShape::Text</a>
+, <br />
+&#160;&#160;<a class="el" href="#ggaf524a64f20c77d932214bfed383b3289a6bc362dbf494c61ea117fe3c71ca48a5">CursorShape::Move</a>
+, <a class="el" href="#ggaf524a64f20c77d932214bfed383b3289ab635ceb01a10e96cdbefa95d72b25750">CursorShape::Grab</a>
+, <a class="el" href="#ggaf524a64f20c77d932214bfed383b3289a7048249bf8d51be67349b047afb66807">CursorShape::Grabbing</a>
+, <a class="el" href="#ggaf524a64f20c77d932214bfed383b3289a1c774820a9997d2322eca68045103c13">CursorShape::ResizeEW</a>
+, <br />
+&#160;&#160;<a class="el" href="#ggaf524a64f20c77d932214bfed383b3289a3d53ca4deee33f45422d3ba300b44cfc">CursorShape::ResizeNS</a>
+, <a class="el" href="#ggaf524a64f20c77d932214bfed383b3289a6a35f5e44232500f7618a18415c0ac2d">CursorShape::ResizeNESW</a>
+, <a class="el" href="#ggaf524a64f20c77d932214bfed383b3289a9492bef766271e3ea549bbf6c01cb762">CursorShape::ResizeNWSE</a>
+, <a class="el" href="#ggaf524a64f20c77d932214bfed383b3289afa89fcc81e9dcfd52671c968fe4e6ddf">CursorShape::NotAllowed</a>
+, <br />
+&#160;&#160;<a class="el" href="#ggaf524a64f20c77d932214bfed383b3289a0a7ad1fc7e1bda1d661fc937c4e6eedd">CursorShape::Crosshair</a>
+, <a class="el" href="#ggaf524a64f20c77d932214bfed383b3289a0f68101772bd5397ef8eb1b632798652">CursorShape::Wait</a>
+<br />
+ }</td></tr>
+<tr class="memdesc:gaf524a64f20c77d932214bfed383b3289"><td class="mdescLeft">&#160;</td><td class="mdescRight">Standard OS cursor shapes requested via ZStyle <span class="tt">cursor:</span> and <span class="tt">IPlatform::setCursor</span>.  <a href="#gaf524a64f20c77d932214bfed383b3289">More...</a><br /></td></tr>
 <tr class="memitem:gab8695df1b5ab8660d25da4046f1b1262" id="r_gab8695df1b5ab8660d25da4046f1b1262"><td class="memItemLeft" align="right" valign="top">enum class &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#gab8695df1b5ab8660d25da4046f1b1262">ZenitUI::Unit</a> { <br />
 &#160;&#160;<b>Auto</b> = -1
 , <b>Number</b> = 0
@@ -397,6 +418,60 @@ Functions</h2></td></tr>
 <tr><td class="fieldname"><a id="ggab862907ee575802a8271da3923d1f76ca39a960b9c0fdfe58f8963d9ee2399459" name="ggab862907ee575802a8271da3923d1f76ca39a960b9c0fdfe58f8963d9ee2399459"></a>Premultiplied&#160;</td><td class="fielddoc"><p>Premultiplied-alpha compositing for multi-draw cached FBO layers. </p>
 </td></tr>
 <tr><td class="fieldname"><a id="ggab862907ee575802a8271da3923d1f76ca0ebe6df8a3ac338e0512acc741823fdb" name="ggab862907ee575802a8271da3923d1f76ca0ebe6df8a3ac338e0512acc741823fdb"></a>Replace&#160;</td><td class="fielddoc"><p>Overwrite destination RGBA directly without blending (single-quad filter passes). </p>
+</td></tr>
+</table>
+
+</div>
+</div>
+<a id="gaf524a64f20c77d932214bfed383b3289" name="gaf524a64f20c77d932214bfed383b3289"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#gaf524a64f20c77d932214bfed383b3289">&#9670;&#160;</a></span>CursorShape</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">enum class <a class="el" href="#gaf524a64f20c77d932214bfed383b3289">ZenitUI::CursorShape</a></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel strong">strong</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Standard OS cursor shapes requested via ZStyle <span class="tt">cursor:</span> and <span class="tt"><a class="el" href="classZenitUI_1_1IPlatform.html#a16a6b6496fd150f223b59471d457491d" title="Request the OS/windowing system to display the given cursor shape.">IPlatform::setCursor</a></span>. </p>
+<table class="fieldtable">
+<tr><th colspan="2">Enumerator</th></tr><tr><td class="fieldname"><a id="ggaf524a64f20c77d932214bfed383b3289a06b9281e396db002010bde1de57262eb" name="ggaf524a64f20c77d932214bfed383b3289a06b9281e396db002010bde1de57262eb"></a>Auto&#160;</td><td class="fielddoc"><p>Inherit or fall back to <span class="tt">Default</span>. </p>
+</td></tr>
+<tr><td class="fieldname"><a id="ggaf524a64f20c77d932214bfed383b3289a7a1920d61156abc05a60135aefe8bc67" name="ggaf524a64f20c77d932214bfed383b3289a7a1920d61156abc05a60135aefe8bc67"></a>Default&#160;</td><td class="fielddoc"><p>Standard arrow cursor. </p>
+</td></tr>
+<tr><td class="fieldname"><a id="ggaf524a64f20c77d932214bfed383b3289a61cf8510205077b6f5491d38cd44c0f7" name="ggaf524a64f20c77d932214bfed383b3289a61cf8510205077b6f5491d38cd44c0f7"></a>Pointer&#160;</td><td class="fielddoc"><p>Pointing hand (buttons, links, interactive controls). </p>
+</td></tr>
+<tr><td class="fieldname"><a id="ggaf524a64f20c77d932214bfed383b3289a9dffbf69ffba8bc38bc4e01abf4b1675" name="ggaf524a64f20c77d932214bfed383b3289a9dffbf69ffba8bc38bc4e01abf4b1675"></a>Text&#160;</td><td class="fielddoc"><p>I-beam (editable text fields). </p>
+</td></tr>
+<tr><td class="fieldname"><a id="ggaf524a64f20c77d932214bfed383b3289a6bc362dbf494c61ea117fe3c71ca48a5" name="ggaf524a64f20c77d932214bfed383b3289a6bc362dbf494c61ea117fe3c71ca48a5"></a>Move&#160;</td><td class="fielddoc"><p>Four-way move cursor. </p>
+</td></tr>
+<tr><td class="fieldname"><a id="ggaf524a64f20c77d932214bfed383b3289ab635ceb01a10e96cdbefa95d72b25750" name="ggaf524a64f20c77d932214bfed383b3289ab635ceb01a10e96cdbefa95d72b25750"></a>Grab&#160;</td><td class="fielddoc"><p>Open hand (draggable item). </p>
+</td></tr>
+<tr><td class="fieldname"><a id="ggaf524a64f20c77d932214bfed383b3289a7048249bf8d51be67349b047afb66807" name="ggaf524a64f20c77d932214bfed383b3289a7048249bf8d51be67349b047afb66807"></a>Grabbing&#160;</td><td class="fielddoc"><p>Closed hand (active drag). </p>
+</td></tr>
+<tr><td class="fieldname"><a id="ggaf524a64f20c77d932214bfed383b3289a1c774820a9997d2322eca68045103c13" name="ggaf524a64f20c77d932214bfed383b3289a1c774820a9997d2322eca68045103c13"></a>ResizeEW&#160;</td><td class="fielddoc"><p>Horizontal resize (<span class="tt">ew-resize</span>, <span class="tt">col-resize</span>). </p>
+</td></tr>
+<tr><td class="fieldname"><a id="ggaf524a64f20c77d932214bfed383b3289a3d53ca4deee33f45422d3ba300b44cfc" name="ggaf524a64f20c77d932214bfed383b3289a3d53ca4deee33f45422d3ba300b44cfc"></a>ResizeNS&#160;</td><td class="fielddoc"><p>Vertical resize (<span class="tt">ns-resize</span>, <span class="tt">row-resize</span>). </p>
+</td></tr>
+<tr><td class="fieldname"><a id="ggaf524a64f20c77d932214bfed383b3289a6a35f5e44232500f7618a18415c0ac2d" name="ggaf524a64f20c77d932214bfed383b3289a6a35f5e44232500f7618a18415c0ac2d"></a>ResizeNESW&#160;</td><td class="fielddoc"><p>Diagonal NE-SW resize (<span class="tt">nesw-resize</span>). </p>
+</td></tr>
+<tr><td class="fieldname"><a id="ggaf524a64f20c77d932214bfed383b3289a9492bef766271e3ea549bbf6c01cb762" name="ggaf524a64f20c77d932214bfed383b3289a9492bef766271e3ea549bbf6c01cb762"></a>ResizeNWSE&#160;</td><td class="fielddoc"><p>Diagonal NW-SE resize (<span class="tt">nwse-resize</span>). </p>
+</td></tr>
+<tr><td class="fieldname"><a id="ggaf524a64f20c77d932214bfed383b3289afa89fcc81e9dcfd52671c968fe4e6ddf" name="ggaf524a64f20c77d932214bfed383b3289afa89fcc81e9dcfd52671c968fe4e6ddf"></a>NotAllowed&#160;</td><td class="fielddoc"><p>Forbidden / disabled action (<span class="tt">not-allowed</span>). </p>
+</td></tr>
+<tr><td class="fieldname"><a id="ggaf524a64f20c77d932214bfed383b3289a0a7ad1fc7e1bda1d661fc937c4e6eedd" name="ggaf524a64f20c77d932214bfed383b3289a0a7ad1fc7e1bda1d661fc937c4e6eedd"></a>Crosshair&#160;</td><td class="fielddoc"><p>Precision crosshair (<span class="tt">crosshair</span>). </p>
+</td></tr>
+<tr><td class="fieldname"><a id="ggaf524a64f20c77d932214bfed383b3289a0f68101772bd5397ef8eb1b632798652" name="ggaf524a64f20c77d932214bfed383b3289a0f68101772bd5397ef8eb1b632798652"></a>Wait&#160;</td><td class="fielddoc"><p>Busy / loading indicator (<span class="tt">wait</span>, <span class="tt">progress</span>). </p>
 </td></tr>
 </table>
 

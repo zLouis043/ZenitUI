@@ -62,10 +62,12 @@ var searchData=
   ['createtarget_59',['createTarget',['../classZenitUI_1_1IRenderer.html#ad9854c7ce0e7c8d937e5c1047ef7cf36',1,'ZenitUI::IRenderer::createTarget()'],['../classZenitUI_1_1Test_1_1MockRenderer.html#aadd29413b6b2ea4e3e3827a9962bb7d1',1,'ZenitUI::Test::MockRenderer::createTarget()'],['../classZenitUI_1_1RaylibRenderer.html#a2b44ced5665e4aaa36b78f6c3cfb0c22',1,'ZenitUI::RaylibRenderer::createTarget()'],['../classZenitUI_1_1SDL3Renderer.html#abc3b24398685c3e8f2596062cb4ea1e0',1,'ZenitUI::SDL3Renderer::createTarget()']]],
   ['createtexture_60',['createTexture',['../classZenitUI_1_1IRenderer.html#a16a879da3a2307c6b74fbd8a0fe3d3c5',1,'ZenitUI::IRenderer::createTexture()'],['../classZenitUI_1_1Test_1_1MockRenderer.html#a41d1d2ee7691960f7b48d70dfd4e0262',1,'ZenitUI::Test::MockRenderer::createTexture()'],['../classZenitUI_1_1RaylibRenderer.html#a2ba4638838770ea4ea9f3a48bb43c07b',1,'ZenitUI::RaylibRenderer::createTexture()'],['../classZenitUI_1_1SDL3Renderer.html#a381bc13a222845558d76a6de9967c21e',1,'ZenitUI::SDL3Renderer::createTexture()']]],
   ['critical_20behavioral_20invariants_61',['3. Critical Behavioral Invariants',['../page_custom_backends.html#sec_backend_invariants',1,'']]],
-  ['currentstate_62',['currentState',['../structZenitUI_1_1StyleResolver.html#a9ab34e0367289d8c5cf6132557cac246',1,'ZenitUI::StyleResolver']]],
-  ['currentstyle_63',['currentStyle',['../structZenitUI_1_1StyleResolver.html#a25e820af891eab5be02707dc07b4362b',1,'ZenitUI::StyleResolver']]],
-  ['currenttransform_64',['currentTransform',['../classZenitUI_1_1Layout.html#a4b1c60a74a96ccb800f9d55c1fd2f1c3',1,'ZenitUI::Layout']]],
-  ['custom_65',['Custom',['../group__grp__anim.html#ggaef504487c3a2b15a5acb476bbacba4faa90589c47f06eb971d548591f23c285af',1,'ZenitUI']]],
-  ['custom_20backend_66',['Writing a Custom Backend',['../page_custom_backends.html',1,'index']]],
-  ['cyrillic_67',['cyrillic',['../classZenitUI_1_1CodepointSet.html#ad67da8af924dc359021b005463e94f0f',1,'ZenitUI::CodepointSet']]]
+  ['crosshair_62',['Crosshair',['../group__grp__core.html#ggaf524a64f20c77d932214bfed383b3289a0a7ad1fc7e1bda1d661fc937c4e6eedd',1,'ZenitUI']]],
+  ['currentstate_63',['currentState',['../structZenitUI_1_1StyleResolver.html#a9ab34e0367289d8c5cf6132557cac246',1,'ZenitUI::StyleResolver']]],
+  ['currentstyle_64',['currentStyle',['../structZenitUI_1_1StyleResolver.html#a25e820af891eab5be02707dc07b4362b',1,'ZenitUI::StyleResolver']]],
+  ['currenttransform_65',['currentTransform',['../classZenitUI_1_1Layout.html#a4b1c60a74a96ccb800f9d55c1fd2f1c3',1,'ZenitUI::Layout']]],
+  ['cursorshape_66',['CursorShape',['../group__grp__core.html#gaf524a64f20c77d932214bfed383b3289',1,'ZenitUI']]],
+  ['custom_67',['Custom',['../group__grp__anim.html#ggaef504487c3a2b15a5acb476bbacba4faa90589c47f06eb971d548591f23c285af',1,'ZenitUI']]],
+  ['custom_20backend_68',['Writing a Custom Backend',['../page_custom_backends.html',1,'index']]],
+  ['cyrillic_69',['cyrillic',['../classZenitUI_1_1CodepointSet.html#ad67da8af924dc359021b005463e94f0f',1,'ZenitUI::CodepointSet']]]
 ];

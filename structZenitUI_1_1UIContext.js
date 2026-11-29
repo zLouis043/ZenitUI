@@ -1,5 +1,6 @@
 var structZenitUI_1_1UIContext =
 [
+    [ "applyCursor", "structZenitUI_1_1UIContext.html#a5f949811133736ee9826f83594d754d0", null ],
     [ "attachBackend", "structZenitUI_1_1UIContext.html#a74fa4dface75bab1e6a3e9c274939c7f", null ],
     [ "beginFrame", "structZenitUI_1_1UIContext.html#ac65b879662445e21ba0c08c1ff693422", null ],
     [ "consumeClick", "structZenitUI_1_1UIContext.html#a214e0406e09b6432835da164d5032635", null ],

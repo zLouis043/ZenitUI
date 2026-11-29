@@ -7,6 +7,7 @@ var classZenitUI_1_1RaylibPlatform =
     [ "pollInputEvents", "classZenitUI_1_1RaylibPlatform.html#a0ed9f3a35646a75390ba1df05f3bf37f", null ],
     [ "safeArea", "classZenitUI_1_1RaylibPlatform.html#a34972fda73d0fa24ef64b47d62f7f26c", null ],
     [ "setClipboardText", "classZenitUI_1_1RaylibPlatform.html#ad476e496e61d6c76511170817cf870bb", null ],
+    [ "setCursor", "classZenitUI_1_1RaylibPlatform.html#a3374a949b62e56837125dc2274acb153", null ],
     [ "time", "classZenitUI_1_1RaylibPlatform.html#a88da7baa67734d5ee9926721a9897f0a", null ],
     [ "viewportSize", "classZenitUI_1_1RaylibPlatform.html#a2e17dcec506b3211000091c260e7c681", null ]
 ];

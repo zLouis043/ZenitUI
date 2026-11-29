@@ -8,6 +8,7 @@ var classZenitUI_1_1Test_1_1MockPlatform =
     [ "reset", "classZenitUI_1_1Test_1_1MockPlatform.html#adb4fa40e172f604b32a01010604cd67b", null ],
     [ "safeArea", "classZenitUI_1_1Test_1_1MockPlatform.html#a348b5e820eb4d894ed7271ceb3b25e24", null ],
     [ "setClipboardText", "classZenitUI_1_1Test_1_1MockPlatform.html#abc0f22408c408972797a8d7bcad2e0ec", null ],
+    [ "setCursor", "classZenitUI_1_1Test_1_1MockPlatform.html#aeaf6356207535aee28d60a8955e6fd4e", null ],
     [ "time", "classZenitUI_1_1Test_1_1MockPlatform.html#a2db7597be2da2a157a5c410a4e0f8644", null ],
     [ "viewportSize", "classZenitUI_1_1Test_1_1MockPlatform.html#aea80f6c3aef0aa13001a400809dcf466", null ]
 ];

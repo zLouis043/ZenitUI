@@ -7,7 +7,7 @@ var searchData=
   ['targetsubrect_4',['TargetSubRect',['../group__grp__core.html#ggada7f34c1ace3e7a57e6c0b00b86505cea480459aab8fdf1febfb3ab869480a7cf',1,'ZenitUI']]],
   ['term_5',['Term',['../structZenitUI_1_1Value_1_1Term.html',1,'ZenitUI::Value']]],
   ['texsize_6',['texSize',['../structZenitUI_1_1FilterContext.html#a4a1e85fa2c8467cc8c6ccd79801c7711',1,'ZenitUI::FilterContext']]],
-  ['text_7',['Text',['../classZenitUI_1_1UI_1_1Text.html',1,'ZenitUI::UI::Text'],['../classZenitUI_1_1UI_1_1Text.html#ae0ce0ae202fa1a237430cf2eb55ae220',1,'ZenitUI::UI::Text::Text()']]],
+  ['text_7',['Text',['../classZenitUI_1_1UI_1_1Text.html',1,'ZenitUI::UI::Text'],['../classZenitUI_1_1UI_1_1Text.html#ae0ce0ae202fa1a237430cf2eb55ae220',1,'ZenitUI::UI::Text::Text()'],['../group__grp__core.html#ggaf524a64f20c77d932214bfed383b3289a9dffbf69ffba8bc38bc4e01abf4b1675',1,'TextZenitUI']]],
   ['text_8',['text',['../structZenitUI_1_1LogMessage.html#ae2e41a57bff391be1b421e948aea73a9',1,'ZenitUI::LogMessage::text'],['../classZenitUI_1_1UI_1_1Button.html#a787b7c23ff1620ff67edb3096eaebe92',1,'ZenitUI::UI::Button::text()']]],
   ['text_2ehpp_9',['Text.hpp',['../Text_8hpp.html',1,'']]],
   ['textarea_10',['TextArea',['../classZenitUI_1_1UI_1_1TextArea.html',1,'ZenitUI::UI']]],

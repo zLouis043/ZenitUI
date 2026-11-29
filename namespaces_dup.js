@@ -115,6 +115,22 @@ var namespaces_dup =
         [ "Premultiplied", "group__grp__core.html#ggab862907ee575802a8271da3923d1f76ca39a960b9c0fdfe58f8963d9ee2399459", null ],
         [ "Replace", "group__grp__core.html#ggab862907ee575802a8271da3923d1f76ca0ebe6df8a3ac338e0512acc741823fdb", null ]
       ] ],
+      [ "CursorShape", "group__grp__core.html#gaf524a64f20c77d932214bfed383b3289", [
+        [ "Auto", "group__grp__core.html#ggaf524a64f20c77d932214bfed383b3289a06b9281e396db002010bde1de57262eb", null ],
+        [ "Default", "group__grp__core.html#ggaf524a64f20c77d932214bfed383b3289a7a1920d61156abc05a60135aefe8bc67", null ],
+        [ "Pointer", "group__grp__core.html#ggaf524a64f20c77d932214bfed383b3289a61cf8510205077b6f5491d38cd44c0f7", null ],
+        [ "Text", "group__grp__core.html#ggaf524a64f20c77d932214bfed383b3289a9dffbf69ffba8bc38bc4e01abf4b1675", null ],
+        [ "Move", "group__grp__core.html#ggaf524a64f20c77d932214bfed383b3289a6bc362dbf494c61ea117fe3c71ca48a5", null ],
+        [ "Grab", "group__grp__core.html#ggaf524a64f20c77d932214bfed383b3289ab635ceb01a10e96cdbefa95d72b25750", null ],
+        [ "Grabbing", "group__grp__core.html#ggaf524a64f20c77d932214bfed383b3289a7048249bf8d51be67349b047afb66807", null ],
+        [ "ResizeEW", "group__grp__core.html#ggaf524a64f20c77d932214bfed383b3289a1c774820a9997d2322eca68045103c13", null ],
+        [ "ResizeNS", "group__grp__core.html#ggaf524a64f20c77d932214bfed383b3289a3d53ca4deee33f45422d3ba300b44cfc", null ],
+        [ "ResizeNESW", "group__grp__core.html#ggaf524a64f20c77d932214bfed383b3289a6a35f5e44232500f7618a18415c0ac2d", null ],
+        [ "ResizeNWSE", "group__grp__core.html#ggaf524a64f20c77d932214bfed383b3289a9492bef766271e3ea549bbf6c01cb762", null ],
+        [ "NotAllowed", "group__grp__core.html#ggaf524a64f20c77d932214bfed383b3289afa89fcc81e9dcfd52671c968fe4e6ddf", null ],
+        [ "Crosshair", "group__grp__core.html#ggaf524a64f20c77d932214bfed383b3289a0a7ad1fc7e1bda1d661fc937c4e6eedd", null ],
+        [ "Wait", "group__grp__core.html#ggaf524a64f20c77d932214bfed383b3289a0f68101772bd5397ef8eb1b632798652", null ]
+      ] ],
       [ "DiagnosticCode", "group__grp__zstyle.html#gadfc0f636085619f9baa90bebd758bf71", null ],
       [ "DiagnosticSeverity", "group__grp__zstyle.html#ga33499078caccb3f383cf6da856c7a7dc", null ],
       [ "Feature", "group__grp__core.html#gada7f34c1ace3e7a57e6c0b00b86505ce", [

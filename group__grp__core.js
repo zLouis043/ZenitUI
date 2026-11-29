@@ -318,6 +318,7 @@ var group__grp__core =
       [ "pollInputEvents", "classZenitUI_1_1IPlatform.html#ab48407bd3932d669980e4c3693d5b317", null ],
       [ "safeArea", "classZenitUI_1_1IPlatform.html#a17419a963cbe4d5de9a85a5153bcfd09", null ],
       [ "setClipboardText", "classZenitUI_1_1IPlatform.html#a531c1e8b33d017f33fbd6470f0f6c449", null ],
+      [ "setCursor", "classZenitUI_1_1IPlatform.html#a16a6b6496fd150f223b59471d457491d", null ],
       [ "time", "classZenitUI_1_1IPlatform.html#aaf9c903d4b0b70e742c06bfc8095339d", null ],
       [ "viewportSize", "classZenitUI_1_1IPlatform.html#af37fc1ef2e86c6907164d7402ae0f0ba", null ]
     ] ],
@@ -336,6 +337,7 @@ var group__grp__core =
       [ "generation", "classZenitUI_1_1TargetPool.html#a3564dea1979714f26eb6a0dda673ade3", null ]
     ] ],
     [ "ZenitUI::UIContext", "structZenitUI_1_1UIContext.html", [
+      [ "applyCursor", "structZenitUI_1_1UIContext.html#a5f949811133736ee9826f83594d754d0", null ],
       [ "attachBackend", "structZenitUI_1_1UIContext.html#a74fa4dface75bab1e6a3e9c274939c7f", null ],
       [ "beginFrame", "structZenitUI_1_1UIContext.html#ac65b879662445e21ba0c08c1ff693422", null ],
       [ "consumeClick", "structZenitUI_1_1UIContext.html#a214e0406e09b6432835da164d5032635", null ],
@@ -399,6 +401,22 @@ var group__grp__core =
       [ "ZenitUI::BlendMode::Alpha", "group__grp__core.html#ggab862907ee575802a8271da3923d1f76ca6132295fcf5570fb8b0a944ef322a598", null ],
       [ "ZenitUI::BlendMode::Premultiplied", "group__grp__core.html#ggab862907ee575802a8271da3923d1f76ca39a960b9c0fdfe58f8963d9ee2399459", null ],
       [ "ZenitUI::BlendMode::Replace", "group__grp__core.html#ggab862907ee575802a8271da3923d1f76ca0ebe6df8a3ac338e0512acc741823fdb", null ]
+    ] ],
+    [ "ZenitUI::CursorShape", "group__grp__core.html#gaf524a64f20c77d932214bfed383b3289", [
+      [ "ZenitUI::CursorShape::Auto", "group__grp__core.html#ggaf524a64f20c77d932214bfed383b3289a06b9281e396db002010bde1de57262eb", null ],
+      [ "ZenitUI::CursorShape::Default", "group__grp__core.html#ggaf524a64f20c77d932214bfed383b3289a7a1920d61156abc05a60135aefe8bc67", null ],
+      [ "ZenitUI::CursorShape::Pointer", "group__grp__core.html#ggaf524a64f20c77d932214bfed383b3289a61cf8510205077b6f5491d38cd44c0f7", null ],
+      [ "ZenitUI::CursorShape::Text", "group__grp__core.html#ggaf524a64f20c77d932214bfed383b3289a9dffbf69ffba8bc38bc4e01abf4b1675", null ],
+      [ "ZenitUI::CursorShape::Move", "group__grp__core.html#ggaf524a64f20c77d932214bfed383b3289a6bc362dbf494c61ea117fe3c71ca48a5", null ],
+      [ "ZenitUI::CursorShape::Grab", "group__grp__core.html#ggaf524a64f20c77d932214bfed383b3289ab635ceb01a10e96cdbefa95d72b25750", null ],
+      [ "ZenitUI::CursorShape::Grabbing", "group__grp__core.html#ggaf524a64f20c77d932214bfed383b3289a7048249bf8d51be67349b047afb66807", null ],
+      [ "ZenitUI::CursorShape::ResizeEW", "group__grp__core.html#ggaf524a64f20c77d932214bfed383b3289a1c774820a9997d2322eca68045103c13", null ],
+      [ "ZenitUI::CursorShape::ResizeNS", "group__grp__core.html#ggaf524a64f20c77d932214bfed383b3289a3d53ca4deee33f45422d3ba300b44cfc", null ],
+      [ "ZenitUI::CursorShape::ResizeNESW", "group__grp__core.html#ggaf524a64f20c77d932214bfed383b3289a6a35f5e44232500f7618a18415c0ac2d", null ],
+      [ "ZenitUI::CursorShape::ResizeNWSE", "group__grp__core.html#ggaf524a64f20c77d932214bfed383b3289a9492bef766271e3ea549bbf6c01cb762", null ],
+      [ "ZenitUI::CursorShape::NotAllowed", "group__grp__core.html#ggaf524a64f20c77d932214bfed383b3289afa89fcc81e9dcfd52671c968fe4e6ddf", null ],
+      [ "ZenitUI::CursorShape::Crosshair", "group__grp__core.html#ggaf524a64f20c77d932214bfed383b3289a0a7ad1fc7e1bda1d661fc937c4e6eedd", null ],
+      [ "ZenitUI::CursorShape::Wait", "group__grp__core.html#ggaf524a64f20c77d932214bfed383b3289a0f68101772bd5397ef8eb1b632798652", null ]
     ] ],
     [ "ZenitUI::Feature", "group__grp__core.html#gada7f34c1ace3e7a57e6c0b00b86505ce", [
       [ "ZenitUI::Feature::Effects", "group__grp__core.html#ggada7f34c1ace3e7a57e6c0b00b86505cea527e4752a2eecd45e2d54bad52433916", null ],

@@ -126,6 +126,8 @@ Public Member Functions</h2></td></tr>
 <tr class="memdesc:a531c1e8b33d017f33fbd6470f0f6c449"><td class="mdescLeft">&#160;</td><td class="mdescRight">Copy UTF-8 <span class="tt">text</span> to the operating system clipboard.  <br /></td></tr>
 <tr class="memitem:a6780ffc6f400eb052db184399b802876" id="r_a6780ffc6f400eb052db184399b802876"><td class="memItemLeft" align="right" valign="top">virtual std::string&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a6780ffc6f400eb052db184399b802876">getClipboardText</a> ()=0</td></tr>
 <tr class="memdesc:a6780ffc6f400eb052db184399b802876"><td class="mdescLeft">&#160;</td><td class="mdescRight">Read UTF-8 text from the operating system clipboard (empty string if unavailable).  <br /></td></tr>
+<tr class="memitem:a16a6b6496fd150f223b59471d457491d" id="r_a16a6b6496fd150f223b59471d457491d"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a16a6b6496fd150f223b59471d457491d">setCursor</a> (<a class="el" href="group__grp__core.html#gaf524a64f20c77d932214bfed383b3289">CursorShape</a>)</td></tr>
+<tr class="memdesc:a16a6b6496fd150f223b59471d457491d"><td class="mdescLeft">&#160;</td><td class="mdescRight">Request the OS/windowing system to display the given cursor shape.  <br /></td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
 <div class="textblock"><p>Abstract windowing, timing, input, and clipboard backend. </p>
@@ -334,6 +336,35 @@ Public Member Functions</h2></td></tr>
 <p>Copy UTF-8 <span class="tt">text</span> to the operating system clipboard. </p>
 
 <p>Implemented in <a class="el" href="classZenitUI_1_1RaylibPlatform.html#ad476e496e61d6c76511170817cf870bb">ZenitUI::RaylibPlatform</a>, <a class="el" href="classZenitUI_1_1SDL3Platform.html#a755a669fa86f8210aa013792072a53d1">ZenitUI::SDL3Platform</a>, and <a class="el" href="classZenitUI_1_1Test_1_1MockPlatform.html#abc0f22408c408972797a8d7bcad2e0ec">ZenitUI::Test::MockPlatform</a>.</p>
+
+</div>
+</div>
+<a id="a16a6b6496fd150f223b59471d457491d" name="a16a6b6496fd150f223b59471d457491d"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a16a6b6496fd150f223b59471d457491d">&#9670;&#160;</a></span>setCursor()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">virtual void ZenitUI::IPlatform::setCursor </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="group__grp__core.html#gaf524a64f20c77d932214bfed383b3289">CursorShape</a></td>          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel virtual">virtual</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Request the OS/windowing system to display the given cursor shape. </p>
+
+<p>Reimplemented in <a class="el" href="classZenitUI_1_1RaylibPlatform.html#a3374a949b62e56837125dc2274acb153">ZenitUI::RaylibPlatform</a>, <a class="el" href="classZenitUI_1_1SDL3Platform.html#afc2a666da64df22a273aefcfb672f9c0">ZenitUI::SDL3Platform</a>, and <a class="el" href="classZenitUI_1_1Test_1_1MockPlatform.html#aeaf6356207535aee28d60a8955e6fd4e">ZenitUI::Test::MockPlatform</a>.</p>
 
 </div>
 </div>

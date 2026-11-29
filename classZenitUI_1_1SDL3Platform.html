@@ -134,6 +134,8 @@ Public Member Functions</h2></td></tr>
 <tr class="memdesc:a755a669fa86f8210aa013792072a53d1"><td class="mdescLeft">&#160;</td><td class="mdescRight">Copy UTF-8 <span class="tt">text</span> to the operating system clipboard.  <br /></td></tr>
 <tr class="memitem:a65cbe815fcf4a8fb47c56e538c8da8a9" id="r_a65cbe815fcf4a8fb47c56e538c8da8a9"><td class="memItemLeft" align="right" valign="top">std::string&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a65cbe815fcf4a8fb47c56e538c8da8a9">getClipboardText</a> () override</td></tr>
 <tr class="memdesc:a65cbe815fcf4a8fb47c56e538c8da8a9"><td class="mdescLeft">&#160;</td><td class="mdescRight">Read UTF-8 text from the operating system clipboard (empty string if unavailable).  <br /></td></tr>
+<tr class="memitem:afc2a666da64df22a273aefcfb672f9c0" id="r_afc2a666da64df22a273aefcfb672f9c0"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#afc2a666da64df22a273aefcfb672f9c0">setCursor</a> (<a class="el" href="group__grp__core.html#gaf524a64f20c77d932214bfed383b3289">CursorShape</a> cursor) override</td></tr>
+<tr class="memdesc:afc2a666da64df22a273aefcfb672f9c0"><td class="mdescLeft">&#160;</td><td class="mdescRight">Request the OS/windowing system to display the given cursor shape.  <br /></td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
 <div class="textblock"><p>Reference <span class="tt"><a class="el" href="classZenitUI_1_1IPlatform.html" title="Abstract windowing, timing, input, and clipboard backend.">IPlatform</a></span> backed by SDL3 window, input, and clipboard APIs. </p>
@@ -342,6 +344,35 @@ Public Member Functions</h2></td></tr>
 <p>Copy UTF-8 <span class="tt">text</span> to the operating system clipboard. </p>
 
 <p>Implements <a class="el" href="classZenitUI_1_1IPlatform.html#a531c1e8b33d017f33fbd6470f0f6c449">ZenitUI::IPlatform</a>.</p>
+
+</div>
+</div>
+<a id="afc2a666da64df22a273aefcfb672f9c0" name="afc2a666da64df22a273aefcfb672f9c0"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#afc2a666da64df22a273aefcfb672f9c0">&#9670;&#160;</a></span>setCursor()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">void ZenitUI::SDL3Platform::setCursor </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="group__grp__core.html#gaf524a64f20c77d932214bfed383b3289">CursorShape</a></td>          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel override">override</span><span class="mlabel virtual">virtual</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Request the OS/windowing system to display the given cursor shape. </p>
+
+<p>Reimplemented from <a class="el" href="classZenitUI_1_1IPlatform.html#a16a6b6496fd150f223b59471d457491d">ZenitUI::IPlatform</a>.</p>
 
 </div>
 </div>

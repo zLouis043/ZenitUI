@@ -115,6 +115,7 @@ var group__grp__backends =
       [ "reset", "classZenitUI_1_1Test_1_1MockPlatform.html#adb4fa40e172f604b32a01010604cd67b", null ],
       [ "safeArea", "classZenitUI_1_1Test_1_1MockPlatform.html#a348b5e820eb4d894ed7271ceb3b25e24", null ],
       [ "setClipboardText", "classZenitUI_1_1Test_1_1MockPlatform.html#abc0f22408c408972797a8d7bcad2e0ec", null ],
+      [ "setCursor", "classZenitUI_1_1Test_1_1MockPlatform.html#aeaf6356207535aee28d60a8955e6fd4e", null ],
       [ "time", "classZenitUI_1_1Test_1_1MockPlatform.html#a2db7597be2da2a157a5c410a4e0f8644", null ],
       [ "viewportSize", "classZenitUI_1_1Test_1_1MockPlatform.html#aea80f6c3aef0aa13001a400809dcf466", null ]
     ] ],
@@ -151,6 +152,7 @@ var group__grp__backends =
       [ "pollInputEvents", "classZenitUI_1_1RaylibPlatform.html#a0ed9f3a35646a75390ba1df05f3bf37f", null ],
       [ "safeArea", "classZenitUI_1_1RaylibPlatform.html#a34972fda73d0fa24ef64b47d62f7f26c", null ],
       [ "setClipboardText", "classZenitUI_1_1RaylibPlatform.html#ad476e496e61d6c76511170817cf870bb", null ],
+      [ "setCursor", "classZenitUI_1_1RaylibPlatform.html#a3374a949b62e56837125dc2274acb153", null ],
       [ "time", "classZenitUI_1_1RaylibPlatform.html#a88da7baa67734d5ee9926721a9897f0a", null ],
       [ "viewportSize", "classZenitUI_1_1RaylibPlatform.html#a2e17dcec506b3211000091c260e7c681", null ]
     ] ],
@@ -231,6 +233,7 @@ var group__grp__backends =
       [ "pollInputEvents", "classZenitUI_1_1SDL3Platform.html#a775eb4b6b70bcbdeab096046e252177a", null ],
       [ "safeArea", "classZenitUI_1_1SDL3Platform.html#aee1b3b08fb6be1932c4f526a32f0157f", null ],
       [ "setClipboardText", "classZenitUI_1_1SDL3Platform.html#a755a669fa86f8210aa013792072a53d1", null ],
+      [ "setCursor", "classZenitUI_1_1SDL3Platform.html#afc2a666da64df22a273aefcfb672f9c0", null ],
       [ "time", "classZenitUI_1_1SDL3Platform.html#a57416f2b1010a28999cdcdddeba3ef09", null ],
       [ "viewportSize", "classZenitUI_1_1SDL3Platform.html#a71cec4fa5357432ca2e608b1f75b6804", null ]
     ] ],

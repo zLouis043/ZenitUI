@@ -136,6 +136,9 @@ bool&#160;</td><td class="memItemRight" valign="bottom"><b>isPressTarget</b> (co
 <tr class="memitem:a6d48c76abbdb32a5566711ee5ab9f318" id="r_a6d48c76abbdb32a5566711ee5ab9f318"><td class="memItemLeft" align="right" valign="top"><a id="a6d48c76abbdb32a5566711ee5ab9f318" name="a6d48c76abbdb32a5566711ee5ab9f318"></a>
 bool&#160;</td><td class="memItemRight" valign="bottom"><b>isValidClick</b> () const</td></tr>
 <tr class="memdesc:a6d48c76abbdb32a5566711ee5ab9f318"><td class="mdescLeft">&#160;</td><td class="mdescRight"><span class="tt">true</span> if press and release targets agree (a valid click). <br /></td></tr>
+<tr class="memitem:a5f949811133736ee9826f83594d754d0" id="r_a5f949811133736ee9826f83594d754d0"><td class="memItemLeft" align="right" valign="top"><a id="a5f949811133736ee9826f83594d754d0" name="a5f949811133736ee9826f83594d754d0"></a>
+void&#160;</td><td class="memItemRight" valign="bottom"><b>applyCursor</b> (<a class="el" href="group__grp__core.html#gaf524a64f20c77d932214bfed383b3289">CursorShape</a> shape)</td></tr>
+<tr class="memdesc:a5f949811133736ee9826f83594d754d0"><td class="mdescLeft">&#160;</td><td class="mdescRight">Apply <code class="param">shape</code> to the active platform backend, deduplicating unchanged requests. <br /></td></tr>
 <tr class="memitem:a510ee97a57a08b49054a057e7124b523" id="r_a510ee97a57a08b49054a057e7124b523"><td class="memItemLeft" align="right" valign="top"><a id="a510ee97a57a08b49054a057e7124b523" name="a510ee97a57a08b49054a057e7124b523"></a>
 <a class="el" href="structZenitUI_1_1Rect.html">Rect</a>&#160;</td><td class="memItemRight" valign="bottom"><b>getCullingClip</b> () const</td></tr>
 <tr class="memdesc:a510ee97a57a08b49054a057e7124b523"><td class="mdescLeft">&#160;</td><td class="mdescRight">Active screen-space clip rect used by <span class="tt"><a class="el" href="classZenitUI_1_1Layout.html#a88571f053d662594f49e1a3d8014dec2" title="Draw the node and its children.">Layout::draw()</a></span> for off-screen culling. <br /></td></tr>
@@ -243,6 +246,8 @@ Layout *&#160;</td><td class="memItemRight" valign="bottom"><b>hoverTarget</b> {
 Layout *&#160;</td><td class="memItemRight" valign="bottom"><b>pressTarget</b> {nullptr}</td></tr>
 <tr class="memitem:aa0f0481ccef86cb35c1d80922075378f" id="r_aa0f0481ccef86cb35c1d80922075378f"><td class="memItemLeft" align="right" valign="top"><a id="aa0f0481ccef86cb35c1d80922075378f" name="aa0f0481ccef86cb35c1d80922075378f"></a>
 Layout *&#160;</td><td class="memItemRight" valign="bottom"><b>releaseTarget</b> {nullptr}</td></tr>
+<tr class="memitem:a021982deffb74500a4a3fd2673554c2f" id="r_a021982deffb74500a4a3fd2673554c2f"><td class="memItemLeft" align="right" valign="top"><a id="a021982deffb74500a4a3fd2673554c2f" name="a021982deffb74500a4a3fd2673554c2f"></a>
+<a class="el" href="group__grp__core.html#gaf524a64f20c77d932214bfed383b3289">CursorShape</a>&#160;</td><td class="memItemRight" valign="bottom"><b>activeCursor</b> {<a class="el" href="group__grp__core.html#ggaf524a64f20c77d932214bfed383b3289a7a1920d61156abc05a60135aefe8bc67">CursorShape::Default</a>}</td></tr>
 <tr class="memitem:acca44e6bb997a339c891108400732c0c" id="r_acca44e6bb997a339c891108400732c0c"><td class="memItemLeft" align="right" valign="top"><a id="acca44e6bb997a339c891108400732c0c" name="acca44e6bb997a339c891108400732c0c"></a>
 std::vector&lt; std::weak_ptr&lt; Layout &gt; &gt;&#160;</td><td class="memItemRight" valign="bottom"><b>activePortals</b></td></tr>
 <tr class="memitem:a5421f0369c7398161320a898cdb93793" id="r_a5421f0369c7398161320a898cdb93793"><td class="memItemLeft" align="right" valign="top"><a id="a5421f0369c7398161320a898cdb93793" name="a5421f0369c7398161320a898cdb93793"></a>

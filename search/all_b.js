@@ -33,7 +33,9 @@ var searchData=
   ['glsl300es_30',['GLSL300ES',['../group__grp__core.html#gga544be25d4522a6a93f8e7a6300def03ea7f73ee2692f6ac47e01223262e106341',1,'ZenitUI']]],
   ['glsl330_31',['GLSL330',['../group__grp__core.html#gga544be25d4522a6a93f8e7a6300def03eaa0e6ab91ff8da26d476a797b90aee303',1,'ZenitUI']]],
   ['glyphid_32',['glyphId',['../structZenitUI_1_1ShapedGlyph.html#ab393efa9784f5961c5d9628b0489a36e',1,'ZenitUI::ShapedGlyph']]],
-  ['greek_33',['greek',['../classZenitUI_1_1CodepointSet.html#a843a8785590a41d013879cc3079445e9',1,'ZenitUI::CodepointSet']]],
-  ['guide_20api_20reference_34',['ZenitUI — Guide &amp;amp; API Reference',['../index.html',1,'']]],
-  ['guides_35',['Topic Guides',['../index.html#sec_guides',1,'']]]
+  ['grab_33',['Grab',['../group__grp__core.html#ggaf524a64f20c77d932214bfed383b3289ab635ceb01a10e96cdbefa95d72b25750',1,'ZenitUI']]],
+  ['grabbing_34',['Grabbing',['../group__grp__core.html#ggaf524a64f20c77d932214bfed383b3289a7048249bf8d51be67349b047afb66807',1,'ZenitUI']]],
+  ['greek_35',['greek',['../classZenitUI_1_1CodepointSet.html#a843a8785590a41d013879cc3079445e9',1,'ZenitUI::CodepointSet']]],
+  ['guide_20api_20reference_36',['ZenitUI — Guide &amp;amp; API Reference',['../index.html',1,'']]],
+  ['guides_37',['Topic Guides',['../index.html#sec_guides',1,'']]]
 ];
