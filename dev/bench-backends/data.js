@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1795976139274,
+  "lastUpdate": 1795977730567,
   "repoUrl": "https://github.com/zLouis043/ZenitUI",
   "entries": {
     "ZenitUI backend benchmarks (Raylib & SDL3)": [
@@ -1775,6 +1775,80 @@ window.BENCHMARK_DATA = {
           {
             "name": "sdl3.frame.filters_10",
             "value": 3247.89,
+            "unit": "us"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "louis.003.lt@gmail.com",
+            "name": "zLouis043",
+            "username": "zLouis043"
+          },
+          "committer": {
+            "email": "louis.003.lt@gmail.com",
+            "name": "zLouis043",
+            "username": "zLouis043"
+          },
+          "distinct": true,
+          "id": "39f595bc3e6c9eab2f5e258840a266ca92704230",
+          "message": "refactor(components,layout): split heavy widgets into src/components/*.cpp and out-of-line Layout helpers (§4.11)\n\n- CMake: add src/components/*.cpp to ZENITUI_SOURCES\n- Components: split Text, Dropdown, VirtualView, TextInput, TextArea, Modal, Popup, Tooltip, CanvasLayout, Slider, ProgressBar, and Checkbox implementations out of public headers\n- Layout: move renderChrome, class/id/tag management, child mutation, visibility, and invalidation helpers into src/layout/Layout.cpp\n- Docs: mark §4.11 done in ROADMAP.md",
+          "timestamp": "2026-11-29T19:35:34+01:00",
+          "tree_id": "9311b5e11339ee0582e1f24819a96b4c1e918388",
+          "url": "https://github.com/zLouis043/ZenitUI/commit/39f595bc3e6c9eab2f5e258840a266ca92704230"
+        },
+        "date": 1795977728688,
+        "tool": "customSmallerIsBetter",
+        "benches": [
+          {
+            "name": "raylib.frame.static_dashboard",
+            "value": 6938.82,
+            "unit": "us"
+          },
+          {
+            "name": "raylib.render.static_dashboard",
+            "value": 6816.87,
+            "unit": "us"
+          },
+          {
+            "name": "raylib.frame.rounded_cards_200",
+            "value": 14401.1,
+            "unit": "us"
+          },
+          {
+            "name": "raylib.frame.virtual_scroll_10k",
+            "value": 6877.23,
+            "unit": "us"
+          },
+          {
+            "name": "raylib.frame.filters_10",
+            "value": 3409.66,
+            "unit": "us"
+          },
+          {
+            "name": "sdl3.frame.static_dashboard",
+            "value": 7148.8,
+            "unit": "us"
+          },
+          {
+            "name": "sdl3.render.static_dashboard",
+            "value": 6993.26,
+            "unit": "us"
+          },
+          {
+            "name": "sdl3.frame.rounded_cards_200",
+            "value": 12868.6,
+            "unit": "us"
+          },
+          {
+            "name": "sdl3.frame.virtual_scroll_10k",
+            "value": 6322.38,
+            "unit": "us"
+          },
+          {
+            "name": "sdl3.frame.filters_10",
+            "value": 4020.42,
             "unit": "us"
           }
         ]
