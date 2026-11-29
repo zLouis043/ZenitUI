@@ -42,6 +42,9 @@ implementation.
 - ✅ **Proposal 12 — Runtime structural `If` & `Each` in ZMarkup**:
   shipped as roadmap §5.37 (steps a–d). See `tests/test_zmarkup_build.cpp`
   and the change log at the end of this file.
+- ✅ **Proposal 13 — Lean `Layout` and lazy `StyleResolver`**: shipped as
+  roadmap §4.10. See `include/StyleResolver.hpp`, `tests/test_style.cpp`,
+  and the change log at the end of this file.
 
 ---
 
@@ -2856,7 +2859,7 @@ in `Registry::create_impl`, `UINode::setCondition` and
 
 **Depends on:** nothing.
 
-**Status:** 🟡 proposed.
+**Status:** ✅ shipped as roadmap §4.10.
 
 **Roadmap mapping:** ships as §4.10.
 
@@ -3044,7 +3047,7 @@ re-discussing them.
 
 ---
 
-**Shipped** (roadmap §4.9, §5.16 – §5.24, §5.35 – §5.37):
+**Shipped** (roadmap §4.9–§4.10, §5.16–§5.24, §5.35–§5.37):
 
 1. Proposal 1 — `ref` → §5.16
 2. Proposal 2 — `Bindable<T>` → §5.17
@@ -3057,10 +3060,10 @@ re-discussing them.
 9. Proposal 10 — Named Slots & `ZMarkup::instantiate` → §5.35
 10. Proposal 11 — `UINode` `@ref`-based helpers → §5.36
 11. Proposal 12 — Runtime structural `If` & `Each` → §5.37 (steps a–d)
+12. Proposal 13 — Lean `Layout` & lazy `StyleResolver` → §4.10
 
 **Proposed** (next, ordered by dependency):
 
-12. Proposal 13 — Lean `Layout` & lazy `StyleResolver` → §4.10.
 13. Proposal 14 — Per-context `ZMarkup::Registry` → §5.43 (unblocks isolated `VirtualList`).
 14. Proposal 15 — System cursors → §5.44 (unblocks Drag & Drop cursor feedback).
 15. Proposal 16 — Extended ZStyle selectors (`>`, `+`, `:not()`) → §5.46.
@@ -3423,3 +3426,36 @@ VirtualList ships.
 - `tests/test_zmarkup_build.cpp` — 12 new regression tests covering
   Steps `a`–`d`.
   
+### Proposal 13 — Lean `Layout` and lazy `StyleResolver`
+
+**Shipped:** roadmap §4.10.
+
+**Changes from the proposal:**
+
+- **Granular inline splits instead of a single `InlineOverrides` block.**
+  `inlineDefaults_`, `inlineBase_`, and `inlineStates_` (the 5 rarely used
+  interaction-state `Style` structs) were separated into three independent
+  `std::unique_ptr` fields so setting `size()` or `opacity` never allocates
+  the 5 state styles.
+- **Lazy `lastInherited_` and eager `transition_` release.**
+  `InheritedSnapshot` was also moved behind `std::unique_ptr` (reset and
+  unallocated on leaf nodes with no children), and `transition_` is freed
+  immediately once a transition finishes or when duration is 0.
+- **Portable size guardrails.** `tests/test_style.cpp` asserts sizes
+  relative to `sizeof(ComputedStyle)` and `sizeof(StyleResolver)` rather
+  than hardcoded byte limits so the check remains valid across libstdc++,
+  libc++, and MSVC STL.
+
+**What landed:**
+
+- `include/StyleResolver.hpp` / `src/layout/StyleResolver.cpp` — lazy
+  storage (`inlineDefaults_`, `inlineBase_`, `inlineStates_`,
+  `transition_`, `themeCache_`, `partTransitions_`, `lastInherited_`),
+  accessors (`ensureInlineDefaults`, `ensureInlineBase`,
+  `ensureInlineStates`, `initImmediate`, `restartTransition`,
+  `effectiveTargetStyle`, `isTransitioning`, `transitionProgress`), and
+  null-pointer fast paths in `applyInlineOverlays` / `resolveFor`.
+- `include/Layout.hpp`, `src/layout/{Layout,Measure,Render,AnimationPlayer}.cpp`,
+  `include/components/{Modal,Popup,Tooltip,TextInput,TextArea}.hpp` —
+  migrated to the lazy accessors.
+- `tests/test_style.cpp` — `StyleResolver_footprint.lean_sizeof_and_lazy_storage`.

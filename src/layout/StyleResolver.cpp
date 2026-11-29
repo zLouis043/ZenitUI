@@ -4,12 +4,100 @@
 
 #define ZENIT_COUNT_FIELD(T, name, def) +1
 static_assert(0 BUBBLE_STYLE_PROPS(ZENIT_COUNT_FIELD) <= 64,
-			  "transitionDirtyMask_ is a uint64_t: add a second field"
+			  "TransitionState::dirtyMask is a uint64_t: add a second field "
 			  "or upgrade to unsigned __int128");
 #undef ZENIT_COUNT_FIELD
 
 namespace ZenitUI
 {
+	namespace
+	{
+		bool hasTransitionDuration(const ComputedStyle &st) noexcept
+		{
+			if (st.transitionTime > 0.001f)
+				return true;
+			for (const auto &spec : st.transitions)
+				if (spec.duration > 0.001f)
+					return true;
+			return false;
+		}
+
+		uint64_t computeTransitionDirtyMask(const ComputedStyle &a, const ComputedStyle &b)
+		{
+			uint64_t mask = 0;
+			int i = 0;
+#define X(T, name, def)              \
+	if (!(a.name == b.name))         \
+		mask |= (1ULL << i);         \
+	++i;
+			BUBBLE_STYLE_PROPS(X)
+#undef X
+			return mask;
+		}
+
+		void writeInheritedSnapshot(StyleResolver::InheritedSnapshot &dst,
+									const Layout &node,
+									const ComputedStyle &st)
+		{
+			dst.hovered = node.isHoveredState();
+			dst.pressed = node.isPressedState();
+			dst.focused = node.isFocusedState();
+			dst.enabled = node.getEnabled();
+			dst.checked = node.isCheckedState();
+			dst.font = st.font;
+			dst.fontSize = st.fontSize;
+			dst.color = st.color;
+			dst.letterSpacing = st.letterSpacing;
+			dst.textAlign = st.textAlign;
+			dst.customProps = st.customProps;
+		}
+	} // namespace
+
+	void StyleResolver::initImmediate(Layout &node)
+	{
+		currentStyle = resolveFor(node);
+		transition_.reset();
+	}
+
+	void StyleResolver::restartTransition()
+	{
+		if (!transition_)
+		{
+			transition_ = std::make_unique<TransitionState>();
+			transition_->target = currentStyle;
+		}
+		transition_->start = currentStyle;
+		transition_->timer = 0.0f;
+	}
+
+	void StyleResolver::applyInlineOverlays(const Layout &node, ComputedStyle &result) const
+	{
+		if (inlineStates_)
+		{
+			if (!node.getEnabled())
+				overlayComputed(result, inlineStates_->disabled);
+			else
+			{
+				if (node.isHoveredState() || node.isPressedState())
+					overlayComputed(result, inlineStates_->hover);
+				if (node.isPressedState())
+					overlayComputed(result, inlineStates_->pressed);
+				if (node.isFocusedState())
+					overlayComputed(result, inlineStates_->focus);
+				if (node.isCheckedState())
+					overlayComputed(result, inlineStates_->checked);
+			}
+		}
+
+		if (inlineBase_)
+		{
+			overlayComputed(result, *inlineBase_);
+			if (inlineBase_->transitions.is_set)
+				result.transitions = inlineBase_->transitions.value;
+			if (inlineBase_->animations.is_set)
+				result.animations = inlineBase_->animations.value;
+		}
+	}
 
 	ComputedStyle StyleResolver::resolveFor(Layout &node)
 	{
@@ -18,8 +106,7 @@ namespace ZenitUI
 
 		const auto parent = node.getParent();
 		const bool cacheable =
-			inlineBase.customProps.empty() &&
-			inlineBase.unresolvedProps.empty() &&
+			(!inlineBase_ || (inlineBase_->customProps.empty() && inlineBase_->unresolvedProps.empty())) &&
 			(!parent || parent->getStyle().customProps.empty());
 
 		uint64_t key = 0;
@@ -60,36 +147,17 @@ namespace ZenitUI
 				mix((uint32_t)p->isCheckedState());
 			}
 
-			if (cachedValid_ && cachedKey_ == key)
+			if (themeCache_ && themeCache_->valid && themeCache_->key == key)
 			{
-				ComputedStyle result = cachedThemeStyle_;
+				ComputedStyle result = themeCache_->style;
+				applyInlineOverlays(node, result);
 
-				if (!node.getEnabled())
-					overlayComputed(result, inlineDisabled);
-				else
-				{
-					if (node.isHoveredState() || node.isPressedState())
-						overlayComputed(result, inlineHover);
-					if (node.isPressedState())
-						overlayComputed(result, inlinePressed);
-					if (node.isFocusedState())
-						overlayComputed(result, inlineFocus);
-					if (node.isCheckedState())
-						overlayComputed(result, inlineChecked);
-				}
-				overlayComputed(result, inlineBase);
-
-				if (inlineBase.transitions.is_set)
-					result.transitions = inlineBase.transitions.value;
-				if (inlineBase.animations.is_set)
-					result.animations = inlineBase.animations.value;
-
-				deriveAlignAliases(node, inlineBase,
-								   cachedAlignItemsSet_,
-								   cachedItemsHSet_,
-								   cachedItemsVSet_,
-								   cachedThemeStyle_.itemsH,
-								   cachedThemeStyle_.itemsV,
+				deriveAlignAliases(node, inlineBase_.get(),
+								   themeCache_->alignItemsSet,
+								   themeCache_->itemsHSet,
+								   themeCache_->itemsVSet,
+								   themeCache_->style.itemsH,
+								   themeCache_->style.itemsV,
 								   result);
 
 				return result;
@@ -133,13 +201,14 @@ namespace ZenitUI
 						 });
 
 		Style finalStyle;
-		finalStyle.overlay(inlineDefaults);
+		if (inlineDefaults_)
+			finalStyle.overlay(*inlineDefaults_);
 		for (const auto &m : matches)
 			finalStyle.overlay(m.rule->style);
 
 		std::unordered_map<std::string, std::string> allCustomProps;
-		if (auto p = node.getParent())
-			allCustomProps = p->getStyle().customProps;
+		if (parent)
+			allCustomProps = parent->getStyle().customProps;
 		else
 			allCustomProps = theme.root.customProps;
 
@@ -153,47 +222,30 @@ namespace ZenitUI
 			finalStyle.unresolvedProps.clear();
 		}
 
-		const ComputedStyle *parentStyle = nullptr;
-		if (auto p = node.getParent())
-			parentStyle = &p->getStyle();
+		const ComputedStyle *parentStyle = parent ? &parent->getStyle() : nullptr;
 
 		ComputedStyle result = ComputedStyle::from(finalStyle, parentStyle, &theme.root);
 		result.customProps = std::move(allCustomProps);
 
 		if (cacheable)
 		{
-			cachedAlignItemsSet_ = finalStyle.alignItems.is_set;
-			cachedItemsHSet_ = finalStyle.itemsH.is_set;
-			cachedItemsVSet_ = finalStyle.itemsV.is_set;
-			cachedThemeStyle_ = result;
-			cachedKey_ = key;
-			cachedValid_ = true;
+			if (!themeCache_)
+				themeCache_ = std::make_unique<ThemeCache>();
+			themeCache_->alignItemsSet = finalStyle.alignItems.is_set;
+			themeCache_->itemsHSet = finalStyle.itemsH.is_set;
+			themeCache_->itemsVSet = finalStyle.itemsV.is_set;
+			themeCache_->style = result;
+			themeCache_->key = key;
+			themeCache_->valid = true;
 		}
 		else
 		{
-			cachedValid_ = false;
+			themeCache_.reset();
 		}
 
-		if (!node.getEnabled())
-			overlayComputed(result, inlineDisabled);
-		else
-		{
-			if (node.isHoveredState() || node.isPressedState())
-				overlayComputed(result, inlineHover);
-			if (node.isPressedState())
-				overlayComputed(result, inlinePressed);
-			if (node.isFocusedState())
-				overlayComputed(result, inlineFocus);
-			if (node.isCheckedState())
-				overlayComputed(result, inlineChecked);
-		}
-		overlayComputed(result, inlineBase);
-		if (inlineBase.transitions.is_set)
-			result.transitions = inlineBase.transitions.value;
-		if (inlineBase.animations.is_set)
-			result.animations = inlineBase.animations.value;
+		applyInlineOverlays(node, result);
 
-		deriveAlignAliases(node, inlineBase,
+		deriveAlignAliases(node, inlineBase_.get(),
 						   finalStyle.alignItems.is_set,
 						   finalStyle.itemsH.is_set,
 						   finalStyle.itemsV.is_set,
@@ -270,7 +322,9 @@ namespace ZenitUI
 
 		auto *ctx = node.context();
 		double now = ctx ? ctx->time : 0.0;
-		auto &st = partTransitions[partName];
+		if (!partTransitions_)
+			partTransitions_ = std::make_unique<std::unordered_map<std::string, PartTransition>>();
+		auto &st = (*partTransitions_)[partName];
 
 		if (!st.initialized)
 		{
@@ -329,20 +383,31 @@ namespace ZenitUI
 	void StyleResolver::beginStateTransition(Layout &node, UIState newState)
 	{
 		currentState = newState;
-		transitionTimer = 0.0f;
-		transitionStartStyle = currentStyle;
-		targetStyle = resolveFor(node);
-		currentStyle.customProps = targetStyle.customProps;
+		ComputedStyle newTarget = resolveFor(node);
 		node.internal_.pendingTransition = 0;
 
-		transitionDirtyMask_ = 0;
-		int i = 0;
-#define X(T, name, def)                           \
-	if (!(currentStyle.name == targetStyle.name)) \
-		transitionDirtyMask_ |= (1ULL << i);      \
-	++i;
-		BUBBLE_STYLE_PROPS(X)
-#undef X
+		if (!hasTransitionDuration(newTarget))
+		{
+			currentStyle = std::move(newTarget);
+			transition_.reset();
+			return;
+		}
+
+		const uint64_t mask = computeTransitionDirtyMask(currentStyle, newTarget);
+		if (mask == 0)
+		{
+			currentStyle = std::move(newTarget);
+			transition_.reset();
+			return;
+		}
+
+		if (!transition_)
+			transition_ = std::make_unique<TransitionState>();
+		transition_->start = currentStyle;
+		transition_->target = std::move(newTarget);
+		transition_->timer = 0.0f;
+		transition_->dirtyMask = mask;
+		currentStyle.customProps = transition_->target.customProps;
 	}
 
 	void StyleResolver::resolvePendingTransition(Layout &node, bool instant)
@@ -350,95 +415,94 @@ namespace ZenitUI
 		ComputedStyle newTarget = resolveFor(node);
 		node.internal_.pendingTransition = 0;
 
-		if (newTarget != targetStyle)
+		if (instant || node.anim_.hasActiveImperative() || !hasTransitionDuration(newTarget))
 		{
-			if (instant || node.anim_.hasActiveImperative())
+			currentStyle = std::move(newTarget);
+			transition_.reset();
+			return;
+		}
+
+		const ComputedStyle &prevTarget = effectiveTargetStyle();
+		if (newTarget != prevTarget)
+		{
+			const uint64_t mask = computeTransitionDirtyMask(currentStyle, newTarget);
+			if (mask == 0)
 			{
-				currentStyle = newTarget;
-				targetStyle = std::move(newTarget);
-				transitionStartStyle = currentStyle;
-				transitionTimer = 1.0f;
-				transitionDirtyMask_ = 0;
+				currentStyle = std::move(newTarget);
+				transition_.reset();
+				return;
 			}
-			else
-			{
-				transitionDirtyMask_ = 0;
-				int i = 0;
-#define X(T, name, def)                         \
-	if (!(currentStyle.name == newTarget.name)) \
-		transitionDirtyMask_ |= (1ULL << i);    \
-	++i;
-				BUBBLE_STYLE_PROPS(X)
-#undef X
-				transitionStartStyle = currentStyle;
-				transitionTimer = 0.0f;
-				targetStyle = std::move(newTarget);
-			}
+
+			if (!transition_)
+				transition_ = std::make_unique<TransitionState>();
+			transition_->start = currentStyle;
+			transition_->target = std::move(newTarget);
+			transition_->timer = 0.0f;
+			transition_->dirtyMask = mask;
+			currentStyle.customProps = transition_->target.customProps;
+		}
+		else if (transition_ && transition_->timer < 1.0f)
+		{
+			transition_->target = std::move(newTarget);
+			currentStyle.customProps = transition_->target.customProps;
 		}
 		else
 		{
-			targetStyle = std::move(newTarget);
-			if (instant || transitionTimer >= 1.0f)
-			{
-				currentStyle = targetStyle;
-				transitionStartStyle = currentStyle;
-				transitionTimer = 1.0f;
-				transitionDirtyMask_ = 0;
-			}
+			currentStyle = std::move(newTarget);
+			transition_.reset();
 		}
-
-		currentStyle.customProps = targetStyle.customProps;
 	}
 
 	void StyleResolver::tick(Layout & /*node*/, float dt)
 	{
-		if (transitionTimer >= 1.0f)
+		if (!transition_ || transition_->timer >= 1.0f)
 			return;
 
-		float maxDur = targetStyle.transitionTime;
-		for (const auto &spec : targetStyle.transitions)
+		const ComputedStyle &target = transition_->target;
+		float maxDur = target.transitionTime;
+		for (const auto &spec : target.transitions)
 			maxDur = std::max(maxDur, spec.duration);
 
 		if (maxDur <= 0.001f)
 		{
-			transitionTimer = 1.0f;
-			currentStyle = targetStyle;
-			transitionDirtyMask_ = 0;
+			currentStyle = std::move(transition_->target);
+			transition_.reset();
 			return;
 		}
 
-		transitionTimer += dt / maxDur;
-		if (transitionTimer >= 1.0f)
+		transition_->timer += dt / maxDur;
+		if (transition_->timer >= 1.0f)
 		{
-			transitionTimer = 1.0f;
-			currentStyle = targetStyle;
-			transitionDirtyMask_ = 0;
+			currentStyle = std::move(transition_->target);
+			transition_.reset();
 			return;
 		}
-		float elapsed = transitionTimer * maxDur;
 
-		if (transitionDirtyMask_ == 0)
+		const float elapsed = transition_->timer * maxDur;
+		const uint64_t mask = transition_->dirtyMask;
+		if (mask == 0)
 			return;
 
 		auto timingFor = [&](const char *propName) -> std::pair<float, TransitionFunction>
 		{
-			for (const auto &spec : targetStyle.transitions)
+			for (const auto &spec : target.transitions)
 			{
 				if (spec.prop == propName || spec.prop == "all")
 					return {spec.duration, spec.ease};
 			}
-			return {targetStyle.transitionTime, targetStyle.ease};
+			return {target.transitionTime, target.ease};
 		};
 
+		const ComputedStyle &start = transition_->start;
 		int i = 0;
-#define X(T, name, def)                                                           \
-	if (transitionDirtyMask_ & (1ULL << i))                                       \
-	{                                                                             \
-		auto [dur, ease] = timingFor(#name);                                      \
-		float tp = (dur > 0.0f) ? std::clamp(elapsed / dur, 0.0f, 1.0f) : 1.0f;   \
-		currentStyle.name = lerpProp(transitionStartStyle.name, targetStyle.name, \
-									 getRatio(tp, ease));                         \
-	}                                                                             \
+#define X(T, name, def)                                                        \
+	if (mask & (1ULL << i))                                                    \
+	{                                                                          \
+		auto [dur, ease] = timingFor(#name);                                   \
+		float tp = (dur > 0.0f) ? std::clamp(elapsed / dur, 0.0f, 1.0f) : 1.0f; \
+		currentStyle.name = lerpProp(start.name, target.name,                  \
+									 getRatio(tp, ease));                      \
+	}                                                                          \
 	++i;
 		BUBBLE_STYLE_PROPS(X)
 #undef X
@@ -446,18 +510,34 @@ namespace ZenitUI
 
 	void StyleResolver::propagateInheritance(Layout &node)
 	{
+		if (node.children.empty())
+		{
+			lastInherited_.reset();
+			return;
+		}
+
+		if (!lastInherited_)
+		{
+			lastInherited_ = std::make_unique<InheritedSnapshot>();
+			writeInheritedSnapshot(*lastInherited_, node, currentStyle);
+			for (auto &c : node.children)
+				c->markInheritanceDirty();
+			return;
+		}
+
+		const auto &prev = *lastInherited_;
 		bool changed =
-			lastInherited.hovered != node.isHoveredState() ||
-			lastInherited.pressed != node.isPressedState() ||
-			lastInherited.focused != node.isFocusedState() ||
-			lastInherited.enabled != node.getEnabled() ||
-			lastInherited.checked != node.isCheckedState() ||
-			lastInherited.font != currentStyle.font ||
-			!(lastInherited.fontSize == currentStyle.fontSize) ||
-			!(lastInherited.color == currentStyle.color) ||
-			!(lastInherited.letterSpacing == currentStyle.letterSpacing) ||
-			!(lastInherited.textAlign == currentStyle.textAlign) ||
-			lastInherited.customProps != currentStyle.customProps;
+			prev.hovered != node.isHoveredState() ||
+			prev.pressed != node.isPressedState() ||
+			prev.focused != node.isFocusedState() ||
+			prev.enabled != node.getEnabled() ||
+			prev.checked != node.isCheckedState() ||
+			prev.font != currentStyle.font ||
+			!(prev.fontSize == currentStyle.fontSize) ||
+			!(prev.color == currentStyle.color) ||
+			!(prev.letterSpacing == currentStyle.letterSpacing) ||
+			!(prev.textAlign == currentStyle.textAlign) ||
+			prev.customProps != currentStyle.customProps;
 
 		if (!changed)
 			return;
@@ -465,40 +545,27 @@ namespace ZenitUI
 		for (auto &c : node.children)
 			c->markInheritanceDirty();
 
-		lastInherited.hovered = node.isHoveredState();
-		lastInherited.pressed = node.isPressedState();
-		lastInherited.focused = node.isFocusedState();
-		lastInherited.enabled = node.getEnabled();
-		lastInherited.checked = node.isCheckedState();
-		lastInherited.font = currentStyle.font;
-		lastInherited.fontSize = currentStyle.fontSize;
-		lastInherited.color = currentStyle.color;
-		lastInherited.letterSpacing = currentStyle.letterSpacing;
-		lastInherited.textAlign = currentStyle.textAlign;
-		lastInherited.overflowX = currentStyle.overflowX;
-		lastInherited.overflowY = currentStyle.overflowY;
-		lastInherited.customProps = currentStyle.customProps;
+		writeInheritedSnapshot(*lastInherited_, node, currentStyle);
 	}
 
 	void StyleResolver::deriveAlignAliases(Layout &node,
-										   const Style &inlineBase,
+										   const Style *inlineBase,
 										   bool alignItemsSet, bool itemsHSet, bool itemsVSet,
 										   Align styleItemsH, Align styleItemsV,
 										   ComputedStyle &result)
 	{
-		const LayoutType selfType = node.getLayoutType();
-		const bool hasH = itemsHSet || inlineBase.itemsH.is_set;
-		const bool hasV = itemsVSet || inlineBase.itemsV.is_set;
-		const Align hVal = inlineBase.itemsH.is_set ? inlineBase.itemsH.value : styleItemsH;
-		const Align vVal = inlineBase.itemsV.is_set ? inlineBase.itemsV.value : styleItemsV;
-
-		// Priority 1: explicit align-items wins. Nothing to derive.
-		if (alignItemsSet || inlineBase.alignItems.is_set)
+		const bool ibAlignSet = inlineBase && inlineBase->alignItems.is_set;
+		if (alignItemsSet || ibAlignSet)
 			return;
 
-		// Priority 2: derive align-items from deprecated items-h / items-v
-		// on this node. Self-level only: how this node aligns ITS OWN
-		// children. There is no child-level derivation.
+		const LayoutType selfType = node.getLayoutType();
+		const bool ibHasH = inlineBase && inlineBase->itemsH.is_set;
+		const bool ibHasV = inlineBase && inlineBase->itemsV.is_set;
+		const bool hasH = itemsHSet || ibHasH;
+		const bool hasV = itemsVSet || ibHasV;
+		const Align hVal = ibHasH ? inlineBase->itemsH.value : styleItemsH;
+		const Align vVal = ibHasV ? inlineBase->itemsV.value : styleItemsV;
+
 		if (selfType == LayoutType::Stack)
 		{
 			if (hasH)

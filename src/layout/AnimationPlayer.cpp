@@ -224,7 +224,7 @@ namespace ZenitUI
 
     void AnimationPlayer::syncCss(Layout &node)
     {
-        const auto &refs = node.style_.targetStyle.animations;
+        const auto &refs = node.style_.effectiveTargetStyle().animations;
         auto *ctx = node.context();
         Anim::syncRefs(css, refs, ctx ? ctx->time : 0.0);
     }

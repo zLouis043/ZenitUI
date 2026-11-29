@@ -9,10 +9,8 @@ It's derived from a full code + documentation review. The **blocking**
 items (bugs, missing API, critical test gaps) are prioritized. The
 **nice-to-have** items are collected at the end.
 
-Last updated: after the beta stability & build audit (§4.9 steps 0–g,
-§5.25–§5.42, P1–P3 bugfix rounds, isolated CMake dependencies, and CI
-multi-backend coverage) and planning of the remaining 1.0 milestones
-(§4.10–§4.11, §5.43–§5.46, §7.7a).
+Last updated: after §7.7a (conditional `find_dependency` in `ZenitUIConfig`
++ CI install smoke test) and §4.10 (lean `Layout` & lazy `StyleResolver`).
 
 ---
 
@@ -38,8 +36,8 @@ breaking the API.
 
 ### Path to 1.0 (dependency-ordered)
 
-1. **§7.7a** — Conditional `find_dependency` in `ZenitUIConfig.cmake.in`
-2. **§4.10** — Lean `Layout` & lazy `StyleResolver` (Proposal 13)
+1. ~~**§7.7a** — Conditional `find_dependency` in `ZenitUIConfig.cmake.in`~~ ✅
+2. ~~**§4.10** — Lean `Layout` & lazy `StyleResolver` (Proposal 13)~~ ✅
 3. **§4.11** — Split heavy widgets into `src/components/*.cpp`
 4. **§5.45** — Widget API & overlay consistency pass
 5. **§5.43** — Per-context `ZMarkup::Registry` (Proposal 14)
@@ -1075,25 +1073,48 @@ that derive texel size from `dst.width` / `dst.height` must use
 
 ### 4.10 Lean `Layout` & lazy `StyleResolver`
 
-**Status:** 🟡 planned — design in
+**Status:** 🟢 done — design in
 [PROPOSALS.md, Proposal 13](architecture/PROPOSALS.md#proposal-13--lean-layout-and-lazy-styleresolver).
 
-**Severity:** high — every `Layout` currently embeds 4 `ComputedStyle`
-(~720 B each), 7 sparse `Style` structs (`inlineDefaults`, `inlineBase`,
-`inlineHover`, `inlinePressed`, `inlineDisabled`, `inlineFocus`,
-`inlineChecked`), an `InheritedSnapshot`, and transition/part maps. Even
-a static `Spacer` or `Text` costs several KB, hurting cache locality on
-large trees.
+**Problem:** every `Layout` embedded 4 `ComputedStyle` instances, 7 sparse
+`Style` structs (`inlineDefaults`, `inlineBase`, `inlineHover`,
+`inlinePressed`, `inlineDisabled`, `inlineFocus`, `inlineChecked`), an
+`InheritedSnapshot`, and part transition maps directly by value (~32 KB
+per node), penalizing node creation, teardown, and cache locality.
 
-**Goal:** allocate state inline overrides, transition buffers
-(`targetStyle` / `transitionStartStyle`), `cachedThemeStyle_`, and
-`partTransitions` lazily via compact `std::unique_ptr` blocks so an idle
-node only stores `currentStyle` plus pointers (~70–80% footprint drop).
+**What landed:**
 
-- [ ] Move inline state overrides (`hover`/`pressed`/`focus`/`checked`/`disabled`) into lazy `InlineStateStyles`
-- [ ] Allocate transition state (`transitionStartStyle`, `targetStyle`) lazily only while transitioning
-- [ ] Move `partTransitions` and `cachedThemeStyle_` behind lazy storage
-- [ ] Add `sizeof(Layout)` / `sizeof(StyleResolver)` regression assertions and re-run `system.frame.large1000` benchmarks
+- Moved cold storage in `StyleResolver` behind 7 lazy `std::unique_ptr`
+  members (`inlineDefaults_`, `inlineBase_`, `inlineStates_`,
+  `transition_`, `themeCache_`, `partTransitions_`, `lastInherited_`).
+- Transition buffers are skipped when `transitionTime == 0` and
+  `transitions.empty()`, and freed as soon as a transition settles;
+  `lastInherited_` is skipped on leaf nodes (`children.empty()`);
+  `resolveFor` short-circuits null inline overlay blocks.
+- Routed core and widget accesses through `ensureInlineBase()`,
+  `ensureInlineDefaults()`, `initImmediate()`, `restartTransition()`,
+  `isTransitioning()`, `transitionProgress()`, and `effectiveTargetStyle()`.
+- Added portable relative `static_assert` size guardrails and lazy-storage
+  tests in `tests/test_style.cpp`.
+
+**Impact (Windows, MinGW GCC 15.1, `-O3`, median of 3 runs):**
+
+- **Footprint:** `sizeof(StyleResolver)` dropped to `2840 B`
+  (`sizeof(ComputedStyle) + 64 B`, >90% reduction); `sizeof(Layout)`
+  dropped to `4016 B`.
+- `parse.zmarkup.100elements`: `10.40 → 2.46 µs` (-76%)
+- `micro.tree.removeAllChildren.1000`: `22.65 → 1.55 µs` (-93%)
+- `system.frame.200rules`: `208.88 → 148.90 µs` (-29%)
+- `system.frame.large1000`: `792.17 → 685.13 µs` (-14%)
+- `system.frame.classChange.1000`: `786.57 → 671.47 µs` (-15%)
+- `system.frame.filtered50.scaleAnim`: `175.49 → 133.01 µs` (-24%)
+- `sdl3.frame.virtual_scroll_10k`: `1634.27 → ~540 µs` (-67%)
+- `raylib.frame.virtual_scroll_10k`: `894.27 → ~675 µs` (-25%)
+
+- [x] Move inline state overrides (`hover`/`pressed`/`focus`/`checked`/`disabled`) into lazy `InlineStateStyles`
+- [x] Allocate transition state (`start`, `target`, `dirtyMask`, `timer`) lazily only while transitioning
+- [x] Move `partTransitions`, `themeCache_`, and `lastInherited_` behind lazy storage
+- [x] Add `sizeof(Layout)` / `sizeof(StyleResolver)` regression assertions and re-run `system.frame.large1000` benchmarks
 
 ### 4.11 Compile-time reduction: split heavy widgets into `.cpp`
 

@@ -118,7 +118,7 @@ namespace ZenitUI::UI
             setStyleTag("Modal");
             setFocusScope(true);
             getInlineDefaults().background = Colors::Black.withAlpha(0.6f);
-            style_.inlineBase.opacity = 0.0f;
+            style_.ensureInlineBase().opacity = 0.0f;
             setEnabled(false);
 
             content = VStack()->cls("modal-content");

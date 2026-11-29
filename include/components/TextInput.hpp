@@ -38,12 +38,13 @@ namespace ZenitUI::UI
             cursorPos = (int)text.size();
             saveHistory();
 
-            style_.inlineDefaults.background = Color{30, 30, 36, 255};
-            style_.inlineDefaults.color = Colors::White;
-            style_.inlineDefaults.radius = Px(6.0f);
-            style_.inlineDefaults.padding = Spacing(VH(1.2f), VW(1.5f));
-            style_.inlineDefaults.borderColor = Color{60, 60, 70, 255};
-            style_.inlineDefaults.borderWidth = Px(1.0f);
+            auto &defs = style_.ensureInlineDefaults();
+            defs.background = Color{30, 30, 36, 255};
+            defs.color = Colors::White;
+            defs.radius = Px(6.0f);
+            defs.padding = Spacing(VH(1.2f), VW(1.5f));
+            defs.borderColor = Color{60, 60, 70, 255};
+            defs.borderWidth = Px(1.0f);
             internal_.pendingTransition = 1;
         }
 

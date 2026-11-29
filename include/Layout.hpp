@@ -313,8 +313,9 @@ namespace ZenitUI
 		/** \brief Convenience: set explicit `width` and `height`. */
 		void setSize(Value w, Value h)
 		{
-			style_.inlineBase.width = w;
-			style_.inlineBase.height = h;
+			auto &ib = style_.ensureInlineBase();
+			ib.width = w;
+			ib.height = h;
 			internal_.pendingTransition = 1;
 		}
 
@@ -646,8 +647,7 @@ namespace ZenitUI
 		void beginTransition()
 		{
 			internal_.pendingTransition = 1;
-			style_.transitionTimer = 0.0f;
-			style_.transitionStartStyle = style_.currentStyle;
+			style_.restartTransition();
 		}
 
 		void setFocusable(bool f) { config.focusable = f ? 1 : 0; }
@@ -862,7 +862,7 @@ namespace ZenitUI
 		/** \brief Overlay \p s onto the node's inline style (highest priority). */
 		void setInlineBase(const Style &s)
 		{
-			style_.inlineBase.overlay(s);
+			style_.ensureInlineBase().overlay(s);
 			internal_.pendingTransition = 1;
 		}
 		/**
@@ -874,7 +874,7 @@ namespace ZenitUI
 		Style &getInlineBase()
 		{
 			internal_.pendingTransition = 1;
-			return style_.inlineBase;
+			return style_.ensureInlineBase();
 		}
 		/**
 		 * \brief Direct mutable access to the inline defaults (lowest-priority inline).
@@ -885,7 +885,7 @@ namespace ZenitUI
 		Style &getInlineDefaults()
 		{
 			internal_.pendingTransition = 1;
-			return style_.inlineDefaults;
+			return style_.ensureInlineDefaults();
 		}
 
 		// ---- Animation shortcuts ----

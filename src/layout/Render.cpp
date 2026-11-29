@@ -204,7 +204,7 @@ namespace ZenitUI
 		// Scroll offset and active transition progress.
 		hashFloat(h, scroll_.state.offset.x);
 		hashFloat(h, scroll_.state.offset.y);
-		hashFloat(h, style_.transitionTimer);
+		hashFloat(h, style_.transitionProgress());
 
 		// Visual style properties.
 		hashColor(h, st.background);

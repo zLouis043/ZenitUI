@@ -1,5 +1,6 @@
 #include "TestFramework.hpp"
 #include "Style.hpp"
+#include "Layout.hpp"
 
 using namespace ZenitUI;
 
@@ -470,4 +471,24 @@ TEST(Style_isInheritedProp, empty_and_unknown)
     CHECK(!isInheritedProp(""));
     CHECK(!isInheritedProp("nonexistent"));
     CHECK(!isInheritedProp("Font"));
+}
+
+TEST(StyleResolver_footprint, lean_sizeof_and_lazy_storage)
+{
+    static_assert(sizeof(StyleResolver) <= sizeof(ComputedStyle) + 128,
+                  "StyleResolver should keep cold style/transition buffers lazy");
+    static_assert(sizeof(Layout) <= sizeof(StyleResolver) + 1536,
+                  "Layout footprint regressed");
+
+    StyleResolver sr;
+    CHECK(sr.inlineDefaultsPtr() == nullptr);
+    CHECK(sr.inlineBasePtr() == nullptr);
+    CHECK(sr.inlineStatesPtr() == nullptr);
+    CHECK(!sr.isTransitioning());
+    CHECK_NEAR(sr.transitionProgress(), 1.0f, 1e-6f);
+
+    sr.ensureInlineBase().opacity = 0.5f;
+    CHECK(sr.inlineBasePtr() != nullptr);
+    CHECK(sr.inlineDefaultsPtr() == nullptr);
+    CHECK(sr.inlineStatesPtr() == nullptr);
 }

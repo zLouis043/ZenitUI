@@ -147,7 +147,7 @@ namespace ZenitUI
 		if (!internal_.styleInitialized)
 		{
 			internal_.styleInitialized = 1;
-			style_.currentStyle = style_.targetStyle = style_.transitionStartStyle = style_.resolveFor(*this);
+			style_.initImmediate(*this);
 			internal_.pendingTransition = 0;
 		}
 

@@ -134,8 +134,9 @@ namespace ZenitUI::UI
             setPortal(true);
             setInteractive(false);
             setBlocksRaycast(false);
-            style_.inlineBase.position = Position::Absolute;
-            style_.inlineBase.opacity = 0.0f;
+            auto &ib = style_.ensureInlineBase();
+            ib.position = Position::Absolute;
+            ib.opacity = 0.0f;
             getInlineDefaults().fontSize = VH(2.4f);
 
             addChild(Label(text_));
@@ -202,10 +203,10 @@ namespace ZenitUI::UI
         /** \brief Set the target opacity and start a transition if it changed. */
         void setTargetOpacity(float op)
         {
-            float old = style_.inlineBase.opacity.get_or(0.0f);
-            if (style_.inlineBase.opacity.is_set && old == op)
+            if (const Style *ib = style_.inlineBasePtr();
+                ib && ib->opacity.is_set && ib->opacity.value == op)
                 return;
-            style_.inlineBase.opacity = op;
+            style_.ensureInlineBase().opacity = op;
             beginTransition();
         }
     };

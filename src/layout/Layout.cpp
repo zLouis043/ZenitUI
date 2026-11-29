@@ -96,8 +96,7 @@ namespace ZenitUI
 		if (!internal_.styleInitialized)
 		{
 			internal_.styleInitialized = 1;
-			style_.currentStyle = style_.targetStyle = style_.transitionStartStyle = style_.resolveFor(*this);
-			style_.transitionDirtyMask_ = 0;
+			style_.initImmediate(*this);
 			internal_.pendingTransition = 0;
 			anim_.syncCss(*this);
 		}
@@ -134,7 +133,7 @@ namespace ZenitUI
 		}
 
 		bool styleChanged = (style_.currentStyle != styleBefore);
-		bool inTransition = (style_.transitionTimer < 1.0f);
+		bool inTransition = style_.isTransitioning();
 
 		internal_.subtreeDirty = wasPending || internal_.pendingTransition ||
 								 anyChildDirty || styleChanged || inTransition ||

@@ -105,7 +105,7 @@ namespace ZenitUI::UI
                 return;
             isOpen_ = false;
             anchor_.reset();
-            style_.inlineBase.opacity = 0.0f;
+            style_.ensureInlineBase().opacity = 0.0f;
             beginTransition();
             setEnabled(false);
             if (onClose)
@@ -136,8 +136,9 @@ namespace ZenitUI::UI
             setInteractive(true);
             setFocusable(true);
             setBlocksRaycast(true);
-            style_.inlineBase.position = Position::Absolute;
-            style_.inlineBase.opacity = 0.0f;
+            auto &ib = style_.ensureInlineBase();
+            ib.position = Position::Absolute;
+            ib.opacity = 0.0f;
             isOpen_ = false;
             setEnabled(false);
         }
@@ -236,7 +237,7 @@ namespace ZenitUI::UI
             isOpen_ = true;
             above_ = (above_ && !anchor_.expired());
             setEnabled(true);
-            style_.inlineBase.opacity = 1.0f;
+            style_.ensureInlineBase().opacity = 1.0f;
             beginTransition();
             if (content_)
                 content_->beginTransition();
