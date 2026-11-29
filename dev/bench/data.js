@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1795964015535,
+  "lastUpdate": 1795965620708,
   "repoUrl": "https://github.com/zLouis043/ZenitUI",
   "entries": {
     "ZenitUI benchmarks": [
@@ -18848,6 +18848,170 @@ window.BENCHMARK_DATA = {
           {
             "name": "system.frame.filtered50.rotAnim",
             "value": 134.746,
+            "unit": "us"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "louis.003.lt@gmail.com",
+            "name": "zLouis043",
+            "username": "zLouis043"
+          },
+          "committer": {
+            "email": "louis.003.lt@gmail.com",
+            "name": "zLouis043",
+            "username": "zLouis043"
+          },
+          "distinct": true,
+          "id": "e47467c1182ca06605b86c92739218faaae99eec",
+          "message": "fix(widgets): unify inlineDefaults, LayerCache invalidation, and widget state sync\n\n- Layout: add onCheckedChanged() hook, invalidate style cache on setId(), and fix ActiveCssAnimation initialization in addCssAnimation()\n- Checkbox/Toggle: sync public isChecked with setChecked(), trigger :checked on click, move visual defaults to inlineDefaults, and guard null renderer\n- ProgressBar/Modal/Tooltip: move visual defaults from inlineBase to inlineDefaults, use weak_ptr in Tooltip::attach/anchor_, and guard null renderer\n- Slider/ImageContainer: clamp initial Slider value, guard null renderer, and call invalidateLayerCache() on state changes\n- Text: include fontStack in layout cache key and call invalidateLayerCache() on mutations\n- TextInput/TextArea: fire onTextChanged on undo/redo, decouple dirty flag from onTextChanged, remove unnecessary renderer check in TextInput, and invalidate layer cache on cursor/selection/blink/scroll changes\n- VirtualView: attach parent UIContext when measuring variable-height items and measure newly materialized children immediately\n- StyleAttr/Diagnostics: make parseSpacingToken() parenthesis-aware for calc() and sync getKnownStyleProperties() with applyStyleAttr()\n- 00_demo: replace invalid Layout.spacer tag with Spacer.spacer and remove duplicate min-width\n- Tests: add regression tests for Checkbox, TextInput undo/redo, and calc() spacing shorthand",
+          "timestamp": "2026-11-29T16:17:38+01:00",
+          "tree_id": "f283867e5ab5e45b9a4604680e981f4d16a4980c",
+          "url": "https://github.com/zLouis043/ZenitUI/commit/e47467c1182ca06605b86c92739218faaae99eec"
+        },
+        "date": 1795965619074,
+        "tool": "customSmallerIsBetter",
+        "benches": [
+          {
+            "name": "parse.zstyle.200rules",
+            "value": 232.507,
+            "unit": "us"
+          },
+          {
+            "name": "parse.zmarkup.100elements",
+            "value": 3.80993,
+            "unit": "us"
+          },
+          {
+            "name": "micro.Value.construct_1term",
+            "value": 0.00285339,
+            "unit": "us"
+          },
+          {
+            "name": "micro.Value.construct_2term",
+            "value": 0.0175532,
+            "unit": "us"
+          },
+          {
+            "name": "micro.Value.lerp",
+            "value": 0.0163951,
+            "unit": "us"
+          },
+          {
+            "name": "micro.ComputedStyle.from",
+            "value": 0.512082,
+            "unit": "us"
+          },
+          {
+            "name": "micro.ComputedStyle.copy",
+            "value": 0.63907,
+            "unit": "us"
+          },
+          {
+            "name": "micro.ComputedStyle.from_with_parent",
+            "value": 0.560629,
+            "unit": "us"
+          },
+          {
+            "name": "micro.evaluateKeyframes",
+            "value": 0.31174,
+            "unit": "us"
+          },
+          {
+            "name": "micro.tickCss.100",
+            "value": 0.820283,
+            "unit": "us"
+          },
+          {
+            "name": "micro.tickCssAndOverlay.100",
+            "value": 31.3638,
+            "unit": "us"
+          },
+          {
+            "name": "micro.tickImperative.100",
+            "value": 33.3151,
+            "unit": "us"
+          },
+          {
+            "name": "micro.tree.addChild.1000",
+            "value": 11.2797,
+            "unit": "us"
+          },
+          {
+            "name": "micro.tree.removeAllChildren.1000",
+            "value": 15.1686,
+            "unit": "us"
+          },
+          {
+            "name": "micro.tree.drawChildren.500",
+            "value": 26.3546,
+            "unit": "us"
+          },
+          {
+            "name": "micro.SmallVector.push_back_inline",
+            "value": 0.00207949,
+            "unit": "us"
+          },
+          {
+            "name": "system.frame.static100",
+            "value": 40.766,
+            "unit": "us"
+          },
+          {
+            "name": "system.frame.200rules",
+            "value": 131.463,
+            "unit": "us"
+          },
+          {
+            "name": "system.frame.transitions100",
+            "value": 46.985,
+            "unit": "us"
+          },
+          {
+            "name": "system.frame.animated100",
+            "value": 91.0681,
+            "unit": "us"
+          },
+          {
+            "name": "system.frame.wide200",
+            "value": 78.9472,
+            "unit": "us"
+          },
+          {
+            "name": "system.frame.layout_stress",
+            "value": 61.1783,
+            "unit": "us"
+          },
+          {
+            "name": "system.frame.mixed200",
+            "value": 104.119,
+            "unit": "us"
+          },
+          {
+            "name": "system.frame.large1000",
+            "value": 702.917,
+            "unit": "us"
+          },
+          {
+            "name": "system.frame.classChange.1000",
+            "value": 707.107,
+            "unit": "us"
+          },
+          {
+            "name": "system.frame.filtered50.static",
+            "value": 37.449,
+            "unit": "us"
+          },
+          {
+            "name": "system.frame.filtered50.scaleAnim",
+            "value": 89.5013,
+            "unit": "us"
+          },
+          {
+            "name": "system.frame.filtered50.rotAnim",
+            "value": 77.2873,
             "unit": "us"
           }
         ]
