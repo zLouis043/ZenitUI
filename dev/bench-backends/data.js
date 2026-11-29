@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1795983983603,
+  "lastUpdate": 1795992431395,
   "repoUrl": "https://github.com/zLouis043/ZenitUI",
   "entries": {
     "ZenitUI backend benchmarks (Raylib & SDL3)": [
@@ -2071,6 +2071,80 @@ window.BENCHMARK_DATA = {
           {
             "name": "sdl3.frame.filters_10",
             "value": 3280.16,
+            "unit": "us"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "louis.003.lt@gmail.com",
+            "name": "zLouis043",
+            "username": "zLouis043"
+          },
+          "committer": {
+            "email": "louis.003.lt@gmail.com",
+            "name": "zLouis043",
+            "username": "zLouis043"
+          },
+          "distinct": true,
+          "id": "e76b6af4b2760e120afa9333145bc3c02e9e8353",
+          "message": "feat(platform,style): add system cursors via IPlatform::setCursor and ZStyle cursor: (§5.44)\n\n- Core/Style: add CursorShape enum and inherited cursor property across Style, StyleAttr, StyleParser, StyleResolver, and Debug\n- Platform/Context: add IPlatform::setCursor(CursorShape) and deduplicating UIContext::applyCursor(), resolved per frame in Layout::updateTree()\n- Widgets: set overridable inlineDefaults.cursor on Button, Toggle, Checkbox, Slider (Pointer) and TextInput, TextArea (Text)\n- Backends: implement setCursor in MockPlatform, RaylibPlatform, and SDL3Platform (lazily cached system cursors with teardown cleanup)\n- Input: scope hovered and onRightClick to hitTest paths so clipped VirtualView overscan rows do not receive hover or right-click events\n- Tests/Docs: add cursor and clipped-overscan tests; mark §5.44 / Proposal 15 shipped in ROADMAP.md and PROPOSALS.md",
+          "timestamp": "2026-11-29T23:40:50+01:00",
+          "tree_id": "153d71b8b592044f00b319d4134b2730431b3296",
+          "url": "https://github.com/zLouis043/ZenitUI/commit/e76b6af4b2760e120afa9333145bc3c02e9e8353"
+        },
+        "date": 1795992429069,
+        "tool": "customSmallerIsBetter",
+        "benches": [
+          {
+            "name": "raylib.frame.static_dashboard",
+            "value": 5251.21,
+            "unit": "us"
+          },
+          {
+            "name": "raylib.render.static_dashboard",
+            "value": 5247.82,
+            "unit": "us"
+          },
+          {
+            "name": "raylib.frame.rounded_cards_200",
+            "value": 10497.8,
+            "unit": "us"
+          },
+          {
+            "name": "raylib.frame.virtual_scroll_10k",
+            "value": 5292.38,
+            "unit": "us"
+          },
+          {
+            "name": "raylib.frame.filters_10",
+            "value": 2920.64,
+            "unit": "us"
+          },
+          {
+            "name": "sdl3.frame.static_dashboard",
+            "value": 5740.71,
+            "unit": "us"
+          },
+          {
+            "name": "sdl3.render.static_dashboard",
+            "value": 5633.29,
+            "unit": "us"
+          },
+          {
+            "name": "sdl3.frame.rounded_cards_200",
+            "value": 10510.1,
+            "unit": "us"
+          },
+          {
+            "name": "sdl3.frame.virtual_scroll_10k",
+            "value": 4994.59,
+            "unit": "us"
+          },
+          {
+            "name": "sdl3.frame.filters_10",
+            "value": 2581.53,
             "unit": "us"
           }
         ]
