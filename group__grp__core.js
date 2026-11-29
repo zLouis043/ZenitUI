@@ -112,6 +112,7 @@ var group__grp__core =
       [ "moveChildBefore", "classZenitUI_1_1Layout.html#a07dd7bec58ecfc2d4789468329831673", null ],
       [ "notifyDescendantFocused", "classZenitUI_1_1Layout.html#a1db2fe0c0851859b2f054d8fbe6d124d", null ],
       [ "onDescendantFocused", "classZenitUI_1_1Layout.html#ae714ccd2c8951aadf9522151bc0b9559", null ],
+      [ "onDetachContext", "classZenitUI_1_1Layout.html#a64dc45bd99b6d490c8d93878b85118d7", null ],
       [ "onEnabledChanged", "classZenitUI_1_1Layout.html#a38ab4c6131814fc85495a00241641d9f", null ],
       [ "onLayout", "classZenitUI_1_1Layout.html#a37b10893c349caf045cfc6f6c79bf559", null ],
       [ "onUpdate", "classZenitUI_1_1Layout.html#abf2e395c9c951d1c5343ddd082da23f3", null ],

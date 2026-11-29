@@ -411,6 +411,8 @@ void&#160;</td><td class="memItemRight" valign="bottom"><b>invalidateStyleCacheR
 <tr class="memdesc:abf2e395c9c951d1c5343ddd082da23f3"><td class="mdescLeft">&#160;</td><td class="mdescRight">Called every frame from <span class="tt"><a class="el" href="#a07a63785ef109234f1db33077f91e305" title="Per-frame update: input, style, animation, then recurse into children.">update</a></span>, after input dispatch.  <br /></td></tr>
 <tr class="memitem:a38ab4c6131814fc85495a00241641d9f" id="r_a38ab4c6131814fc85495a00241641d9f"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a38ab4c6131814fc85495a00241641d9f">onEnabledChanged</a> (bool)</td></tr>
 <tr class="memdesc:a38ab4c6131814fc85495a00241641d9f"><td class="mdescLeft">&#160;</td><td class="mdescRight">Called from <span class="tt"><a class="el" href="#ab4c284e13f7a59d99dbcabf616b51960" title="Enable or disable the node.">setEnabled</a></span> after the state change.  <br /></td></tr>
+<tr class="memitem:a64dc45bd99b6d490c8d93878b85118d7" id="r_a64dc45bd99b6d490c8d93878b85118d7"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a64dc45bd99b6d490c8d93878b85118d7">onDetachContext</a> (<a class="el" href="structZenitUI_1_1UIContext.html">UIContext</a> *)</td></tr>
+<tr class="memdesc:a64dc45bd99b6d490c8d93878b85118d7"><td class="mdescLeft">&#160;</td><td class="mdescRight">Called from <span class="tt"><a class="el" href="#a60be9459cdbf6ef6b3752c2c4460baff" title="Detach this node and its subtree from its current UIContext.">detachContext()</a></span> right before clearing <span class="tt">ctx_</span>.  <br /></td></tr>
 <tr class="memitem:aa4183e338b497b9aaf84b41efeab2748" id="r_aa4183e338b497b9aaf84b41efeab2748"><td class="memItemLeft" align="right" valign="top"><a class="el" href="structZenitUI_1_1EffectHandle.html">EffectHandle</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aa4183e338b497b9aaf84b41efeab2748">resolveActiveEffect</a> ()</td></tr>
 <tr class="memdesc:aa4183e338b497b9aaf84b41efeab2748"><td class="mdescLeft">&#160;</td><td class="mdescRight">Resolve the currently active effect handle.  <br /></td></tr>
 <tr class="memitem:a717d10c9b181272661ee155eb6418f1a" id="r_a717d10c9b181272661ee155eb6418f1a"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a717d10c9b181272661ee155eb6418f1a">renderContent</a> (float, const <a class="el" href="structZenitUI_1_1ComputedStyle.html">ComputedStyle</a> &amp;)</td></tr>
@@ -1142,6 +1144,35 @@ template&lt;typename T = Layout&gt; </div>
 
 <p>Reposition an existing direct child immediately before <code class="param">anchor</code> (or at the end if <code class="param">anchor</code> is not found) without detaching its <span class="tt"><a class="el" href="structZenitUI_1_1UIContext.html" title="Per-application singleton: backends, frame state, and routing.">UIContext</a></span>. </p>
 <dl class="section return"><dt>Returns</dt><dd><span class="tt">true</span> if <code class="param">child</code> was found among direct children. </dd></dl>
+
+</div>
+</div>
+<a id="a64dc45bd99b6d490c8d93878b85118d7" name="a64dc45bd99b6d490c8d93878b85118d7"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a64dc45bd99b6d490c8d93878b85118d7">&#9670;&#160;</a></span>onDetachContext()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">virtual void ZenitUI::Layout::onDetachContext </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="structZenitUI_1_1UIContext.html">UIContext</a> *</td>          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel protected">protected</span><span class="mlabel virtual">virtual</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Called from <span class="tt"><a class="el" href="#a60be9459cdbf6ef6b3752c2c4460baff" title="Detach this node and its subtree from its current UIContext.">detachContext()</a></span> right before clearing <span class="tt">ctx_</span>. </p>
+
+<p>Reimplemented in <a class="el" href="classZenitUI_1_1UI_1_1CanvasLayout.html#a7aebafcfd513ca1e18d6499ec88107c9">ZenitUI::UI::CanvasLayout</a>.</p>
 
 </div>
 </div>

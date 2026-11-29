@@ -145,10 +145,10 @@ $(function(){initNavTree('Bindable_8hpp_source.html','',''); });
 <div class="foldopen" id="foldopen00089" data-start="{" data-end="}">
 <div class="line"><a id="l00089" name="l00089"></a><span class="lineno"><a class="line" href="classZenitUI_1_1Bindable_1_1Subscription.html#ad5e208867a20c3859fd6a5fda21b2756">   89</a></span>            <span class="keywordtype">void</span> <a class="code hl_function" href="classZenitUI_1_1Bindable_1_1Subscription.html#ad5e208867a20c3859fd6a5fda21b2756">unsubscribe</a>()</div>
 <div class="line"><a id="l00090" name="l00090"></a><span class="lineno">   90</span>            {</div>
-<div class="line"><a id="l00091" name="l00091"></a><span class="lineno">   91</span>                <span class="keywordflow">if</span> (!ctrl_ || !ctrl_-&gt;alive_ || !ctrl_-&gt;owner_)</div>
-<div class="line"><a id="l00092" name="l00092"></a><span class="lineno">   92</span>                    <span class="keywordflow">return</span>;</div>
-<div class="line"><a id="l00093" name="l00093"></a><span class="lineno">   93</span>                ctrl_-&gt;owner_-&gt;unsubscribe_(token_);</div>
-<div class="line"><a id="l00094" name="l00094"></a><span class="lineno">   94</span>                ctrl_-&gt;owner_ = <span class="keyword">nullptr</span>;</div>
+<div class="line"><a id="l00091" name="l00091"></a><span class="lineno">   91</span>                <span class="keywordflow">if</span> (ctrl_ &amp;&amp; ctrl_-&gt;alive_ &amp;&amp; ctrl_-&gt;owner_ &amp;&amp; token_ != 0)</div>
+<div class="line"><a id="l00092" name="l00092"></a><span class="lineno">   92</span>                    ctrl_-&gt;owner_-&gt;unsubscribe_(token_);</div>
+<div class="line"><a id="l00093" name="l00093"></a><span class="lineno">   93</span>                ctrl_.reset();</div>
+<div class="line"><a id="l00094" name="l00094"></a><span class="lineno">   94</span>                token_ = 0;</div>
 <div class="line"><a id="l00095" name="l00095"></a><span class="lineno">   95</span>            }</div>
 </div>
 <div class="line"><a id="l00096" name="l00096"></a><span class="lineno">   96</span></div>

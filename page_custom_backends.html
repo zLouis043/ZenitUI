@@ -144,7 +144,7 @@ $(function(){initNavTree('page_custom_backends.html','',''); });
 <li><b><span class="tt">Feature::NestedTargets</span></b>: off-screen render targets for post-processing filters (<span class="tt">createTarget</span>, <span class="tt">pushTarget</span>, <span class="tt">popTarget</span>, <span class="tt">drawTarget</span>).</li>
 <li><b><span class="tt">Feature::TargetSubRect</span></b>: sub-rectangle blitting from pooled render targets.</li>
 </ul>
-<p>Returning <span class="tt">false</span> from <span class="tt">supports()</span> causes ZenitUI to skip shader/filter passes gracefully while keeping layout, widgets, animations, and clipping functional. Start from <a class="el" href="classZenitUI_1_1Test_1_1MockRenderer.html">ZenitUI::Test::MockRenderer</a> to see the smallest valid skeleton, then consult <a class="el" href="classZenitUI_1_1RaylibRenderer.html">ZenitUI::RaylibRenderer</a> for a full GPU implementation.</p>
+<p>Returning <span class="tt">false</span> from <span class="tt">supports()</span> causes ZenitUI to skip shader/filter passes gracefully while keeping layout, widgets, animations, and clipping functional. Start from <a class="el" href="classZenitUI_1_1Test_1_1MockRenderer.html">ZenitUI::Test::MockRenderer</a> to see the smallest valid skeleton, then consult <a class="el" href="classZenitUI_1_1RaylibRenderer.html">ZenitUI::RaylibRenderer</a> or <a class="el" href="classZenitUI_1_1SDL3Renderer.html">ZenitUI::SDL3Renderer</a> for full GPU implementations.</p>
 <hr  />
 <h1 class="doxsection"><a class="anchor" id="sec_backend_invariants"></a>
 3. Critical Behavioral Invariants</h1>
