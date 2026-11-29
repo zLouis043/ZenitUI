@@ -9,13 +9,10 @@ It's derived from a full code + documentation review. The **blocking**
 items (bugs, missing API, critical test gaps) are prioritized. The
 **nice-to-have** items are collected at the end.
 
-Last updated: after §4.9 (Filter layer pipeline performance — steps 0–g
-shipped) and §5.25–§5.42 (CSS flex/border/text parity, TextArea, opt-in
-transitions, Raylib Latin-1 glyphs, Named Slots & direct prefab
-instantiation, `UINode` `@ref` helpers, runtime structural `If` & `Each`
-+ `Layout::setVisible`, root-bound `BuildContext` lifetime & `WeakUINode`,
-`ZMarkup.hpp`/`src/ZMarkup.cpp` split, per-instance `UIContext` &
-`IBackend`, FreeType/HarfBuzz `TextEngine`, and `SDL3Backend`).
+Last updated: after the beta stability & build audit (§4.9 steps 0–g,
+§5.25–§5.42, P1–P3 bugfix rounds, isolated CMake dependencies, and CI
+multi-backend coverage) and planning of the remaining 1.0 milestones
+(§4.10–§4.11, §5.43–§5.46, §7.7a).
 
 ---
 
@@ -38,6 +35,19 @@ tool use case, stable API, tooling available. Requires Phases 4 and 5.
 
 Phases 4–8 are post-beta work. They are additive and don't require
 breaking the API.
+
+### Path to 1.0 (dependency-ordered)
+
+1. **§7.7a** — Conditional `find_dependency` in `ZenitUIConfig.cmake.in`
+2. **§4.10** — Lean `Layout` & lazy `StyleResolver` (Proposal 13)
+3. **§4.11** — Split heavy widgets into `src/components/*.cpp`
+4. **§5.45** — Widget API & overlay consistency pass
+5. **§5.43** — Per-context `ZMarkup::Registry` (Proposal 14)
+6. **§5.44** — System cursors (`IPlatform::setCursor` & ZStyle `cursor:`, Proposal 15)
+7. **§5.46** — Extended ZStyle selectors (`>`, `+`, `:not()`, Proposal 16)
+8. **§5.23** — `VirtualList` with node recycling (Proposal 6)
+9. **§5.22** — Drag & Drop (Proposal 7)
+10. **§6.3** — IME & keyboard composition support
 
 ---
 
@@ -1062,7 +1072,49 @@ that derive texel size from `dst.width` / `dst.height` must use
       ("Target caching") for pooling and 64 px bucketing
 - [ ] `api/FilterRegistry.md`, `internals/09-backend.md`,
       `internals/10-debug.md`, `internals/11-benchmarks.md`
-      
+
+### 4.10 Lean `Layout` & lazy `StyleResolver`
+
+**Status:** 🟡 planned — design in
+[PROPOSALS.md, Proposal 13](architecture/PROPOSALS.md#proposal-13--lean-layout-and-lazy-styleresolver).
+
+**Severity:** high — every `Layout` currently embeds 4 `ComputedStyle`
+(~720 B each), 7 sparse `Style` structs (`inlineDefaults`, `inlineBase`,
+`inlineHover`, `inlinePressed`, `inlineDisabled`, `inlineFocus`,
+`inlineChecked`), an `InheritedSnapshot`, and transition/part maps. Even
+a static `Spacer` or `Text` costs several KB, hurting cache locality on
+large trees.
+
+**Goal:** allocate state inline overrides, transition buffers
+(`targetStyle` / `transitionStartStyle`), `cachedThemeStyle_`, and
+`partTransitions` lazily via compact `std::unique_ptr` blocks so an idle
+node only stores `currentStyle` plus pointers (~70–80% footprint drop).
+
+- [ ] Move inline state overrides (`hover`/`pressed`/`focus`/`checked`/`disabled`) into lazy `InlineStateStyles`
+- [ ] Allocate transition state (`transitionStartStyle`, `targetStyle`) lazily only while transitioning
+- [ ] Move `partTransitions` and `cachedThemeStyle_` behind lazy storage
+- [ ] Add `sizeof(Layout)` / `sizeof(StyleResolver)` regression assertions and re-run `system.frame.large1000` benchmarks
+
+### 4.11 Compile-time reduction: split heavy widgets into `.cpp`
+
+**Status:** 🟡 planned — depends on §4.10.
+
+**Severity:** medium-high — all 17 built-in widgets live completely in
+`include/components/*.hpp` (including ~500-line `TextInput.hpp` and
+`TextArea.hpp`), and `Layout.hpp` inlines heavy bodies (`renderChrome`,
+`addClass`, `setVisible`). Any edit triggers wide recompilation across
+every TU including `ZenitUI.hpp`.
+
+**Goal:** mirror the §5.39 `ZMarkup.cpp` split by moving non-template
+implementations of heavy widgets into `src/components/*.cpp` and moving
+large non-hot `Layout` methods into `src/layout/Layout.cpp`.
+
+- [ ] Add `src/components/*.cpp` glob to `CMakeLists.txt`
+- [ ] Split `TextInput`, `TextArea`, `Text`, `Dropdown`, `VirtualView`
+- [ ] Split `Popup`, `Tooltip`, `Modal`, `CanvasLayout`, `Slider`, `ProgressBar`, `Checkbox`
+- [ ] Move heavy non-inline `Layout` methods (`renderChrome`, class/id helpers) into `src/layout/Layout.cpp`
+- [ ] Verify clean build on GCC, Clang, Apple Clang, MinGW, and MSVC
+
 ---
 
 ## Phase 5 — Feature completion
@@ -1783,8 +1835,10 @@ applies, but UI use is fine.
 
 ### 5.22 Drag & Drop
 
-**Status:** 🟡 planned — design in
+**Status:** 🟡 planned — depends on §5.18 (UIPrefab), §5.19 (Slot), §4.10 (lean nodes), and §5.43 (per-context `ZMarkup::Registry`).
 [PROPOSALS.md, Proposal 7](architecture/PROPOSALS.md#proposal-7--drag--drop).
+
+**Dependencies:** benefits from §5.44 (`CursorShape::Grab` / `Grabbing` / `NotAllowed`) and §5.23 (`VirtualList`).
 
 Design not yet formalized. Tracked here so it doesn't fall off the
 radar. Expected to touch 6 files (`UIContext`, `InputController`,
@@ -2500,6 +2554,65 @@ inline `getGlobalRegistry()` singleton across TUs.
 - [x] Full feature parity with `RaylibBackend` (`Effects`, `NestedTargets`,
       `TargetSubRect`, HiDPI via `SDL_GetWindowPixelDensity`)
 
+### 5.43 Per-context `ZMarkup::Registry`
+
+**Status:** 🟡 planned — design in
+[PROPOSALS.md, Proposal 14](architecture/PROPOSALS.md#proposal-14--per-context-zmarkupregistry).
+
+**Problem:** `ZMarkup::getGlobalRegistry()` is the last process-wide
+mutable singleton left after §5.40. Two independent `UIContext`
+instances registering prefabs with the same tag name collide.
+
+- [ ] Allow `ZMarkup::Registry` instances to be owned per `UIContext` (or passed explicitly to `build` / `instantiate` / `loadMarkupFile`)
+- [ ] Store non-owning registry reference on `BuildContext` so `Each` / `syncEach` / `syncEachKeyed` instantiate from the same registry
+- [ ] Keep `ZMarkup::getGlobalRegistry()` as backwards-compatible default fallback
+- [ ] Add multi-context prefab isolation test in `tests/test_multi_context.cpp`
+
+### 5.44 System cursors (`IPlatform::setCursor` & ZStyle `cursor:`)
+
+**Status:** 🟡 planned — design in
+[PROPOSALS.md, Proposal 15](architecture/PROPOSALS.md#proposal-15--system-cursors).
+
+**Problem:** desktop apps cannot switch the OS mouse cursor (`Pointer`,
+`Text`, `ResizeH`, `ResizeV`, `NotAllowed`, `Grab`, `Grabbing`) on hover
+or widget interaction, making interactive controls feel non-native.
+
+- [ ] Add `CursorShape` enum in `CoreTypes.hpp` and virtual `IPlatform::setCursor(CursorShape)` (default no-op)
+- [ ] Add `cursor` style property (`auto`, `default`, `pointer`, `text`, `move`, `not-allowed`, `grab`, `grabbing`, `ew-resize`, `ns-resize`)
+- [ ] Resolve effective cursor from `hoverTarget` / `pointerCapture` once per frame in `UIContext` (deduplicated)
+- [ ] Set sensible `inlineDefaults.cursor` on built-in widgets (`Button`, `Toggle`, `Checkbox`, `Dropdown`, `Slider`, `TextInput`, `TextArea`)
+- [ ] Implement in `RaylibPlatform`, `SDL3Platform`, and `MockPlatform` + unit tests
+
+### 5.45 Widget API & overlay consistency pass
+
+**Status:** 🟡 planned — depends on §4.11.
+
+**Problem:** historical widget layers still diverge in small, surprising
+ways: `Button::setText()` only inspects `children.front()`, `Checkbox`
+and `Toggle` duplicate checked state in a public `bool isChecked`,
+`Modal`/`Popup`/`Dropdown` handle Escape/focus-restore inconsistently,
+and `VirtualView::arrange()` unconditionally sets `subtreeDirty = 1`.
+
+- [ ] `Button`: track label via `std::weak_ptr<Text>` (or find first `Text` child) so icons before text don't break `setText()` / `text()`
+- [ ] `Checkbox` / `Toggle`: standardize on `getChecked()` / `setChecked()` (keep `isChecked` synchronized or deprecated cleanly)
+- [ ] `Modal` / `Popup` / `Dropdown`: unify Escape dismissal (including when focus is on a child inside a `Popup`) and previous-focus restoration on close
+- [ ] `VirtualView`: only set `subtreeDirty = 1` when `updateMaterialization()` actually adds or removes items
+- [ ] Regression tests for each widget fix
+
+### 5.46 Extended ZStyle selectors (`>`, `+`, `:not()`)
+
+**Status:** 🟡 planned — design in
+[PROPOSALS.md, Proposal 16](architecture/PROPOSALS.md#proposal-16--extended-zstyle-selectors).
+
+**Problem:** ZStyle only supports the descendant combinator (`A B`),
+forcing large stylesheets to add helper classes to avoid unintended
+deep matches.
+
+- [ ] Add `Combinator` (`Descendant`, `Child` `>`, `AdjacentSibling` `+`) to `ThemeRule` selector chains
+- [ ] Add simple `:not(...)` negation (single class, tag, or state pseudo-class) on `SimpleSelector`
+- [ ] Update `StyleParser`, `ruleMatches`, `computeSpecificity`, and `Debug::selectorToString`
+- [ ] Add selector & specificity tests in `tests/test_selectors.cpp`
+
 ---
 
 ## Phase 6 — Internationalization
@@ -2551,9 +2664,9 @@ Needed for non-English UIs.
 
 ### 6.3 IME support
 
-- [ ] `IPlatform` extension for IME composition events
-- [ ] `TextInput` rendering the composition string with an underline
-- [ ] Backend-specific IME integration (Raylib doesn't have it natively)
+- [ ] `IPlatform` extension for IME composition events (`compositionText`, `compositionCursor`, commit/cancel) and cursor-rect hint (`setTextInputRect`)
+- [ ] `TextInput` and `TextArea` rendering the active composition string with an underline
+- [ ] Backend integration (`SDL_EVENT_TEXT_EDITING` + `SDL_SetTextInputArea` in `SDL3Platform`; graceful no-op in `RaylibPlatform` / `MockPlatform`)
 
 ---
 
@@ -2738,6 +2851,19 @@ canonical artifact for downstream use. No breaking API changes.
 - [x] Update `user/01-getting-started.md` (§0 integration paths)
 - [x] Update `ROADMAP.md` (§7.6 closed, §7.7 added)
 
+### 7.7a — Packaging `dist/` with external system dependencies
+
+**Status:** 🟡 planned — depends on §7.7.
+
+**Problem:** when ZenitUI is installed via `make dist` with
+`-DZENITUI_FIND_PACKAGES=ON`, `ZenitUIConfig.cmake` does not emit
+`find_dependency(Freetype)` / `find_dependency(harfbuzz)`, causing
+downstream `find_package(ZenitUI)` consumers to fail at link time.
+
+- [ ] Propagate `ZENITUI_EXTERNAL_FREETYPE` / `ZENITUI_EXTERNAL_HARFBUZZ` flags into `cmake/ZenitUIConfig.cmake.in`
+- [ ] Call `find_dependency(...)` conditionally in `ZenitUIConfig.cmake.in`
+- [ ] Add an install + downstream `find_package(ZenitUI)` smoke test in CI
+
 ---
 
 ## Phase 8 — Beyond 1.0
@@ -2754,6 +2880,8 @@ Long-term ideas, not committed.
 - [ ] Mobile-specific widgets (safe area layout, on-screen keyboard
       integration)
 - [ ] A visual editor for `.zmarkup` + `.zstyle`
+- [ ] Modern GPU backend (`SDL_GPU` / Vulkan / Metal) to supersede OpenGL 3.3 Core (deprecated on macOS)
+- [ ] `GridLayout` (2D CSS Grid-inspired container)
 
 ---
 

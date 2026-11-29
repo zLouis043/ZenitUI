@@ -59,6 +59,10 @@ implementation.
 - [Proposal 10 — Named Slots and direct prefab instantiation](#proposal-10--named-slots-and-direct-prefab-instantiation)
 - [Proposal 11 — `UINode` `@ref`-based helpers](#proposal-11--uinode-ref-based-helpers)
 - [Proposal 12 — Runtime structural `If` & `Each` in ZMarkup](#proposal-12--runtime-structural-if-and-each-in-zmarkup)
+- [Proposal 13 — Lean `Layout` and lazy `StyleResolver`](#proposal-13--lean-layout-and-lazy-styleresolver)
+- [Proposal 14 — Per-context `ZMarkup::Registry`](#proposal-14--per-context-zmarkupregistry)
+- [Proposal 15 — System cursors](#proposal-15--system-cursors)
+- [Proposal 16 — Extended ZStyle selectors](#proposal-16--extended-zstyle-selectors)
 - [Out of scope (future rounds)](#out-of-scope-future-rounds)
 
 ---
@@ -1246,7 +1250,7 @@ requested feature after UIPrefab.
 **Complexity:** medium-high (~1-2 weeks for the fixed-height version,
 +1 week for variable-height rows).
 
-**Depends on:** §5.18 (UIPrefab), §5.19 (Slot), `ScrollController`.
+**Depends on:** §5.18 (UIPrefab), §5.19 (Slot), §4.10 (lean `Layout`), §5.43 (per-context `ZMarkup::Registry`), `ScrollController`.
 
 **Status:** 🟡 proposed.
 
@@ -1474,7 +1478,7 @@ palette-based UIs.
 
 **Complexity:** medium-high (~2-3 weeks, split into 3 PRs).
 
-**Depends on:** nothing strictly; benefits from §5.23 (VirtualList).
+**Depends on:** nothing strictly; benefits from §5.44 (system cursors) and §5.23 (`VirtualList`).
 
 **Status:** 🟡 proposed.
 
@@ -2844,6 +2848,185 @@ in `Registry::create_impl`, `UINode::setCondition` and
 5. **Step e:** Unit tests + docs (`docs/user/04-zmarkup.md`,
 `docs/api/ZMarkup.md`).
 
+## Proposal 13 — Lean `Layout` and lazy `StyleResolver`
+
+**Priority:** high — reduces per-node memory footprint by ~70–80% and improves cache locality on large trees.
+
+**Complexity:** medium (~2 days).
+
+**Depends on:** nothing.
+
+**Status:** 🟡 proposed.
+
+**Roadmap mapping:** ships as §4.10.
+
+### 13.1 Problem
+
+Every `Layout` embeds a `StyleResolver` by value containing:
+
+- 4 `ComputedStyle` instances (`currentStyle`, `targetStyle`, `transitionStartStyle`, `cachedThemeStyle_`, ~720 B each);
+- 7 sparse `Style` structs (`inlineDefaults`, `inlineBase`, `inlineHover`, `inlinePressed`, `inlineDisabled`, `inlineFocus`, `inlineChecked`);
+- `InheritedSnapshot` and `partTransitions`.
+
+Even an idle `Spacer` or static `Text` allocates multiple kilobytes inside the object, though >90% of nodes never use inline state styles, active transitions, or pseudo-element parts simultaneously.
+
+### 13.2 Solution
+
+Keep only `currentStyle` (and compact scalar/flag metadata) inline on `StyleResolver`. Move cold storage into three lazily allocated `std::unique_ptr` blocks:
+
+    struct InlineOverrides
+    {
+        Style defaults;
+        Style base;
+        Style hover;
+        Style pressed;
+        Style disabled;
+        Style focus;
+        Style checked;
+    };
+
+    struct TransitionBuffer
+    {
+        ComputedStyle start;
+        ComputedStyle target;
+        uint64_t dirtyMask{0};
+        float timer{1.0f};
+    };
+
+    struct ThemeStyleCache
+    {
+        ComputedStyle style;
+        uint64_t key{0};
+        bool alignItemsSet{false};
+        bool itemsHSet{false};
+        bool itemsVSet{false};
+    };
+
+`partTransitions` is similarly stored behind a lazy `std::unique_ptr<std::unordered_map<...>>`. When `transitionTime == 0` and `transitions.empty()` (the §5.33 default), `TransitionBuffer` is never allocated and state changes write directly to `currentStyle`.
+
+### 13.3 Compatibility & verification
+
+- `Layout::getInlineBase()` / `getInlineDefaults()` allocate `InlineOverrides` on first write (existing public API unchanged).
+- Add `static_assert` size guardrails and compare `system.frame.large1000` / `system.frame.static100` before and after.
+
+---
+
+## Proposal 14 — Per-context `ZMarkup::Registry`
+
+**Priority:** high — removes the last mutable process-wide singleton after §5.40 and unblocks isolated multi-context prefabs and `VirtualList`.
+
+**Complexity:** low-medium (~1 day).
+
+**Depends on:** §5.40 (per-instance `UIContext`).
+
+**Status:** 🟡 proposed.
+
+**Roadmap mapping:** ships as §5.43.
+
+### 14.1 Problem
+
+`ZMarkup::getGlobalRegistry()` is a function-local static shared across the whole process. Two independent `UIContext` instances (or tests) cannot register different prefabs under the same tag name without overwriting each other.
+
+### 14.2 Solution
+
+- Make `ZMarkup::Registry` trivially constructible with built-ins via `Registry::withBuiltins()` (or default constructor calling `registerBuiltins(*this)`).
+- Store a non-owning `const Registry* registry{nullptr}` inside `BuildContext` (defaulting to `&getGlobalRegistry()`), so `syncEach`, `syncEachKeyed`, and `mountEachFallback_` instantiate items from the exact registry used to build the tree.
+- Add context-scoped entry points (or a `ZMarkup::Registry` member on `UIContext` accessed via `ctx.registry()` / `ZMarkup::build(src, registry)` / `ZMarkup::instantiate(tag, registry, ...)`).
+- Keep the existing free functions (`ZMarkup::registerPrefab`, `ZMarkup::build`, `ZMarkup::instantiate`) forwarding to `getGlobalRegistry()` for 100% backwards compatibility.
+
+### 14.3 Verification
+
+- Add a test in `tests/test_multi_context.cpp` registering two distinct `"Row"` prefabs in two registries/contexts and confirming `build`, `instantiate`, and `syncEach` remain completely isolated.
+
+---
+
+## Proposal 15 — System cursors
+
+**Priority:** high — essential desktop UX and prerequisite for Drag & Drop visual feedback.
+
+**Complexity:** low (~1 day).
+
+**Depends on:** nothing.
+
+**Status:** 🟡 proposed.
+
+**Roadmap mapping:** ships as §5.44.
+
+### 15.1 API
+
+In `include/CoreTypes.hpp`:
+
+    enum class CursorShape : uint8_t
+    {
+        Auto,        // Inherit / let widget default decide
+        Default,     // Standard arrow
+        Pointer,     // Hand (clickable links/buttons)
+        Text,        // I-beam (editable text)
+        Move,        // Four-way move
+        NotAllowed,  // Disabled / invalid drop
+        Grab,        // Open hand (draggable idle)
+        Grabbing,    // Closed hand (active drag)
+        ResizeH,     // Horizontal resize (ew-resize)
+        ResizeV      // Vertical resize (ns-resize)
+    };
+
+In `include/UIContext.hpp`:
+
+    // On IPlatform (non-pure default no-op for minimal backends)
+    virtual void setCursor(CursorShape /*cursor*/) {}
+
+In `include/Style.hpp` / `StyleAttr.hpp`:
+
+- Add `X(CursorShape, cursor, CursorShape::Auto)` to `BUBBLE_STYLE_PROPS`.
+- Parse CSS `cursor: auto | default | pointer | text | move | not-allowed | grab | grabbing | ew-resize | ns-resize;`.
+
+### 15.2 Resolution semantics
+
+- At the end of `Layout::updateTree()`, pick the active node (`pointerCapture` if held, else `hoverTarget`).
+- Walk up from that node to find the first non-`Auto` `style.cursor`; fall back to `CursorShape::Default`.
+- If a node is disabled and hovered, default to `CursorShape::NotAllowed` unless overridden.
+- `UIContext` caches `lastAppliedCursor_` and only invokes `platform->setCursor(...)` when the resolved shape changes.
+- Built-in widget `inlineDefaults.cursor`: `Button`/`Toggle`/`Checkbox`/`Dropdown`/`Slider` → `Pointer`; `TextInput`/`TextArea` → `Text`.
+
+### 15.3 Backend mapping
+
+- `RaylibPlatform`: `SetMouseCursor(MOUSE_CURSOR_*)`.
+- `SDL3Platform`: lazily created cached `SDL_CreateSystemCursor(SDL_SYSTEM_CURSOR_*)` + `SDL_SetCursor(...)`, destroyed in `~SDL3Platform()`.
+- `MockPlatform`: records `currentCursor` and `setCursorCount` for unit tests.
+
+---
+
+## Proposal 16 — Extended ZStyle selectors
+
+**Priority:** medium — removes helper-class bloat in large stylesheets.
+
+**Complexity:** medium (~2 days).
+
+**Depends on:** nothing.
+
+**Status:** 🟡 proposed.
+
+**Roadmap mapping:** ships as §5.46.
+
+### 16.1 Scope
+
+Extend the selector engine with three high-value CSS primitives while keeping parsing and matching fast:
+
+1. **Child combinator (`A > B`):** matches only when `A` is the direct parent of `B`.
+2. **Adjacent sibling combinator (`A + B`):** matches when `A` is the immediately preceding visible sibling of `B` in `parent->children`.
+3. **Simple negation (`:not(...)`):** matches when a single tag, `.class`, or state pseudo-class (`:disabled`, `:checked`, `:hover`, `:focus`) does *not* match the node (no nested `:not()` or complex selector lists in v1).
+
+### 16.2 Data model
+
+- Store a `Combinator` enum (`Descendant`, `Child`, `AdjacentSibling`) alongside each step in `ThemeRule::chain` (length `chain.size() - 1`, or stored on each `SimpleSelector` describing its relationship to the previous step).
+- Add a `SmallVector<Negation, 2> negations` field on `SimpleSelector`.
+- Specificity: combinators contribute `0`; `:not(X)` contributes the specificity of `X` (matching CSS Selectors Level 4).
+- `Theme::rulesByTag` and `Theme::rulesByLastSymbol` indexing stays unchanged because it keys on the rightmost selector.
+
+### 16.3 Verification
+
+- Parser, matcher, specificity, and `Debug::selectorToString` tests in `tests/test_selectors.cpp` covering `A > B`, `A > B > C`, `A + B`, `.btn:not(.primary):not(:disabled)`, and mixed chains.
+
 ---
 
 ## Out of scope (future rounds)
@@ -2875,10 +3058,14 @@ re-discussing them.
 10. Proposal 11 — `UINode` `@ref`-based helpers → §5.36
 11. Proposal 12 — Runtime structural `If` & `Each` → §5.37 (steps a–d)
 
-**Proposed** (next, in this order):
+**Proposed** (next, ordered by dependency):
 
-12. Proposal 6 — VirtualList → §5.23. Depends on UIPrefab and Slot.
-13. Proposal 7 — Drag & Drop → §5.22 (split into a/b/c).
+12. Proposal 13 — Lean `Layout` & lazy `StyleResolver` → §4.10.
+13. Proposal 14 — Per-context `ZMarkup::Registry` → §5.43 (unblocks isolated `VirtualList`).
+14. Proposal 15 — System cursors → §5.44 (unblocks Drag & Drop cursor feedback).
+15. Proposal 16 — Extended ZStyle selectors (`>`, `+`, `:not()`) → §5.46.
+16. Proposal 6 — VirtualList → §5.23 (depends on §4.10, §5.18, §5.19, §5.43).
+17. Proposal 7 — Drag & Drop → §5.22 (split into a/b/c; benefits from §5.44 and §5.23).
 
 **Post-1.0:**
 
