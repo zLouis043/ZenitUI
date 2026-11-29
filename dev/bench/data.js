@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1795973369077,
+  "lastUpdate": 1795975933244,
   "repoUrl": "https://github.com/zLouis043/ZenitUI",
   "entries": {
     "ZenitUI benchmarks": [
@@ -19668,6 +19668,170 @@ window.BENCHMARK_DATA = {
           {
             "name": "system.frame.filtered50.rotAnim",
             "value": 93.731,
+            "unit": "us"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "louis.003.lt@gmail.com",
+            "name": "zLouis043",
+            "username": "zLouis043"
+          },
+          "committer": {
+            "email": "louis.003.lt@gmail.com",
+            "name": "zLouis043",
+            "username": "zLouis043"
+          },
+          "distinct": true,
+          "id": "7b5340444fe6032f4d18466623993a97eab8cdea",
+          "message": "perf(style): lazily allocate StyleResolver cold storage and shrink Layout footprint (§4.10)\n\n- StyleResolver: move inlineDefaults, inlineBase, inline state overrides, transition buffers, theme cache, part transitions, and inheritance snapshots behind std::unique_ptr\n- StyleResolver: skip TransitionState allocation when transition duration is 0, skip InheritedSnapshot on leaf nodes, and short-circuit null inline overlays\n- Core/Widgets: route StyleResolver accesses through ensureInlineBase/ensureInlineDefaults/initImmediate/isTransitioning/effectiveTargetStyle\n- Tests: add portable sizeof guardrails and lazy allocation assertions in tests/test_style.cpp\n- Docs: mark §4.10 / Proposal 13 shipped in ROADMAP.md and PROPOSALS.md",
+          "timestamp": "2026-11-29T19:09:32+01:00",
+          "tree_id": "f74bfa0147881a6d7a0971cab446d60cd23148cf",
+          "url": "https://github.com/zLouis043/ZenitUI/commit/7b5340444fe6032f4d18466623993a97eab8cdea"
+        },
+        "date": 1795975931839,
+        "tool": "customSmallerIsBetter",
+        "benches": [
+          {
+            "name": "parse.zstyle.200rules",
+            "value": 256.531,
+            "unit": "us"
+          },
+          {
+            "name": "parse.zmarkup.100elements",
+            "value": 1.07322,
+            "unit": "us"
+          },
+          {
+            "name": "micro.Value.construct_1term",
+            "value": 0.00330202,
+            "unit": "us"
+          },
+          {
+            "name": "micro.Value.construct_2term",
+            "value": 0.0333269,
+            "unit": "us"
+          },
+          {
+            "name": "micro.Value.lerp",
+            "value": 0.022844,
+            "unit": "us"
+          },
+          {
+            "name": "micro.ComputedStyle.from",
+            "value": 0.583386,
+            "unit": "us"
+          },
+          {
+            "name": "micro.ComputedStyle.copy",
+            "value": 0.711149,
+            "unit": "us"
+          },
+          {
+            "name": "micro.ComputedStyle.from_with_parent",
+            "value": 0.638208,
+            "unit": "us"
+          },
+          {
+            "name": "micro.evaluateKeyframes",
+            "value": 0.338642,
+            "unit": "us"
+          },
+          {
+            "name": "micro.tickCss.100",
+            "value": 0.984647,
+            "unit": "us"
+          },
+          {
+            "name": "micro.tickCssAndOverlay.100",
+            "value": 35.9446,
+            "unit": "us"
+          },
+          {
+            "name": "micro.tickImperative.100",
+            "value": 29.5524,
+            "unit": "us"
+          },
+          {
+            "name": "micro.tree.addChild.1000",
+            "value": 9.88728,
+            "unit": "us"
+          },
+          {
+            "name": "micro.tree.removeAllChildren.1000",
+            "value": 0.964005,
+            "unit": "us"
+          },
+          {
+            "name": "micro.tree.drawChildren.500",
+            "value": 31.551,
+            "unit": "us"
+          },
+          {
+            "name": "micro.SmallVector.push_back_inline",
+            "value": 0.00327076,
+            "unit": "us"
+          },
+          {
+            "name": "system.frame.static100",
+            "value": 38.9571,
+            "unit": "us"
+          },
+          {
+            "name": "system.frame.200rules",
+            "value": 94.1768,
+            "unit": "us"
+          },
+          {
+            "name": "system.frame.transitions100",
+            "value": 48.1326,
+            "unit": "us"
+          },
+          {
+            "name": "system.frame.animated100",
+            "value": 103.071,
+            "unit": "us"
+          },
+          {
+            "name": "system.frame.wide200",
+            "value": 80.3882,
+            "unit": "us"
+          },
+          {
+            "name": "system.frame.layout_stress",
+            "value": 59.5213,
+            "unit": "us"
+          },
+          {
+            "name": "system.frame.mixed200",
+            "value": 92.0284,
+            "unit": "us"
+          },
+          {
+            "name": "system.frame.large1000",
+            "value": 434.235,
+            "unit": "us"
+          },
+          {
+            "name": "system.frame.classChange.1000",
+            "value": 439.52,
+            "unit": "us"
+          },
+          {
+            "name": "system.frame.filtered50.static",
+            "value": 38.2025,
+            "unit": "us"
+          },
+          {
+            "name": "system.frame.filtered50.scaleAnim",
+            "value": 70.3355,
+            "unit": "us"
+          },
+          {
+            "name": "system.frame.filtered50.rotAnim",
+            "value": 61.017,
             "unit": "us"
           }
         ]
