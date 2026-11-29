@@ -1,6 +1,10 @@
 cmake_minimum_required(VERSION 3.20)
 project(ZenitUI VERSION 0.1.0 LANGUAGES C CXX)
 
+if(APPLE)
+    enable_language(OBJC)
+endif()
+
 set(_zenit_top_level OFF)
 if(CMAKE_SOURCE_DIR STREQUAL CMAKE_CURRENT_SOURCE_DIR)
     set(_zenit_top_level ON)
