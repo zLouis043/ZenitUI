@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1795983766593,
+  "lastUpdate": 1795992225583,
   "repoUrl": "https://github.com/zLouis043/ZenitUI",
   "entries": {
     "ZenitUI benchmarks": [
@@ -20488,6 +20488,170 @@ window.BENCHMARK_DATA = {
           {
             "name": "system.frame.filtered50.rotAnim",
             "value": 64.305,
+            "unit": "us"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "louis.003.lt@gmail.com",
+            "name": "zLouis043",
+            "username": "zLouis043"
+          },
+          "committer": {
+            "email": "louis.003.lt@gmail.com",
+            "name": "zLouis043",
+            "username": "zLouis043"
+          },
+          "distinct": true,
+          "id": "e76b6af4b2760e120afa9333145bc3c02e9e8353",
+          "message": "feat(platform,style): add system cursors via IPlatform::setCursor and ZStyle cursor: (§5.44)\n\n- Core/Style: add CursorShape enum and inherited cursor property across Style, StyleAttr, StyleParser, StyleResolver, and Debug\n- Platform/Context: add IPlatform::setCursor(CursorShape) and deduplicating UIContext::applyCursor(), resolved per frame in Layout::updateTree()\n- Widgets: set overridable inlineDefaults.cursor on Button, Toggle, Checkbox, Slider (Pointer) and TextInput, TextArea (Text)\n- Backends: implement setCursor in MockPlatform, RaylibPlatform, and SDL3Platform (lazily cached system cursors with teardown cleanup)\n- Input: scope hovered and onRightClick to hitTest paths so clipped VirtualView overscan rows do not receive hover or right-click events\n- Tests/Docs: add cursor and clipped-overscan tests; mark §5.44 / Proposal 15 shipped in ROADMAP.md and PROPOSALS.md",
+          "timestamp": "2026-11-29T23:40:50+01:00",
+          "tree_id": "153d71b8b592044f00b319d4134b2730431b3296",
+          "url": "https://github.com/zLouis043/ZenitUI/commit/e76b6af4b2760e120afa9333145bc3c02e9e8353"
+        },
+        "date": 1795992223188,
+        "tool": "customSmallerIsBetter",
+        "benches": [
+          {
+            "name": "parse.zstyle.200rules",
+            "value": 361.999,
+            "unit": "us"
+          },
+          {
+            "name": "parse.zmarkup.100elements",
+            "value": 1.54124,
+            "unit": "us"
+          },
+          {
+            "name": "micro.Value.construct_1term",
+            "value": 0.00594258,
+            "unit": "us"
+          },
+          {
+            "name": "micro.Value.construct_2term",
+            "value": 0.0371871,
+            "unit": "us"
+          },
+          {
+            "name": "micro.Value.lerp",
+            "value": 0.0272685,
+            "unit": "us"
+          },
+          {
+            "name": "micro.ComputedStyle.from",
+            "value": 0.84054,
+            "unit": "us"
+          },
+          {
+            "name": "micro.ComputedStyle.copy",
+            "value": 1.0283,
+            "unit": "us"
+          },
+          {
+            "name": "micro.ComputedStyle.from_with_parent",
+            "value": 0.972292,
+            "unit": "us"
+          },
+          {
+            "name": "micro.evaluateKeyframes",
+            "value": 0.511838,
+            "unit": "us"
+          },
+          {
+            "name": "micro.tickCss.100",
+            "value": 0.809356,
+            "unit": "us"
+          },
+          {
+            "name": "micro.tickCssAndOverlay.100",
+            "value": 52.8921,
+            "unit": "us"
+          },
+          {
+            "name": "micro.tickImperative.100",
+            "value": 47.4605,
+            "unit": "us"
+          },
+          {
+            "name": "micro.tree.addChild.1000",
+            "value": 11.9237,
+            "unit": "us"
+          },
+          {
+            "name": "micro.tree.removeAllChildren.1000",
+            "value": 1.55896,
+            "unit": "us"
+          },
+          {
+            "name": "micro.tree.drawChildren.500",
+            "value": 43.3221,
+            "unit": "us"
+          },
+          {
+            "name": "micro.SmallVector.push_back_inline",
+            "value": 0.00373511,
+            "unit": "us"
+          },
+          {
+            "name": "system.frame.static100",
+            "value": 59.3381,
+            "unit": "us"
+          },
+          {
+            "name": "system.frame.200rules",
+            "value": 140.1,
+            "unit": "us"
+          },
+          {
+            "name": "system.frame.transitions100",
+            "value": 72.2946,
+            "unit": "us"
+          },
+          {
+            "name": "system.frame.animated100",
+            "value": 152.731,
+            "unit": "us"
+          },
+          {
+            "name": "system.frame.wide200",
+            "value": 119.29,
+            "unit": "us"
+          },
+          {
+            "name": "system.frame.layout_stress",
+            "value": 91.6166,
+            "unit": "us"
+          },
+          {
+            "name": "system.frame.mixed200",
+            "value": 134.663,
+            "unit": "us"
+          },
+          {
+            "name": "system.frame.large1000",
+            "value": 626.574,
+            "unit": "us"
+          },
+          {
+            "name": "system.frame.classChange.1000",
+            "value": 639.448,
+            "unit": "us"
+          },
+          {
+            "name": "system.frame.filtered50.static",
+            "value": 52.9261,
+            "unit": "us"
+          },
+          {
+            "name": "system.frame.filtered50.scaleAnim",
+            "value": 107.424,
+            "unit": "us"
+          },
+          {
+            "name": "system.frame.filtered50.rotAnim",
+            "value": 90.877,
             "unit": "us"
           }
         ]
