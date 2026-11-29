@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1795965759091,
+  "lastUpdate": 1795970296020,
   "repoUrl": "https://github.com/zLouis043/ZenitUI",
   "entries": {
     "ZenitUI backend benchmarks (Raylib & SDL3)": [
@@ -1405,6 +1405,80 @@ window.BENCHMARK_DATA = {
           {
             "name": "sdl3.frame.filters_10",
             "value": 1920.62,
+            "unit": "us"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "louis.003.lt@gmail.com",
+            "name": "zLouis043",
+            "username": "zLouis043"
+          },
+          "committer": {
+            "email": "louis.003.lt@gmail.com",
+            "name": "zLouis043",
+            "username": "zLouis043"
+          },
+          "distinct": true,
+          "id": "9d6af1fd8b2293377cc656f10ee669e62bfa7eda",
+          "message": "chore(build,ci,backends): isolate CMake deps, optimize Makefile, harden backends, and update CI\n\n- Build: detect existing targets / opt-in find_package before FetchContent across core, raylib, and sdl3; stop mutating cached ZENITUI_BACKENDS; add Makefile config marker and automatic MinGW C/C++ pairing\n- Backends: clean up unused LCD constants, apply dpiScale in RaylibRenderer::getClipRect(), restore active target in clearTarget(), and filter OS key repeats in SDL3Platform\n- Core: count stacked pseudo-classes in computeSpecificity(), reset moved-from SmallVector state, fix missing includes and Doxygen warnings, remove obsolete mkdocs.yml\n- CI: cache FetchContent sources, build 00_demo with SDL3 across all platforms, guard PR benchmark concurrency, and bump actions-gh-pages to v4\n- Tests: add regression tests for SmallVector move reuse and stacked pseudo-class specificity",
+          "timestamp": "2026-11-29T17:32:30+01:00",
+          "tree_id": "c0af52088b9ce6ebb342a531c77c60c6be1e0f9f",
+          "url": "https://github.com/zLouis043/ZenitUI/commit/9d6af1fd8b2293377cc656f10ee669e62bfa7eda"
+        },
+        "date": 1795970293967,
+        "tool": "customSmallerIsBetter",
+        "benches": [
+          {
+            "name": "raylib.frame.static_dashboard",
+            "value": 6543.14,
+            "unit": "us"
+          },
+          {
+            "name": "raylib.render.static_dashboard",
+            "value": 6486.83,
+            "unit": "us"
+          },
+          {
+            "name": "raylib.frame.rounded_cards_200",
+            "value": 16493.5,
+            "unit": "us"
+          },
+          {
+            "name": "raylib.frame.virtual_scroll_10k",
+            "value": 6776.85,
+            "unit": "us"
+          },
+          {
+            "name": "raylib.frame.filters_10",
+            "value": 3274.83,
+            "unit": "us"
+          },
+          {
+            "name": "sdl3.frame.static_dashboard",
+            "value": 7165.26,
+            "unit": "us"
+          },
+          {
+            "name": "sdl3.render.static_dashboard",
+            "value": 7045.02,
+            "unit": "us"
+          },
+          {
+            "name": "sdl3.frame.rounded_cards_200",
+            "value": 12672.7,
+            "unit": "us"
+          },
+          {
+            "name": "sdl3.frame.virtual_scroll_10k",
+            "value": 6318.53,
+            "unit": "us"
+          },
+          {
+            "name": "sdl3.frame.filters_10",
+            "value": 3176.22,
             "unit": "us"
           }
         ]
