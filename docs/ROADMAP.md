@@ -1130,11 +1130,11 @@ every TU including `ZenitUI.hpp`.
 implementations of heavy widgets into `src/components/*.cpp` and moving
 large non-hot `Layout` methods into `src/layout/Layout.cpp`.
 
-- [ ] Add `src/components/*.cpp` glob to `CMakeLists.txt`
-- [ ] Split `TextInput`, `TextArea`, `Text`, `Dropdown`, `VirtualView`
-- [ ] Split `Popup`, `Tooltip`, `Modal`, `CanvasLayout`, `Slider`, `ProgressBar`, `Checkbox`
-- [ ] Move heavy non-inline `Layout` methods (`renderChrome`, class/id helpers) into `src/layout/Layout.cpp`
-- [ ] Verify clean build on GCC, Clang, Apple Clang, MinGW, and MSVC
+- [x] Add `src/components/*.cpp` glob to `CMakeLists.txt`
+- [x] Split `TextInput`, `TextArea`, `Text`, `Dropdown`, `VirtualView`
+- [x] Split `Popup`, `Tooltip`, `Modal`, `CanvasLayout`, `Slider`, `ProgressBar`, `Checkbox`
+- [x] Move heavy non-inline `Layout` methods (`renderChrome`, class/id helpers) into `src/layout/Layout.cpp`
+- [x] Verify clean build on GCC, Clang, Apple Clang, MinGW, and MSVC
 
 ---
 
