@@ -39,9 +39,12 @@ namespace ZenitUI::UI
         /** \brief Replace the content. Triggers a re-measure and re-wrap next frame. */
         void setText(std::string new_text)
         {
+            if (text == new_text)
+                return;
             text = std::move(new_text);
             text_dirty = true;
             internal_.pendingTransition = 1;
+            invalidateLayerCache();
         }
 
         /** \brief Current content. */
@@ -50,17 +53,23 @@ namespace ZenitUI::UI
         /** \brief Override the font used for measurement and rendering. */
         void setFont(FontHandle f)
         {
+            if (defaultFont.id == f.id)
+                return;
             defaultFont = f;
             text_dirty = true;
             internal_.pendingTransition = 1;
+            invalidateLayerCache();
         }
 
         /** \brief Enable or disable word wrapping. */
         void setWrap(bool w)
         {
+            if (wrap_ == w)
+                return;
             wrap_ = w;
             text_dirty = true;
             internal_.pendingTransition = 1;
+            invalidateLayerCache();
         }
         /** \brief Whether word wrapping is enabled. */
         bool getWrap() const { return wrap_; }
@@ -182,6 +191,7 @@ namespace ZenitUI::UI
             const TextMeasureSpec spec = makeSpec(style);
             if (layout_ && !text_dirty &&
                 spec.font.id == cachedFontId &&
+                spec.fontStack == cachedFontStack &&
                 spec.fontSize == cachedFs &&
                 spec.letterSpacing == cachedSp &&
                 wrapW == cachedWrapW)
@@ -197,6 +207,7 @@ namespace ZenitUI::UI
             cachedSp = spec.letterSpacing;
             cachedWrapW = wrapW;
             cachedFontId = spec.font.id;
+            cachedFontStack = spec.fontStack;
             text_dirty = false;
         }
 
@@ -208,6 +219,7 @@ namespace ZenitUI::UI
         float cachedSp{-1.0f};
         float cachedWrapW{-2.0f};
         uint32_t cachedFontId{0};
+        FontStack cachedFontStack;
         std::shared_ptr<const TextLayout> layout_;
     };
 

@@ -635,3 +635,33 @@ TEST(Widget_textinput, undo_restores_deleted_selection) {
     
     CHECK(s.ti->getText() == "hello world");
 }
+
+TEST(TextInput_undo, undo_redo_fires_onTextChanged)
+{
+    Env env;
+    auto ti = UI::TextInput::create("init");
+    ti->size(Px(200), Px(32));
+    int changes = 0;
+    std::string last;
+    ti->onTextChanged = [&](const std::string &s) { ++changes; last = s; };
+
+    env.frame(ti);
+    env.ctx.requestFocus(ti);
+    env.platform.typeChar('!');
+    env.frame(ti);
+    CHECK(ti->getText() == "init!");
+    CHECK(changes == 1);
+
+    env.platform.mods.ctrl = true;
+    env.platform.pressKey(Key::Z);
+    env.frame(ti);
+    CHECK(ti->getText() == "init");
+    CHECK(changes == 2);
+    CHECK(last == "init");
+
+    env.platform.pressKey(Key::Y);
+    env.frame(ti);
+    CHECK(ti->getText() == "init!");
+    CHECK(changes == 3);
+    CHECK(last == "init!");
+}

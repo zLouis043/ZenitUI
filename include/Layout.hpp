@@ -287,9 +287,20 @@ namespace ZenitUI
 		/** \brief Set the node's `#id` (used in selectors and by `UINode::find`). */
 		void setId(const std::string &node_id)
 		{
+			if (nodeId == node_id)
+				return;
+			const std::string oldId = nodeId;
 			nodeId = node_id;
+			style_.invalidateCache();
+			internal_.pendingTransition = 1;
+			for (auto &c : children)
+			{
+				if (!oldId.empty())
+					c->invalidateIfRelevant(SimpleSelector::Kind::Id, oldId);
+				if (!nodeId.empty())
+					c->invalidateIfRelevant(SimpleSelector::Kind::Id, nodeId);
+			}
 		}
-
 		/** \brief Set the node's `@ref` (used by `UINode::ref` / `refAll`). */
 		void setRef(const std::string &r)
 		{
@@ -611,6 +622,8 @@ namespace ZenitUI
 				return;
 			state.checked = c ? 1 : 0;
 			internal_.pendingTransition = 1;
+			invalidateLayerCache();
+			onCheckedChanged(c);
 		}
 		bool getChecked() const { return state.checked != 0; }
 
@@ -915,7 +928,11 @@ namespace ZenitUI
 			for (auto &a : anim_.css)
 				if (a.name == name)
 					return;
-			anim_.css.push_back({name, 0.0f, false});
+			ActiveCssAnimation a;
+			a.name = name;
+			if (auto *ctx = context())
+				a.startTime = ctx->time;
+			anim_.css.push_back(std::move(a));
 		}
 		/** \brief Mark the named CSS animation as finished. */
 		void stopCssAnimation(const std::string &name)
@@ -1285,6 +1302,9 @@ namespace ZenitUI
 
 		/** \brief Called from `setEnabled` after the state change. */
 		virtual void onEnabledChanged(bool /*nowEnabled*/) {}
+
+		/** \brief Called from `setChecked` after the checked state changes. */
+		virtual void onCheckedChanged(bool /*nowChecked*/) {}
 
 		/** \brief Called from `detachContext()` right before clearing `ctx_`. */
 		virtual void onDetachContext(UIContext * /*oldCtx*/) {}

@@ -945,3 +945,27 @@ TEST(Style_reverseDep, class_mentioned_only_in_unmatched_rules_still_invalidates
         env.frame(root);
     CHECK_NEAR(child->getRect().x, 50.0f, 1.0f);
 }
+
+TEST(Widget_checkbox, click_sets_checked_pseudo_and_css_overrides_defaults)
+{
+    Env env;
+    ZMarkup::loadStyleString(R"(
+        Checkbox { background: #112233; }
+        Checkbox:checked { background: #445566; }
+    )", env.ctx.theme);
+
+    auto cb = UI::Checkbox::create(false);
+    cb->size(Px(24), Px(24));
+    env.frame(cb);
+
+    CHECK((cb->getStyle().background == Color{0x11, 0x22, 0x33, 0xFF}));
+
+    env.click(cb, {12, 12});
+    env.frame(cb);
+    CHECK(cb->isChecked);
+    CHECK(cb->getChecked());
+    CHECK((cb->getStyle().background == Color{0x44, 0x55, 0x66, 0xFF}));
+
+    cb->setChecked(false);
+    CHECK(!cb->isChecked);
+}

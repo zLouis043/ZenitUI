@@ -183,9 +183,6 @@ namespace ZenitUI::UI
             if (!ctx)
                 return;
 
-            if (isOpen)
-                internal_.pendingTransition = 1;
-
             if (ctx->hasFocus(this))
             {
                 for (int k : ctx->inputEvents.keys)

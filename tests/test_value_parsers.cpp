@@ -279,3 +279,11 @@ TEST(ValueParsers_valueToken, func_nested_ast) {
     CHECK(v.has_value());
     CHECK_NEAR(v->resolveH(0, 0, {1280.0f, 720.0f}), 25.0f, 1e-4);
 }
+
+TEST(ValueParsers, spacing_shorthand_with_calc_parentheses)
+{
+    auto sp = parseSpacingToken("calc(10px + 2px) 8px");
+    CHECK(sp.has_value());
+    CHECK_NEAR(sp->top.resolveV(0, 0, {100, 100}), 12.0f, 1e-4f);
+    CHECK_NEAR(sp->right.resolveH(0, 0, {100, 100}), 8.0f, 1e-4f);
+}

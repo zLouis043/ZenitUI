@@ -35,15 +35,19 @@ namespace ZenitUI::UI
         {
             setInteractive(false);
             setStyleTag("ProgressBar");
-            getInlineBase().background = Colors::DarkGray;
-            getInlineBase().radius = Px(4.0f);
+            getInlineDefaults().background = Colors::DarkGray;
+            getInlineDefaults().radius = Px(4.0f);
         }
 
         /** \brief Set the value, clamped to `[0, 1]`. */
         void setValue(float v)
         {
-            value = std::clamp(v, 0.0f, 1.0f);
+            float clamped = std::clamp(v, 0.0f, 1.0f);
+            if (clamped == value)
+                return;
+            value = clamped;
             internal_.pendingTransition = 1;
+            invalidateLayerCache();
         }
         /** \brief Current value in `[0, 1]`. */
         float getValue() const { return value; }
@@ -73,9 +77,9 @@ namespace ZenitUI::UI
         void renderContent(float op, const ComputedStyle &style) override
         {
             auto *ctx = context();
-            if (!ctx)
+            auto *r = ctx ? ctx->renderer : nullptr;
+            if (!r)
                 return;
-            auto r = ctx->renderer;
             const Vec2 vp = viewportSize();
             Style trackStyle = partStyle("track");
             Style fillStyle = partStyle("fill");

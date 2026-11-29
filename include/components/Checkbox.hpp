@@ -47,13 +47,16 @@ namespace ZenitUI::UI
             setFocusable(true);
             setKeyboardActivates(true);
             setStyleTag("Checkbox");
+            setChecked(state);
 
-            getInlineBase().background = Colors::DarkGray;
-            getInlineBase().radius = Px(6.0f);
+            getInlineDefaults().background = Colors::DarkGray;
+            getInlineDefaults().radius = Px(6.0f);
 
             onClick = [this]()
             {
                 isChecked = !isChecked;
+                setChecked(isChecked);
+                invalidateLayerCache();
                 if (onToggle)
                     onToggle(isChecked);
             };
@@ -65,6 +68,11 @@ namespace ZenitUI::UI
         bool isChecked;
 
     protected:
+        void onCheckedChanged(bool nowChecked) override
+        {
+            isChecked = nowChecked;
+        }
+
         /**
          * \brief Default intrinsic size: `1.4 * fontSize` on each side.
          *
@@ -89,8 +97,9 @@ namespace ZenitUI::UI
         void renderContent(float op, const ComputedStyle &style) override
         {
             auto *ctx = context();
-            if(!ctx) return;
-            auto r = ctx->renderer;
+            auto *r = ctx ? ctx->renderer : nullptr;
+            if (!r)
+                return;
             const Vec2 vp = viewportSize();
             Style boxStyle = partStyle("box");
             Style markStyle = partStyle("mark");

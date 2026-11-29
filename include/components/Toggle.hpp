@@ -63,6 +63,11 @@ namespace ZenitUI::UI
         bool isChecked;
 
     protected:
+        void onCheckedChanged(bool nowChecked) override
+        {
+            isChecked = nowChecked;
+        }
+
         /**
          * \brief Create the knob child.
          *

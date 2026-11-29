@@ -257,8 +257,11 @@ namespace ZenitUI::UI
                 node = itemFactory(i);
             if (node)
             {
+                if (auto *ctx = context())
+                    node->attachContext(ctx);
                 Vec2 sz = node->measure(availW, 1e9f);
                 acc += std::max(1.0f, sz.y);
+                node->detachContext();
             }
             else
             {
@@ -360,6 +363,7 @@ namespace ZenitUI::UI
         node->setEnabled(true);
 
         addChild(node);
+        node->measure(rect.width, std::max(1.0f, bot - top));
         materialized.push_back({node, index});
 
         if (onItemCreated)

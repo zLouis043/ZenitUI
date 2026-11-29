@@ -575,11 +575,21 @@ namespace ZenitUI
         size_t i = 0;
         while (i < s.size())
         {
-            while (i < s.size() && s[i] == ' ')
+            while (i < s.size() && std::isspace((unsigned char)s[i]))
                 ++i;
             size_t start = i;
-            while (i < s.size() && s[i] != ' ')
+            int depth = 0;
+            while (i < s.size())
+            {
+                char c = s[i];
+                if (c == '(')
+                    ++depth;
+                else if (c == ')' && depth > 0)
+                    --depth;
+                else if (depth == 0 && std::isspace((unsigned char)c))
+                    break;
                 ++i;
+            }
             if (start == i)
                 break;
             auto v = parseValueToken(s.substr(start, i - start));

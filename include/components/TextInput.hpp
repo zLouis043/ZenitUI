@@ -55,6 +55,7 @@ namespace ZenitUI::UI
                 Utf8::snapFloor(text, std::min<size_t>(static_cast<size_t>(std::max(0, cursorPos)), text.size())));
             selectionStart = -1;
             internal_.pendingTransition = 1;
+            invalidateLayerCache();
             saveHistory();
         }
         /** \brief Current content. */
@@ -67,6 +68,7 @@ namespace ZenitUI::UI
         {
             placeholder = std::move(p);
             internal_.pendingTransition = 1;
+            invalidateLayerCache();
         }
         /** \brief Current placeholder text. */
         const std::string &getPlaceholder() const { return placeholder; }
@@ -75,6 +77,7 @@ namespace ZenitUI::UI
         {
             placeholderWrap = w;
             internal_.pendingTransition = 1;
+            invalidateLayerCache();
         }
         /** \brief `true` if placeholder wrapping is enabled. */
         bool getPlaceholderWrap() const { return placeholderWrap; }
@@ -88,6 +91,7 @@ namespace ZenitUI::UI
             cursorPos = static_cast<int>(Utf8::snapFloor(text, clamped));
             selectionStart = -1;
             internal_.pendingTransition = 1;
+            invalidateLayerCache();
         }
 
         /** \brief Override the font used for measurement and rendering. */
@@ -95,9 +99,10 @@ namespace ZenitUI::UI
         {
             defaultFont = f;
             internal_.pendingTransition = 1;
+            invalidateLayerCache();
         }
 
-        /** \brief Fired on every content change (typing, paste, delete, cut). */
+        /** \brief Fired on every content change (typing, paste, delete, cut, undo, redo). */
         std::function<void(const std::string &)> onTextChanged;
         /** \brief Fired on Enter; the field loses focus immediately after. */
         std::function<void(const std::string &)> onSubmit;
@@ -139,6 +144,7 @@ namespace ZenitUI::UI
                 repeatStates.clear();
                 cursorBlink = 0.0f;
                 selectionStart = -1;
+                invalidateLayerCache();
             }
         }
 
@@ -147,6 +153,39 @@ namespace ZenitUI::UI
             auto *ctx = context();
             if (!ctx)
                 return;
+
+            const int cursor0 = cursorPos;
+            const int sel0 = selectionStart;
+            const float scroll0 = scrollX;
+            const bool focus0 = hasFocusCache;
+            const bool blink0 = (cursorBlink < 0.5f);
+            bool changed = false;
+
+            struct CacheGuard
+            {
+                TextInput &self;
+                int cursor0;
+                int sel0;
+                float scroll0;
+                bool focus0;
+                bool blink0;
+                bool &textChanged;
+
+                ~CacheGuard()
+                {
+                    const bool blinkNow = (self.cursorBlink < 0.5f);
+                    if (textChanged ||
+                        self.cursorPos != cursor0 ||
+                        self.selectionStart != sel0 ||
+                        std::abs(self.scrollX - scroll0) > 0.01f ||
+                        self.hasFocusCache != focus0 ||
+                        (self.hasFocusCache && self.config.enabled && blinkNow != blink0))
+                    {
+                        self.invalidateLayerCache();
+                    }
+                }
+            } cacheGuard{*this, cursor0, sel0, scroll0, focus0, blink0, changed};
+
             hasFocusCache = ctx->hasFocus(this);
             cursorBlink += dt;
             if (cursorBlink > 1.0f)
@@ -154,7 +193,6 @@ namespace ZenitUI::UI
 
             auto &ev = ctx->inputEvents;
             const Vec2 vp = viewportSize();
-            bool changed = false;
 
             float bwl = style_.currentStyle.borderWidth.left.resolveH(rect.width, rect.height, vp);
             float bwr = style_.currentStyle.borderWidth.right.resolveH(rect.width, rect.height, vp);
@@ -452,13 +490,13 @@ namespace ZenitUI::UI
                 }
             }
 
-            if (changed && onTextChanged)
+            if (changed)
             {
-                onTextChanged(text);
                 internal_.pendingTransition = 1;
+                if (onTextChanged)
+                    onTextChanged(text);
             }
 
-            if (ctx->renderer)
             {
                 const TextMeasureSpec spec = makeSpec(style_.currentStyle);
                 auto lo = ctx->textEngine.layoutCached(text, spec);
@@ -594,7 +632,7 @@ namespace ZenitUI::UI
         int cursorIndexFromX(float localX)
         {
             auto *ctx = context();
-            if (!ctx || !ctx->renderer)
+            if (!ctx)
                 return cursorPos;
 
             const Vec2 vp = viewportSize();
@@ -637,6 +675,9 @@ namespace ZenitUI::UI
                 cursorPos = undoStack.back().cursorPos;
                 selectionStart = -1;
                 internal_.pendingTransition = 1;
+                invalidateLayerCache();
+                if (onTextChanged)
+                    onTextChanged(text);
             }
         }
 
@@ -650,6 +691,9 @@ namespace ZenitUI::UI
                 redoStack.pop_back();
                 selectionStart = -1;
                 internal_.pendingTransition = 1;
+                invalidateLayerCache();
+                if (onTextChanged)
+                    onTextChanged(text);
             }
         }
 
@@ -704,4 +748,4 @@ namespace ZenitUI::UI
         std::unordered_map<int, RepeatState> repeatStates;
     };
     /** @} */
-}
+} // namespace ZenitUI::UI

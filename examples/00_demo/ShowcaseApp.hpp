@@ -200,7 +200,7 @@ namespace Showcase
                         Button.nav-btn@nav-2 "3. Virtual Explorer"
                         Button.nav-btn@nav-3 "4. Effects & Motion"
 
-                        Layout.spacer
+                        Spacer.spacer
 
                         Text.nav-section "APPEARANCE"
                         VStack.sidebar-controls {
@@ -326,7 +326,7 @@ namespace Showcase
                     Text.muted wrap "Add or complete items. Existing rows are preserved via bindEachKeyed(); clearing all items mounts the inline fallback block."
 
                     HStack.row {
-                        TextInput@task-input min-width="180px" placeholder="Add a new task..." grow="1" min-width="0"
+                        TextInput@task-input placeholder="Add a new task..." grow="1" min-width="0"
                         Button.btn-primary@task-add "Add Task"
                         Button@task-clear "Clear All"
                     }
@@ -476,7 +476,7 @@ namespace Showcase
                 }
 
                 HStack.row {
-                    Layout.spacer
+                    Spacer.spacer
                     Button@ed-reset "Reset Defaults"
                     Button.btn-primary@ed-save "Save Changes"
                 }

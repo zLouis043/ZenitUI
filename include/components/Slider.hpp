@@ -38,7 +38,7 @@ namespace ZenitUI::UI
          * \brief Construct with an initial value.
          * \param val Initial value; clamped to `[0, 1]` on construction.
          */
-        Slider(float val = 0.5f) : TLayout<Slider>(LayoutType::Stack), value(val)
+        Slider(float val = 0.5f) : TLayout<Slider>(LayoutType::Stack), value(std::clamp(val, 0.0f, 1.0f))
         {
             setInteractive(true);
             setFocusable(true);
@@ -67,6 +67,7 @@ namespace ZenitUI::UI
                 return;
             value = clamped;
             internal_.pendingTransition = 1;
+            invalidateLayerCache();
             if (notify && onValueChanged)
                 onValueChanged(value);
         }
@@ -117,6 +118,7 @@ namespace ZenitUI::UI
                     if (nv != value)
                     {
                         value = nv;
+                        invalidateLayerCache();
                         if (onValueChanged)
                             onValueChanged(value);
                     }
@@ -147,6 +149,7 @@ namespace ZenitUI::UI
                     if (percent != value)
                     {
                         value = percent;
+                        invalidateLayerCache();
                         if (onValueChanged)
                             onValueChanged(value);
                     }
@@ -163,9 +166,9 @@ namespace ZenitUI::UI
         void renderContent(float op, const ComputedStyle &style) override
         {
             auto *ctx = context();
-            if (!ctx)
+            auto *r = ctx ? ctx->renderer : nullptr;
+            if (!r)
                 return;
-            auto r = ctx->renderer;
             const Vec2 vp = viewportSize();
 
             Style trackStyle = partStyle("track");

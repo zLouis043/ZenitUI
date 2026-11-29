@@ -42,7 +42,13 @@ namespace ZenitUI::UI
         }
 
         /** \brief Replace the texture. Takes effect on the next frame. */
-        void setTexture(TextureHandle t) { tex = t; }
+        void setTexture(TextureHandle t)
+        {
+            if (tex.id == t.id && tex.width == t.width && tex.height == t.height)
+                return;
+            tex = t;
+            invalidateLayerCache();
+        }
 
     protected:
         /**
@@ -55,10 +61,11 @@ namespace ZenitUI::UI
         void renderContent(float op, const ComputedStyle &style) override
         {
             auto *ctx = context();
-            if (!ctx)
+            auto *r = ctx ? ctx->renderer : nullptr;
+            if (!r)
                 return;
             if (tex.valid())
-                ctx->renderer->drawTexture(
+                r->drawTexture(
                     tex,
                     {0, 0, (float)tex.width, (float)tex.height},
                     rect,

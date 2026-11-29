@@ -72,23 +72,26 @@ namespace ZenitUI::UI
                                                float showDelay = 0.4f)
         {
             auto tip = Tooltip::create(std::move(text));
-            tip->anchor_ = owner.get();
+            tip->anchor_ = owner;
             tip->showDelay_ = showDelay;
 
             auto prevEnter = owner->onHoverEnter;
             auto prevExit = owner->onHoverExit;
+            std::weak_ptr<Tooltip> weakTip = tip;
 
-            owner->onHoverEnter = [tip, prevEnter]()
+            owner->onHoverEnter = [weakTip, prevEnter]()
             {
                 if (prevEnter)
                     prevEnter();
-                tip->show();
+                if (auto t = weakTip.lock())
+                    t->show();
             };
-            owner->onHoverExit = [tip, prevExit]()
+            owner->onHoverExit = [weakTip, prevExit]()
             {
                 if (prevExit)
                     prevExit();
-                tip->hide();
+                if (auto t = weakTip.lock())
+                    t->hide();
             };
 
             owner->addChild(tip);
@@ -96,7 +99,7 @@ namespace ZenitUI::UI
         }
 
         /** \brief Change the anchor (advanced). See class warning. */
-        void setAnchor(Layout *a) { anchor_ = a; }
+        void setAnchor(std::weak_ptr<Layout> a) { anchor_ = std::move(a); }
         /** \brief Change the delay in seconds before the tooltip appears. */
         void setShowDelay(float s) { showDelay_ = s; }
 
@@ -133,10 +136,9 @@ namespace ZenitUI::UI
             setBlocksRaycast(false);
             style_.inlineBase.position = Position::Absolute;
             style_.inlineBase.opacity = 0.0f;
+            getInlineDefaults().fontSize = VH(2.4f);
 
-            auto label = Label(text_);
-            label->getInlineBase().fontSize = VH(2.4f);
-            addChild(label);
+            addChild(Label(text_));
         }
 
         /**
@@ -160,9 +162,9 @@ namespace ZenitUI::UI
 
             const Vec2 vp = viewportSize();
 
-            if (anchor_)
+            if (auto anchor = anchor_.lock())
             {
-                Rect a = anchor_->getRect();
+                Rect a = anchor->getRect();
                 Vec2 ms = getMeasuredSize();
                 if (ms.x > 0.0f && ms.y > 0.0f)
                 {
@@ -191,7 +193,7 @@ namespace ZenitUI::UI
 
     private:
         std::string text_;
-        Layout *anchor_{nullptr};
+        std::weak_ptr<Layout> anchor_;
         float showDelay_{0.4f};
         float timer_{0.0f};
         bool hovering_{false};
