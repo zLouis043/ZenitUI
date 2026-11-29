@@ -19,5 +19,5 @@ var searchData=
   ['buildroundedrectfill_16',['buildRoundedRectFill',['../group__grp__backends.html#ga231661f60e3502f0dc3fa16d23c8d2bb',1,'ZenitUI::Geometry2D']]],
   ['buildroundedrectstroke_17',['buildRoundedRectStroke',['../group__grp__backends.html#gac773e2eb93cee37497619a47b44d005f',1,'ZenitUI::Geometry2D']]],
   ['buildtexturedquad_18',['buildTexturedQuad',['../group__grp__backends.html#gafb42f2d54dbd3623a7f8e6f21ad5c952',1,'ZenitUI::Geometry2D']]],
-  ['button_19',['Button',['../group__grp__widgets.html#ga0a956aa7442e0c791e6051c5cecbd8c8',1,'ZenitUI::UI::Button']]]
+  ['button_19',['Button',['../classZenitUI_1_1UI_1_1Button.html#a0a956aa7442e0c791e6051c5cecbd8c8',1,'ZenitUI::UI::Button']]]
 ];

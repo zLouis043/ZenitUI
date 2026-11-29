@@ -49,7 +49,7 @@ var searchData=
   ['setsize_46',['setSize',['../classZenitUI_1_1Layout.html#ac9c3528f729e8967ad4f02edd49a010b',1,'ZenitUI::Layout']]],
   ['setstrict_47',['setStrict',['../classZenitUI_1_1ZMarkup_1_1StyleParser.html#afbcd0984a297efc504d75639f309b019',1,'ZenitUI::ZMarkup::StyleParser']]],
   ['setstyletag_48',['setStyleTag',['../classZenitUI_1_1Layout.html#a5876a7aea2edde2dad10c3d65d7ae834',1,'ZenitUI::Layout']]],
-  ['settext_49',['setText',['../group__grp__widgets.html#ga663a186b8a315fb48ca7b59eb4fb3a60',1,'ZenitUI::UI::Button::setText()'],['../classZenitUI_1_1UI_1_1Text.html#a6dd09a6ca5fdebc1dad4b3f6dde5c17b',1,'ZenitUI::UI::Text::setText()'],['../classZenitUI_1_1UI_1_1TextInput.html#a2234fdf450f0863956d9e1cd288b9dbd',1,'ZenitUI::UI::TextInput::setText()']]],
+  ['settext_49',['setText',['../classZenitUI_1_1UI_1_1Button.html#a663a186b8a315fb48ca7b59eb4fb3a60',1,'ZenitUI::UI::Button::setText()'],['../classZenitUI_1_1UI_1_1Text.html#a6dd09a6ca5fdebc1dad4b3f6dde5c17b',1,'ZenitUI::UI::Text::setText()'],['../classZenitUI_1_1UI_1_1TextInput.html#a2234fdf450f0863956d9e1cd288b9dbd',1,'ZenitUI::UI::TextInput::setText()']]],
   ['settexture_50',['setTexture',['../classZenitUI_1_1UI_1_1ImageContainer.html#ac61ea476ad62a16a66884523a83de813',1,'ZenitUI::UI::ImageContainer']]],
   ['setuniformheight_51',['setUniformHeight',['../group__grp__widgets.html#ga9c04bb2f6f12faf81ed4cf0947ddd6d5',1,'ZenitUI::UI::VirtualView']]],
   ['setvalue_52',['setValue',['../classZenitUI_1_1UI_1_1ProgressBar.html#a320ee2a92b12a7844d8cf77520c14ea0',1,'ZenitUI::UI::ProgressBar::setValue()'],['../classZenitUI_1_1UI_1_1Slider.html#a783c20636d0deb735d2a29c3252ba066',1,'ZenitUI::UI::Slider::setValue()']]],

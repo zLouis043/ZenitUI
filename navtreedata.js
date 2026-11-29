@@ -57,7 +57,7 @@ var NAVTREEINDEX =
 "00_demo_2main_8cpp-example.html",
 "classZenitUI_1_1Layout.html#a13dbe53bd966876d080defca39a5d505",
 "classZenitUI_1_1Test_1_1MockAssetProvider.html#a4d4b1fd707388ddfe54b7d8258597e6a",
-"dir_a4377ad6df03e8666f0cd2c2b87aa313.html",
+"classZenitUI_1_1ZMarkup_1_1WeakUINode.html",
 "structZenitUI_1_1AnimationPlayer.html#aee2591d41d0b98fe8e4e140acc288782",
 "structZenitUI_1_1WindowConfig.html#af32baae03f4c0382eea0abd3c763fe6a"
 ];

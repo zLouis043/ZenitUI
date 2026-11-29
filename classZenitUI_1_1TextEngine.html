@@ -306,6 +306,9 @@ static std::vector&lt; <a class="el" href="structZenitUI_1_1Rect.html">Rect</a> 
 <p>Map a line-local X coordinate to the closest UTF-8 cluster byte offset. </p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
+    <tr><td class="paramname">fullText</td><td>Original UTF-8 text backing <code class="param">line</code>. </td></tr>
+    <tr><td class="paramname">line</td><td>Laid-out visual line to hit-test. </td></tr>
+    <tr><td class="paramname">localX</td><td>Horizontal offset from the start of <code class="param">line</code> in logical pixels. </td></tr>
     <tr><td class="paramname">clampSoftBreak</td><td>When <span class="tt">true</span> and <span class="tt">!line.hardBreak</span>, avoids returning <span class="tt">line.byteEnd</span> (which belongs to the next wrapped line). </td></tr>
   </table>
   </dd>

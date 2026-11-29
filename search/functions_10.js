@@ -1,7 +1,7 @@
 var searchData=
 [
   ['text_0',['Text',['../classZenitUI_1_1UI_1_1Text.html#ae0ce0ae202fa1a237430cf2eb55ae220',1,'ZenitUI::UI::Text']]],
-  ['text_1',['text',['../group__grp__widgets.html#ga787b7c23ff1620ff67edb3096eaebe92',1,'ZenitUI::UI::Button']]],
+  ['text_1',['text',['../classZenitUI_1_1UI_1_1Button.html#a787b7c23ff1620ff67edb3096eaebe92',1,'ZenitUI::UI::Button']]],
   ['textinput_2',['TextInput',['../classZenitUI_1_1UI_1_1TextInput.html#a3f7f752aa08cc4418961e1b1e483274e',1,'ZenitUI::UI::TextInput']]],
   ['theme_3',['theme',['../classZenitUI_1_1Layout.html#a2e2ca6777f50166ddaccb6d965fc0643',1,'ZenitUI::Layout']]],
   ['tick_4',['tick',['../structZenitUI_1_1StyleResolver.html#a5d7794a19ebce343c5912eb1e31b877f',1,'ZenitUI::StyleResolver']]],

@@ -39,7 +39,7 @@ var searchData=
   ['buildtexturedquad_36',['buildTexturedQuad',['../group__grp__backends.html#gafb42f2d54dbd3623a7f8e6f21ad5c952',1,'ZenitUI::Geometry2D']]],
   ['built_20in_20reference_20implementations_37',['4. Built-in Reference Implementations',['../page_custom_backends.html#sec_backend_refs',1,'']]],
   ['built_20in_20widgets_38',['Built-in Widgets',['../group__grp__widgets.html',1,'']]],
-  ['button_39',['Button',['../classZenitUI_1_1UI_1_1Button.html',1,'ZenitUI::UI::Button'],['../group__grp__widgets.html#ga0a956aa7442e0c791e6051c5cecbd8c8',1,'ZenitUI::UI::Button::Button()']]],
+  ['button_39',['Button',['../classZenitUI_1_1UI_1_1Button.html',1,'ZenitUI::UI::Button'],['../classZenitUI_1_1UI_1_1Button.html#a0a956aa7442e0c791e6051c5cecbd8c8',1,'ZenitUI::UI::Button::Button()']]],
   ['button_2ehpp_40',['Button.hpp',['../Button_8hpp.html',1,'']]],
   ['buttonstate_41',['ButtonState',['../structZenitUI_1_1ButtonState.html',1,'ZenitUI']]],
   ['by_20topic_42',['Browse by Topic',['../index.html#sec_modules',1,'']]],

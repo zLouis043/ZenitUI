@@ -21,7 +21,7 @@
 <!-- Node2 -->
 <g id="Node000002" class="node">
 <title>Node2</title>
-<g id="a_Node000002"><a xlink:href="classZenitUI_1_1IAssetProvider.html" target="_top" xlink:title="Abstract name&#45;based lookup and runtime lifecycle for fonts, textures, and shaders.">
+<g id="a_Node000002"><a xlink:href="classZenitUI_1_1IAssetProvider.html" target="_top" xlink:title="Abstract name&#45;based lookup and runtime lifecycle for textures and shaders.">
 <polygon fill="white" stroke="#666666" points="132.62,-90.25 4.12,-90.25 4.12,-69.5 132.62,-69.5 132.62,-90.25"/>
 <text xml:space="preserve" text-anchor="middle" x="68.38" y="-76.75" font-family="Helvetica,sans-Serif" font-size="10.00">ZenitUI::IAssetProvider</text>
 </a>

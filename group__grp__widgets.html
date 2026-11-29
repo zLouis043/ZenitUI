@@ -138,12 +138,6 @@ Classes</h2></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-func-members" class="groupheader"><a id="func-members" name="func-members"></a>
 Functions</h2></td></tr>
-<tr class="memitem:ga0a956aa7442e0c791e6051c5cecbd8c8" id="r_ga0a956aa7442e0c791e6051c5cecbd8c8"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ga0a956aa7442e0c791e6051c5cecbd8c8">ZenitUI::UI::Button::Button</a> (std::function&lt; void()&gt; cb)</td></tr>
-<tr class="memdesc:ga0a956aa7442e0c791e6051c5cecbd8c8"><td class="mdescLeft">&#160;</td><td class="mdescRight">Construct a button with the given click handler.  <br /></td></tr>
-<tr class="memitem:ga787b7c23ff1620ff67edb3096eaebe92" id="r_ga787b7c23ff1620ff67edb3096eaebe92"><td class="memItemLeft" align="right" valign="top">std::string&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ga787b7c23ff1620ff67edb3096eaebe92">ZenitUI::UI::Button::text</a> () const</td></tr>
-<tr class="memdesc:ga787b7c23ff1620ff67edb3096eaebe92"><td class="mdescLeft">&#160;</td><td class="mdescRight">Return the current label text, or <span class="tt">""</span> if there is none.  <br /></td></tr>
-<tr class="memitem:ga663a186b8a315fb48ca7b59eb4fb3a60" id="r_ga663a186b8a315fb48ca7b59eb4fb3a60"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ga663a186b8a315fb48ca7b59eb4fb3a60">ZenitUI::UI::Button::setText</a> (const std::string &amp;s)</td></tr>
-<tr class="memdesc:ga663a186b8a315fb48ca7b59eb4fb3a60"><td class="mdescLeft">&#160;</td><td class="mdescRight">Update the label text.  <br /></td></tr>
 <tr class="memitem:gaec8576d8da5dee1119f06d87271e3ccd" id="r_gaec8576d8da5dee1119f06d87271e3ccd"><td class="memItemLeft" align="right" valign="top">std::shared_ptr&lt; <a class="el" href="classZenitUI_1_1UI_1_1Button.html">Button</a> &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#gaec8576d8da5dee1119f06d87271e3ccd">ZenitUI::UI::Btn</a> (std::string text, std::function&lt; void()&gt; cb=nullptr)</td></tr>
 <tr class="memdesc:gaec8576d8da5dee1119f06d87271e3ccd"><td class="mdescLeft">&#160;</td><td class="mdescRight">Convenience factory: a <span class="tt"><a class="el" href="classZenitUI_1_1UI_1_1Button.html" title="A push button.">Button</a></span> with a <span class="tt"><a class="el" href="classZenitUI_1_1UI_1_1Text.html" title="A read-only text node.">Text</a></span> label and a click handler.  <br /></td></tr>
 <tr class="memitem:gaac4e85376513ca6e4bf89008d4385e79" id="r_gaac4e85376513ca6e4bf89008d4385e79"><td class="memItemLeft" align="right" valign="top">std::shared_ptr&lt; <a class="el" href="classZenitUI_1_1Layout.html">Layout</a> &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#gaac4e85376513ca6e4bf89008d4385e79">ZenitUI::UI::VStack</a> (std::initializer_list&lt; std::shared_ptr&lt; <a class="el" href="classZenitUI_1_1Layout.html">Layout</a> &gt; &gt; children={})</td></tr>
@@ -258,39 +252,6 @@ std::shared_ptr&lt; <a class="el" href="classZenitUI_1_1UI_1_1Text.html">Text</a
 </dl>
 <dl class="section return"><dt>Returns</dt><dd>The constructed button. </dd></dl>
 <dl class="section examples"><dt>Examples</dt><dd><a class="el" href="00_demo_2main_8cpp-example.html#_a34">00_demo/main.cpp</a>, <a class="el" href="01_hello_world_2main_8cpp-example.html#_a10">01_hello_world/main.cpp</a>, <a class="el" href="03_widgets_2main_8cpp-example.html#_a16">03_widgets/main.cpp</a>, <a class="el" href="04b_imperative_animations_2main_8cpp-example.html#_a5">04b_imperative_animations/main.cpp</a>, and <a class="el" href="08_portals_2main_8cpp-example.html#_a2">08_portals/main.cpp</a>.</dd>
-</dl>
-
-</div>
-</div>
-<a id="ga0a956aa7442e0c791e6051c5cecbd8c8" name="ga0a956aa7442e0c791e6051c5cecbd8c8"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#ga0a956aa7442e0c791e6051c5cecbd8c8">&#9670;&#160;</a></span>Button()</h2>
-
-<div class="memitem">
-<div class="memproto">
-<table class="mlabels">
-  <tr>
-  <td class="mlabels-left">
-      <table class="memname">
-        <tr>
-          <td class="memname">ZenitUI::UI::Button::Button </td>
-          <td>(</td>
-          <td class="paramtype">std::function&lt; void()&gt;</td>          <td class="paramname"><span class="paramname"><em>cb</em></span></td><td>)</td>
-          <td></td>
-        </tr>
-      </table>
-  </td>
-  <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel inline">inline</span></span>  </td>
-  </tr>
-</table>
-</div><div class="memdoc">
-
-<p>Construct a button with the given click handler. </p>
-<dl class="params"><dt>Parameters</dt><dd>
-  <table class="params">
-    <tr><td class="paramname">cb</td><td>Handler fired on click. May be empty; <span class="tt"><a class="el" href="#ga663a186b8a315fb48ca7b59eb4fb3a60" title="Update the label text.">setText</a></span> can still be used to add a label later. </td></tr>
-  </table>
-  </dd>
 </dl>
 
 </div>
@@ -536,34 +497,6 @@ std::shared_ptr&lt; <a class="el" href="classZenitUI_1_1UI_1_1Text.html">Text</a
 
 </div>
 </div>
-<a id="ga663a186b8a315fb48ca7b59eb4fb3a60" name="ga663a186b8a315fb48ca7b59eb4fb3a60"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#ga663a186b8a315fb48ca7b59eb4fb3a60">&#9670;&#160;</a></span>setText()</h2>
-
-<div class="memitem">
-<div class="memproto">
-<table class="mlabels">
-  <tr>
-  <td class="mlabels-left">
-      <table class="memname">
-        <tr>
-          <td class="memname">void ZenitUI::UI::Button::setText </td>
-          <td>(</td>
-          <td class="paramtype">const std::string &amp;</td>          <td class="paramname"><span class="paramname"><em>s</em></span></td><td>)</td>
-          <td></td>
-        </tr>
-      </table>
-  </td>
-  <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel inline">inline</span></span>  </td>
-  </tr>
-</table>
-</div><div class="memdoc">
-
-<p>Update the label text. </p>
-<p>If the first child is a <span class="tt"><a class="el" href="classZenitUI_1_1UI_1_1Text.html" title="A read-only text node.">Text</a></span>, replaces its content. Otherwise, adds a new <span class="tt"><a class="el" href="classZenitUI_1_1UI_1_1Text.html" title="A read-only text node.">Text</a></span> labeled with the given string as the last child. Note that adding a label after a non-Text child will make <span class="tt"><a class="el" href="#ga787b7c23ff1620ff67edb3096eaebe92" title="Return the current label text, or &quot;&quot; if there is none.">text()</a></span> (which only inspects the first child) return empty — this is a known wart of the current implementation; <span class="tt"><a class="el" href="#gaec8576d8da5dee1119f06d87271e3ccd" title="Convenience factory: a Button with a Text label and a click handler.">Btn</a></span> sets the label first so it is not usually a problem in practice. </p>
-
-</div>
-</div>
 <a id="ga9c04bb2f6f12faf81ed4cf0947ddd6d5" name="ga9c04bb2f6f12faf81ed4cf0947ddd6d5"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#ga9c04bb2f6f12faf81ed4cf0947ddd6d5">&#9670;&#160;</a></span>setUniformHeight()</h2>
 
@@ -589,34 +522,6 @@ std::shared_ptr&lt; <a class="el" href="classZenitUI_1_1UI_1_1Text.html">Text</a
 
 <p>Set a uniform height for all items. </p>
 <p>When positive, disables measurement — this makes huge lists cheap (O(1) height computation), at the cost of assuming all items have the same height. <span class="tt">0</span> restores measurement mode. </p>
-
-</div>
-</div>
-<a id="ga787b7c23ff1620ff67edb3096eaebe92" name="ga787b7c23ff1620ff67edb3096eaebe92"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#ga787b7c23ff1620ff67edb3096eaebe92">&#9670;&#160;</a></span>text()</h2>
-
-<div class="memitem">
-<div class="memproto">
-<table class="mlabels">
-  <tr>
-  <td class="mlabels-left">
-      <table class="memname">
-        <tr>
-          <td class="memname">std::string ZenitUI::UI::Button::text </td>
-          <td>(</td>
-          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
-          <td> const</td>
-        </tr>
-      </table>
-  </td>
-  <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel inline">inline</span></span>  </td>
-  </tr>
-</table>
-</div><div class="memdoc">
-
-<p>Return the current label text, or <span class="tt">""</span> if there is none. </p>
-<p>Looks at the first child only. Returns empty when the first child is not a <span class="tt"><a class="el" href="classZenitUI_1_1UI_1_1Text.html" title="A read-only text node.">Text</a></span> (e.g. after <span class="tt"><a class="el" href="#ga663a186b8a315fb48ca7b59eb4fb3a60" title="Update the label text.">setText</a></span> was blocked by a non-Text child). </p>
 
 </div>
 </div>

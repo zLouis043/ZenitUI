@@ -1,9 +1,9 @@
 var group__grp__widgets =
 [
     [ "ZenitUI::UI::Button", "classZenitUI_1_1UI_1_1Button.html", [
-      [ "Button", "group__grp__widgets.html#ga0a956aa7442e0c791e6051c5cecbd8c8", null ],
-      [ "setText", "group__grp__widgets.html#ga663a186b8a315fb48ca7b59eb4fb3a60", null ],
-      [ "text", "group__grp__widgets.html#ga787b7c23ff1620ff67edb3096eaebe92", null ]
+      [ "Button", "classZenitUI_1_1UI_1_1Button.html#a0a956aa7442e0c791e6051c5cecbd8c8", null ],
+      [ "setText", "classZenitUI_1_1UI_1_1Button.html#a663a186b8a315fb48ca7b59eb4fb3a60", null ],
+      [ "text", "classZenitUI_1_1UI_1_1Button.html#a787b7c23ff1620ff67edb3096eaebe92", null ]
     ] ],
     [ "ZenitUI::UI::CanvasLayout", "classZenitUI_1_1UI_1_1CanvasLayout.html", [
       [ "~CanvasLayout", "classZenitUI_1_1UI_1_1CanvasLayout.html#a5c62ae85c573b5a1e53827ee3598adb9", null ],
@@ -159,7 +159,6 @@ var group__grp__widgets =
     [ "ZenitUI::UI::VirtualView::arrange", "group__grp__widgets.html#ga0c520c07d2a975893a42d20633012dea", null ],
     [ "ZenitUI::UI::Box", "group__grp__widgets.html#gae0c53a867aed43cff14c742574f493de", null ],
     [ "ZenitUI::UI::Btn", "group__grp__widgets.html#gaec8576d8da5dee1119f06d87271e3ccd", null ],
-    [ "ZenitUI::UI::Button::Button", "group__grp__widgets.html#ga0a956aa7442e0c791e6051c5cecbd8c8", null ],
     [ "ZenitUI::UI::ContextMenu", "group__grp__widgets.html#ga052bbb115558b16a7ab5b2174d83f41d", null ],
     [ "ZenitUI::UI::VirtualView::getFirstVisibleItem", "group__grp__widgets.html#ga26c1db115e5bb00e67513d0e8ce5c256", null ],
     [ "ZenitUI::UI::VirtualView::getLastVisibleItem", "group__grp__widgets.html#gad4a5f2c43e4beb127af536eea39d4a4b", null ],
@@ -170,8 +169,6 @@ var group__grp__widgets =
     [ "ZenitUI::UI::VirtualView::removeAllChildren", "group__grp__widgets.html#ga8ab94fa368d20648ccba1a6edef8fcaf", null ],
     [ "ZenitUI::UI::VirtualView::scrollToItem", "group__grp__widgets.html#gad8aea759d477623a1d7a06dce1130a30", null ],
     [ "ZenitUI::UI::VirtualView::setItemCount", "group__grp__widgets.html#ga88cf6ec84b3cea2aa1530f1c36d84324", null ],
-    [ "ZenitUI::UI::Button::setText", "group__grp__widgets.html#ga663a186b8a315fb48ca7b59eb4fb3a60", null ],
     [ "ZenitUI::UI::VirtualView::setUniformHeight", "group__grp__widgets.html#ga9c04bb2f6f12faf81ed4cf0947ddd6d5", null ],
-    [ "ZenitUI::UI::Button::text", "group__grp__widgets.html#ga787b7c23ff1620ff67edb3096eaebe92", null ],
     [ "ZenitUI::UI::VStack", "group__grp__widgets.html#gaac4e85376513ca6e4bf89008d4385e79", null ]
 ];

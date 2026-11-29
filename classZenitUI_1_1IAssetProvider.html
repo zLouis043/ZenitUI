@@ -96,7 +96,7 @@ $(function(){initNavTree('classZenitUI_1_1IAssetProvider.html','','classZenitUI_
 </div><!--header-->
 <div class="contents">
 
-<p>Abstract name-based lookup and runtime lifecycle for fonts, textures, and shaders.  
+<p>Abstract name-based lookup and runtime lifecycle for textures and shaders.  
  <a href="#details">More...</a></p>
 
 <p><code>#include &lt;<a class="el" href="UIContext_8hpp_source.html">UIContext.hpp</a>&gt;</code></p>
@@ -124,9 +124,9 @@ Public Member Functions</h2></td></tr>
 <tr class="memdesc:a2c1a8337a23b157719e4804d9a744158"><td class="mdescLeft">&#160;</td><td class="mdescRight">Optional runtime hook to unload a shader effect by logical name.  <br /></td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
-<div class="textblock"><p>Abstract name-based lookup and runtime lifecycle for fonts, textures, and shaders. </p>
+<div class="textblock"><p>Abstract name-based lookup and runtime lifecycle for textures and shaders. </p>
 <p>Lookup methods (<span class="tt"><a class="el" href="#a44c65cac87cb8bdc6d2d3a6548bfda69" title="Look up a loaded 2D texture by logical name; returns {0} if not found.">getTexture</a></span>, <span class="tt"><a class="el" href="#a53e3acb2f4fe7bf80761cf728900b427" title="Look up a loaded shader effect by logical name; returns {0} if not found.">getEffect</a></span>) are called frequently during layout and draw; implementations should avoid heap allocations (e.g. via transparent <span class="tt">std::string_view</span> hashing). Return a default-constructed invalid handle (<span class="tt">id == 0</span>) when a requested asset is not registered.</p>
-<p>See <a class="el" href="page_custom_backends.html">Writing a Custom Backend</a> and <a class="el" href="group__grp__backends.html">Backends, TextEngine, UTF-8 &amp; Debugging</a> (<span class="tt"><a class="el" href="classZenitUI_1_1RaylibAssetProvider.html" title="Reference IAssetProvider for loading and caching Raylib fonts, textures, and shaders by logical name.">RaylibAssetProvider</a></span>, <span class="tt">MockAssetProvider</span>). </p>
+<p>See <a class="el" href="page_custom_backends.html">Writing a Custom Backend</a> and <a class="el" href="group__grp__backends.html">Backends, TextEngine, UTF-8 &amp; Debugging</a> (<span class="tt"><a class="el" href="classZenitUI_1_1RaylibAssetProvider.html" title="Reference IAssetProvider for loading and caching Raylib textures and shaders by logical name.">RaylibAssetProvider</a></span>, <span class="tt">MockAssetProvider</span>). </p>
 </div><a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">Member Function Documentation</h2>
 <a id="a53e3acb2f4fe7bf80761cf728900b427" name="a53e3acb2f4fe7bf80761cf728900b427"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a53e3acb2f4fe7bf80761cf728900b427">&#9670;&#160;</a></span>getEffect()</h2>

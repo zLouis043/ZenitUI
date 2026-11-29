@@ -109,9 +109,9 @@ Inheritance diagram for ZenitUI::IBackend:</div>
 <tr class="heading"><td colspan="2"><h2 id="header-pub-methods" class="groupheader"><a id="pub-methods" name="pub-methods"></a>
 Public Member Functions</h2></td></tr>
 <tr class="memitem:aa1feace049d5838998ff776e2c347770" id="r_aa1feace049d5838998ff776e2c347770"><td class="memItemLeft" align="right" valign="top">virtual bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aa1feace049d5838998ff776e2c347770">init</a> (const <a class="el" href="structZenitUI_1_1WindowConfig.html">WindowConfig</a> &amp;config)=0</td></tr>
-<tr class="memdesc:aa1feace049d5838998ff776e2c347770"><td class="mdescLeft">&#160;</td><td class="mdescRight">Create the window and graphics context, and bind subsystems to <span class="tt"><a class="el" href="structZenitUI_1_1UIContext.html" title="Per-application singleton: backends, frame state, and routing.">UIContext</a></span>.  <br /></td></tr>
+<tr class="memdesc:aa1feace049d5838998ff776e2c347770"><td class="mdescLeft">&#160;</td><td class="mdescRight">Create the window and graphics context, and bind subsystems to <span class="tt"><a class="el" href="structZenitUI_1_1UIContext.html" title="Per-instance UI context: backends, theme, text engine, frame state, and routing.">UIContext</a></span>.  <br /></td></tr>
 <tr class="memitem:aaa790782fe6cbe33ea493c3fe490fe2e" id="r_aaa790782fe6cbe33ea493c3fe490fe2e"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aaa790782fe6cbe33ea493c3fe490fe2e">shutdown</a> ()=0</td></tr>
-<tr class="memdesc:aaa790782fe6cbe33ea493c3fe490fe2e"><td class="mdescLeft">&#160;</td><td class="mdescRight">Release pooled targets, unbind <span class="tt"><a class="el" href="structZenitUI_1_1UIContext.html" title="Per-application singleton: backends, frame state, and routing.">UIContext</a></span>, and tear down the window/context.  <br /></td></tr>
+<tr class="memdesc:aaa790782fe6cbe33ea493c3fe490fe2e"><td class="mdescLeft">&#160;</td><td class="mdescRight">Release pooled targets, unbind <span class="tt"><a class="el" href="structZenitUI_1_1UIContext.html" title="Per-instance UI context: backends, theme, text engine, frame state, and routing.">UIContext</a></span>, and tear down the window/context.  <br /></td></tr>
 <tr class="memitem:a1fc0d64f5024c5c93467d1df39c96a9e" id="r_a1fc0d64f5024c5c93467d1df39c96a9e"><td class="memItemLeft" align="right" valign="top">virtual bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a1fc0d64f5024c5c93467d1df39c96a9e">pollFrame</a> ()=0</td></tr>
 <tr class="memdesc:a1fc0d64f5024c5c93467d1df39c96a9e"><td class="mdescLeft">&#160;</td><td class="mdescRight">Pump OS events for the next frame; returns <span class="tt">false</span> when the window should close.  <br /></td></tr>
 <tr class="memitem:a38db8878a31413cc4d40beaef0921f05" id="r_a38db8878a31413cc4d40beaef0921f05"><td class="memItemLeft" align="right" valign="top">virtual float&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a38db8878a31413cc4d40beaef0921f05">deltaTime</a> () const =0</td></tr>
@@ -136,7 +136,7 @@ void&#160;</td><td class="memItemRight" valign="bottom"><b>unbind</b> ()</td></t
 <tr class="memdesc:aba9b9b52dbdcea7008e1a3b1e3b34c2c"><td class="mdescLeft">&#160;</td><td class="mdescRight">Flush pooled targets and detach this backend from its bound context. <br /></td></tr>
 <tr class="memitem:ae90db64b772718737e8e11de9d5f8db1" id="r_ae90db64b772718737e8e11de9d5f8db1"><td class="memItemLeft" align="right" valign="top"><a id="ae90db64b772718737e8e11de9d5f8db1" name="ae90db64b772718737e8e11de9d5f8db1"></a>
 <a class="el" href="structZenitUI_1_1UIContext.html">UIContext</a> *&#160;</td><td class="memItemRight" valign="bottom"><b>boundContext</b> () const</td></tr>
-<tr class="memdesc:ae90db64b772718737e8e11de9d5f8db1"><td class="mdescLeft">&#160;</td><td class="mdescRight">Return the currently bound <span class="tt"><a class="el" href="structZenitUI_1_1UIContext.html" title="Per-application singleton: backends, frame state, and routing.">UIContext</a></span>, or <span class="tt">nullptr</span> if unbound. <br /></td></tr>
+<tr class="memdesc:ae90db64b772718737e8e11de9d5f8db1"><td class="mdescLeft">&#160;</td><td class="mdescRight">Return the currently bound <span class="tt"><a class="el" href="structZenitUI_1_1UIContext.html" title="Per-instance UI context: backends, theme, text engine, frame state, and routing.">UIContext</a></span>, or <span class="tt">nullptr</span> if unbound. <br /></td></tr>
 <tr class="memitem:a8f6bcaf6daa013b212a4b07870cd4e52" id="r_a8f6bcaf6daa013b212a4b07870cd4e52"><td class="memItemLeft" align="right" valign="top"><a id="a8f6bcaf6daa013b212a4b07870cd4e52" name="a8f6bcaf6daa013b212a4b07870cd4e52"></a>
 bool&#160;</td><td class="memItemRight" valign="bottom"><b>initAndBind</b> (const <a class="el" href="structZenitUI_1_1WindowConfig.html">WindowConfig</a> &amp;config, <a class="el" href="structZenitUI_1_1UIContext.html">UIContext</a> &amp;ctx)</td></tr>
 <tr class="memdesc:a8f6bcaf6daa013b212a4b07870cd4e52"><td class="mdescLeft">&#160;</td><td class="mdescRight">Initialize the backend and bind its adapters to <code class="param">ctx</code> in one step. <br /></td></tr>
@@ -288,7 +288,7 @@ Protected Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p>Create the window and graphics context, and bind subsystems to <span class="tt"><a class="el" href="structZenitUI_1_1UIContext.html" title="Per-application singleton: backends, frame state, and routing.">UIContext</a></span>. </p>
+<p>Create the window and graphics context, and bind subsystems to <span class="tt"><a class="el" href="structZenitUI_1_1UIContext.html" title="Per-instance UI context: backends, theme, text engine, frame state, and routing.">UIContext</a></span>. </p>
 
 <p>Implemented in <a class="el" href="classZenitUI_1_1RaylibBackend.html#a4ca4316db6f3a1d758bb6bb9bd776541">ZenitUI::RaylibBackend</a>, <a class="el" href="classZenitUI_1_1SDL3Backend.html#abe389c09c2ee927b364c5f0cfd352570">ZenitUI::SDL3Backend</a>, and <a class="el" href="classZenitUI_1_1Test_1_1MockBackend.html#a885fc65e2b5b579c8a7c5dcddd1bb7c0">ZenitUI::Test::MockBackend</a>.</p>
 
@@ -434,7 +434,7 @@ Protected Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p>Release pooled targets, unbind <span class="tt"><a class="el" href="structZenitUI_1_1UIContext.html" title="Per-application singleton: backends, frame state, and routing.">UIContext</a></span>, and tear down the window/context. </p>
+<p>Release pooled targets, unbind <span class="tt"><a class="el" href="structZenitUI_1_1UIContext.html" title="Per-instance UI context: backends, theme, text engine, frame state, and routing.">UIContext</a></span>, and tear down the window/context. </p>
 
 <p>Implemented in <a class="el" href="classZenitUI_1_1RaylibBackend.html#ac8cd2f464338b63d4cf842c45c19da4d">ZenitUI::RaylibBackend</a>, <a class="el" href="classZenitUI_1_1SDL3Backend.html#ade6c610ac4daa52424bd84039717b8be">ZenitUI::SDL3Backend</a>, and <a class="el" href="classZenitUI_1_1Test_1_1MockBackend.html#abe3377c5147c1a413bd1d194dcf670dd">ZenitUI::Test::MockBackend</a>.</p>
 
