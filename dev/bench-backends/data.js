@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1795964184866,
+  "lastUpdate": 1795965759091,
   "repoUrl": "https://github.com/zLouis043/ZenitUI",
   "entries": {
     "ZenitUI backend benchmarks (Raylib & SDL3)": [
@@ -1331,6 +1331,80 @@ window.BENCHMARK_DATA = {
           {
             "name": "sdl3.frame.filters_10",
             "value": 2562,
+            "unit": "us"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "louis.003.lt@gmail.com",
+            "name": "zLouis043",
+            "username": "zLouis043"
+          },
+          "committer": {
+            "email": "louis.003.lt@gmail.com",
+            "name": "zLouis043",
+            "username": "zLouis043"
+          },
+          "distinct": true,
+          "id": "e47467c1182ca06605b86c92739218faaae99eec",
+          "message": "fix(widgets): unify inlineDefaults, LayerCache invalidation, and widget state sync\n\n- Layout: add onCheckedChanged() hook, invalidate style cache on setId(), and fix ActiveCssAnimation initialization in addCssAnimation()\n- Checkbox/Toggle: sync public isChecked with setChecked(), trigger :checked on click, move visual defaults to inlineDefaults, and guard null renderer\n- ProgressBar/Modal/Tooltip: move visual defaults from inlineBase to inlineDefaults, use weak_ptr in Tooltip::attach/anchor_, and guard null renderer\n- Slider/ImageContainer: clamp initial Slider value, guard null renderer, and call invalidateLayerCache() on state changes\n- Text: include fontStack in layout cache key and call invalidateLayerCache() on mutations\n- TextInput/TextArea: fire onTextChanged on undo/redo, decouple dirty flag from onTextChanged, remove unnecessary renderer check in TextInput, and invalidate layer cache on cursor/selection/blink/scroll changes\n- VirtualView: attach parent UIContext when measuring variable-height items and measure newly materialized children immediately\n- StyleAttr/Diagnostics: make parseSpacingToken() parenthesis-aware for calc() and sync getKnownStyleProperties() with applyStyleAttr()\n- 00_demo: replace invalid Layout.spacer tag with Spacer.spacer and remove duplicate min-width\n- Tests: add regression tests for Checkbox, TextInput undo/redo, and calc() spacing shorthand",
+          "timestamp": "2026-11-29T16:17:38+01:00",
+          "tree_id": "f283867e5ab5e45b9a4604680e981f4d16a4980c",
+          "url": "https://github.com/zLouis043/ZenitUI/commit/e47467c1182ca06605b86c92739218faaae99eec"
+        },
+        "date": 1795965757493,
+        "tool": "customSmallerIsBetter",
+        "benches": [
+          {
+            "name": "raylib.frame.static_dashboard",
+            "value": 4163.3,
+            "unit": "us"
+          },
+          {
+            "name": "raylib.render.static_dashboard",
+            "value": 3962.28,
+            "unit": "us"
+          },
+          {
+            "name": "raylib.frame.rounded_cards_200",
+            "value": 12590.8,
+            "unit": "us"
+          },
+          {
+            "name": "raylib.frame.virtual_scroll_10k",
+            "value": 3885.96,
+            "unit": "us"
+          },
+          {
+            "name": "raylib.frame.filters_10",
+            "value": 1808.99,
+            "unit": "us"
+          },
+          {
+            "name": "sdl3.frame.static_dashboard",
+            "value": 4397.41,
+            "unit": "us"
+          },
+          {
+            "name": "sdl3.render.static_dashboard",
+            "value": 4208.26,
+            "unit": "us"
+          },
+          {
+            "name": "sdl3.frame.rounded_cards_200",
+            "value": 7901.68,
+            "unit": "us"
+          },
+          {
+            "name": "sdl3.frame.virtual_scroll_10k",
+            "value": 3748.85,
+            "unit": "us"
+          },
+          {
+            "name": "sdl3.frame.filters_10",
+            "value": 1920.62,
             "unit": "us"
           }
         ]
