@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1796036726150,
+  "lastUpdate": 1796037740119,
   "repoUrl": "https://github.com/zLouis043/ZenitUI",
   "entries": {
     "ZenitUI backend benchmarks (Raylib & SDL3)": [
@@ -2219,6 +2219,80 @@ window.BENCHMARK_DATA = {
           {
             "name": "sdl3.frame.filters_10",
             "value": 3242.42,
+            "unit": "us"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "louis.003.lt@gmail.com",
+            "name": "zLouis043",
+            "username": "zLouis043"
+          },
+          "committer": {
+            "email": "louis.003.lt@gmail.com",
+            "name": "zLouis043",
+            "username": "zLouis043"
+          },
+          "distinct": true,
+          "id": "b73f0f07c543e93c06be71753f485e6db500744c",
+          "message": "feat(components): add VirtualList with FIFO prefab node recycling (§5.23)\n\n- Layout: add resetInteractionState() and snapStyleImmediate() to cleanly reset hover/focus/capture and style transitions when recycling rows\n- VirtualList: add fixed-height virtualized scrolling list with in-place FIFO recycling, parked freePool_, double-precision row math, per-context ZMarkup::Registry resolution, and Layout*/UINode binding callbacks\n- ZMarkup: register VirtualList tag with prefab, items, and row-height attributes\n- Tests/Docs: add 12 tests in tests/test_virtual_list.cpp; mark §5.23 / Proposal 6 shipped in ROADMAP.md and PROPOSALS.md",
+          "timestamp": "2026-11-30T12:16:43+01:00",
+          "tree_id": "2a0786be029e495c13d2941202eea6adf2acb5bc",
+          "url": "https://github.com/zLouis043/ZenitUI/commit/b73f0f07c543e93c06be71753f485e6db500744c"
+        },
+        "date": 1796037738360,
+        "tool": "customSmallerIsBetter",
+        "benches": [
+          {
+            "name": "raylib.frame.static_dashboard",
+            "value": 5316,
+            "unit": "us"
+          },
+          {
+            "name": "raylib.render.static_dashboard",
+            "value": 5245.44,
+            "unit": "us"
+          },
+          {
+            "name": "raylib.frame.rounded_cards_200",
+            "value": 10597.7,
+            "unit": "us"
+          },
+          {
+            "name": "raylib.frame.virtual_scroll_10k",
+            "value": 5308.39,
+            "unit": "us"
+          },
+          {
+            "name": "raylib.frame.filters_10",
+            "value": 3116.43,
+            "unit": "us"
+          },
+          {
+            "name": "sdl3.frame.static_dashboard",
+            "value": 5869.23,
+            "unit": "us"
+          },
+          {
+            "name": "sdl3.render.static_dashboard",
+            "value": 5622.59,
+            "unit": "us"
+          },
+          {
+            "name": "sdl3.frame.rounded_cards_200",
+            "value": 10485.3,
+            "unit": "us"
+          },
+          {
+            "name": "sdl3.frame.virtual_scroll_10k",
+            "value": 4952.5,
+            "unit": "us"
+          },
+          {
+            "name": "sdl3.frame.filters_10",
+            "value": 2614.5,
             "unit": "us"
           }
         ]
