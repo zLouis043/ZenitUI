@@ -127,8 +127,7 @@ $(function(){initNavTree('02_layouts_2main_8cpp-example.html','',''); });
 <div class="line">    box-&gt;getInlineBase().minWidth = Px(60);</div>
 <div class="line">    box-&gt;getInlineBase().background = color;</div>
 <div class="line">    box-&gt;getInlineBase().radius = Px(4);</div>
-<div class="line">    box-&gt;getInlineBase().itemsH = <a id="_a3" name="_a3"></a><a class="code hl_enumvalue" href="group__grp__core.html#gga0f6a074d868a17d846a8e99282b084a5a4f1f6016fc9f3f2353c0cc7c67b292bd">Align::Center</a>;</div>
-<div class="line">    box-&gt;getInlineBase().itemsV = <a class="code hl_enumvalue" href="group__grp__core.html#gga0f6a074d868a17d846a8e99282b084a5a4f1f6016fc9f3f2353c0cc7c67b292bd">Align::Center</a>;</div>
+<div class="line">    box-&gt;getInlineBase().alignItems = <a id="_a3" name="_a3"></a><a class="code hl_enumvalue" href="group__grp__core.html#gga0f6a074d868a17d846a8e99282b084a5a4f1f6016fc9f3f2353c0cc7c67b292bd">Align::Center</a>;</div>
 <div class="line">    box-&gt;getInlineBase().padding = <a id="_a4" name="_a4"></a><a class="code hl_struct" href="structZenitUI_1_1Spacing.html">Spacing</a>(Px(8), Px(12));</div>
 <div class="line">    box-&gt;addChild(<a id="_a5" name="_a5"></a><a class="code hl_function" href="group__grp__widgets.html#ga78ec9788f5e751cb9d9ef38e5a694f67">Label</a>(text));</div>
 <div class="line">    <span class="keywordflow">return</span> box;</div>
@@ -139,7 +138,7 @@ $(function(){initNavTree('02_layouts_2main_8cpp-example.html','',''); });
 <div class="line">{</div>
 <div class="line">    <span class="keyword">auto</span> row = std::make_shared&lt;Layout&gt;(<a id="_a6" name="_a6"></a><a class="code hl_enumvalue" href="group__grp__core.html#ggaa4d6ce73648fe3085851e0e7bfd42f32ac1b5fa03ecdb95d4a45dd1c40b02527f">LayoutType::Horizontal</a>);</div>
 <div class="line">    row-&gt;getInlineBase().gap = Px(16);</div>
-<div class="line">    row-&gt;getInlineBase().itemsV = <a class="code hl_enumvalue" href="group__grp__core.html#gga0f6a074d868a17d846a8e99282b084a5a4f1f6016fc9f3f2353c0cc7c67b292bd">Align::Center</a>;</div>
+<div class="line">    row-&gt;getInlineBase().alignItems = <a class="code hl_enumvalue" href="group__grp__core.html#gga0f6a074d868a17d846a8e99282b084a5a4f1f6016fc9f3f2353c0cc7c67b292bd">Align::Center</a>;</div>
 <div class="line">    row-&gt;getInlineBase().padding = <a class="code hl_struct" href="structZenitUI_1_1Spacing.html">Spacing</a>(Px(12));</div>
 <div class="line">    row-&gt;getInlineBase().background = <a class="code hl_struct" href="structZenitUI_1_1Color.html">ZenitUI::Color</a>{32, 32, 38, 255};</div>
 <div class="line">    row-&gt;getInlineBase().radius = Px(6);</div>
