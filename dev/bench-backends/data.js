@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1796040403533,
+  "lastUpdate": 1796043646804,
   "repoUrl": "https://github.com/zLouis043/ZenitUI",
   "entries": {
     "ZenitUI backend benchmarks (Raylib & SDL3)": [
@@ -2441,6 +2441,80 @@ window.BENCHMARK_DATA = {
           {
             "name": "sdl3.frame.filters_10",
             "value": 2007.09,
+            "unit": "us"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "louis.003.lt@gmail.com",
+            "name": "zLouis043",
+            "username": "zLouis043"
+          },
+          "committer": {
+            "email": "louis.003.lt@gmail.com",
+            "name": "zLouis043",
+            "username": "zLouis043"
+          },
+          "distinct": true,
+          "id": "d9cbab3eea37e4da9f479aae76f8b46f7590d210",
+          "message": "feat(render,input): add unclipped drag ghost overlay and close Drag & Drop (§5.22c)\n\n- UIContext: own active drag ghost in dragGhost_ with dragGhost() accessor and teardown cleanup in clearDragState()/detachAllRoots()\n- Layout: instantiate ghost from per-source onGhostFactory or UIContext::dragGhostFactory, track pointer with grabOffset, and update/arrange outside ancestor clips\n- Render: draw active drag ghost at root after framePortals without ancestor clipping\n- Tests/Docs: add 5 ghost overlay tests in tests/test_drag.cpp; mark §5.22 / Proposal 7 shipped in ROADMAP.md and PROPOSALS.md",
+          "timestamp": "2026-11-30T13:55:04+01:00",
+          "tree_id": "2ad38f99e37812e22016e2698390fb94096903cb",
+          "url": "https://github.com/zLouis043/ZenitUI/commit/d9cbab3eea37e4da9f479aae76f8b46f7590d210"
+        },
+        "date": 1796043644674,
+        "tool": "customSmallerIsBetter",
+        "benches": [
+          {
+            "name": "raylib.frame.static_dashboard",
+            "value": 6764.96,
+            "unit": "us"
+          },
+          {
+            "name": "raylib.render.static_dashboard",
+            "value": 7042.75,
+            "unit": "us"
+          },
+          {
+            "name": "raylib.frame.rounded_cards_200",
+            "value": 12679.1,
+            "unit": "us"
+          },
+          {
+            "name": "raylib.frame.virtual_scroll_10k",
+            "value": 6764.13,
+            "unit": "us"
+          },
+          {
+            "name": "raylib.frame.filters_10",
+            "value": 3323.94,
+            "unit": "us"
+          },
+          {
+            "name": "sdl3.frame.static_dashboard",
+            "value": 7332.69,
+            "unit": "us"
+          },
+          {
+            "name": "sdl3.render.static_dashboard",
+            "value": 7225.03,
+            "unit": "us"
+          },
+          {
+            "name": "sdl3.frame.rounded_cards_200",
+            "value": 13381.9,
+            "unit": "us"
+          },
+          {
+            "name": "sdl3.frame.virtual_scroll_10k",
+            "value": 6427.69,
+            "unit": "us"
+          },
+          {
+            "name": "sdl3.frame.filters_10",
+            "value": 3245.32,
             "unit": "us"
           }
         ]
