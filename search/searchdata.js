@@ -8,7 +8,7 @@ var indexSectionsWithContent =
   5: "abcdefghiklmnoprstuvwxy",
   6: "fis",
   7: "abcdfjklmopstuvw",
-  8: "acdeghimnprstvw",
+  8: "acdeghilmnprstvw",
   9: "8abcdfilptuwz",
   10: "1234abcfghimoqrstuvwz—"
 };

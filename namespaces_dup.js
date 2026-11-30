@@ -178,6 +178,11 @@ var namespaces_dup =
         [ "MSL", "group__grp__core.html#gga544be25d4522a6a93f8e7a6300def03ea1d2d3ecb9e838586939bb4e26a603666", null ],
         [ "WGSL", "group__grp__core.html#gga544be25d4522a6a93f8e7a6300def03ea29e42526b6c679260105b3ec393f410e", null ]
       ] ],
+      [ "TextDirection", "group__grp__core.html#gac28fa96e54442ae1067808809aa83e9f", [
+        [ "Auto", "group__grp__core.html#ggac28fa96e54442ae1067808809aa83e9fa06b9281e396db002010bde1de57262eb", null ],
+        [ "LTR", "group__grp__core.html#ggac28fa96e54442ae1067808809aa83e9fa3e35661f311d49f66eccb1bc2ea4de46", null ],
+        [ "RTL", "group__grp__core.html#ggac28fa96e54442ae1067808809aa83e9faefe01da942ed68b700b911f5a1b131a7", null ]
+      ] ],
       [ "TextOverflow", "group__grp__zstyle.html#ga1b3a2c403488abdad1ad1118fbd38d86", null ],
       [ "TransitionFunction", "group__grp__anim.html#gae27ff9cac1e9b8ddc267881d389bcdf8", null ],
       [ "UIState", "group__grp__core.html#ga84d5f553430837fc0d9c2c026ee04665", [

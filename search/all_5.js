@@ -52,6 +52,6 @@ var searchData=
   ['attr_49',['attr',['../structZenitUI_1_1ZMarkup_1_1Element.html#a26dda51061e7e55d7669c77e14fb55dd',1,'ZenitUI::ZMarkup::Element']]],
   ['attrbool_50',['attrBool',['../structZenitUI_1_1ZMarkup_1_1Element.html#acb61965ccd8df3464c8aa4bd6b1e13d2',1,'ZenitUI::ZMarkup::Element']]],
   ['attrfloat_51',['attrFloat',['../structZenitUI_1_1ZMarkup_1_1Element.html#a7d104ff0a29ab1369b7b4c15bb07c208',1,'ZenitUI::ZMarkup::Element']]],
-  ['auto_52',['Auto',['../group__grp__core.html#gga0f6a074d868a17d846a8e99282b084a5a06b9281e396db002010bde1de57262eb',1,'AutoZenitUI'],['../group__grp__core.html#ggaf524a64f20c77d932214bfed383b3289a06b9281e396db002010bde1de57262eb',1,'AutoZenitUI']]],
+  ['auto_52',['Auto',['../group__grp__core.html#gga0f6a074d868a17d846a8e99282b084a5a06b9281e396db002010bde1de57262eb',1,'AutoZenitUI'],['../group__grp__core.html#ggaf524a64f20c77d932214bfed383b3289a06b9281e396db002010bde1de57262eb',1,'AutoZenitUI'],['../group__grp__core.html#ggac28fa96e54442ae1067808809aa83e9fa06b9281e396db002010bde1de57262eb',1,'AutoZenitUI']]],
   ['available_20backends_53',['Available Backends',['../page_available_backends.html',1,'page_custom_backends']]]
 ];

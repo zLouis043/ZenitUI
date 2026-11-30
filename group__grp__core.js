@@ -215,6 +215,7 @@ var group__grp__core =
       [ "lineHeight", "structZenitUI_1_1FontMetrics.html#adaf22c56f6d833bf2bea7c2eb69a7458", null ]
     ] ],
     [ "ZenitUI::TextMeasureSpec", "structZenitUI_1_1TextMeasureSpec.html", [
+      [ "direction", "structZenitUI_1_1TextMeasureSpec.html#ab5ceb74f67739bf917f9fc219235137d", null ],
       [ "font", "structZenitUI_1_1TextMeasureSpec.html#a1bed6dc795fdba7e85b0a1262202a69f", null ],
       [ "fontSize", "structZenitUI_1_1TextMeasureSpec.html#ae806d1cd0ef84f9ccdd756452bf74ca2", null ],
       [ "fontStack", "structZenitUI_1_1TextMeasureSpec.html#a9500692631bed662250157b2382f6c59", null ],
@@ -231,8 +232,10 @@ var group__grp__core =
     ] ],
     [ "ZenitUI::ShapedGlyph", "structZenitUI_1_1ShapedGlyph.html", [
       [ "cluster", "structZenitUI_1_1ShapedGlyph.html#a7013c9a13a5b4f99341719eef59f99b6", null ],
+      [ "clusterEnd", "structZenitUI_1_1ShapedGlyph.html#a6ea852ce67296c447998bbd5961af883", null ],
       [ "fontId", "structZenitUI_1_1ShapedGlyph.html#ad6c72cfa26ce0fac1093c34ea46efd1c", null ],
       [ "glyphId", "structZenitUI_1_1ShapedGlyph.html#ab393efa9784f5961c5d9628b0489a36e", null ],
+      [ "rtl", "structZenitUI_1_1ShapedGlyph.html#a8a8ce8db9b5d0f16b5585a2489de2fdd", null ],
       [ "x", "structZenitUI_1_1ShapedGlyph.html#a7a6cd30dff30455e6000157841337db6", null ],
       [ "xAdvance", "structZenitUI_1_1ShapedGlyph.html#a63c9f5612c386a0d6c0afcdb34f4f255", null ],
       [ "xOffset", "structZenitUI_1_1ShapedGlyph.html#aa6d4493d3f7bc3c81d58f88a88cd9315", null ],
@@ -260,6 +263,7 @@ var group__grp__core =
       [ "clearAtlas", "classZenitUI_1_1TextEngine.html#a889e4d17d7c464fb02fc0eeacc97ef9a", null ],
       [ "clearLayoutCache", "classZenitUI_1_1TextEngine.html#a662b8ff5cfacedf10e20f9f6daa3c61e", null ],
       [ "defaultFont", "classZenitUI_1_1TextEngine.html#ac85fadb5eb648af5bb0eb4c259a22888", null ],
+      [ "detectDirection", "classZenitUI_1_1TextEngine.html#ad6d1178b1009eb8863a2cb68fad68ba6", null ],
       [ "draw", "classZenitUI_1_1TextEngine.html#aee46618af7392747aa44c4b1f60abb17", null ],
       [ "fontMetrics", "classZenitUI_1_1TextEngine.html#af0a740e0bb33ecbb73534bea4324b37c", null ],
       [ "getFont", "classZenitUI_1_1TextEngine.html#afc8f58517eb7c6783a3acfc9517afa4f", null ],
@@ -464,6 +468,11 @@ var group__grp__core =
       [ "ZenitUI::ShaderLanguage::HLSL", "group__grp__core.html#gga544be25d4522a6a93f8e7a6300def03eacdf45fdd8960ab47314fb33febc95d9f", null ],
       [ "ZenitUI::ShaderLanguage::MSL", "group__grp__core.html#gga544be25d4522a6a93f8e7a6300def03ea1d2d3ecb9e838586939bb4e26a603666", null ],
       [ "ZenitUI::ShaderLanguage::WGSL", "group__grp__core.html#gga544be25d4522a6a93f8e7a6300def03ea29e42526b6c679260105b3ec393f410e", null ]
+    ] ],
+    [ "ZenitUI::TextDirection", "group__grp__core.html#gac28fa96e54442ae1067808809aa83e9f", [
+      [ "ZenitUI::TextDirection::Auto", "group__grp__core.html#ggac28fa96e54442ae1067808809aa83e9fa06b9281e396db002010bde1de57262eb", null ],
+      [ "ZenitUI::TextDirection::LTR", "group__grp__core.html#ggac28fa96e54442ae1067808809aa83e9fa3e35661f311d49f66eccb1bc2ea4de46", null ],
+      [ "ZenitUI::TextDirection::RTL", "group__grp__core.html#ggac28fa96e54442ae1067808809aa83e9faefe01da942ed68b700b911f5a1b131a7", null ]
     ] ],
     [ "ZenitUI::UIState", "group__grp__core.html#ga84d5f553430837fc0d9c2c026ee04665", [
       [ "ZenitUI::UIState::Idle", "group__grp__core.html#gga84d5f553430837fc0d9c2c026ee04665ae599161956d626eda4cb0a5ffb85271c", null ],

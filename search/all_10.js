@@ -31,5 +31,6 @@ var searchData=
   ['logger_2ehpp_28',['Logger.hpp',['../Logger_8hpp.html',1,'']]],
   ['logimpl_29',['logImpl',['../group__grp__backends.html#gaac8a43c1768528d08df39b70de5465d6',1,'ZenitUI']]],
   ['loglevel_30',['LogLevel',['../group__grp__backends.html#gab65de980c193bb23cf24aa29c1881402',1,'ZenitUI']]],
-  ['logmessage_31',['LogMessage',['../structZenitUI_1_1LogMessage.html',1,'ZenitUI']]]
+  ['logmessage_31',['LogMessage',['../structZenitUI_1_1LogMessage.html',1,'ZenitUI']]],
+  ['ltr_32',['LTR',['../group__grp__core.html#ggac28fa96e54442ae1067808809aa83e9fa3e35661f311d49f66eccb1bc2ea4de46',1,'ZenitUI']]]
 ];

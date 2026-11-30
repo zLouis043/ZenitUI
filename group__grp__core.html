@@ -277,6 +277,11 @@ Enumerations</h2></td></tr>
 <br />
  }</td></tr>
 <tr class="memdesc:gaf524a64f20c77d932214bfed383b3289"><td class="mdescLeft">&#160;</td><td class="mdescRight">Standard OS cursor shapes requested via ZStyle <span class="tt">cursor:</span> and <span class="tt">IPlatform::setCursor</span>.  <a href="#gaf524a64f20c77d932214bfed383b3289">More...</a><br /></td></tr>
+<tr class="memitem:gac28fa96e54442ae1067808809aa83e9f" id="r_gac28fa96e54442ae1067808809aa83e9f"><td class="memItemLeft" align="right" valign="top">enum class &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#gac28fa96e54442ae1067808809aa83e9f">ZenitUI::TextDirection</a> : uint8_t { <a class="el" href="#ggac28fa96e54442ae1067808809aa83e9fa06b9281e396db002010bde1de57262eb">TextDirection::Auto</a>
+, <a class="el" href="#ggac28fa96e54442ae1067808809aa83e9fa3e35661f311d49f66eccb1bc2ea4de46">TextDirection::LTR</a>
+, <a class="el" href="#ggac28fa96e54442ae1067808809aa83e9faefe01da942ed68b700b911f5a1b131a7">TextDirection::RTL</a>
+ }</td></tr>
+<tr class="memdesc:gac28fa96e54442ae1067808809aa83e9f"><td class="mdescLeft">&#160;</td><td class="mdescRight">Inline / layout writing direction for Bidi text and RTL layout mirroring (§6.2).  <a href="#gac28fa96e54442ae1067808809aa83e9f">More...</a><br /></td></tr>
 <tr class="memitem:gab8695df1b5ab8660d25da4046f1b1262" id="r_gab8695df1b5ab8660d25da4046f1b1262"><td class="memItemLeft" align="right" valign="top">enum class &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#gab8695df1b5ab8660d25da4046f1b1262">ZenitUI::Unit</a> { <br />
 &#160;&#160;<b>Auto</b> = -1
 , <b>Number</b> = 0
@@ -653,6 +658,38 @@ bool&#160;</td><td class="memItemRight" valign="bottom"><b>ZenitUI::ruleMatches<
 <tr><td class="fieldname"><a id="gga544be25d4522a6a93f8e7a6300def03ea1d2d3ecb9e838586939bb4e26a603666" name="gga544be25d4522a6a93f8e7a6300def03ea1d2d3ecb9e838586939bb4e26a603666"></a>MSL&#160;</td><td class="fielddoc"><p>Apple Metal Shading Language (<span class="tt">.metal</span>). </p>
 </td></tr>
 <tr><td class="fieldname"><a id="gga544be25d4522a6a93f8e7a6300def03ea29e42526b6c679260105b3ec393f410e" name="gga544be25d4522a6a93f8e7a6300def03ea29e42526b6c679260105b3ec393f410e"></a>WGSL&#160;</td><td class="fielddoc"><p>WebGPU Shading Language (<span class="tt">.wgsl</span>). </p>
+</td></tr>
+</table>
+
+</div>
+</div>
+<a id="gac28fa96e54442ae1067808809aa83e9f" name="gac28fa96e54442ae1067808809aa83e9f"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#gac28fa96e54442ae1067808809aa83e9f">&#9670;&#160;</a></span>TextDirection</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">enum class <a class="el" href="#gac28fa96e54442ae1067808809aa83e9f">ZenitUI::TextDirection</a> : uint8_t</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel strong">strong</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Inline / layout writing direction for Bidi text and RTL layout mirroring (§6.2). </p>
+<table class="fieldtable">
+<tr><th colspan="2">Enumerator</th></tr><tr><td class="fieldname"><a id="ggac28fa96e54442ae1067808809aa83e9fa06b9281e396db002010bde1de57262eb" name="ggac28fa96e54442ae1067808809aa83e9fa06b9281e396db002010bde1de57262eb"></a>Auto&#160;</td><td class="fielddoc"><p>Infer paragraph direction from first strong Bidi character (fallback LTR). </p>
+</td></tr>
+<tr><td class="fieldname"><a id="ggac28fa96e54442ae1067808809aa83e9fa3e35661f311d49f66eccb1bc2ea4de46" name="ggac28fa96e54442ae1067808809aa83e9fa3e35661f311d49f66eccb1bc2ea4de46"></a>LTR&#160;</td><td class="fielddoc"><p>Explicit left-to-right direction. </p>
+</td></tr>
+<tr><td class="fieldname"><a id="ggac28fa96e54442ae1067808809aa83e9faefe01da942ed68b700b911f5a1b131a7" name="ggac28fa96e54442ae1067808809aa83e9faefe01da942ed68b700b911f5a1b131a7"></a>RTL&#160;</td><td class="fielddoc"><p>Explicit right-to-left direction. </p>
 </td></tr>
 </table>
 

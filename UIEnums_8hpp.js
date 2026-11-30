@@ -21,6 +21,11 @@ var UIEnums_8hpp =
       [ "Vertical", "UIEnums_8hpp.html#ggaa4d6ce73648fe3085851e0e7bfd42f32a06ce2a25e5d12c166a36f654dbea6012", null ],
       [ "Horizontal", "UIEnums_8hpp.html#ggaa4d6ce73648fe3085851e0e7bfd42f32ac1b5fa03ecdb95d4a45dd1c40b02527f", null ]
     ] ],
+    [ "ZenitUI::TextDirection", "group__grp__core.html#gac28fa96e54442ae1067808809aa83e9f", [
+      [ "Auto", "UIEnums_8hpp.html#ggac28fa96e54442ae1067808809aa83e9fa06b9281e396db002010bde1de57262eb", null ],
+      [ "LTR", "UIEnums_8hpp.html#ggac28fa96e54442ae1067808809aa83e9fa3e35661f311d49f66eccb1bc2ea4de46", null ],
+      [ "RTL", "UIEnums_8hpp.html#ggac28fa96e54442ae1067808809aa83e9faefe01da942ed68b700b911f5a1b131a7", null ]
+    ] ],
     [ "ZenitUI::UIState", "group__grp__core.html#ga84d5f553430837fc0d9c2c026ee04665", [
       [ "Idle", "UIEnums_8hpp.html#gga84d5f553430837fc0d9c2c026ee04665ae599161956d626eda4cb0a5ffb85271c", null ],
       [ "Hover", "UIEnums_8hpp.html#gga84d5f553430837fc0d9c2c026ee04665aeee0168be69b854c20621fc6f01cc3fc", null ],

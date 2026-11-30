@@ -111,7 +111,10 @@ uint32_t&#160;</td><td class="memItemRight" valign="bottom"><b>glyphId</b> {0}</
 <tr class="memdesc:ab393efa9784f5961c5d9628b0489a36e"><td class="mdescLeft">&#160;</td><td class="mdescRight">Font-specific glyph index (GID). <br /></td></tr>
 <tr class="memitem:a7013c9a13a5b4f99341719eef59f99b6" id="r_a7013c9a13a5b4f99341719eef59f99b6"><td class="memItemLeft" align="right" valign="top"><a id="a7013c9a13a5b4f99341719eef59f99b6" name="a7013c9a13a5b4f99341719eef59f99b6"></a>
 uint32_t&#160;</td><td class="memItemRight" valign="bottom"><b>cluster</b> {0}</td></tr>
-<tr class="memdesc:a7013c9a13a5b4f99341719eef59f99b6"><td class="mdescLeft">&#160;</td><td class="mdescRight">Byte offset in the original UTF-8 input string. <br /></td></tr>
+<tr class="memdesc:a7013c9a13a5b4f99341719eef59f99b6"><td class="mdescLeft">&#160;</td><td class="mdescRight">Inclusive byte offset in the original UTF-8 input string. <br /></td></tr>
+<tr class="memitem:a6ea852ce67296c447998bbd5961af883" id="r_a6ea852ce67296c447998bbd5961af883"><td class="memItemLeft" align="right" valign="top"><a id="a6ea852ce67296c447998bbd5961af883" name="a6ea852ce67296c447998bbd5961af883"></a>
+uint32_t&#160;</td><td class="memItemRight" valign="bottom"><b>clusterEnd</b> {0}</td></tr>
+<tr class="memdesc:a6ea852ce67296c447998bbd5961af883"><td class="mdescLeft">&#160;</td><td class="mdescRight">Exclusive byte offset of this glyph's cluster in the UTF-8 string. <br /></td></tr>
 <tr class="memitem:a7a6cd30dff30455e6000157841337db6" id="r_a7a6cd30dff30455e6000157841337db6"><td class="memItemLeft" align="right" valign="top"><a id="a7a6cd30dff30455e6000157841337db6" name="a7a6cd30dff30455e6000157841337db6"></a>
 float&#160;</td><td class="memItemRight" valign="bottom"><b>x</b> {0.0f}</td></tr>
 <tr class="memdesc:a7a6cd30dff30455e6000157841337db6"><td class="mdescLeft">&#160;</td><td class="mdescRight">Pen X offset from the start of the line (logical px). <br /></td></tr>
@@ -124,6 +127,9 @@ float&#160;</td><td class="memItemRight" valign="bottom"><b>xOffset</b> {0.0f}</
 <tr class="memitem:aeefc5e30312f9fb3fb76bfe320ad6a8f" id="r_aeefc5e30312f9fb3fb76bfe320ad6a8f"><td class="memItemLeft" align="right" valign="top"><a id="aeefc5e30312f9fb3fb76bfe320ad6a8f" name="aeefc5e30312f9fb3fb76bfe320ad6a8f"></a>
 float&#160;</td><td class="memItemRight" valign="bottom"><b>yOffset</b> {0.0f}</td></tr>
 <tr class="memdesc:aeefc5e30312f9fb3fb76bfe320ad6a8f"><td class="mdescLeft">&#160;</td><td class="mdescRight">HarfBuzz vertical glyph offset (positive upward, logical px). <br /></td></tr>
+<tr class="memitem:a8a8ce8db9b5d0f16b5585a2489de2fdd" id="r_a8a8ce8db9b5d0f16b5585a2489de2fdd"><td class="memItemLeft" align="right" valign="top"><a id="a8a8ce8db9b5d0f16b5585a2489de2fdd" name="a8a8ce8db9b5d0f16b5585a2489de2fdd"></a>
+bool&#160;</td><td class="memItemRight" valign="bottom"><b>rtl</b> {false}</td></tr>
+<tr class="memdesc:a8a8ce8db9b5d0f16b5585a2489de2fdd"><td class="mdescLeft">&#160;</td><td class="mdescRight"><span class="tt">true</span> if this glyph belongs to a right-to-left Bidi run. <br /></td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
 <div class="textblock"><p>Single shaped glyph positioned along a laid-out line. </p>
