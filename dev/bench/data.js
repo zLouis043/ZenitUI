@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1796046275753,
+  "lastUpdate": 1796047941777,
   "repoUrl": "https://github.com/zLouis043/ZenitUI",
   "entries": {
     "ZenitUI benchmarks": [
@@ -21800,6 +21800,170 @@ window.BENCHMARK_DATA = {
           {
             "name": "system.frame.filtered50.rotAnim",
             "value": 87.1908,
+            "unit": "us"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "louis.003.lt@gmail.com",
+            "name": "zLouis043",
+            "username": "zLouis043"
+          },
+          "committer": {
+            "email": "louis.003.lt@gmail.com",
+            "name": "zLouis043",
+            "username": "zLouis043"
+          },
+          "distinct": true,
+          "id": "401f129aec164b2814ae22c141c7027ec9282381",
+          "message": "feat(layout,style): add inherited dir property, RTL layout mirroring, and widget Bidi integration (§6.2b)\n\n- Style/StyleResolver: add inherited dir property (\u0007uto | ltr | rtl) across Style, StyleAttr, InheritedSnapshot, and Debug formatting\n- Layout/Measure: mirror HStack and wrapped HStack flow, margins, and justify in RTL; honor logical Start/End alignment in VStack and Stack\n- Widgets: propagate style.dir to Text, TextInput, and TextArea with RTL-aware hit-testing, caret/IME offsets, and split Bidi selection rects\n- Build/CI: add SheenBidi support to ZenitUIConfig.cmake.in, offline FETCHCONTENT_SOURCE_DIR fallback, and CI cache paths\n- Tests/Docs: add 6 layout/widget RTL tests in tests/test_bidi.cpp and mark §6.2 done in ROADMAP.md",
+          "timestamp": "2026-11-30T15:09:06+01:00",
+          "tree_id": "3f685897efbf9cdba6ce22301641b317a8743a39",
+          "url": "https://github.com/zLouis043/ZenitUI/commit/401f129aec164b2814ae22c141c7027ec9282381"
+        },
+        "date": 1796047940159,
+        "tool": "customSmallerIsBetter",
+        "benches": [
+          {
+            "name": "parse.zstyle.200rules",
+            "value": 358.363,
+            "unit": "us"
+          },
+          {
+            "name": "parse.zmarkup.100elements",
+            "value": 1.49089,
+            "unit": "us"
+          },
+          {
+            "name": "micro.Value.construct_1term",
+            "value": 0.00561466,
+            "unit": "us"
+          },
+          {
+            "name": "micro.Value.construct_2term",
+            "value": 0.0373403,
+            "unit": "us"
+          },
+          {
+            "name": "micro.Value.lerp",
+            "value": 0.0261328,
+            "unit": "us"
+          },
+          {
+            "name": "micro.ComputedStyle.from",
+            "value": 0.797033,
+            "unit": "us"
+          },
+          {
+            "name": "micro.ComputedStyle.copy",
+            "value": 1.00525,
+            "unit": "us"
+          },
+          {
+            "name": "micro.ComputedStyle.from_with_parent",
+            "value": 0.927421,
+            "unit": "us"
+          },
+          {
+            "name": "micro.evaluateKeyframes",
+            "value": 0.494146,
+            "unit": "us"
+          },
+          {
+            "name": "micro.tickCss.100",
+            "value": 0.808849,
+            "unit": "us"
+          },
+          {
+            "name": "micro.tickCssAndOverlay.100",
+            "value": 50.2726,
+            "unit": "us"
+          },
+          {
+            "name": "micro.tickImperative.100",
+            "value": 45.6866,
+            "unit": "us"
+          },
+          {
+            "name": "micro.tree.addChild.1000",
+            "value": 12.484,
+            "unit": "us"
+          },
+          {
+            "name": "micro.tree.removeAllChildren.1000",
+            "value": 1.20369,
+            "unit": "us"
+          },
+          {
+            "name": "micro.tree.drawChildren.500",
+            "value": 43.9265,
+            "unit": "us"
+          },
+          {
+            "name": "micro.SmallVector.push_back_inline",
+            "value": 0.00373045,
+            "unit": "us"
+          },
+          {
+            "name": "system.frame.static100",
+            "value": 58.2196,
+            "unit": "us"
+          },
+          {
+            "name": "system.frame.200rules",
+            "value": 134.96,
+            "unit": "us"
+          },
+          {
+            "name": "system.frame.transitions100",
+            "value": 70.881,
+            "unit": "us"
+          },
+          {
+            "name": "system.frame.animated100",
+            "value": 145.902,
+            "unit": "us"
+          },
+          {
+            "name": "system.frame.wide200",
+            "value": 121.818,
+            "unit": "us"
+          },
+          {
+            "name": "system.frame.layout_stress",
+            "value": 91.9509,
+            "unit": "us"
+          },
+          {
+            "name": "system.frame.mixed200",
+            "value": 134.397,
+            "unit": "us"
+          },
+          {
+            "name": "system.frame.large1000",
+            "value": 620.732,
+            "unit": "us"
+          },
+          {
+            "name": "system.frame.classChange.1000",
+            "value": 634.993,
+            "unit": "us"
+          },
+          {
+            "name": "system.frame.filtered50.static",
+            "value": 51.8985,
+            "unit": "us"
+          },
+          {
+            "name": "system.frame.filtered50.scaleAnim",
+            "value": 109.439,
+            "unit": "us"
+          },
+          {
+            "name": "system.frame.filtered50.rotAnim",
+            "value": 91.3298,
             "unit": "us"
           }
         ]
