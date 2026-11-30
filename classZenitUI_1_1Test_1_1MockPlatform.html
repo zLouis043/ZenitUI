@@ -92,14 +92,14 @@ $(function(){initNavTree('classZenitUI_1_1Test_1_1MockPlatform.html','','classZe
 </div>
 
 <div class="header">
-  <div class="headertitle"><div class="title">ZenitUI::Test::MockPlatform Class Reference<div class="ingroups"><a class="el" href="group__grp__backends.html">Backends, TextEngine, UTF-8 &amp; Debugging</a></div></div></div>
+  <div class="headertitle"><div class="title">ZenitUI::Test::MockPlatform Class Reference<span class="mlabels"><span class="mlabel final">final</span></span><div class="ingroups"><a class="el" href="group__grp__backends.html">Backends, TextEngine, UTF-8 &amp; Debugging</a></div></div></div>
 </div><!--header-->
 <div class="contents">
 
-<p>Programmable <span class="tt"><a class="el" href="classZenitUI_1_1IPlatform.html" title="Abstract windowing, timing, input, and clipboard backend.">IPlatform</a></span> for injecting deterministic pointer, keyboard, viewport, and clipboard state in tests.  
+<p>Programmable <span class="tt"><a class="el" href="classZenitUI_1_1IPlatform.html" title="Abstract windowing, timing, input, and clipboard backend.">IPlatform</a></span> for injecting deterministic pointer, keyboard, IME, viewport, and clipboard state in tests.  
  <a href="#details">More...</a></p>
 
-<p><code>#include &lt;<a class="el" href="MockBackend_8hpp_source.html">MockBackend.hpp</a>&gt;</code></p>
+<p><code>#include &lt;<a class="el" href="MockPlatform_8hpp_source.html">MockPlatform.hpp</a>&gt;</code></p>
 <div class="dynheader">
 Inheritance diagram for ZenitUI::Test::MockPlatform:</div>
 <div class="dyncontent">
@@ -110,7 +110,6 @@ Inheritance diagram for ZenitUI::Test::MockPlatform:</div>
 Public Member Functions</h2></td></tr>
 <tr class="memitem:adb4fa40e172f604b32a01010604cd67b" id="r_adb4fa40e172f604b32a01010604cd67b"><td class="memItemLeft" align="right" valign="top"><a id="adb4fa40e172f604b32a01010604cd67b" name="adb4fa40e172f604b32a01010604cd67b"></a>
 void&#160;</td><td class="memItemRight" valign="bottom"><b>reset</b> ()</td></tr>
-<tr class="memdesc:adb4fa40e172f604b32a01010604cd67b"><td class="mdescLeft">&#160;</td><td class="mdescRight">Restore viewport, clock, and queued input events to defaults. <br /></td></tr>
 <tr id="pub-methods-0" class="groupHeader"><td colspan="2"><div class="groupHeader">IPlatform Overrides</div></td></tr>
 <tr class="memitem:aea80f6c3aef0aa13001a400809dcf466" id="r_aea80f6c3aef0aa13001a400809dcf466"><td class="memItemLeft" align="right" valign="top"><a class="el" href="structZenitUI_1_1Vec2.html">Vec2</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aea80f6c3aef0aa13001a400809dcf466">viewportSize</a> () override</td></tr>
 <tr class="memdesc:aea80f6c3aef0aa13001a400809dcf466"><td class="mdescLeft">&#160;</td><td class="mdescRight">Return the current window/surface dimensions in <b>logical pixels</b>.  <br /></td></tr>
@@ -134,13 +133,13 @@ void&#160;</td><td class="memItemRight" valign="bottom"><b>reset</b> ()</td></tr
 <tr class="memdesc:ada2549d7121e4217290dd15caf6d230e"><td class="mdescLeft">&#160;</td><td class="mdescRight">Read UTF-8 text from the operating system clipboard (empty string if unavailable).  <br /></td></tr>
 <tr class="memitem:abda54b28993127c6356390b5f635ef19" id="r_abda54b28993127c6356390b5f635ef19"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#abda54b28993127c6356390b5f635ef19">setTextInputRect</a> (<a class="el" href="structZenitUI_1_1Rect.html">Rect</a> r, float cursorXOffset=0.0f) override</td></tr>
 <tr class="memdesc:abda54b28993127c6356390b5f635ef19"><td class="mdescLeft">&#160;</td><td class="mdescRight">Inform the OS IME of the active text-input rect and caret offset (in logical window coordinates) so candidate windows appear at the caret.  <br /></td></tr>
+<tr id="pub-methods-1" class="groupHeader"><td colspan="2"><div class="groupHeader">Test Input Injection Helpers</div></td></tr>
 <tr class="memitem:a097b2b807db2566f6f8fbdd9618d1434" id="r_a097b2b807db2566f6f8fbdd9618d1434"><td class="memItemLeft" align="right" valign="top"><a id="a097b2b807db2566f6f8fbdd9618d1434" name="a097b2b807db2566f6f8fbdd9618d1434"></a>
 void&#160;</td><td class="memItemRight" valign="bottom"><b>setComposition</b> (std::string text, int cursor=-1, int selectionLen=0)</td></tr>
 <tr class="memitem:a7427621664cd59a73af185c1c51964af" id="r_a7427621664cd59a73af185c1c51964af"><td class="memItemLeft" align="right" valign="top"><a id="a7427621664cd59a73af185c1c51964af" name="a7427621664cd59a73af185c1c51964af"></a>
 void&#160;</td><td class="memItemRight" valign="bottom"><b>commitComposition</b> (std::string_view utf8)</td></tr>
 <tr class="memitem:a6bb9662d1604e8fa19ec9e2596bb679e" id="r_a6bb9662d1604e8fa19ec9e2596bb679e"><td class="memItemLeft" align="right" valign="top"><a id="a6bb9662d1604e8fa19ec9e2596bb679e" name="a6bb9662d1604e8fa19ec9e2596bb679e"></a>
 void&#160;</td><td class="memItemRight" valign="bottom"><b>cancelComposition</b> ()</td></tr>
-<tr id="pub-methods-1" class="groupHeader"><td colspan="2"><div class="groupHeader">Test Input Injection Helpers</div></td></tr>
 <tr class="memitem:a04ea141c8918073998a97ec71744cfa0" id="r_a04ea141c8918073998a97ec71744cfa0"><td class="memItemLeft" align="right" valign="top"><a id="a04ea141c8918073998a97ec71744cfa0" name="a04ea141c8918073998a97ec71744cfa0"></a>
 void&#160;</td><td class="memItemRight" valign="bottom"><b>moveMouse</b> (<a class="el" href="structZenitUI_1_1Vec2.html">Vec2</a> pos)</td></tr>
 <tr class="memitem:af5ba0c41a5dc76473715cdc3e5db4d13" id="r_af5ba0c41a5dc76473715cdc3e5db4d13"><td class="memItemLeft" align="right" valign="top"><a id="af5ba0c41a5dc76473715cdc3e5db4d13" name="af5ba0c41a5dc76473715cdc3e5db4d13"></a>
@@ -196,7 +195,7 @@ float&#160;</td><td class="memItemRight" valign="bottom"><b>textInputCursorOffse
 int&#160;</td><td class="memItemRight" valign="bottom"><b>setTextInputRectCount</b> {0}</td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
-<div class="textblock"><p>Programmable <span class="tt"><a class="el" href="classZenitUI_1_1IPlatform.html" title="Abstract windowing, timing, input, and clipboard backend.">IPlatform</a></span> for injecting deterministic pointer, keyboard, viewport, and clipboard state in tests. </p>
+<div class="textblock"><p>Programmable <span class="tt"><a class="el" href="classZenitUI_1_1IPlatform.html" title="Abstract windowing, timing, input, and clipboard backend.">IPlatform</a></span> for injecting deterministic pointer, keyboard, IME, viewport, and clipboard state in tests. </p>
 </div><a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">Member Function Documentation</h2>
 <a id="aec06acd97244e663d3cbb5ad7a278e9b" name="aec06acd97244e663d3cbb5ad7a278e9b"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#aec06acd97244e663d3cbb5ad7a278e9b">&#9670;&#160;</a></span>dpiScale()</h2>
@@ -216,7 +215,7 @@ int&#160;</td><td class="memItemRight" valign="bottom"><b>setTextInputRectCount<
       </table>
   </td>
   <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel override">override</span><span class="mlabel virtual">virtual</span></span>  </td>
+<span class="mlabels"><span class="mlabel override">override</span><span class="mlabel virtual">virtual</span></span>  </td>
   </tr>
 </table>
 </div><div class="memdoc">
@@ -246,7 +245,7 @@ int&#160;</td><td class="memItemRight" valign="bottom"><b>setTextInputRectCount<
       </table>
   </td>
   <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel override">override</span><span class="mlabel virtual">virtual</span></span>  </td>
+<span class="mlabels"><span class="mlabel override">override</span><span class="mlabel virtual">virtual</span></span>  </td>
   </tr>
 </table>
 </div><div class="memdoc">
@@ -275,7 +274,7 @@ int&#160;</td><td class="memItemRight" valign="bottom"><b>setTextInputRectCount<
       </table>
   </td>
   <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel override">override</span><span class="mlabel virtual">virtual</span></span>  </td>
+<span class="mlabels"><span class="mlabel override">override</span><span class="mlabel virtual">virtual</span></span>  </td>
   </tr>
 </table>
 </div><div class="memdoc">
@@ -304,7 +303,7 @@ int&#160;</td><td class="memItemRight" valign="bottom"><b>setTextInputRectCount<
       </table>
   </td>
   <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel override">override</span><span class="mlabel virtual">virtual</span></span>  </td>
+<span class="mlabels"><span class="mlabel override">override</span><span class="mlabel virtual">virtual</span></span>  </td>
   </tr>
 </table>
 </div><div class="memdoc">
@@ -334,7 +333,7 @@ int&#160;</td><td class="memItemRight" valign="bottom"><b>setTextInputRectCount<
       </table>
   </td>
   <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel override">override</span><span class="mlabel virtual">virtual</span></span>  </td>
+<span class="mlabels"><span class="mlabel override">override</span><span class="mlabel virtual">virtual</span></span>  </td>
   </tr>
 </table>
 </div><div class="memdoc">
@@ -364,7 +363,7 @@ int&#160;</td><td class="memItemRight" valign="bottom"><b>setTextInputRectCount<
       </table>
   </td>
   <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel override">override</span><span class="mlabel virtual">virtual</span></span>  </td>
+<span class="mlabels"><span class="mlabel override">override</span><span class="mlabel virtual">virtual</span></span>  </td>
   </tr>
 </table>
 </div><div class="memdoc">
@@ -393,7 +392,7 @@ int&#160;</td><td class="memItemRight" valign="bottom"><b>setTextInputRectCount<
       </table>
   </td>
   <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel override">override</span><span class="mlabel virtual">virtual</span></span>  </td>
+<span class="mlabels"><span class="mlabel override">override</span><span class="mlabel virtual">virtual</span></span>  </td>
   </tr>
 </table>
 </div><div class="memdoc">
@@ -422,7 +421,7 @@ int&#160;</td><td class="memItemRight" valign="bottom"><b>setTextInputRectCount<
       </table>
   </td>
   <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel override">override</span><span class="mlabel virtual">virtual</span></span>  </td>
+<span class="mlabels"><span class="mlabel override">override</span><span class="mlabel virtual">virtual</span></span>  </td>
   </tr>
 </table>
 </div><div class="memdoc">
@@ -455,7 +454,7 @@ int&#160;</td><td class="memItemRight" valign="bottom"><b>setTextInputRectCount<
       </table>
   </td>
   <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel override">override</span><span class="mlabel virtual">virtual</span></span>  </td>
+<span class="mlabels"><span class="mlabel override">override</span><span class="mlabel virtual">virtual</span></span>  </td>
   </tr>
 </table>
 </div><div class="memdoc">
@@ -485,7 +484,7 @@ int&#160;</td><td class="memItemRight" valign="bottom"><b>setTextInputRectCount<
       </table>
   </td>
   <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel override">override</span><span class="mlabel virtual">virtual</span></span>  </td>
+<span class="mlabels"><span class="mlabel override">override</span><span class="mlabel virtual">virtual</span></span>  </td>
   </tr>
 </table>
 </div><div class="memdoc">
@@ -514,7 +513,7 @@ int&#160;</td><td class="memItemRight" valign="bottom"><b>setTextInputRectCount<
       </table>
   </td>
   <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel override">override</span><span class="mlabel virtual">virtual</span></span>  </td>
+<span class="mlabels"><span class="mlabel override">override</span><span class="mlabel virtual">virtual</span></span>  </td>
   </tr>
 </table>
 </div><div class="memdoc">
@@ -526,7 +525,7 @@ int&#160;</td><td class="memItemRight" valign="bottom"><b>setTextInputRectCount<
 </div>
 </div>
 <hr/>The documentation for this class was generated from the following file:<ul>
-<li>backends/mock/<a class="el" href="MockBackend_8hpp_source.html">MockBackend.hpp</a></li>
+<li>backends/mock/<a class="el" href="MockPlatform_8hpp_source.html">MockPlatform.hpp</a></li>
 </ul>
 </div><!-- contents -->
 </div><!-- doc-content -->

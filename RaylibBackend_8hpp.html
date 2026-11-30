@@ -96,40 +96,23 @@ $(function(){initNavTree('RaylibBackend_8hpp.html','',''); });
 </div><!--header-->
 <div class="contents">
 
-<p>Reference Raylib implementation of ZenitUI's three backend interfaces: <span class="tt">IPlatform</span>, <span class="tt">IRenderer</span>, and <span class="tt">IAssetProvider</span>.  
+<p>Aggregation header for the Raylib backend (<span class="tt">RaylibPlatform</span>, <span class="tt">RaylibRenderer</span>, <span class="tt">RaylibAssetProvider</span>, <span class="tt">RaylibBackend</span>).  
 <a href="#details">More...</a></p>
-<div class="textblock"><code>#include &quot;<a class="el" href="UIContext_8hpp_source.html">UIContext.hpp</a>&quot;</code><br />
-<code>#include &quot;<a class="el" href="Backend_8hpp_source.html">Backend.hpp</a>&quot;</code><br />
-<code>#include &lt;raylib.h&gt;</code><br />
-<code>#include &lt;functional&gt;</code><br />
+<div class="textblock"><code>#include &quot;<a class="el" href="Backend_8hpp_source.html">Backend.hpp</a>&quot;</code><br />
+<code>#include &quot;RaylibPlatform.hpp&quot;</code><br />
+<code>#include &quot;RaylibRenderer.hpp&quot;</code><br />
+<code>#include &quot;RaylibAssetProvider.hpp&quot;</code><br />
 <code>#include &lt;memory&gt;</code><br />
-<code>#include &lt;string&gt;</code><br />
-<code>#include &lt;string_view&gt;</code><br />
-<code>#include &lt;unordered_map&gt;</code><br />
-<code>#include &lt;vector&gt;</code><br />
 </div>
 <p><a href="RaylibBackend_8hpp_source.html">Go to the source code of this file.</a></p>
 <table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-nested-classes" class="groupheader"><a id="nested-classes" name="nested-classes"></a>
 Classes</h2></td></tr>
-<tr class="memitem:ZenitUI_3A_3ARaylibPlatform" id="r_ZenitUI_3A_3ARaylibPlatform"><td class="memItemLeft" align="right" valign="top">class &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classZenitUI_1_1RaylibPlatform.html">ZenitUI::RaylibPlatform</a></td></tr>
-<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">Reference <span class="tt"><a class="el" href="classZenitUI_1_1IPlatform.html" title="Abstract windowing, timing, input, and clipboard backend.">IPlatform</a></span> backed by Raylib window, input, and clipboard APIs.  <a href="classZenitUI_1_1RaylibPlatform.html#details">More...</a><br /></td></tr>
-<tr class="memitem:ZenitUI_3A_3ARaylibRenderer" id="r_ZenitUI_3A_3ARaylibRenderer"><td class="memItemLeft" align="right" valign="top">class &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classZenitUI_1_1RaylibRenderer.html">ZenitUI::RaylibRenderer</a></td></tr>
-<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">Reference <span class="tt"><a class="el" href="classZenitUI_1_1IRenderer.html" title="Abstract 2D rendering backend.">IRenderer</a></span> backed by Raylib / <span class="tt">rlgl</span>.  <a href="classZenitUI_1_1RaylibRenderer.html#details">More...</a><br /></td></tr>
-<tr class="memitem:ZenitUI_3A_3ARaylibAssetProvider" id="r_ZenitUI_3A_3ARaylibAssetProvider"><td class="memItemLeft" align="right" valign="top">class &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classZenitUI_1_1RaylibAssetProvider.html">ZenitUI::RaylibAssetProvider</a></td></tr>
-<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">Reference <span class="tt"><a class="el" href="classZenitUI_1_1IAssetProvider.html" title="Abstract name-based lookup and runtime lifecycle for textures and shaders.">IAssetProvider</a></span> for loading and caching Raylib textures and shaders by logical name.  <a href="classZenitUI_1_1RaylibAssetProvider.html#details">More...</a><br /></td></tr>
 <tr class="memitem:ZenitUI_3A_3ARaylibBackend" id="r_ZenitUI_3A_3ARaylibBackend"><td class="memItemLeft" align="right" valign="top">class &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classZenitUI_1_1RaylibBackend.html">ZenitUI::RaylibBackend</a></td></tr>
 <tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">Unified <span class="tt"><a class="el" href="classZenitUI_1_1IBackend.html" title="Unified window, frame-loop, and subsystem host for interchangeable backends.">IBackend</a></span> host wrapping Raylib windowing, rendering, and assets.  <a href="classZenitUI_1_1RaylibBackend.html#details">More...</a><br /></td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
-<div class="textblock"><p>Reference Raylib implementation of ZenitUI's three backend interfaces: <span class="tt">IPlatform</span>, <span class="tt">IRenderer</span>, and <span class="tt">IAssetProvider</span>. </p>
-<p>Use this file (together with <span class="tt">RaylibBackend.cpp</span>) as the blueprint when porting ZenitUI to another graphics or windowing library (SDL, GLFW+bgfx, Sokol, custom engine, etc.). Every backend consists of three independent pieces wired into <span class="tt">UIContext</span>:</p>
-<ol type="1">
-<li><b>Platform (<span class="tt">IPlatform</span>)</b> — window size, DPI scale, monotonic clock, pointer/keyboard polling, safe-area insets, and system clipboard.</li>
-<li><b>Renderer (<span class="tt">IRenderer</span>)</b> — 2D primitives, textures/nine-slice, transform/clip/shader stacks, and optional off-screen render targets for post-processing filters.</li>
-<li><b>Asset Provider (<span class="tt">IAssetProvider</span>)</b> — loading, caching, name-based lookup, and unloading of textures and shaders.</li>
-</ol>
-<p>Links against Raylib via the <span class="tt"><a class="el" href="classZenitUI_1_1RaylibBackend.html" title="Unified IBackend host wrapping Raylib windowing, rendering, and assets.">ZenitUI::RaylibBackend</a></span> CMake target. Advertises <span class="tt">Feature::Effects</span>, <span class="tt">Feature::NestedTargets</span>, and <span class="tt">Feature::TargetSubRect</span>. </p>
+<div class="textblock"><p>Aggregation header for the Raylib backend (<span class="tt">RaylibPlatform</span>, <span class="tt">RaylibRenderer</span>, <span class="tt">RaylibAssetProvider</span>, <span class="tt">RaylibBackend</span>). </p>
 </div></div><!-- contents -->
 </div><!-- doc-content -->
 <div id="page-nav" class="page-nav-panel">

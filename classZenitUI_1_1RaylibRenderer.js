@@ -1,11 +1,11 @@
 var classZenitUI_1_1RaylibRenderer =
 [
-    [ "RaylibRenderer", "classZenitUI_1_1RaylibRenderer.html#a79a47245d790d8749841ca73d8d6e376", null ],
-    [ "~RaylibRenderer", "classZenitUI_1_1RaylibRenderer.html#aa6a19b3459aa3bc8aacab2a317b73a31", null ],
     [ "beginFrame", "classZenitUI_1_1RaylibRenderer.html#a8e331b34807b2d21aff503adc4ee4a47", null ],
     [ "clearTarget", "classZenitUI_1_1RaylibRenderer.html#ad77c756e63c5b37b79e681531df57eaa", null ],
+    [ "createEffect", "classZenitUI_1_1RaylibRenderer.html#ab455134d12be0d76fed9d2644cae1381", null ],
     [ "createTarget", "classZenitUI_1_1RaylibRenderer.html#a2b44ced5665e4aaa36b78f6c3cfb0c22", null ],
     [ "createTexture", "classZenitUI_1_1RaylibRenderer.html#a2ba4638838770ea4ea9f3a48bb43c07b", null ],
+    [ "destroyEffect", "classZenitUI_1_1RaylibRenderer.html#afb88b3cc505cdc3cf8b1af0b6106f541", null ],
     [ "destroyTarget", "classZenitUI_1_1RaylibRenderer.html#a2133292718835e5f4b6848f54d80902d", null ],
     [ "destroyTexture", "classZenitUI_1_1RaylibRenderer.html#a4e0063fd39645db93a4c0c04b56c3c45", null ],
     [ "drawGeometry", "classZenitUI_1_1RaylibRenderer.html#a2b1b58b04f87ac247cbd09ef63179e70", null ],
@@ -27,8 +27,6 @@ var classZenitUI_1_1RaylibRenderer =
     [ "pushEffect", "classZenitUI_1_1RaylibRenderer.html#a6606fd3d42892bf41ba834f683e46579", null ],
     [ "pushTarget", "classZenitUI_1_1RaylibRenderer.html#ac91499f5b4c5f6876c9a3f546a7452b9", null ],
     [ "pushTransform", "classZenitUI_1_1RaylibRenderer.html#aed0977a3b16e3b71722c6e5183382c86", null ],
-    [ "registerEffect", "classZenitUI_1_1RaylibRenderer.html#a9ff90fb31ab9119c4a7971bc8b1b4544", null ],
-    [ "registerTexture", "classZenitUI_1_1RaylibRenderer.html#a178b5386c4e5591b13a8992104eeaa52", null ],
     [ "setBlendMode", "classZenitUI_1_1RaylibRenderer.html#a2d209c1ee9243747879896306dc52085", null ],
     [ "setDpiScale", "classZenitUI_1_1RaylibRenderer.html#a766a01319b0b6edaa50d3fde43a38dd0", null ],
     [ "setEffectFloat", "classZenitUI_1_1RaylibRenderer.html#a17c233b501afeb22e129bc7f84a84084", null ],
@@ -39,8 +37,5 @@ var classZenitUI_1_1RaylibRenderer =
     [ "shaderLanguage", "classZenitUI_1_1RaylibRenderer.html#a015923fe1ad130ece35a757e63bb0b18", null ],
     [ "strokeRect", "classZenitUI_1_1RaylibRenderer.html#aceb5b6e0016a18192ba9c798c245cf8c", null ],
     [ "supports", "classZenitUI_1_1RaylibRenderer.html#a6544a78d6b4036f4061a7373d992b172", null ],
-    [ "transformClipToScreen", "classZenitUI_1_1RaylibRenderer.html#ac729470843fd38d79575d343ceffefca", null ],
-    [ "unregisterEffect", "classZenitUI_1_1RaylibRenderer.html#a4d239081ab99496b390bfb59962af7c1", null ],
-    [ "unregisterTexture", "classZenitUI_1_1RaylibRenderer.html#a81741735820f2783d3d918050ec1b62f", null ],
     [ "updateTexture", "classZenitUI_1_1RaylibRenderer.html#a50bc3334483ea40c96fd698e5ef84f24", null ]
 ];

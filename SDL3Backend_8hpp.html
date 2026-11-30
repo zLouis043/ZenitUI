@@ -96,29 +96,21 @@ $(function(){initNavTree('SDL3Backend_8hpp.html','',''); });
 </div><!--header-->
 <div class="contents">
 
-<p>Reference SDL3 + OpenGL 3.3 Core implementation of <span class="tt">IPlatform</span>, <span class="tt">IRenderer</span>, <span class="tt">IAssetProvider</span>, and <span class="tt">IBackend</span>.  
+<p>Aggregation header for the SDL3 + OpenGL 3.3 backend (<span class="tt">SDL3Platform</span>, <span class="tt">SDL3Renderer</span>, <span class="tt">SDL3AssetProvider</span>, <span class="tt">SDL3Backend</span>).  
 <a href="#details">More...</a></p>
 <div class="textblock"><code>#include &quot;<a class="el" href="Backend_8hpp_source.html">Backend.hpp</a>&quot;</code><br />
-<code>#include &quot;<a class="el" href="UIContext_8hpp_source.html">UIContext.hpp</a>&quot;</code><br />
-<code>#include &lt;functional&gt;</code><br />
+<code>#include &quot;SDL3Platform.hpp&quot;</code><br />
+<code>#include &quot;SDL3Renderer.hpp&quot;</code><br />
+<code>#include &quot;SDL3AssetProvider.hpp&quot;</code><br />
+<code>#include &lt;cstdint&gt;</code><br />
 <code>#include &lt;memory&gt;</code><br />
-<code>#include &lt;string&gt;</code><br />
-<code>#include &lt;string_view&gt;</code><br />
-<code>#include &lt;unordered_map&gt;</code><br />
-<code>#include &lt;vector&gt;</code><br />
 </div>
 <p><a href="SDL3Backend_8hpp_source.html">Go to the source code of this file.</a></p>
 <table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-nested-classes" class="groupheader"><a id="nested-classes" name="nested-classes"></a>
 Classes</h2></td></tr>
-<tr class="memitem:ZenitUI_3A_3ASDL3Platform" id="r_ZenitUI_3A_3ASDL3Platform"><td class="memItemLeft" align="right" valign="top">class &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classZenitUI_1_1SDL3Platform.html">ZenitUI::SDL3Platform</a></td></tr>
-<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">Reference <span class="tt"><a class="el" href="classZenitUI_1_1IPlatform.html" title="Abstract windowing, timing, input, and clipboard backend.">IPlatform</a></span> backed by SDL3 window, input, and clipboard APIs.  <a href="classZenitUI_1_1SDL3Platform.html#details">More...</a><br /></td></tr>
-<tr class="memitem:ZenitUI_3A_3ASDL3Renderer" id="r_ZenitUI_3A_3ASDL3Renderer"><td class="memItemLeft" align="right" valign="top">class &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classZenitUI_1_1SDL3Renderer.html">ZenitUI::SDL3Renderer</a></td></tr>
-<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">Reference <span class="tt"><a class="el" href="classZenitUI_1_1IRenderer.html" title="Abstract 2D rendering backend.">IRenderer</a></span> backed by a batched OpenGL 3.3 Core 2D pipeline.  <a href="classZenitUI_1_1SDL3Renderer.html#details">More...</a><br /></td></tr>
-<tr class="memitem:ZenitUI_3A_3ASDL3AssetProvider" id="r_ZenitUI_3A_3ASDL3AssetProvider"><td class="memItemLeft" align="right" valign="top">class &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classZenitUI_1_1SDL3AssetProvider.html">ZenitUI::SDL3AssetProvider</a></td></tr>
-<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">Reference <span class="tt"><a class="el" href="classZenitUI_1_1IAssetProvider.html" title="Abstract name-based lookup and runtime lifecycle for textures and shaders.">IAssetProvider</a></span> loading textures (<span class="tt">stb_image</span>) and GLSL 330 shaders into <span class="tt"><a class="el" href="classZenitUI_1_1SDL3Renderer.html" title="Reference IRenderer backed by a batched OpenGL 3.3 Core 2D pipeline.">SDL3Renderer</a></span>.  <a href="classZenitUI_1_1SDL3AssetProvider.html#details">More...</a><br /></td></tr>
 <tr class="memitem:ZenitUI_3A_3ASDL3Backend" id="r_ZenitUI_3A_3ASDL3Backend"><td class="memItemLeft" align="right" valign="top">class &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classZenitUI_1_1SDL3Backend.html">ZenitUI::SDL3Backend</a></td></tr>
-<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">Unified <span class="tt"><a class="el" href="classZenitUI_1_1IBackend.html" title="Unified window, frame-loop, and subsystem host for interchangeable backends.">IBackend</a></span> host managing an SDL3 window, OpenGL 3.3 Core context, and <span class="tt"><a class="el" href="classZenitUI_1_1SDL3Platform.html" title="Reference IPlatform backed by SDL3 window, input, and clipboard APIs.">SDL3Platform</a></span> / <span class="tt"><a class="el" href="classZenitUI_1_1SDL3Renderer.html" title="Reference IRenderer backed by a batched OpenGL 3.3 Core 2D pipeline.">SDL3Renderer</a></span> / <span class="tt"><a class="el" href="classZenitUI_1_1SDL3AssetProvider.html" title="Reference IAssetProvider loading textures (stb_image) and GLSL 330 shaders into SDL3Renderer.">SDL3AssetProvider</a></span>.  <a href="classZenitUI_1_1SDL3Backend.html#details">More...</a><br /></td></tr>
+<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">Unified <span class="tt"><a class="el" href="classZenitUI_1_1IBackend.html" title="Unified window, frame-loop, and subsystem host for interchangeable backends.">IBackend</a></span> host managing an SDL3 window, OpenGL 3.3 Core context, and <span class="tt"><a class="el" href="classZenitUI_1_1SDL3Platform.html" title="Reference IPlatform backed by SDL3 window, input, IME, and clipboard APIs.">SDL3Platform</a></span> / <span class="tt"><a class="el" href="classZenitUI_1_1SDL3Renderer.html" title="Reference IRenderer backed by a batched OpenGL 3.3 Core 2D pipeline.">SDL3Renderer</a></span> / <span class="tt"><a class="el" href="classZenitUI_1_1SDL3AssetProvider.html" title="Reference IAssetProvider loading textures (stb_image) and GLSL 330 shaders through IRenderer.">SDL3AssetProvider</a></span>.  <a href="classZenitUI_1_1SDL3Backend.html#details">More...</a><br /></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-typedef-members" class="groupheader"><a id="typedef-members" name="typedef-members"></a>
 Typedefs</h2></td></tr>
@@ -126,15 +118,7 @@ Typedefs</h2></td></tr>
 using&#160;</td><td class="memItemRight" valign="bottom"><b>SDL_GLContext</b> = SDL_GLContextState *</td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
-<div class="textblock"><p>Reference SDL3 + OpenGL 3.3 Core implementation of <span class="tt">IPlatform</span>, <span class="tt">IRenderer</span>, <span class="tt">IAssetProvider</span>, and <span class="tt">IBackend</span>. </p>
-<p>Links against SDL3 and stb (fetched via CMake <span class="tt">FetchContent</span>) through the <span class="tt"><a class="el" href="classZenitUI_1_1SDL3Backend.html" title="Unified IBackend host managing an SDL3 window, OpenGL 3.3 Core context, and SDL3Platform / SDL3Render...">ZenitUI::SDL3Backend</a></span> CMake target. Provides full feature parity with <span class="tt">RaylibBackend</span>:</p>
-<ul>
-<li><span class="tt">Feature::Effects</span> — GLSL 330 fragment shaders compatible with the <span class="tt">.fs</span> files in <span class="tt">assets/shaders/</span>.</li>
-<li><span class="tt">Feature::NestedTargets</span> — off-screen color-only RGBA FBOs.</li>
-<li><span class="tt">Feature::TargetSubRect</span> — sub-rectangle blits for <span class="tt">TargetPool</span>.</li>
-<li>HiDPI scaling via <span class="tt">SDL_GetWindowPixelDensity</span>.</li>
-<li>Zero extra event-pumping boilerplate on <span class="tt">IPlatform</span> (<span class="tt">SDL3Platform</span> hooks into SDL3's event queue transparently via <span class="tt">SDL_AddEventWatch</span>). </li>
-</ul>
+<div class="textblock"><p>Aggregation header for the SDL3 + OpenGL 3.3 backend (<span class="tt">SDL3Platform</span>, <span class="tt">SDL3Renderer</span>, <span class="tt">SDL3AssetProvider</span>, <span class="tt">SDL3Backend</span>). </p>
 </div></div><!-- contents -->
 </div><!-- doc-content -->
 <div id="page-nav" class="page-nav-panel">

@@ -1,6 +1,5 @@
 var classZenitUI_1_1SDL3Platform =
 [
-    [ "SDL3Platform", "classZenitUI_1_1SDL3Platform.html#a945bb201a386604bcea4f137deb451bc", null ],
     [ "dpiScale", "classZenitUI_1_1SDL3Platform.html#a585b43cd7f0cf8d488a54c65f650bd20", null ],
     [ "getClipboardText", "classZenitUI_1_1SDL3Platform.html#a65cbe815fcf4a8fb47c56e538c8da8a9", null ],
     [ "modifiers", "classZenitUI_1_1SDL3Platform.html#af77fd4454f19d4f1505c6cbf0c94f770", null ],

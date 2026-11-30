@@ -49,7 +49,7 @@
 <!-- Node3 -->
 <g id="Node000003" class="node">
 <title>Node3</title>
-<g id="a_Node000003"><a xlink:href="classZenitUI_1_1SDL3Platform.html" target="_top" xlink:title="Reference IPlatform backed by SDL3 window, input, and clipboard APIs.">
+<g id="a_Node000003"><a xlink:href="classZenitUI_1_1SDL3Platform.html" target="_top" xlink:title="Reference IPlatform backed by SDL3 window, input, IME, and clipboard APIs.">
 <polygon fill="white" stroke="#666666" points="273.75,-20.75 149,-20.75 149,0 273.75,0 273.75,-20.75"/>
 <text xml:space="preserve" text-anchor="middle" x="211.38" y="-7.25" font-family="Helvetica,sans-Serif" font-size="10.00">ZenitUI::SDL3Platform</text>
 </a>
@@ -67,7 +67,7 @@
 <!-- Node4 -->
 <g id="Node000004" class="node">
 <title>Node4</title>
-<g id="a_Node000004"><a xlink:href="classZenitUI_1_1Test_1_1MockPlatform.html" target="_top" xlink:title="Programmable IPlatform for injecting deterministic pointer, keyboard, viewport, and clipboard state i...">
+<g id="a_Node000004"><a xlink:href="classZenitUI_1_1Test_1_1MockPlatform.html" target="_top" xlink:title="Programmable IPlatform for injecting deterministic pointer, keyboard, IME, viewport,...">
 <polygon fill="white" stroke="#666666" points="443.25,-20.75 291.5,-20.75 291.5,0 443.25,0 443.25,-20.75"/>
 <text xml:space="preserve" text-anchor="middle" x="367.38" y="-7.25" font-family="Helvetica,sans-Serif" font-size="10.00">ZenitUI::Test::MockPlatform</text>
 </a>

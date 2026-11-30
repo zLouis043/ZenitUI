@@ -92,11 +92,11 @@ $(function(){initNavTree('classZenitUI_1_1Test_1_1MockBackend.html','','classZen
 </div>
 
 <div class="header">
-  <div class="headertitle"><div class="title">ZenitUI::Test::MockBackend Class Reference<div class="ingroups"><a class="el" href="group__grp__backends.html">Backends, TextEngine, UTF-8 &amp; Debugging</a></div></div></div>
+  <div class="headertitle"><div class="title">ZenitUI::Test::MockBackend Class Reference<span class="mlabels"><span class="mlabel final">final</span></span><div class="ingroups"><a class="el" href="group__grp__backends.html">Backends, TextEngine, UTF-8 &amp; Debugging</a></div></div></div>
 </div><!--header-->
 <div class="contents">
 
-<p>Headless <span class="tt"><a class="el" href="classZenitUI_1_1IBackend.html" title="Unified window, frame-loop, and subsystem host for interchangeable backends.">IBackend</a></span> host wrapping <span class="tt"><a class="el" href="classZenitUI_1_1Test_1_1MockPlatform.html" title="Programmable IPlatform for injecting deterministic pointer, keyboard, viewport, and clipboard state i...">MockPlatform</a></span>, <span class="tt"><a class="el" href="classZenitUI_1_1Test_1_1MockRenderer.html" title="Recording IRenderer that tracks draw counts, text metrics, clip stacks, render targets,...">MockRenderer</a></span>, and <span class="tt"><a class="el" href="classZenitUI_1_1Test_1_1MockAssetProvider.html" title="In-memory IAssetProvider that mints synthetic font and shader handles without touching the filesystem...">MockAssetProvider</a></span>.  
+<p>Headless <span class="tt"><a class="el" href="classZenitUI_1_1IBackend.html" title="Unified window, frame-loop, and subsystem host for interchangeable backends.">IBackend</a></span> host wrapping <span class="tt"><a class="el" href="classZenitUI_1_1Test_1_1MockPlatform.html" title="Programmable IPlatform for injecting deterministic pointer, keyboard, IME, viewport,...">MockPlatform</a></span>, <span class="tt"><a class="el" href="classZenitUI_1_1Test_1_1MockRenderer.html" title="Recording IRenderer that tracks draw counts, clip stacks, render targets, dynamic textures,...">MockRenderer</a></span>, and <span class="tt"><a class="el" href="classZenitUI_1_1Test_1_1MockAssetProvider.html" title="In-memory IAssetProvider that mints synthetic texture and shader handles without touching the filesys...">MockAssetProvider</a></span>.  
  <a href="#details">More...</a></p>
 
 <p><code>#include &lt;<a class="el" href="MockBackend_8hpp_source.html">MockBackend.hpp</a>&gt;</code></p>
@@ -116,8 +116,8 @@ Public Member Functions</h2></td></tr>
 <tr class="memdesc:acc437131c7407b52e67ac327954739c5"><td class="mdescLeft">&#160;</td><td class="mdescRight">Pump OS events for the next frame; returns <span class="tt">false</span> when the window should close.  <br /></td></tr>
 <tr class="memitem:af3d89ae9ce15078dc71ad39373f85103" id="r_af3d89ae9ce15078dc71ad39373f85103"><td class="memItemLeft" align="right" valign="top">float&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#af3d89ae9ce15078dc71ad39373f85103">deltaTime</a> () const override</td></tr>
 <tr class="memdesc:af3d89ae9ce15078dc71ad39373f85103"><td class="mdescLeft">&#160;</td><td class="mdescRight">Return the elapsed time in seconds since the previous <span class="tt"><a class="el" href="#acc437131c7407b52e67ac327954739c5" title="Pump OS events for the next frame; returns false when the window should close.">pollFrame()</a></span>.  <br /></td></tr>
-<tr class="memitem:a9a3b0989b85d081f76c83e9de70f2bfb" id="r_a9a3b0989b85d081f76c83e9de70f2bfb"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a9a3b0989b85d081f76c83e9de70f2bfb">beginDraw</a> (<a class="el" href="structZenitUI_1_1Color.html">Color</a>) override</td></tr>
-<tr class="memdesc:a9a3b0989b85d081f76c83e9de70f2bfb"><td class="mdescLeft">&#160;</td><td class="mdescRight">Begin presenting a frame and clear the main framebuffer to <span class="tt">clearColor</span>.  <br /></td></tr>
+<tr class="memitem:afe05a48bb73d2811b359ad2b96417b7f" id="r_afe05a48bb73d2811b359ad2b96417b7f"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#afe05a48bb73d2811b359ad2b96417b7f">beginDraw</a> (<a class="el" href="structZenitUI_1_1Color.html">Color</a> clearColor) override</td></tr>
+<tr class="memdesc:afe05a48bb73d2811b359ad2b96417b7f"><td class="mdescLeft">&#160;</td><td class="mdescRight">Begin presenting a frame and clear the main framebuffer to <span class="tt">clearColor</span>.  <br /></td></tr>
 <tr class="memitem:a2f9cf7fd9f50a22ae2860f552e9a4858" id="r_a2f9cf7fd9f50a22ae2860f552e9a4858"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a2f9cf7fd9f50a22ae2860f552e9a4858">endDraw</a> () override</td></tr>
 <tr class="memdesc:a2f9cf7fd9f50a22ae2860f552e9a4858"><td class="mdescLeft">&#160;</td><td class="mdescRight">Finish the frame and swap buffers.  <br /></td></tr>
 <tr class="memitem:a10e4ce5faf08dfc45cdd52f23702cef2" id="r_a10e4ce5faf08dfc45cdd52f23702cef2"><td class="memItemLeft" align="right" valign="top">std::string_view&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a10e4ce5faf08dfc45cdd52f23702cef2">name</a> () const override</td></tr>
@@ -162,7 +162,7 @@ Additional Inherited Members</h2></td></tr>
 <a class="el" href="structZenitUI_1_1UIContext.html">UIContext</a> *&#160;</td><td class="memItemRight" valign="bottom"><b>boundCtx_</b> {nullptr}</td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
-<div class="textblock"><p>Headless <span class="tt"><a class="el" href="classZenitUI_1_1IBackend.html" title="Unified window, frame-loop, and subsystem host for interchangeable backends.">IBackend</a></span> host wrapping <span class="tt"><a class="el" href="classZenitUI_1_1Test_1_1MockPlatform.html" title="Programmable IPlatform for injecting deterministic pointer, keyboard, viewport, and clipboard state i...">MockPlatform</a></span>, <span class="tt"><a class="el" href="classZenitUI_1_1Test_1_1MockRenderer.html" title="Recording IRenderer that tracks draw counts, text metrics, clip stacks, render targets,...">MockRenderer</a></span>, and <span class="tt"><a class="el" href="classZenitUI_1_1Test_1_1MockAssetProvider.html" title="In-memory IAssetProvider that mints synthetic font and shader handles without touching the filesystem...">MockAssetProvider</a></span>. </p>
+<div class="textblock"><p>Headless <span class="tt"><a class="el" href="classZenitUI_1_1IBackend.html" title="Unified window, frame-loop, and subsystem host for interchangeable backends.">IBackend</a></span> host wrapping <span class="tt"><a class="el" href="classZenitUI_1_1Test_1_1MockPlatform.html" title="Programmable IPlatform for injecting deterministic pointer, keyboard, IME, viewport,...">MockPlatform</a></span>, <span class="tt"><a class="el" href="classZenitUI_1_1Test_1_1MockRenderer.html" title="Recording IRenderer that tracks draw counts, clip stacks, render targets, dynamic textures,...">MockRenderer</a></span>, and <span class="tt"><a class="el" href="classZenitUI_1_1Test_1_1MockAssetProvider.html" title="In-memory IAssetProvider that mints synthetic texture and shader handles without touching the filesys...">MockAssetProvider</a></span>. </p>
 </div><a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">Member Function Documentation</h2>
 <a id="a20004f1d00d447f1433cb50ff12f1608" name="a20004f1d00d447f1433cb50ff12f1608"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a20004f1d00d447f1433cb50ff12f1608">&#9670;&#160;</a></span>assets()</h2>
@@ -182,7 +182,7 @@ Additional Inherited Members</h2></td></tr>
       </table>
   </td>
   <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel override">override</span><span class="mlabel virtual">virtual</span></span>  </td>
+<span class="mlabels"><span class="mlabel override">override</span><span class="mlabel virtual">virtual</span></span>  </td>
   </tr>
 </table>
 </div><div class="memdoc">
@@ -193,8 +193,8 @@ Additional Inherited Members</h2></td></tr>
 
 </div>
 </div>
-<a id="a9a3b0989b85d081f76c83e9de70f2bfb" name="a9a3b0989b85d081f76c83e9de70f2bfb"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a9a3b0989b85d081f76c83e9de70f2bfb">&#9670;&#160;</a></span>beginDraw()</h2>
+<a id="afe05a48bb73d2811b359ad2b96417b7f" name="afe05a48bb73d2811b359ad2b96417b7f"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#afe05a48bb73d2811b359ad2b96417b7f">&#9670;&#160;</a></span>beginDraw()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -211,7 +211,7 @@ Additional Inherited Members</h2></td></tr>
       </table>
   </td>
   <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel override">override</span><span class="mlabel virtual">virtual</span></span>  </td>
+<span class="mlabels"><span class="mlabel override">override</span><span class="mlabel virtual">virtual</span></span>  </td>
   </tr>
 </table>
 </div><div class="memdoc">
@@ -240,7 +240,7 @@ Additional Inherited Members</h2></td></tr>
       </table>
   </td>
   <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel override">override</span><span class="mlabel virtual">virtual</span></span>  </td>
+<span class="mlabels"><span class="mlabel override">override</span><span class="mlabel virtual">virtual</span></span>  </td>
   </tr>
 </table>
 </div><div class="memdoc">
@@ -269,7 +269,7 @@ Additional Inherited Members</h2></td></tr>
       </table>
   </td>
   <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel override">override</span><span class="mlabel virtual">virtual</span></span>  </td>
+<span class="mlabels"><span class="mlabel override">override</span><span class="mlabel virtual">virtual</span></span>  </td>
   </tr>
 </table>
 </div><div class="memdoc">
@@ -298,7 +298,7 @@ Additional Inherited Members</h2></td></tr>
       </table>
   </td>
   <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel override">override</span><span class="mlabel virtual">virtual</span></span>  </td>
+<span class="mlabels"><span class="mlabel override">override</span><span class="mlabel virtual">virtual</span></span>  </td>
   </tr>
 </table>
 </div><div class="memdoc">
@@ -327,7 +327,7 @@ Additional Inherited Members</h2></td></tr>
       </table>
   </td>
   <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel override">override</span><span class="mlabel virtual">virtual</span></span>  </td>
+<span class="mlabels"><span class="mlabel override">override</span><span class="mlabel virtual">virtual</span></span>  </td>
   </tr>
 </table>
 </div><div class="memdoc">
@@ -357,7 +357,7 @@ Additional Inherited Members</h2></td></tr>
       </table>
   </td>
   <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel override">override</span><span class="mlabel virtual">virtual</span></span>  </td>
+<span class="mlabels"><span class="mlabel override">override</span><span class="mlabel virtual">virtual</span></span>  </td>
   </tr>
 </table>
 </div><div class="memdoc">
@@ -386,7 +386,7 @@ Additional Inherited Members</h2></td></tr>
       </table>
   </td>
   <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel override">override</span><span class="mlabel virtual">virtual</span></span>  </td>
+<span class="mlabels"><span class="mlabel override">override</span><span class="mlabel virtual">virtual</span></span>  </td>
   </tr>
 </table>
 </div><div class="memdoc">
@@ -415,7 +415,7 @@ Additional Inherited Members</h2></td></tr>
       </table>
   </td>
   <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel override">override</span><span class="mlabel virtual">virtual</span></span>  </td>
+<span class="mlabels"><span class="mlabel override">override</span><span class="mlabel virtual">virtual</span></span>  </td>
   </tr>
 </table>
 </div><div class="memdoc">
@@ -444,7 +444,7 @@ Additional Inherited Members</h2></td></tr>
       </table>
   </td>
   <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel override">override</span><span class="mlabel virtual">virtual</span></span>  </td>
+<span class="mlabels"><span class="mlabel override">override</span><span class="mlabel virtual">virtual</span></span>  </td>
   </tr>
 </table>
 </div><div class="memdoc">

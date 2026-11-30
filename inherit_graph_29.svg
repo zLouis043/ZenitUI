@@ -20,7 +20,7 @@
 <!-- Node1 -->
 <g id="Node000001" class="node">
 <title>Node1</title>
-<g id="a_Node000001"><a xlink:href="classZenitUI_1_1RaylibAssetProvider.html" target="_top" xlink:title="Reference IAssetProvider for loading and caching Raylib textures and shaders by logical name.">
+<g id="a_Node000001"><a xlink:href="classZenitUI_1_1RaylibAssetProvider.html" target="_top" xlink:title="Reference IAssetProvider for loading and caching Raylib textures and shaders through IRenderer.">
 <polygon fill="white" stroke="#666666" points="320.75,-111.12 164.5,-111.12 164.5,-90.38 320.75,-90.38 320.75,-111.12"/>
 <text xml:space="preserve" text-anchor="middle" x="242.62" y="-97.62" font-family="Helvetica,sans-Serif" font-size="10.00">ZenitUI::RaylibAssetProvider</text>
 </a>
@@ -38,7 +38,7 @@
 <!-- Node2 -->
 <g id="Node000002" class="node">
 <title>Node2</title>
-<g id="a_Node000002"><a xlink:href="classZenitUI_1_1SDL3AssetProvider.html" target="_top" xlink:title="Reference IAssetProvider loading textures (stb_image) and GLSL 330 shaders into SDL3Renderer.">
+<g id="a_Node000002"><a xlink:href="classZenitUI_1_1SDL3AssetProvider.html" target="_top" xlink:title="Reference IAssetProvider loading textures (stb_image) and GLSL 330 shaders through IRenderer.">
 <polygon fill="white" stroke="#666666" points="317.75,-72.12 167.5,-72.12 167.5,-51.38 317.75,-51.38 317.75,-72.12"/>
 <text xml:space="preserve" text-anchor="middle" x="242.62" y="-58.62" font-family="Helvetica,sans-Serif" font-size="10.00">ZenitUI::SDL3AssetProvider</text>
 </a>
@@ -56,7 +56,7 @@
 <!-- Node3 -->
 <g id="Node000003" class="node">
 <title>Node3</title>
-<g id="a_Node000003"><a xlink:href="classZenitUI_1_1Test_1_1MockAssetProvider.html" target="_top" xlink:title="In&#45;memory IAssetProvider that mints synthetic font and shader handles without touching the filesystem...">
+<g id="a_Node000003"><a xlink:href="classZenitUI_1_1Test_1_1MockAssetProvider.html" target="_top" xlink:title="In&#45;memory IAssetProvider that mints synthetic texture and shader handles without touching the filesys...">
 <polygon fill="white" stroke="#666666" points="311,-33.5 174.25,-33.5 174.25,0 311,0 311,-33.5"/>
 <text xml:space="preserve" text-anchor="start" x="182.25" y="-20" font-family="Helvetica,sans-Serif" font-size="10.00">ZenitUI::Test::MockAsset</text>
 <text xml:space="preserve" text-anchor="middle" x="242.62" y="-7.25" font-family="Helvetica,sans-Serif" font-size="10.00">Provider</text>

@@ -1,10 +1,11 @@
 var classZenitUI_1_1SDL3Renderer =
 [
-    [ "SDL3Renderer", "classZenitUI_1_1SDL3Renderer.html#ac40bce6678f94f2595f620ea695d589d", null ],
     [ "beginFrame", "classZenitUI_1_1SDL3Renderer.html#aa45f3921bcef0060c10625614b8cb8c3", null ],
     [ "clearTarget", "classZenitUI_1_1SDL3Renderer.html#af60bfa8d36b6d7355bf19613cae28622", null ],
+    [ "createEffect", "classZenitUI_1_1SDL3Renderer.html#a227f38c1aed2f50318001dd2f2ff1e0f", null ],
     [ "createTarget", "classZenitUI_1_1SDL3Renderer.html#abc3b24398685c3e8f2596062cb4ea1e0", null ],
     [ "createTexture", "classZenitUI_1_1SDL3Renderer.html#a381bc13a222845558d76a6de9967c21e", null ],
+    [ "destroyEffect", "classZenitUI_1_1SDL3Renderer.html#a644981bf1fa5abcf4a92e4f246b85371", null ],
     [ "destroyTarget", "classZenitUI_1_1SDL3Renderer.html#a07fe4053d3333bb9e9ba61e534d538b6", null ],
     [ "destroyTexture", "classZenitUI_1_1SDL3Renderer.html#ab80972b95a6cfeaf90e2e48ee71db478", null ],
     [ "drawGeometry", "classZenitUI_1_1SDL3Renderer.html#aeab04fadafe092a7adf016b2dfa672c4", null ],
@@ -13,7 +14,6 @@ var classZenitUI_1_1SDL3Renderer =
     [ "endFrame", "classZenitUI_1_1SDL3Renderer.html#a1d02394e4c686cbb7b29492511d8faa4", null ],
     [ "getClipRect", "classZenitUI_1_1SDL3Renderer.html#ad70cdf697ee009923a9d8a52be69b7cd", null ],
     [ "inTarget", "classZenitUI_1_1SDL3Renderer.html#ac0b34db221e9ea546b0ffc69d607feaa", null ],
-    [ "isReady", "classZenitUI_1_1SDL3Renderer.html#a2b8b7039326d382905dd0eb90cb38bbc", null ],
     [ "popClip", "classZenitUI_1_1SDL3Renderer.html#a963adffe75e82d80c42f476f9bb9fb1a", null ],
     [ "popEffect", "classZenitUI_1_1SDL3Renderer.html#ab270999ace7a64c7f306c03ebdb40413", null ],
     [ "popTarget", "classZenitUI_1_1SDL3Renderer.html#a8273cf9a889930e3bdef52897300663d", null ],

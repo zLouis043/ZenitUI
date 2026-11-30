@@ -170,7 +170,12 @@ virtual void&#160;</td><td class="memItemRight" valign="bottom"><b>fillBorder</b
 <tr class="memdesc:a39809c7484f01987360e6297afbf3abc"><td class="mdescLeft">&#160;</td><td class="mdescRight">Clear render target <span class="tt">t</span> to solid color <span class="tt">c</span>.  <br /></td></tr>
 <tr class="memitem:a303122b1a9eb61b07cbf0a7de2fe7e32" id="r_a303122b1a9eb61b07cbf0a7de2fe7e32"><td class="memItemLeft" align="right" valign="top">virtual bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a303122b1a9eb61b07cbf0a7de2fe7e32">inTarget</a> () const =0</td></tr>
 <tr class="memdesc:a303122b1a9eb61b07cbf0a7de2fe7e32"><td class="mdescLeft">&#160;</td><td class="mdescRight">Return <span class="tt">true</span> while a <span class="tt"><a class="el" href="#acc46deb233eeebcbd37bc891ce9c74e7" title="Redirect subsequent draw calls to target t and clear it to transparent black.">pushTarget</a></span> is active without a matching <span class="tt"><a class="el" href="#a124e6678b735c4b3e7b5553e644531db" title="Finish drawing into the active target and restore the previous target (or main framebuffer) and stack...">popTarget</a></span>.  <br /></td></tr>
-<tr id="pub-methods-5" class="groupHeader"><td colspan="2"><div class="groupHeader">Shader Uniforms</div></td></tr>
+<tr id="pub-methods-5" class="groupHeader"><td colspan="2"><div class="groupHeader">Shader Effects</div></td></tr>
+<tr class="memitem:a3fd3ea605ba509e609fc3bd90da2e4ea" id="r_a3fd3ea605ba509e609fc3bd90da2e4ea"><td class="memItemLeft" align="right" valign="top">virtual <a class="el" href="structZenitUI_1_1EffectHandle.html">EffectHandle</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a3fd3ea605ba509e609fc3bd90da2e4ea">createEffect</a> (std::string_view, std::string_view={})</td></tr>
+<tr class="memdesc:a3fd3ea605ba509e609fc3bd90da2e4ea"><td class="mdescLeft">&#160;</td><td class="mdescRight">Compile and allocate a shader effect from GLSL/backend source strings.  <br /></td></tr>
+<tr class="memitem:a680c883956242709b3bf975b5bdd34fa" id="r_a680c883956242709b3bf975b5bdd34fa"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a680c883956242709b3bf975b5bdd34fa">destroyEffect</a> (<a class="el" href="structZenitUI_1_1EffectHandle.html">EffectHandle</a>)</td></tr>
+<tr class="memdesc:a680c883956242709b3bf975b5bdd34fa"><td class="mdescLeft">&#160;</td><td class="mdescRight">Release a shader effect previously created by <span class="tt"><a class="el" href="#a3fd3ea605ba509e609fc3bd90da2e4ea" title="Compile and allocate a shader effect from GLSL/backend source strings.">createEffect</a></span>.  <br /></td></tr>
+<tr id="pub-methods-6" class="groupHeader"><td colspan="2"><div class="groupHeader">Shader Uniforms</div></td></tr>
 <tr class="memitem:a9a081c5c757acd806f9473e16701cb7e" id="r_a9a081c5c757acd806f9473e16701cb7e"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a9a081c5c757acd806f9473e16701cb7e">setEffectFloat</a> (<a class="el" href="structZenitUI_1_1EffectHandle.html">EffectHandle</a> e, const char *name, float value)=0</td></tr>
 <tr class="memdesc:a9a081c5c757acd806f9473e16701cb7e"><td class="mdescLeft">&#160;</td><td class="mdescRight">Set a <span class="tt">float</span> uniform named <span class="tt">name</span> on effect <span class="tt">e</span>.  <br /></td></tr>
 <tr class="memitem:af30e5b154656044710f16200dcfbf0b8" id="r_af30e5b154656044710f16200dcfbf0b8"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#af30e5b154656044710f16200dcfbf0b8">setEffectVec2</a> (<a class="el" href="structZenitUI_1_1EffectHandle.html">EffectHandle</a> e, const char *name, <a class="el" href="structZenitUI_1_1Vec2.html">Vec2</a> value)=0</td></tr>
@@ -181,7 +186,7 @@ virtual void&#160;</td><td class="memItemRight" valign="bottom"><b>fillBorder</b
 <tr class="memdesc:aaf7bcdb058f642332c4b715cbdfbbd42"><td class="mdescLeft">&#160;</td><td class="mdescRight">Set a <span class="tt">vec4</span> uniform named <span class="tt">name</span> on effect <span class="tt">e</span>.  <br /></td></tr>
 <tr class="memitem:ab3128b62fe468f8c70c49e38531a7cc1" id="r_ab3128b62fe468f8c70c49e38531a7cc1"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ab3128b62fe468f8c70c49e38531a7cc1">setEffectVec4</a> (<a class="el" href="structZenitUI_1_1EffectHandle.html">EffectHandle</a> e, const char *name, <a class="el" href="structZenitUI_1_1Color.html">Color</a> value)=0</td></tr>
 <tr class="memdesc:ab3128b62fe468f8c70c49e38531a7cc1"><td class="mdescLeft">&#160;</td><td class="mdescRight">Set a normalized RGBA <span class="tt">vec4</span> uniform (0..1 per channel) named <span class="tt">name</span> on effect <span class="tt">e</span>.  <br /></td></tr>
-<tr id="pub-methods-6" class="groupHeader"><td colspan="2"><div class="groupHeader">Capabilities &amp; Frame Lifecycle</div></td></tr>
+<tr id="pub-methods-7" class="groupHeader"><td colspan="2"><div class="groupHeader">Capabilities &amp; Frame Lifecycle</div></td></tr>
 <tr class="memitem:a2f516b76d539008019ed2838f54ebff6" id="r_a2f516b76d539008019ed2838f54ebff6"><td class="memItemLeft" align="right" valign="top">virtual bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a2f516b76d539008019ed2838f54ebff6">supports</a> (<a class="el" href="group__grp__core.html#gada7f34c1ace3e7a57e6c0b00b86505ce">Feature</a> f) const =0</td></tr>
 <tr class="memdesc:a2f516b76d539008019ed2838f54ebff6"><td class="mdescLeft">&#160;</td><td class="mdescRight">Query whether this backend implements an optional <span class="tt"><a class="el" href="group__grp__core.html#gada7f34c1ace3e7a57e6c0b00b86505ce" title="Optional renderer capabilities queried via IRenderer::supports.">Feature</a></span>.  <br /></td></tr>
 <tr class="memitem:a6c17f3037f2d441990c410a6e8f351ae" id="r_a6c17f3037f2d441990c410a6e8f351ae"><td class="memItemLeft" align="right" valign="top">virtual <a class="el" href="group__grp__core.html#ga544be25d4522a6a93f8e7a6300def03e">ShaderLanguage</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a6c17f3037f2d441990c410a6e8f351ae">shaderLanguage</a> () const</td></tr>
@@ -257,7 +262,41 @@ virtual void&#160;</td><td class="memItemRight" valign="bottom"><b>fillBorder</b
 
 <p>Clear render target <span class="tt">t</span> to solid color <span class="tt">c</span>. </p>
 
-<p>Implemented in <a class="el" href="classZenitUI_1_1RaylibRenderer.html#ad77c756e63c5b37b79e681531df57eaa">ZenitUI::RaylibRenderer</a>, <a class="el" href="classZenitUI_1_1SDL3Renderer.html#af60bfa8d36b6d7355bf19613cae28622">ZenitUI::SDL3Renderer</a>, and <a class="el" href="classZenitUI_1_1Test_1_1MockRenderer.html#a34ef8c31cadad2b9f0d6c0781b5e0aff">ZenitUI::Test::MockRenderer</a>.</p>
+<p>Implemented in <a class="el" href="classZenitUI_1_1RaylibRenderer.html#ad77c756e63c5b37b79e681531df57eaa">ZenitUI::RaylibRenderer</a>, <a class="el" href="classZenitUI_1_1SDL3Renderer.html#af60bfa8d36b6d7355bf19613cae28622">ZenitUI::SDL3Renderer</a>, and <a class="el" href="classZenitUI_1_1Test_1_1MockRenderer.html#ae2162f427c0027e8f7c358dadc3c0c67">ZenitUI::Test::MockRenderer</a>.</p>
+
+</div>
+</div>
+<a id="a3fd3ea605ba509e609fc3bd90da2e4ea" name="a3fd3ea605ba509e609fc3bd90da2e4ea"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a3fd3ea605ba509e609fc3bd90da2e4ea">&#9670;&#160;</a></span>createEffect()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">virtual <a class="el" href="structZenitUI_1_1EffectHandle.html">EffectHandle</a> ZenitUI::IRenderer::createEffect </td>
+          <td>(</td>
+          <td class="paramtype">std::string_view</td>          <td class="paramname"><span class="paramname"><em></em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">std::string_view</td>          <td class="paramname"><span class="paramname"><em></em></span><span class="paramdefsep"> = </span><span class="paramdefval">{}</span>&#160;)</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel virtual">virtual</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Compile and allocate a shader effect from GLSL/backend source strings. </p>
+<p>When <code class="param">vsSource</code> is empty, backends supply their default 2D vertex shader. </p>
+
+<p>Reimplemented in <a class="el" href="classZenitUI_1_1RaylibRenderer.html#ab455134d12be0d76fed9d2644cae1381">ZenitUI::RaylibRenderer</a>, <a class="el" href="classZenitUI_1_1SDL3Renderer.html#a227f38c1aed2f50318001dd2f2ff1e0f">ZenitUI::SDL3Renderer</a>, and <a class="el" href="classZenitUI_1_1Test_1_1MockRenderer.html#a72993624011641b96b83acc7eb37ac81">ZenitUI::Test::MockRenderer</a>.</p>
 
 </div>
 </div>
@@ -330,6 +369,35 @@ virtual void&#160;</td><td class="memItemRight" valign="bottom"><b>fillBorder</b
 <p>When <code class="param">rgbaPixels</code> is <span class="tt">nullptr</span>, the texture is initialized to transparent black. Used by <span class="tt"><a class="el" href="classZenitUI_1_1TextEngine.html" title="Per-context font store, HarfBuzz shaper, FreeType glyph atlas, and layout engine.">TextEngine</a></span> to manage dynamic glyph atlas pages. </p>
 
 <p>Reimplemented in <a class="el" href="classZenitUI_1_1RaylibRenderer.html#a2ba4638838770ea4ea9f3a48bb43c07b">ZenitUI::RaylibRenderer</a>, <a class="el" href="classZenitUI_1_1SDL3Renderer.html#a381bc13a222845558d76a6de9967c21e">ZenitUI::SDL3Renderer</a>, and <a class="el" href="classZenitUI_1_1Test_1_1MockRenderer.html#a41d1d2ee7691960f7b48d70dfd4e0262">ZenitUI::Test::MockRenderer</a>.</p>
+
+</div>
+</div>
+<a id="a680c883956242709b3bf975b5bdd34fa" name="a680c883956242709b3bf975b5bdd34fa"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a680c883956242709b3bf975b5bdd34fa">&#9670;&#160;</a></span>destroyEffect()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">virtual void ZenitUI::IRenderer::destroyEffect </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="structZenitUI_1_1EffectHandle.html">EffectHandle</a></td>          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel virtual">virtual</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Release a shader effect previously created by <span class="tt"><a class="el" href="#a3fd3ea605ba509e609fc3bd90da2e4ea" title="Compile and allocate a shader effect from GLSL/backend source strings.">createEffect</a></span>. </p>
+
+<p>Reimplemented in <a class="el" href="classZenitUI_1_1RaylibRenderer.html#afb88b3cc505cdc3cf8b1af0b6106f541">ZenitUI::RaylibRenderer</a>, <a class="el" href="classZenitUI_1_1SDL3Renderer.html#a644981bf1fa5abcf4a92e4f246b85371">ZenitUI::SDL3Renderer</a>, and <a class="el" href="classZenitUI_1_1Test_1_1MockRenderer.html#ab6167ab7ea318888476df7329be95f8c">ZenitUI::Test::MockRenderer</a>.</p>
 
 </div>
 </div>
@@ -427,7 +495,7 @@ virtual void&#160;</td><td class="memItemRight" valign="bottom"><b>fillBorder</b
 <p>This is the single mandatory geometry primitive for backends. When <span class="tt">tex.valid()</span> is <span class="tt">false</span>, backends should sample a 1x1 opaque white texture so solid-colored vertices render unmodified.</p>
 <p>Triangles are emitted counter-clockwise in NDC (Y-down screen space) by all <span class="tt">Geometry2D</span> builders. </p>
 
-<p>Implemented in <a class="el" href="classZenitUI_1_1RaylibRenderer.html#a2b1b58b04f87ac247cbd09ef63179e70">ZenitUI::RaylibRenderer</a>, <a class="el" href="classZenitUI_1_1SDL3Renderer.html#aeab04fadafe092a7adf016b2dfa672c4">ZenitUI::SDL3Renderer</a>, and <a class="el" href="classZenitUI_1_1Test_1_1MockRenderer.html#a5558e0bc74a6c8bd6fd92441c4d8e4b9">ZenitUI::Test::MockRenderer</a>.</p>
+<p>Implemented in <a class="el" href="classZenitUI_1_1RaylibRenderer.html#a2b1b58b04f87ac247cbd09ef63179e70">ZenitUI::RaylibRenderer</a>, <a class="el" href="classZenitUI_1_1SDL3Renderer.html#aeab04fadafe092a7adf016b2dfa672c4">ZenitUI::SDL3Renderer</a>, and <a class="el" href="classZenitUI_1_1Test_1_1MockRenderer.html#aa97053bdb0722546caa07e114e6985b3">ZenitUI::Test::MockRenderer</a>.</p>
 
 </div>
 </div>
@@ -470,7 +538,7 @@ virtual void&#160;</td><td class="memItemRight" valign="bottom"><b>fillBorder</b
 
 <p>Draw texture <span class="tt">t</span> stretched into <span class="tt">dst</span> using the 9-slice insets <span class="tt">s</span> (fixed corners, stretched edges/center). </p>
 
-<p>Reimplemented in <a class="el" href="classZenitUI_1_1RaylibRenderer.html#a0a0645e448aefe373d21fc8c37305381">ZenitUI::RaylibRenderer</a>, and <a class="el" href="classZenitUI_1_1Test_1_1MockRenderer.html#af7bf0c0233fa3532e96689eded65ad7b">ZenitUI::Test::MockRenderer</a>.</p>
+<p>Reimplemented in <a class="el" href="classZenitUI_1_1RaylibRenderer.html#a0a0645e448aefe373d21fc8c37305381">ZenitUI::RaylibRenderer</a>, and <a class="el" href="classZenitUI_1_1Test_1_1MockRenderer.html#a0a9bb20ab39e60032dfa3fe116d7b63a">ZenitUI::Test::MockRenderer</a>.</p>
 
 </div>
 </div>
@@ -508,7 +576,7 @@ virtual void&#160;</td><td class="memItemRight" valign="bottom"><b>fillBorder</b
 
 <p>Composite the entire render target <span class="tt">t</span> into logical destination rect <span class="tt">dst</span>, multiplied by <span class="tt">tint</span>. </p>
 
-<p>Implemented in <a class="el" href="classZenitUI_1_1RaylibRenderer.html#a66a581591234e507bd8a14bd8a8a41a9">ZenitUI::RaylibRenderer</a>, <a class="el" href="classZenitUI_1_1SDL3Renderer.html#ae58cd70271da1080649039640cff38a8">ZenitUI::SDL3Renderer</a>, and <a class="el" href="classZenitUI_1_1Test_1_1MockRenderer.html#a80f3cf4c9c97de19ab69d1d1bb957bde">ZenitUI::Test::MockRenderer</a>.</p>
+<p>Implemented in <a class="el" href="classZenitUI_1_1RaylibRenderer.html#a66a581591234e507bd8a14bd8a8a41a9">ZenitUI::RaylibRenderer</a>, <a class="el" href="classZenitUI_1_1SDL3Renderer.html#ae58cd70271da1080649039640cff38a8">ZenitUI::SDL3Renderer</a>, and <a class="el" href="classZenitUI_1_1Test_1_1MockRenderer.html#a1c4065afc92af23018851b43e68e0632">ZenitUI::Test::MockRenderer</a>.</p>
 
 </div>
 </div>
@@ -552,7 +620,7 @@ virtual void&#160;</td><td class="memItemRight" valign="bottom"><b>fillBorder</b
 <p>Composite sub-rectangle <span class="tt">src</span> (target pixels) of <span class="tt">t</span> into logical rect <span class="tt">dst</span>. </p>
 <p>Used by <span class="tt"><a class="el" href="classZenitUI_1_1TargetPool.html" title="Shared, bucket-sized render-target pool owned by UIContext (§4.9 Step c).">TargetPool</a></span> when <span class="tt">supports(Feature::TargetSubRect)</span> is <span class="tt">true</span>. Default falls back to full-target <span class="tt">drawTarget(t, dst, tint)</span>. </p>
 
-<p>Reimplemented in <a class="el" href="classZenitUI_1_1RaylibRenderer.html#a66a6d1f5f851fdd6626349a28e484e0f">ZenitUI::RaylibRenderer</a>, <a class="el" href="classZenitUI_1_1SDL3Renderer.html#a553d31eeb4481a9a792180239582114a">ZenitUI::SDL3Renderer</a>, and <a class="el" href="classZenitUI_1_1Test_1_1MockRenderer.html#ae0cc438e52f973dec62fd3a8e30d3ded">ZenitUI::Test::MockRenderer</a>.</p>
+<p>Reimplemented in <a class="el" href="classZenitUI_1_1RaylibRenderer.html#a66a6d1f5f851fdd6626349a28e484e0f">ZenitUI::RaylibRenderer</a>, <a class="el" href="classZenitUI_1_1SDL3Renderer.html#a553d31eeb4481a9a792180239582114a">ZenitUI::SDL3Renderer</a>, and <a class="el" href="classZenitUI_1_1Test_1_1MockRenderer.html#a42a62d861fc872fef96e71552f08f2fb">ZenitUI::Test::MockRenderer</a>.</p>
 
 </div>
 </div>
@@ -595,7 +663,7 @@ virtual void&#160;</td><td class="memItemRight" valign="bottom"><b>fillBorder</b
 
 <p>Draw sub-rectangle <span class="tt">src</span> (texture pixels) of texture <span class="tt">t</span> into logical rect <span class="tt">dst</span>, multiplied by <span class="tt">tint</span>. </p>
 
-<p>Reimplemented in <a class="el" href="classZenitUI_1_1RaylibRenderer.html#a8783ddf43d59ee5b227dffcc978a7cb3">ZenitUI::RaylibRenderer</a>, and <a class="el" href="classZenitUI_1_1Test_1_1MockRenderer.html#a2ba1e6e732a973f12536beb718cca24b">ZenitUI::Test::MockRenderer</a>.</p>
+<p>Reimplemented in <a class="el" href="classZenitUI_1_1RaylibRenderer.html#a8783ddf43d59ee5b227dffcc978a7cb3">ZenitUI::RaylibRenderer</a>, and <a class="el" href="classZenitUI_1_1Test_1_1MockRenderer.html#a98ff398ed7769392caaa699e5b9d6fc2">ZenitUI::Test::MockRenderer</a>.</p>
 
 </div>
 </div>
@@ -662,7 +730,7 @@ virtual void&#160;</td><td class="memItemRight" valign="bottom"><b>fillBorder</b
 
 <p>Fill a circle centered at <span class="tt">center</span> with the given logical <span class="tt">radius</span>. </p>
 
-<p>Reimplemented in <a class="el" href="classZenitUI_1_1RaylibRenderer.html#aa057066f1e5147f7ef4b59c5114c37d5">ZenitUI::RaylibRenderer</a>, and <a class="el" href="classZenitUI_1_1Test_1_1MockRenderer.html#ae8e31fa9bbf816087b31d8d32f7f454b">ZenitUI::Test::MockRenderer</a>.</p>
+<p>Reimplemented in <a class="el" href="classZenitUI_1_1RaylibRenderer.html#aa057066f1e5147f7ef4b59c5114c37d5">ZenitUI::RaylibRenderer</a>, and <a class="el" href="classZenitUI_1_1Test_1_1MockRenderer.html#ad3892c415c3b4b00484ec8019745cb76">ZenitUI::Test::MockRenderer</a>.</p>
 
 </div>
 </div>
@@ -695,7 +763,7 @@ virtual void&#160;</td><td class="memItemRight" valign="bottom"><b>fillBorder</b
 
 <p>Fill an axis-aligned rectangle <span class="tt">r</span> with solid color <span class="tt">c</span>. </p>
 
-<p>Reimplemented in <a class="el" href="classZenitUI_1_1RaylibRenderer.html#aa149120cfec95e92ccdc6151d79d0311">ZenitUI::RaylibRenderer</a>, and <a class="el" href="classZenitUI_1_1Test_1_1MockRenderer.html#a0bef83b9b8d0b2959c56ccc3b7145160">ZenitUI::Test::MockRenderer</a>.</p>
+<p>Reimplemented in <a class="el" href="classZenitUI_1_1RaylibRenderer.html#aa149120cfec95e92ccdc6151d79d0311">ZenitUI::RaylibRenderer</a>, and <a class="el" href="classZenitUI_1_1Test_1_1MockRenderer.html#ae78434e2a784d6b892b4b365896e93e4">ZenitUI::Test::MockRenderer</a>.</p>
 
 </div>
 </div>
@@ -733,7 +801,7 @@ virtual void&#160;</td><td class="memItemRight" valign="bottom"><b>fillBorder</b
 
 <p>Fill a rectangle <span class="tt">r</span> with corner radius <span class="tt">radiusPx</span> (clamped to half the shorter side). </p>
 
-<p>Reimplemented in <a class="el" href="classZenitUI_1_1RaylibRenderer.html#ae573fa3fadba24a13597a675bca248d2">ZenitUI::RaylibRenderer</a>, and <a class="el" href="classZenitUI_1_1Test_1_1MockRenderer.html#a5fb39f5b46e0546c57e340a300a75786">ZenitUI::Test::MockRenderer</a>.</p>
+<p>Reimplemented in <a class="el" href="classZenitUI_1_1RaylibRenderer.html#ae573fa3fadba24a13597a675bca248d2">ZenitUI::RaylibRenderer</a>, and <a class="el" href="classZenitUI_1_1Test_1_1MockRenderer.html#a420e1dc9e5d85572d3edf3830d2d3e25">ZenitUI::Test::MockRenderer</a>.</p>
 
 </div>
 </div>
@@ -996,7 +1064,7 @@ virtual void&#160;</td><td class="memItemRight" valign="bottom"><b>fillBorder</b
 <p>Redirect subsequent draw calls to target <span class="tt">t</span> and clear it to transparent black. </p>
 <p>Must save and reset the current clip and transform stacks so rendering inside <span class="tt">t</span> starts cleanly, then restore them on <span class="tt"><a class="el" href="#a124e6678b735c4b3e7b5553e644531db" title="Finish drawing into the active target and restore the previous target (or main framebuffer) and stack...">popTarget</a></span>. </p>
 
-<p>Implemented in <a class="el" href="classZenitUI_1_1RaylibRenderer.html#ac91499f5b4c5f6876c9a3f546a7452b9">ZenitUI::RaylibRenderer</a>, <a class="el" href="classZenitUI_1_1SDL3Renderer.html#a48e636403c82ca59145eef50d6483ccf">ZenitUI::SDL3Renderer</a>, and <a class="el" href="classZenitUI_1_1Test_1_1MockRenderer.html#ae00a6065ceab8225bcd1c55f8d378e32">ZenitUI::Test::MockRenderer</a>.</p>
+<p>Implemented in <a class="el" href="classZenitUI_1_1RaylibRenderer.html#ac91499f5b4c5f6876c9a3f546a7452b9">ZenitUI::RaylibRenderer</a>, <a class="el" href="classZenitUI_1_1SDL3Renderer.html#a48e636403c82ca59145eef50d6483ccf">ZenitUI::SDL3Renderer</a>, and <a class="el" href="classZenitUI_1_1Test_1_1MockRenderer.html#af57f46fb460851f13d31db7e1b95fd61">ZenitUI::Test::MockRenderer</a>.</p>
 
 </div>
 </div>
@@ -1084,7 +1152,7 @@ virtual void&#160;</td><td class="memItemRight" valign="bottom"><b>fillBorder</b
 
 <p>Notify the renderer of the active logical-to-physical DPI scale factor for the current frame. </p>
 
-<p>Implemented in <a class="el" href="classZenitUI_1_1RaylibRenderer.html#a766a01319b0b6edaa50d3fde43a38dd0">ZenitUI::RaylibRenderer</a>, <a class="el" href="classZenitUI_1_1SDL3Renderer.html#a9aaa10c6354704bb613c36ec961571da">ZenitUI::SDL3Renderer</a>, and <a class="el" href="classZenitUI_1_1Test_1_1MockRenderer.html#aff6e848595983ec4b910ad74b097779b">ZenitUI::Test::MockRenderer</a>.</p>
+<p>Implemented in <a class="el" href="classZenitUI_1_1RaylibRenderer.html#a766a01319b0b6edaa50d3fde43a38dd0">ZenitUI::RaylibRenderer</a>, <a class="el" href="classZenitUI_1_1SDL3Renderer.html#a9aaa10c6354704bb613c36ec961571da">ZenitUI::SDL3Renderer</a>, and <a class="el" href="classZenitUI_1_1Test_1_1MockRenderer.html#ad7d2f23059d9892fe54c88f059809d65">ZenitUI::Test::MockRenderer</a>.</p>
 
 </div>
 </div>
@@ -1122,7 +1190,7 @@ virtual void&#160;</td><td class="memItemRight" valign="bottom"><b>fillBorder</b
 
 <p>Set a <span class="tt">float</span> uniform named <span class="tt">name</span> on effect <span class="tt">e</span>. </p>
 
-<p>Implemented in <a class="el" href="classZenitUI_1_1RaylibRenderer.html#a17c233b501afeb22e129bc7f84a84084">ZenitUI::RaylibRenderer</a>, <a class="el" href="classZenitUI_1_1SDL3Renderer.html#a287dca752aa6bd6cfe9ab25e9fe3c477">ZenitUI::SDL3Renderer</a>, and <a class="el" href="classZenitUI_1_1Test_1_1MockRenderer.html#a8301fd4353891c2d8e856de3edc1da80">ZenitUI::Test::MockRenderer</a>.</p>
+<p>Implemented in <a class="el" href="classZenitUI_1_1RaylibRenderer.html#a17c233b501afeb22e129bc7f84a84084">ZenitUI::RaylibRenderer</a>, <a class="el" href="classZenitUI_1_1SDL3Renderer.html#a287dca752aa6bd6cfe9ab25e9fe3c477">ZenitUI::SDL3Renderer</a>, and <a class="el" href="classZenitUI_1_1Test_1_1MockRenderer.html#ac40cf35ceeaef309eec7161590598e02">ZenitUI::Test::MockRenderer</a>.</p>
 
 </div>
 </div>
@@ -1160,7 +1228,7 @@ virtual void&#160;</td><td class="memItemRight" valign="bottom"><b>fillBorder</b
 
 <p>Set a <span class="tt">vec2</span> uniform named <span class="tt">name</span> on effect <span class="tt">e</span>. </p>
 
-<p>Implemented in <a class="el" href="classZenitUI_1_1RaylibRenderer.html#ad0cceb988032dd27248b2ec79c4549a1">ZenitUI::RaylibRenderer</a>, <a class="el" href="classZenitUI_1_1SDL3Renderer.html#a197ad17a0ee7631bb426de91a49bfc11">ZenitUI::SDL3Renderer</a>, and <a class="el" href="classZenitUI_1_1Test_1_1MockRenderer.html#a12123b0cf498f3b472c8b794ce520c6b">ZenitUI::Test::MockRenderer</a>.</p>
+<p>Implemented in <a class="el" href="classZenitUI_1_1RaylibRenderer.html#ad0cceb988032dd27248b2ec79c4549a1">ZenitUI::RaylibRenderer</a>, <a class="el" href="classZenitUI_1_1SDL3Renderer.html#a197ad17a0ee7631bb426de91a49bfc11">ZenitUI::SDL3Renderer</a>, and <a class="el" href="classZenitUI_1_1Test_1_1MockRenderer.html#a738b8aec4cf4c6e25a1aeb83fa538be3">ZenitUI::Test::MockRenderer</a>.</p>
 
 </div>
 </div>
@@ -1198,7 +1266,7 @@ virtual void&#160;</td><td class="memItemRight" valign="bottom"><b>fillBorder</b
 
 <p>Set a <span class="tt">vec3</span> uniform named <span class="tt">name</span> on effect <span class="tt">e</span>. </p>
 
-<p>Implemented in <a class="el" href="classZenitUI_1_1RaylibRenderer.html#a64c83e93da916587a509b775eed282da">ZenitUI::RaylibRenderer</a>, <a class="el" href="classZenitUI_1_1SDL3Renderer.html#a1f4359563514e5ba5decb4157af7bd35">ZenitUI::SDL3Renderer</a>, and <a class="el" href="classZenitUI_1_1Test_1_1MockRenderer.html#a3a4b45b7248e3bfcea6895c6da4d7dc7">ZenitUI::Test::MockRenderer</a>.</p>
+<p>Implemented in <a class="el" href="classZenitUI_1_1RaylibRenderer.html#a64c83e93da916587a509b775eed282da">ZenitUI::RaylibRenderer</a>, <a class="el" href="classZenitUI_1_1SDL3Renderer.html#a1f4359563514e5ba5decb4157af7bd35">ZenitUI::SDL3Renderer</a>, and <a class="el" href="classZenitUI_1_1Test_1_1MockRenderer.html#ac4ad68b2e7c8659df1ff9eb2fc450ce2">ZenitUI::Test::MockRenderer</a>.</p>
 
 </div>
 </div>
@@ -1236,7 +1304,7 @@ virtual void&#160;</td><td class="memItemRight" valign="bottom"><b>fillBorder</b
 
 <p>Set a normalized RGBA <span class="tt">vec4</span> uniform (0..1 per channel) named <span class="tt">name</span> on effect <span class="tt">e</span>. </p>
 
-<p>Implemented in <a class="el" href="classZenitUI_1_1RaylibRenderer.html#a00bf88895d36ebf01e205cd19087f441">ZenitUI::RaylibRenderer</a>, <a class="el" href="classZenitUI_1_1SDL3Renderer.html#a04affcb450b1fd4628ce94fc560b7fd2">ZenitUI::SDL3Renderer</a>, and <a class="el" href="classZenitUI_1_1Test_1_1MockRenderer.html#addd72910f60240255cd9312ae84b9f97">ZenitUI::Test::MockRenderer</a>.</p>
+<p>Implemented in <a class="el" href="classZenitUI_1_1RaylibRenderer.html#a00bf88895d36ebf01e205cd19087f441">ZenitUI::RaylibRenderer</a>, <a class="el" href="classZenitUI_1_1SDL3Renderer.html#a04affcb450b1fd4628ce94fc560b7fd2">ZenitUI::SDL3Renderer</a>, and <a class="el" href="classZenitUI_1_1Test_1_1MockRenderer.html#ad5996acba2742a46c5b941db6c334258">ZenitUI::Test::MockRenderer</a>.</p>
 
 </div>
 </div>
@@ -1274,7 +1342,7 @@ virtual void&#160;</td><td class="memItemRight" valign="bottom"><b>fillBorder</b
 
 <p>Set a <span class="tt">vec4</span> uniform named <span class="tt">name</span> on effect <span class="tt">e</span>. </p>
 
-<p>Implemented in <a class="el" href="classZenitUI_1_1RaylibRenderer.html#adbae8b7185c9cc39cb2afc8277171277">ZenitUI::RaylibRenderer</a>, <a class="el" href="classZenitUI_1_1SDL3Renderer.html#a403b5d7ad3c04d66e73d4455cdffe9c1">ZenitUI::SDL3Renderer</a>, and <a class="el" href="classZenitUI_1_1Test_1_1MockRenderer.html#acf549b2627d43bb662bf91640b78571f">ZenitUI::Test::MockRenderer</a>.</p>
+<p>Implemented in <a class="el" href="classZenitUI_1_1RaylibRenderer.html#adbae8b7185c9cc39cb2afc8277171277">ZenitUI::RaylibRenderer</a>, <a class="el" href="classZenitUI_1_1SDL3Renderer.html#a403b5d7ad3c04d66e73d4455cdffe9c1">ZenitUI::SDL3Renderer</a>, and <a class="el" href="classZenitUI_1_1Test_1_1MockRenderer.html#a5fcf9f26c6b1f76a8d02174f928856c7">ZenitUI::Test::MockRenderer</a>.</p>
 
 </div>
 </div>
@@ -1342,7 +1410,7 @@ virtual void&#160;</td><td class="memItemRight" valign="bottom"><b>fillBorder</b
 <p>Stroke a rectangular border strictly <b>inside</b> <span class="tt">r</span> (CSS border-box). </p>
 <p>Drawing inward keeps the border flush against <span class="tt">fillRect(r, ...)</span> without anti-aliasing seams or layout overflow. </p>
 
-<p>Reimplemented in <a class="el" href="classZenitUI_1_1RaylibRenderer.html#aceb5b6e0016a18192ba9c798c245cf8c">ZenitUI::RaylibRenderer</a>, and <a class="el" href="classZenitUI_1_1Test_1_1MockRenderer.html#a3f4ad26579a7e69b4416da5c15f9b33c">ZenitUI::Test::MockRenderer</a>.</p>
+<p>Reimplemented in <a class="el" href="classZenitUI_1_1RaylibRenderer.html#aceb5b6e0016a18192ba9c798c245cf8c">ZenitUI::RaylibRenderer</a>, and <a class="el" href="classZenitUI_1_1Test_1_1MockRenderer.html#abac806316b344d08643c0a40323179a7">ZenitUI::Test::MockRenderer</a>.</p>
 
 </div>
 </div>
@@ -1386,7 +1454,7 @@ virtual void&#160;</td><td class="memItemRight" valign="bottom"><b>fillBorder</b
 <p>Stroke a rounded border strictly <b>inside</b> <span class="tt">r</span> (CSS border-box). </p>
 <p>Outer radius is <span class="tt">radiusPx</span>; inner radius shrinks by <span class="tt">thickness</span> (clamped at 0) so the border stays flush against <span class="tt">fillRoundedRect(r, ...)</span>. </p>
 
-<p>Reimplemented in <a class="el" href="classZenitUI_1_1Test_1_1MockRenderer.html#a45d2d5adec1be66b113fbc7301dfcf29">ZenitUI::Test::MockRenderer</a>.</p>
+<p>Reimplemented in <a class="el" href="classZenitUI_1_1Test_1_1MockRenderer.html#a41891e3a7d2863f18abd4d57eb35afc7">ZenitUI::Test::MockRenderer</a>.</p>
 
 </div>
 </div>

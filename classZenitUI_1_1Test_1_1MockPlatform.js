@@ -5,7 +5,6 @@ var classZenitUI_1_1Test_1_1MockPlatform =
     [ "modifiers", "classZenitUI_1_1Test_1_1MockPlatform.html#a1069dbe52aaefb93bc30fa9f383f852d", null ],
     [ "pointer", "classZenitUI_1_1Test_1_1MockPlatform.html#a40af875c58211b52919407a1c94dfc75", null ],
     [ "pollInputEvents", "classZenitUI_1_1Test_1_1MockPlatform.html#ae830ecbcb3186d1cb63e284372725446", null ],
-    [ "reset", "classZenitUI_1_1Test_1_1MockPlatform.html#adb4fa40e172f604b32a01010604cd67b", null ],
     [ "safeArea", "classZenitUI_1_1Test_1_1MockPlatform.html#a348b5e820eb4d894ed7271ceb3b25e24", null ],
     [ "setClipboardText", "classZenitUI_1_1Test_1_1MockPlatform.html#abc0f22408c408972797a8d7bcad2e0ec", null ],
     [ "setCursor", "classZenitUI_1_1Test_1_1MockPlatform.html#aeaf6356207535aee28d60a8955e6fd4e", null ],

@@ -92,14 +92,14 @@ $(function(){initNavTree('classZenitUI_1_1RaylibPlatform.html','','classZenitUI_
 </div>
 
 <div class="header">
-  <div class="headertitle"><div class="title">ZenitUI::RaylibPlatform Class Reference<div class="ingroups"><a class="el" href="group__grp__backends.html">Backends, TextEngine, UTF-8 &amp; Debugging</a></div></div></div>
+  <div class="headertitle"><div class="title">ZenitUI::RaylibPlatform Class Reference<span class="mlabels"><span class="mlabel final">final</span></span><div class="ingroups"><a class="el" href="group__grp__backends.html">Backends, TextEngine, UTF-8 &amp; Debugging</a></div></div></div>
 </div><!--header-->
 <div class="contents">
 
 <p>Reference <span class="tt"><a class="el" href="classZenitUI_1_1IPlatform.html" title="Abstract windowing, timing, input, and clipboard backend.">IPlatform</a></span> backed by Raylib window, input, and clipboard APIs.  
  <a href="#details">More...</a></p>
 
-<p><code>#include &lt;<a class="el" href="RaylibBackend_8hpp_source.html">RaylibBackend.hpp</a>&gt;</code></p>
+<p><code>#include &lt;<a class="el" href="RaylibPlatform_8hpp_source.html">RaylibPlatform.hpp</a>&gt;</code></p>
 <div class="dynheader">
 Inheritance diagram for ZenitUI::RaylibPlatform:</div>
 <div class="dyncontent">
@@ -108,28 +108,24 @@ Inheritance diagram for ZenitUI::RaylibPlatform:</div>
 <table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pub-methods" class="groupheader"><a id="pub-methods" name="pub-methods"></a>
 Public Member Functions</h2></td></tr>
-<tr id="pub-methods-0" class="groupHeader"><td colspan="2"><div class="groupHeader">Window &amp; Timing</div></td></tr>
 <tr class="memitem:a2e17dcec506b3211000091c260e7c681" id="r_a2e17dcec506b3211000091c260e7c681"><td class="memItemLeft" align="right" valign="top"><a class="el" href="structZenitUI_1_1Vec2.html">Vec2</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a2e17dcec506b3211000091c260e7c681">viewportSize</a> () override</td></tr>
 <tr class="memdesc:a2e17dcec506b3211000091c260e7c681"><td class="mdescLeft">&#160;</td><td class="mdescRight">Return the current window/surface dimensions in <b>logical pixels</b>.  <br /></td></tr>
-<tr class="memitem:a88da7baa67734d5ee9926721a9897f0a" id="r_a88da7baa67734d5ee9926721a9897f0a"><td class="memItemLeft" align="right" valign="top">double&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a88da7baa67734d5ee9926721a9897f0a">time</a> () override</td></tr>
-<tr class="memdesc:a88da7baa67734d5ee9926721a9897f0a"><td class="mdescLeft">&#160;</td><td class="mdescRight">Return a monotonic clock timestamp in seconds.  <br /></td></tr>
-<tr class="memitem:aead674a29004e10bdeb87d2e46815930" id="r_aead674a29004e10bdeb87d2e46815930"><td class="memItemLeft" align="right" valign="top">float&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aead674a29004e10bdeb87d2e46815930">dpiScale</a> () override</td></tr>
-<tr class="memdesc:aead674a29004e10bdeb87d2e46815930"><td class="mdescLeft">&#160;</td><td class="mdescRight">Return the physical-to-logical DPI scale factor (e.g.  <br /></td></tr>
-<tr class="memitem:a34972fda73d0fa24ef64b47d62f7f26c" id="r_a34972fda73d0fa24ef64b47d62f7f26c"><td class="memItemLeft" align="right" valign="top"><a class="el" href="structZenitUI_1_1EdgeInsets.html">EdgeInsets</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a34972fda73d0fa24ef64b47d62f7f26c">safeArea</a> () override</td></tr>
-<tr class="memdesc:a34972fda73d0fa24ef64b47d62f7f26c"><td class="mdescLeft">&#160;</td><td class="mdescRight">Return screen safe-area insets in logical pixels (notches, rounded corners, system bars).  <br /></td></tr>
-<tr id="pub-methods-1" class="groupHeader"><td colspan="2"><div class="groupHeader">Pointer &amp; Keyboard Input</div></td></tr>
 <tr class="memitem:ac0650a504a4d58ddb434cd5cffc72258" id="r_ac0650a504a4d58ddb434cd5cffc72258"><td class="memItemLeft" align="right" valign="top"><a class="el" href="structZenitUI_1_1PointerState.html">PointerState</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ac0650a504a4d58ddb434cd5cffc72258">pointer</a> () override</td></tr>
 <tr class="memdesc:ac0650a504a4d58ddb434cd5cffc72258"><td class="mdescLeft">&#160;</td><td class="mdescRight">Return the current pointer position (logical pixels), scroll wheel delta, and button states.  <br /></td></tr>
+<tr class="memitem:a88da7baa67734d5ee9926721a9897f0a" id="r_a88da7baa67734d5ee9926721a9897f0a"><td class="memItemLeft" align="right" valign="top">double&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a88da7baa67734d5ee9926721a9897f0a">time</a> () override</td></tr>
+<tr class="memdesc:a88da7baa67734d5ee9926721a9897f0a"><td class="mdescLeft">&#160;</td><td class="mdescRight">Return a monotonic clock timestamp in seconds.  <br /></td></tr>
 <tr class="memitem:a0bbb8a9fa4aedc03da846683f8e3f2c2" id="r_a0bbb8a9fa4aedc03da846683f8e3f2c2"><td class="memItemLeft" align="right" valign="top"><a class="el" href="structZenitUI_1_1ModifierState.html">ModifierState</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a0bbb8a9fa4aedc03da846683f8e3f2c2">modifiers</a> () override</td></tr>
 <tr class="memdesc:a0bbb8a9fa4aedc03da846683f8e3f2c2"><td class="mdescLeft">&#160;</td><td class="mdescRight">Return the current state of modifier keys (<span class="tt">shift</span>, <span class="tt">ctrl</span>, <span class="tt">alt</span>, <span class="tt">super</span>).  <br /></td></tr>
 <tr class="memitem:a0ed9f3a35646a75390ba1df05f3bf37f" id="r_a0ed9f3a35646a75390ba1df05f3bf37f"><td class="memItemLeft" align="right" valign="top"><a class="el" href="structZenitUI_1_1InputEvents.html">InputEvents</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a0ed9f3a35646a75390ba1df05f3bf37f">pollInputEvents</a> () override</td></tr>
 <tr class="memdesc:a0ed9f3a35646a75390ba1df05f3bf37f"><td class="mdescLeft">&#160;</td><td class="mdescRight">Drain and return keyboard events queued since the previous frame.  <br /></td></tr>
-<tr id="pub-methods-2" class="groupHeader"><td colspan="2"><div class="groupHeader">System Clipboard</div></td></tr>
+<tr class="memitem:aead674a29004e10bdeb87d2e46815930" id="r_aead674a29004e10bdeb87d2e46815930"><td class="memItemLeft" align="right" valign="top">float&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aead674a29004e10bdeb87d2e46815930">dpiScale</a> () override</td></tr>
+<tr class="memdesc:aead674a29004e10bdeb87d2e46815930"><td class="mdescLeft">&#160;</td><td class="mdescRight">Return the physical-to-logical DPI scale factor (e.g.  <br /></td></tr>
+<tr class="memitem:a34972fda73d0fa24ef64b47d62f7f26c" id="r_a34972fda73d0fa24ef64b47d62f7f26c"><td class="memItemLeft" align="right" valign="top"><a class="el" href="structZenitUI_1_1EdgeInsets.html">EdgeInsets</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a34972fda73d0fa24ef64b47d62f7f26c">safeArea</a> () override</td></tr>
+<tr class="memdesc:a34972fda73d0fa24ef64b47d62f7f26c"><td class="mdescLeft">&#160;</td><td class="mdescRight">Return screen safe-area insets in logical pixels (notches, rounded corners, system bars).  <br /></td></tr>
 <tr class="memitem:ad476e496e61d6c76511170817cf870bb" id="r_ad476e496e61d6c76511170817cf870bb"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ad476e496e61d6c76511170817cf870bb">setClipboardText</a> (const std::string &amp;text) override</td></tr>
 <tr class="memdesc:ad476e496e61d6c76511170817cf870bb"><td class="mdescLeft">&#160;</td><td class="mdescRight">Copy UTF-8 <span class="tt">text</span> to the operating system clipboard.  <br /></td></tr>
 <tr class="memitem:aa7e18c9c3453416f208a504a51ab8abe" id="r_aa7e18c9c3453416f208a504a51ab8abe"><td class="memItemLeft" align="right" valign="top">std::string&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aa7e18c9c3453416f208a504a51ab8abe">getClipboardText</a> () override</td></tr>
 <tr class="memdesc:aa7e18c9c3453416f208a504a51ab8abe"><td class="mdescLeft">&#160;</td><td class="mdescRight">Read UTF-8 text from the operating system clipboard (empty string if unavailable).  <br /></td></tr>
-<tr id="pub-methods-3" class="groupHeader"><td colspan="2"><div class="groupHeader">System Cursor</div></td></tr>
 <tr class="memitem:a3374a949b62e56837125dc2274acb153" id="r_a3374a949b62e56837125dc2274acb153"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a3374a949b62e56837125dc2274acb153">setCursor</a> (<a class="el" href="group__grp__core.html#gaf524a64f20c77d932214bfed383b3289">CursorShape</a> cursor) override</td></tr>
 <tr class="memdesc:a3374a949b62e56837125dc2274acb153"><td class="mdescLeft">&#160;</td><td class="mdescRight">Request the OS/windowing system to display the given cursor shape.  <br /></td></tr>
 <tr class="inherit_header pub_methods_classZenitUI_1_1IPlatform"><td colspan="2" onclick="javascript:dynsection.toggleInherit('pub_methods_classZenitUI_1_1IPlatform')"><span class="dynarrow"><span class="arrowhead closed"></span></span>Public Member Functions inherited from <a class="el" href="classZenitUI_1_1IPlatform.html">ZenitUI::IPlatform</a></td></tr>
@@ -138,7 +134,6 @@ Public Member Functions</h2></td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
 <div class="textblock"><p>Reference <span class="tt"><a class="el" href="classZenitUI_1_1IPlatform.html" title="Abstract windowing, timing, input, and clipboard backend.">IPlatform</a></span> backed by Raylib window, input, and clipboard APIs. </p>
-<p>Translates Raylib's physical screen coordinates into ZenitUI logical coordinates by dividing by <span class="tt"><a class="el" href="#aead674a29004e10bdeb87d2e46815930" title="Return the physical-to-logical DPI scale factor (e.g.">dpiScale()</a></span>, and maps Raylib key/mouse states into ZenitUI's per-frame <span class="tt"><a class="el" href="structZenitUI_1_1PointerState.html" title="Pointer position, wheel delta, and per-button state for one frame.">PointerState</a></span> and <span class="tt"><a class="el" href="structZenitUI_1_1InputEvents.html" title="One frame&#39;s worth of keyboard input.">InputEvents</a></span>. </p>
 <dl class="section examples"><dt>Examples</dt><dd><a class="el" href="01_hello_world_2main_8cpp-example.html#_a1">01_hello_world/main.cpp</a>, <a class="el" href="02_layouts_2main_8cpp-example.html#_a8">02_layouts/main.cpp</a>, <a class="el" href="03_widgets_2main_8cpp-example.html#_a6">03_widgets/main.cpp</a>, <a class="el" href="04_animations_2main_8cpp-example.html#_a7">04_animations/main.cpp</a>, <a class="el" href="04b_imperative_animations_2main_8cpp-example.html#_a8">04b_imperative_animations/main.cpp</a>, <a class="el" href="05_zstyle_2main_8cpp-example.html#_a3">05_zstyle/main.cpp</a>, <a class="el" href="06_zmarkup_2main_8cpp-example.html#_a1">06_zmarkup/main.cpp</a>, <a class="el" href="07_effects_2main_8cpp-example.html#_a4">07_effects/main.cpp</a>, <a class="el" href="07b_effects_stress_2main_8cpp-example.html#_a1">07b_effects_stress/main.cpp</a>, <a class="el" href="08_portals_2main_8cpp-example.html#_a4">08_portals/main.cpp</a>, <a class="el" href="09_custom_widget_2main_8cpp-example.html#_a3">09_custom_widget/main.cpp</a>, <a class="el" href="10_canvas_2main_8cpp-example.html#_a6">10_canvas/main.cpp</a>, <a class="el" href="11_ref_list_2main_8cpp-example.html#_a3">11_ref_list/main.cpp</a>, <a class="el" href="12_bindable_2main_8cpp-example.html#_a1">12_bindable/main.cpp</a>, and <a class="el" href="13_prefabs_2main_8cpp-example.html#_a1">13_prefabs/main.cpp</a>.</dd>
 </dl>
 </div><a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">Member Function Documentation</h2>
@@ -436,7 +431,7 @@ Public Member Functions</h2></td></tr>
 </div>
 </div>
 <hr/>The documentation for this class was generated from the following file:<ul>
-<li>backends/raylib/<a class="el" href="RaylibBackend_8hpp_source.html">RaylibBackend.hpp</a></li>
+<li>backends/raylib/<a class="el" href="RaylibPlatform_8hpp_source.html">RaylibPlatform.hpp</a></li>
 </ul>
 </div><!-- contents -->
 </div><!-- doc-content -->

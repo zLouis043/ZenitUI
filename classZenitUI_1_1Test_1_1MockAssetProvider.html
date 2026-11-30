@@ -92,14 +92,14 @@ $(function(){initNavTree('classZenitUI_1_1Test_1_1MockAssetProvider.html','','cl
 </div>
 
 <div class="header">
-  <div class="headertitle"><div class="title">ZenitUI::Test::MockAssetProvider Class Reference<div class="ingroups"><a class="el" href="group__grp__backends.html">Backends, TextEngine, UTF-8 &amp; Debugging</a></div></div></div>
+  <div class="headertitle"><div class="title">ZenitUI::Test::MockAssetProvider Class Reference<span class="mlabels"><span class="mlabel final">final</span></span><div class="ingroups"><a class="el" href="group__grp__backends.html">Backends, TextEngine, UTF-8 &amp; Debugging</a></div></div></div>
 </div><!--header-->
 <div class="contents">
 
-<p>In-memory <span class="tt"><a class="el" href="classZenitUI_1_1IAssetProvider.html" title="Abstract name-based lookup and runtime lifecycle for textures and shaders.">IAssetProvider</a></span> that mints synthetic font and shader handles without touching the filesystem or GPU.  
+<p>In-memory <span class="tt"><a class="el" href="classZenitUI_1_1IAssetProvider.html" title="Abstract name-based lookup and runtime lifecycle for textures and shaders.">IAssetProvider</a></span> that mints synthetic texture and shader handles without touching the filesystem or GPU.  
  <a href="#details">More...</a></p>
 
-<p><code>#include &lt;<a class="el" href="MockBackend_8hpp_source.html">MockBackend.hpp</a>&gt;</code></p>
+<p><code>#include &lt;<a class="el" href="MockAssetProvider_8hpp_source.html">MockAssetProvider.hpp</a>&gt;</code></p>
 <div class="dynheader">
 Inheritance diagram for ZenitUI::Test::MockAssetProvider:</div>
 <div class="dyncontent">
@@ -112,16 +112,20 @@ Public Member Functions</h2></td></tr>
 <tr class="memitem:ac13797e2972f8d5119c8a9d33a10eeb0" id="r_ac13797e2972f8d5119c8a9d33a10eeb0"><td class="memItemLeft" align="right" valign="top"><a id="ac13797e2972f8d5119c8a9d33a10eeb0" name="ac13797e2972f8d5119c8a9d33a10eeb0"></a>
 void&#160;</td><td class="memItemRight" valign="bottom"><b>registerEffect</b> (std::string name)</td></tr>
 <tr id="pub-methods-1" class="groupHeader"><td colspan="2"><div class="groupHeader">IAssetProvider Overrides</div></td></tr>
-<tr class="memitem:a4d4b1fd707388ddfe54b7d8258597e6a" id="r_a4d4b1fd707388ddfe54b7d8258597e6a"><td class="memItemLeft" align="right" valign="top"><a class="el" href="structZenitUI_1_1EffectHandle.html">EffectHandle</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a4d4b1fd707388ddfe54b7d8258597e6a">getEffect</a> (std::string_view name) override</td></tr>
-<tr class="memdesc:a4d4b1fd707388ddfe54b7d8258597e6a"><td class="mdescLeft">&#160;</td><td class="mdescRight">Look up a loaded shader effect by logical <span class="tt">name</span>; returns <span class="tt">{0}</span> if not found.  <br /></td></tr>
-<tr class="memitem:a0f25564907508f0e3dc4e89dd478ca91" id="r_a0f25564907508f0e3dc4e89dd478ca91"><td class="memItemLeft" align="right" valign="top"><a class="el" href="structZenitUI_1_1TextureHandle.html">TextureHandle</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a0f25564907508f0e3dc4e89dd478ca91">loadTexture</a> (std::string_view name, std::string_view) override</td></tr>
-<tr class="memdesc:a0f25564907508f0e3dc4e89dd478ca91"><td class="mdescLeft">&#160;</td><td class="mdescRight">Optional runtime hook to load a 2D texture from disk under <span class="tt">name</span>.  <br /></td></tr>
-<tr class="memitem:a5ca883f6be80cd533586da97385a066e" id="r_a5ca883f6be80cd533586da97385a066e"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a5ca883f6be80cd533586da97385a066e">unloadTexture</a> (std::string_view name) override</td></tr>
-<tr class="memdesc:a5ca883f6be80cd533586da97385a066e"><td class="mdescLeft">&#160;</td><td class="mdescRight">Optional runtime hook to unload a texture by logical name.  <br /></td></tr>
 <tr class="memitem:a8cd9c817bcaa7a8e46ac07a355fa2d94" id="r_a8cd9c817bcaa7a8e46ac07a355fa2d94"><td class="memItemLeft" align="right" valign="top"><a class="el" href="structZenitUI_1_1TextureHandle.html">TextureHandle</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a8cd9c817bcaa7a8e46ac07a355fa2d94">getTexture</a> (std::string_view name) override</td></tr>
 <tr class="memdesc:a8cd9c817bcaa7a8e46ac07a355fa2d94"><td class="mdescLeft">&#160;</td><td class="mdescRight">Look up a loaded 2D texture by logical <span class="tt">name</span>; returns <span class="tt">{0}</span> if not found.  <br /></td></tr>
-<tr class="memitem:a35977c758da29f6ef30cbd51a361e9a3" id="r_a35977c758da29f6ef30cbd51a361e9a3"><td class="memItemLeft" align="right" valign="top"><a class="el" href="structZenitUI_1_1EffectHandle.html">EffectHandle</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a35977c758da29f6ef30cbd51a361e9a3">loadEffect</a> (std::string_view name, std::string_view, std::string_view={}) override</td></tr>
-<tr class="memdesc:a35977c758da29f6ef30cbd51a361e9a3"><td class="mdescLeft">&#160;</td><td class="mdescRight">Optional runtime hook to load a fragment (and optional vertex) shader from disk under <span class="tt">name</span>.  <br /></td></tr>
+<tr class="memitem:a4d4b1fd707388ddfe54b7d8258597e6a" id="r_a4d4b1fd707388ddfe54b7d8258597e6a"><td class="memItemLeft" align="right" valign="top"><a class="el" href="structZenitUI_1_1EffectHandle.html">EffectHandle</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a4d4b1fd707388ddfe54b7d8258597e6a">getEffect</a> (std::string_view name) override</td></tr>
+<tr class="memdesc:a4d4b1fd707388ddfe54b7d8258597e6a"><td class="mdescLeft">&#160;</td><td class="mdescRight">Look up a loaded shader effect by logical <span class="tt">name</span>; returns <span class="tt">{0}</span> if not found.  <br /></td></tr>
+<tr class="memitem:af79107c2ab57c5cc0c07926e386de308" id="r_af79107c2ab57c5cc0c07926e386de308"><td class="memItemLeft" align="right" valign="top"><a class="el" href="structZenitUI_1_1TextureHandle.html">TextureHandle</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#af79107c2ab57c5cc0c07926e386de308">loadTexture</a> (std::string_view name, std::string_view path) override</td></tr>
+<tr class="memdesc:af79107c2ab57c5cc0c07926e386de308"><td class="mdescLeft">&#160;</td><td class="mdescRight">Optional runtime hook to load a 2D texture from disk under <span class="tt">name</span>.  <br /></td></tr>
+<tr class="memitem:a085b9209cc55df781ec3baa31c1f808e" id="r_a085b9209cc55df781ec3baa31c1f808e"><td class="memItemLeft" align="right" valign="top"><a class="el" href="structZenitUI_1_1TextureHandle.html">TextureHandle</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a085b9209cc55df781ec3baa31c1f808e">loadTextureFromMemory</a> (std::string_view name, const void *data, size_t size) override</td></tr>
+<tr class="memdesc:a085b9209cc55df781ec3baa31c1f808e"><td class="mdescLeft">&#160;</td><td class="mdescRight">Optional runtime hook to load a 2D texture from encoded image bytes in memory.  <br /></td></tr>
+<tr class="memitem:a5ca883f6be80cd533586da97385a066e" id="r_a5ca883f6be80cd533586da97385a066e"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a5ca883f6be80cd533586da97385a066e">unloadTexture</a> (std::string_view name) override</td></tr>
+<tr class="memdesc:a5ca883f6be80cd533586da97385a066e"><td class="mdescLeft">&#160;</td><td class="mdescRight">Optional runtime hook to unload a texture by logical name.  <br /></td></tr>
+<tr class="memitem:a59ed643e1319e094e6f9b8ca6d1116dd" id="r_a59ed643e1319e094e6f9b8ca6d1116dd"><td class="memItemLeft" align="right" valign="top"><a class="el" href="structZenitUI_1_1EffectHandle.html">EffectHandle</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a59ed643e1319e094e6f9b8ca6d1116dd">loadEffect</a> (std::string_view name, std::string_view fsPath, std::string_view vsPath={}) override</td></tr>
+<tr class="memdesc:a59ed643e1319e094e6f9b8ca6d1116dd"><td class="mdescLeft">&#160;</td><td class="mdescRight">Optional runtime hook to load a fragment (and optional vertex) shader from disk under <span class="tt">name</span>.  <br /></td></tr>
+<tr class="memitem:ad54d01ef99f03ee0d1b3b60bfba9ce9c" id="r_ad54d01ef99f03ee0d1b3b60bfba9ce9c"><td class="memItemLeft" align="right" valign="top"><a class="el" href="structZenitUI_1_1EffectHandle.html">EffectHandle</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ad54d01ef99f03ee0d1b3b60bfba9ce9c">loadEffectFromMemory</a> (std::string_view name, std::string_view fsSource, std::string_view vsSource={}) override</td></tr>
+<tr class="memdesc:ad54d01ef99f03ee0d1b3b60bfba9ce9c"><td class="mdescLeft">&#160;</td><td class="mdescRight">Optional runtime hook to load a shader effect from in-memory source strings.  <br /></td></tr>
 <tr class="memitem:a7874ab40d2c19a12298c4a405acd018a" id="r_a7874ab40d2c19a12298c4a405acd018a"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a7874ab40d2c19a12298c4a405acd018a">unloadEffect</a> (std::string_view name) override</td></tr>
 <tr class="memdesc:a7874ab40d2c19a12298c4a405acd018a"><td class="mdescLeft">&#160;</td><td class="mdescRight">Optional runtime hook to unload a shader effect by logical name.  <br /></td></tr>
 <tr class="inherit_header pub_methods_classZenitUI_1_1IAssetProvider"><td colspan="2" onclick="javascript:dynsection.toggleInherit('pub_methods_classZenitUI_1_1IAssetProvider')"><span class="dynarrow"><span class="arrowhead closed"></span></span>Public Member Functions inherited from <a class="el" href="classZenitUI_1_1IAssetProvider.html">ZenitUI::IAssetProvider</a></td></tr>
@@ -129,7 +133,7 @@ void&#160;</td><td class="memItemRight" valign="bottom"><b>registerEffect</b> (s
 <tr class="memdesc:a5b7b93de2aca079dbc734910b5f2451a inherit pub_methods_classZenitUI_1_1IAssetProvider"><td class="mdescLeft">&#160;</td><td class="mdescRight">Load a shader effect by stem <code class="param">fileStem</code> under <code class="param">baseDir</code>, resolving the file extension from <code class="param">lang</code> (e.g.  <br /></td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
-<div class="textblock"><p>In-memory <span class="tt"><a class="el" href="classZenitUI_1_1IAssetProvider.html" title="Abstract name-based lookup and runtime lifecycle for textures and shaders.">IAssetProvider</a></span> that mints synthetic font and shader handles without touching the filesystem or GPU. </p>
+<div class="textblock"><p>In-memory <span class="tt"><a class="el" href="classZenitUI_1_1IAssetProvider.html" title="Abstract name-based lookup and runtime lifecycle for textures and shaders.">IAssetProvider</a></span> that mints synthetic texture and shader handles without touching the filesystem or GPU. </p>
 </div><a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">Member Function Documentation</h2>
 <a id="a4d4b1fd707388ddfe54b7d8258597e6a" name="a4d4b1fd707388ddfe54b7d8258597e6a"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a4d4b1fd707388ddfe54b7d8258597e6a">&#9670;&#160;</a></span>getEffect()</h2>
@@ -149,7 +153,7 @@ void&#160;</td><td class="memItemRight" valign="bottom"><b>registerEffect</b> (s
       </table>
   </td>
   <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel override">override</span><span class="mlabel virtual">virtual</span></span>  </td>
+<span class="mlabels"><span class="mlabel override">override</span><span class="mlabel virtual">virtual</span></span>  </td>
   </tr>
 </table>
 </div><div class="memdoc">
@@ -178,7 +182,7 @@ void&#160;</td><td class="memItemRight" valign="bottom"><b>registerEffect</b> (s
       </table>
   </td>
   <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel override">override</span><span class="mlabel virtual">virtual</span></span>  </td>
+<span class="mlabels"><span class="mlabel override">override</span><span class="mlabel virtual">virtual</span></span>  </td>
   </tr>
 </table>
 </div><div class="memdoc">
@@ -189,8 +193,8 @@ void&#160;</td><td class="memItemRight" valign="bottom"><b>registerEffect</b> (s
 
 </div>
 </div>
-<a id="a35977c758da29f6ef30cbd51a361e9a3" name="a35977c758da29f6ef30cbd51a361e9a3"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a35977c758da29f6ef30cbd51a361e9a3">&#9670;&#160;</a></span>loadEffect()</h2>
+<a id="a59ed643e1319e094e6f9b8ca6d1116dd" name="a59ed643e1319e094e6f9b8ca6d1116dd"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a59ed643e1319e094e6f9b8ca6d1116dd">&#9670;&#160;</a></span>loadEffect()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -216,7 +220,7 @@ void&#160;</td><td class="memItemRight" valign="bottom"><b>registerEffect</b> (s
       </table>
   </td>
   <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel override">override</span><span class="mlabel virtual">virtual</span></span>  </td>
+<span class="mlabels"><span class="mlabel override">override</span><span class="mlabel virtual">virtual</span></span>  </td>
   </tr>
 </table>
 </div><div class="memdoc">
@@ -227,8 +231,46 @@ void&#160;</td><td class="memItemRight" valign="bottom"><b>registerEffect</b> (s
 
 </div>
 </div>
-<a id="a0f25564907508f0e3dc4e89dd478ca91" name="a0f25564907508f0e3dc4e89dd478ca91"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a0f25564907508f0e3dc4e89dd478ca91">&#9670;&#160;</a></span>loadTexture()</h2>
+<a id="ad54d01ef99f03ee0d1b3b60bfba9ce9c" name="ad54d01ef99f03ee0d1b3b60bfba9ce9c"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ad54d01ef99f03ee0d1b3b60bfba9ce9c">&#9670;&#160;</a></span>loadEffectFromMemory()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="structZenitUI_1_1EffectHandle.html">EffectHandle</a> ZenitUI::Test::MockAssetProvider::loadEffectFromMemory </td>
+          <td>(</td>
+          <td class="paramtype">std::string_view</td>          <td class="paramname"><span class="paramname"><em></em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">std::string_view</td>          <td class="paramname"><span class="paramname"><em></em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">std::string_view</td>          <td class="paramname"><span class="paramname"><em></em></span><span class="paramdefsep"> = </span><span class="paramdefval">{}</span>&#160;)</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel override">override</span><span class="mlabel virtual">virtual</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Optional runtime hook to load a shader effect from in-memory source strings. </p>
+
+<p>Reimplemented from <a class="el" href="classZenitUI_1_1IAssetProvider.html#a87d626416449ca1530bcad853425ce71">ZenitUI::IAssetProvider</a>.</p>
+
+</div>
+</div>
+<a id="af79107c2ab57c5cc0c07926e386de308" name="af79107c2ab57c5cc0c07926e386de308"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#af79107c2ab57c5cc0c07926e386de308">&#9670;&#160;</a></span>loadTexture()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -249,7 +291,7 @@ void&#160;</td><td class="memItemRight" valign="bottom"><b>registerEffect</b> (s
       </table>
   </td>
   <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel override">override</span><span class="mlabel virtual">virtual</span></span>  </td>
+<span class="mlabels"><span class="mlabel override">override</span><span class="mlabel virtual">virtual</span></span>  </td>
   </tr>
 </table>
 </div><div class="memdoc">
@@ -257,6 +299,44 @@ void&#160;</td><td class="memItemRight" valign="bottom"><b>registerEffect</b> (s
 <p>Optional runtime hook to load a 2D texture from disk under <span class="tt">name</span>. </p>
 
 <p>Reimplemented from <a class="el" href="classZenitUI_1_1IAssetProvider.html#a0b279ae7e528c6fbf3ac60fe7a503ba9">ZenitUI::IAssetProvider</a>.</p>
+
+</div>
+</div>
+<a id="a085b9209cc55df781ec3baa31c1f808e" name="a085b9209cc55df781ec3baa31c1f808e"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a085b9209cc55df781ec3baa31c1f808e">&#9670;&#160;</a></span>loadTextureFromMemory()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="structZenitUI_1_1TextureHandle.html">TextureHandle</a> ZenitUI::Test::MockAssetProvider::loadTextureFromMemory </td>
+          <td>(</td>
+          <td class="paramtype">std::string_view</td>          <td class="paramname"><span class="paramname"><em></em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const void *</td>          <td class="paramname"><span class="paramname"><em></em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">size_t</td>          <td class="paramname"><span class="paramname"><em></em></span>&#160;)</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel override">override</span><span class="mlabel virtual">virtual</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Optional runtime hook to load a 2D texture from encoded image bytes in memory. </p>
+
+<p>Reimplemented from <a class="el" href="classZenitUI_1_1IAssetProvider.html#ade96deeb577e8dd9556b3ef9e1fa2ff5">ZenitUI::IAssetProvider</a>.</p>
 
 </div>
 </div>
@@ -278,7 +358,7 @@ void&#160;</td><td class="memItemRight" valign="bottom"><b>registerEffect</b> (s
       </table>
   </td>
   <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel override">override</span><span class="mlabel virtual">virtual</span></span>  </td>
+<span class="mlabels"><span class="mlabel override">override</span><span class="mlabel virtual">virtual</span></span>  </td>
   </tr>
 </table>
 </div><div class="memdoc">
@@ -307,7 +387,7 @@ void&#160;</td><td class="memItemRight" valign="bottom"><b>registerEffect</b> (s
       </table>
   </td>
   <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel override">override</span><span class="mlabel virtual">virtual</span></span>  </td>
+<span class="mlabels"><span class="mlabel override">override</span><span class="mlabel virtual">virtual</span></span>  </td>
   </tr>
 </table>
 </div><div class="memdoc">
@@ -319,7 +399,7 @@ void&#160;</td><td class="memItemRight" valign="bottom"><b>registerEffect</b> (s
 </div>
 </div>
 <hr/>The documentation for this class was generated from the following file:<ul>
-<li>backends/mock/<a class="el" href="MockBackend_8hpp_source.html">MockBackend.hpp</a></li>
+<li>backends/mock/<a class="el" href="MockAssetProvider_8hpp_source.html">MockAssetProvider.hpp</a></li>
 </ul>
 </div><!-- contents -->
 </div><!-- doc-content -->

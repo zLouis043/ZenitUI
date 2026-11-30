@@ -2,8 +2,10 @@ var classZenitUI_1_1IRenderer =
 [
     [ "beginFrame", "classZenitUI_1_1IRenderer.html#a7877e2c0869b8d61ed144cfca069e2bd", null ],
     [ "clearTarget", "classZenitUI_1_1IRenderer.html#a39809c7484f01987360e6297afbf3abc", null ],
+    [ "createEffect", "classZenitUI_1_1IRenderer.html#a3fd3ea605ba509e609fc3bd90da2e4ea", null ],
     [ "createTarget", "classZenitUI_1_1IRenderer.html#ad9854c7ce0e7c8d937e5c1047ef7cf36", null ],
     [ "createTexture", "classZenitUI_1_1IRenderer.html#a16a879da3a2307c6b74fbd8a0fe3d3c5", null ],
+    [ "destroyEffect", "classZenitUI_1_1IRenderer.html#a680c883956242709b3bf975b5bdd34fa", null ],
     [ "destroyTarget", "classZenitUI_1_1IRenderer.html#a47eeb87e814518b0759a4c6a085cb8e4", null ],
     [ "destroyTexture", "classZenitUI_1_1IRenderer.html#a90f600e6be49e6f4735a3b97dcedb32d", null ],
     [ "drawGeometry", "classZenitUI_1_1IRenderer.html#af4ebb9c5ecf1e584f1055cfbf016f8a0", null ],

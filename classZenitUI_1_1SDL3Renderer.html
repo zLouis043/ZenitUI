@@ -92,14 +92,14 @@ $(function(){initNavTree('classZenitUI_1_1SDL3Renderer.html','','classZenitUI_1_
 </div>
 
 <div class="header">
-  <div class="headertitle"><div class="title">ZenitUI::SDL3Renderer Class Reference<div class="ingroups"><a class="el" href="group__grp__backends.html">Backends, TextEngine, UTF-8 &amp; Debugging</a></div></div></div>
+  <div class="headertitle"><div class="title">ZenitUI::SDL3Renderer Class Reference<span class="mlabels"><span class="mlabel final">final</span></span><div class="ingroups"><a class="el" href="group__grp__backends.html">Backends, TextEngine, UTF-8 &amp; Debugging</a></div></div></div>
 </div><!--header-->
 <div class="contents">
 
 <p>Reference <span class="tt"><a class="el" href="classZenitUI_1_1IRenderer.html" title="Abstract 2D rendering backend.">IRenderer</a></span> backed by a batched OpenGL 3.3 Core 2D pipeline.  
  <a href="#details">More...</a></p>
 
-<p><code>#include &lt;<a class="el" href="SDL3Backend_8hpp_source.html">SDL3Backend.hpp</a>&gt;</code></p>
+<p><code>#include &lt;<a class="el" href="SDL3Renderer_8hpp_source.html">SDL3Renderer.hpp</a>&gt;</code></p>
 <div class="dynheader">
 Inheritance diagram for ZenitUI::SDL3Renderer:</div>
 <div class="dyncontent">
@@ -110,15 +110,10 @@ Inheritance diagram for ZenitUI::SDL3Renderer:</div>
 Public Member Functions</h2></td></tr>
 <tr class="memitem:ac40bce6678f94f2595f620ea695d589d" id="r_ac40bce6678f94f2595f620ea695d589d"><td class="memItemLeft" align="right" valign="top"><a id="ac40bce6678f94f2595f620ea695d589d" name="ac40bce6678f94f2595f620ea695d589d"></a>
 &#160;</td><td class="memItemRight" valign="bottom"><b>SDL3Renderer</b> (SDL_Window *window)</td></tr>
-<tr class="memdesc:ac40bce6678f94f2595f620ea695d589d"><td class="mdescLeft">&#160;</td><td class="mdescRight">Initialize OpenGL 3.3 function pointers, default shader, and vertex batch. <br /></td></tr>
 <tr class="memitem:a4656fda8a4ea36806adf4a43dbba0c00" id="r_a4656fda8a4ea36806adf4a43dbba0c00"><td class="memItemLeft" align="right" valign="top"><a id="a4656fda8a4ea36806adf4a43dbba0c00" name="a4656fda8a4ea36806adf4a43dbba0c00"></a>
 &#160;</td><td class="memItemRight" valign="bottom"><b>SDL3Renderer</b> (const SDL3Renderer &amp;)=delete</td></tr>
 <tr class="memitem:a58b07e6dfc22d40d9ecd5e4a3beedc4c" id="r_a58b07e6dfc22d40d9ecd5e4a3beedc4c"><td class="memItemLeft" align="right" valign="top"><a id="a58b07e6dfc22d40d9ecd5e4a3beedc4c" name="a58b07e6dfc22d40d9ecd5e4a3beedc4c"></a>
-<a class="el" href="#ac40bce6678f94f2595f620ea695d589d">SDL3Renderer</a> &amp;&#160;</td><td class="memItemRight" valign="bottom"><b>operator=</b> (const <a class="el" href="#ac40bce6678f94f2595f620ea695d589d">SDL3Renderer</a> &amp;)=delete</td></tr>
-<tr class="memitem:a2b8b7039326d382905dd0eb90cb38bbc" id="r_a2b8b7039326d382905dd0eb90cb38bbc"><td class="memItemLeft" align="right" valign="top"><a id="a2b8b7039326d382905dd0eb90cb38bbc" name="a2b8b7039326d382905dd0eb90cb38bbc"></a>
-bool&#160;</td><td class="memItemRight" valign="bottom"><b>isReady</b> () const</td></tr>
-<tr class="memdesc:a2b8b7039326d382905dd0eb90cb38bbc"><td class="mdescLeft">&#160;</td><td class="mdescRight">Returns <span class="tt">true</span> if OpenGL 3.3 entry points and core shaders initialized cleanly. <br /></td></tr>
-<tr id="pub-methods-0" class="groupHeader"><td colspan="2"><div class="groupHeader">Frame Lifecycle &amp; Capabilities</div></td></tr>
+SDL3Renderer &amp;&#160;</td><td class="memItemRight" valign="bottom"><b>operator=</b> (const SDL3Renderer &amp;)=delete</td></tr>
 <tr class="memitem:aa45f3921bcef0060c10625614b8cb8c3" id="r_aa45f3921bcef0060c10625614b8cb8c3"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aa45f3921bcef0060c10625614b8cb8c3">beginFrame</a> () override</td></tr>
 <tr class="memdesc:aa45f3921bcef0060c10625614b8cb8c3"><td class="mdescLeft">&#160;</td><td class="mdescRight">Called at the start of <span class="tt"><a class="el" href="classZenitUI_1_1Layout.html#a01ab125b033e17669efc48de5d581176" title="Render the current state: beginFrame, draw, endFrame.">Layout::renderFrame</a></span> before any draw calls (e.g.  <br /></td></tr>
 <tr class="memitem:a1d02394e4c686cbb7b29492511d8faa4" id="r_a1d02394e4c686cbb7b29492511d8faa4"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a1d02394e4c686cbb7b29492511d8faa4">endFrame</a> () override</td></tr>
@@ -129,7 +124,6 @@ bool&#160;</td><td class="memItemRight" valign="bottom"><b>isReady</b> () const<
 <tr class="memdesc:a239793b85f0c5fe43410f6b200459ac2"><td class="mdescLeft">&#160;</td><td class="mdescRight">Query whether this backend implements an optional <span class="tt"><a class="el" href="group__grp__core.html#gada7f34c1ace3e7a57e6c0b00b86505ce" title="Optional renderer capabilities queried via IRenderer::supports.">Feature</a></span>.  <br /></td></tr>
 <tr class="memitem:a2619bf7a706c7bb509f021a56d9510fb" id="r_a2619bf7a706c7bb509f021a56d9510fb"><td class="memItemLeft" align="right" valign="top"><a class="el" href="group__grp__core.html#ga544be25d4522a6a93f8e7a6300def03e">ShaderLanguage</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a2619bf7a706c7bb509f021a56d9510fb">shaderLanguage</a> () const override</td></tr>
 <tr class="memdesc:a2619bf7a706c7bb509f021a56d9510fb"><td class="mdescLeft">&#160;</td><td class="mdescRight">Return the shading language expected by <span class="tt"><a class="el" href="classZenitUI_1_1IAssetProvider.html#a410385e978ea07cebfe3983abf787563" title="Optional runtime hook to load a fragment (and optional vertex) shader from disk under name.">IAssetProvider::loadEffect</a></span> on this renderer.  <br /></td></tr>
-<tr id="pub-methods-1" class="groupHeader"><td colspan="2"><div class="groupHeader">2D Vector Primitives</div></td></tr>
 <tr class="memitem:aeab04fadafe092a7adf016b2dfa672c4" id="r_aeab04fadafe092a7adf016b2dfa672c4"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aeab04fadafe092a7adf016b2dfa672c4">drawGeometry</a> (std::span&lt; const <a class="el" href="structZenitUI_1_1Vertex2D.html">Vertex2D</a> &gt; vertices, std::span&lt; const uint32_t &gt; indices, <a class="el" href="structZenitUI_1_1TextureHandle.html">TextureHandle</a> tex={}) override</td></tr>
 <tr class="memdesc:aeab04fadafe092a7adf016b2dfa672c4"><td class="mdescLeft">&#160;</td><td class="mdescRight">Draw an indexed triangle list in logical screen coordinates.  <br /></td></tr>
 <tr class="memitem:a381bc13a222845558d76a6de9967c21e" id="r_a381bc13a222845558d76a6de9967c21e"><td class="memItemLeft" align="right" valign="top"><a class="el" href="structZenitUI_1_1TextureHandle.html">TextureHandle</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a381bc13a222845558d76a6de9967c21e">createTexture</a> (int w, int h, const uint8_t *rgbaPixels=nullptr) override</td></tr>
@@ -138,7 +132,10 @@ bool&#160;</td><td class="memItemRight" valign="bottom"><b>isReady</b> () const<
 <tr class="memdesc:a351d79bc4ac69dd369044670faa460e6"><td class="mdescLeft">&#160;</td><td class="mdescRight">Upload tightly-packed RGBA8 pixels into sub-rectangle <code class="param">region</code> of texture <code class="param">t</code>.  <br /></td></tr>
 <tr class="memitem:ab80972b95a6cfeaf90e2e48ee71db478" id="r_ab80972b95a6cfeaf90e2e48ee71db478"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ab80972b95a6cfeaf90e2e48ee71db478">destroyTexture</a> (<a class="el" href="structZenitUI_1_1TextureHandle.html">TextureHandle</a> h) override</td></tr>
 <tr class="memdesc:ab80972b95a6cfeaf90e2e48ee71db478"><td class="mdescLeft">&#160;</td><td class="mdescRight">Release a dynamic texture previously created by <span class="tt"><a class="el" href="#a381bc13a222845558d76a6de9967c21e" title="Allocate a dynamic RGBA8 2D texture of w x h pixels.">createTexture</a></span>.  <br /></td></tr>
-<tr id="pub-methods-2" class="groupHeader"><td colspan="2"><div class="groupHeader">Transform, Clip &amp; Shader Stacks</div></td></tr>
+<tr class="memitem:a227f38c1aed2f50318001dd2f2ff1e0f" id="r_a227f38c1aed2f50318001dd2f2ff1e0f"><td class="memItemLeft" align="right" valign="top"><a class="el" href="structZenitUI_1_1EffectHandle.html">EffectHandle</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a227f38c1aed2f50318001dd2f2ff1e0f">createEffect</a> (std::string_view fsSource, std::string_view vsSource={}) override</td></tr>
+<tr class="memdesc:a227f38c1aed2f50318001dd2f2ff1e0f"><td class="mdescLeft">&#160;</td><td class="mdescRight">Compile and allocate a shader effect from GLSL/backend source strings.  <br /></td></tr>
+<tr class="memitem:a644981bf1fa5abcf4a92e4f246b85371" id="r_a644981bf1fa5abcf4a92e4f246b85371"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a644981bf1fa5abcf4a92e4f246b85371">destroyEffect</a> (<a class="el" href="structZenitUI_1_1EffectHandle.html">EffectHandle</a> e) override</td></tr>
+<tr class="memdesc:a644981bf1fa5abcf4a92e4f246b85371"><td class="mdescLeft">&#160;</td><td class="mdescRight">Release a shader effect previously created by <span class="tt"><a class="el" href="#a227f38c1aed2f50318001dd2f2ff1e0f" title="Compile and allocate a shader effect from GLSL/backend source strings.">createEffect</a></span>.  <br /></td></tr>
 <tr class="memitem:a0aa73b9b9ab461eb110c9d01fcb89485" id="r_a0aa73b9b9ab461eb110c9d01fcb89485"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a0aa73b9b9ab461eb110c9d01fcb89485">pushTransform</a> (const <a class="el" href="structZenitUI_1_1Transform2D.html">Transform2D</a> &amp;t) override</td></tr>
 <tr class="memdesc:a0aa73b9b9ab461eb110c9d01fcb89485"><td class="mdescLeft">&#160;</td><td class="mdescRight">Push a 2D pivot-based transform onto the transform stack.  <br /></td></tr>
 <tr class="memitem:ac7182c8264135ecda7cff8b687d39dea" id="r_ac7182c8264135ecda7cff8b687d39dea"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ac7182c8264135ecda7cff8b687d39dea">popTransform</a> () override</td></tr>
@@ -155,7 +152,6 @@ bool&#160;</td><td class="memItemRight" valign="bottom"><b>isReady</b> () const<
 <tr class="memdesc:ab270999ace7a64c7f306c03ebdb40413"><td class="mdescLeft">&#160;</td><td class="mdescRight">Pop the active shader effect and restore the previous one (if any).  <br /></td></tr>
 <tr class="memitem:a076920a7af39800281fb5969659d4c5a" id="r_a076920a7af39800281fb5969659d4c5a"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a076920a7af39800281fb5969659d4c5a">setBlendMode</a> (<a class="el" href="group__grp__core.html#gab862907ee575802a8271da3923d1f76c">BlendMode</a> mode) override</td></tr>
 <tr class="memdesc:a076920a7af39800281fb5969659d4c5a"><td class="mdescLeft">&#160;</td><td class="mdescRight">Switch the active color-blending mode.  <br /></td></tr>
-<tr id="pub-methods-3" class="groupHeader"><td colspan="2"><div class="groupHeader">Shader Uniforms</div></td></tr>
 <tr class="memitem:a287dca752aa6bd6cfe9ab25e9fe3c477" id="r_a287dca752aa6bd6cfe9ab25e9fe3c477"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a287dca752aa6bd6cfe9ab25e9fe3c477">setEffectFloat</a> (<a class="el" href="structZenitUI_1_1EffectHandle.html">EffectHandle</a> e, const char *name, float value) override</td></tr>
 <tr class="memdesc:a287dca752aa6bd6cfe9ab25e9fe3c477"><td class="mdescLeft">&#160;</td><td class="mdescRight">Set a <span class="tt">float</span> uniform named <span class="tt">name</span> on effect <span class="tt">e</span>.  <br /></td></tr>
 <tr class="memitem:a197ad17a0ee7631bb426de91a49bfc11" id="r_a197ad17a0ee7631bb426de91a49bfc11"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a197ad17a0ee7631bb426de91a49bfc11">setEffectVec2</a> (<a class="el" href="structZenitUI_1_1EffectHandle.html">EffectHandle</a> e, const char *name, <a class="el" href="structZenitUI_1_1Vec2.html">Vec2</a> value) override</td></tr>
@@ -166,7 +162,6 @@ bool&#160;</td><td class="memItemRight" valign="bottom"><b>isReady</b> () const<
 <tr class="memdesc:a403b5d7ad3c04d66e73d4455cdffe9c1"><td class="mdescLeft">&#160;</td><td class="mdescRight">Set a <span class="tt">vec4</span> uniform named <span class="tt">name</span> on effect <span class="tt">e</span>.  <br /></td></tr>
 <tr class="memitem:a04affcb450b1fd4628ce94fc560b7fd2" id="r_a04affcb450b1fd4628ce94fc560b7fd2"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a04affcb450b1fd4628ce94fc560b7fd2">setEffectVec4</a> (<a class="el" href="structZenitUI_1_1EffectHandle.html">EffectHandle</a> e, const char *name, <a class="el" href="structZenitUI_1_1Color.html">Color</a> value) override</td></tr>
 <tr class="memdesc:a04affcb450b1fd4628ce94fc560b7fd2"><td class="mdescLeft">&#160;</td><td class="mdescRight">Set a normalized RGBA <span class="tt">vec4</span> uniform (0..1 per channel) named <span class="tt">name</span> on effect <span class="tt">e</span>.  <br /></td></tr>
-<tr id="pub-methods-4" class="groupHeader"><td colspan="2"><div class="groupHeader">Off-Screen Render Targets</div></td></tr>
 <tr class="memitem:abc3b24398685c3e8f2596062cb4ea1e0" id="r_abc3b24398685c3e8f2596062cb4ea1e0"><td class="memItemLeft" align="right" valign="top"><a class="el" href="structZenitUI_1_1TargetHandle.html">TargetHandle</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#abc3b24398685c3e8f2596062cb4ea1e0">createTarget</a> (int w, int h) override</td></tr>
 <tr class="memdesc:abc3b24398685c3e8f2596062cb4ea1e0"><td class="mdescLeft">&#160;</td><td class="mdescRight">Allocate an off-screen RGBA render target of <span class="tt">w x h</span> pixels (used when <span class="tt"><a class="el" href="group__grp__core.html#ggada7f34c1ace3e7a57e6c0b00b86505cea1bee6f1687595d13d1ff7531bd1f3688" title="Supports off-screen render targets (createTarget, pushTarget, popTarget, drawTarget).">Feature::NestedTargets</a></span> is supported).  <br /></td></tr>
 <tr class="memitem:a07fe4053d3333bb9e9ba61e534d538b6" id="r_a07fe4053d3333bb9e9ba61e534d538b6"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a07fe4053d3333bb9e9ba61e534d538b6">destroyTarget</a> (<a class="el" href="structZenitUI_1_1TargetHandle.html">TargetHandle</a> t) override</td></tr>
@@ -183,13 +178,6 @@ bool&#160;</td><td class="memItemRight" valign="bottom"><b>isReady</b> () const<
 <tr class="memdesc:ac0b34db221e9ea546b0ffc69d607feaa"><td class="mdescLeft">&#160;</td><td class="mdescRight">Return <span class="tt">true</span> while a <span class="tt"><a class="el" href="#a48e636403c82ca59145eef50d6483ccf" title="Redirect subsequent draw calls to target t and clear it to transparent black.">pushTarget</a></span> is active without a matching <span class="tt"><a class="el" href="#a8273cf9a889930e3bdef52897300663d" title="Finish drawing into the active target and restore the previous target (or main framebuffer) and stack...">popTarget</a></span>.  <br /></td></tr>
 <tr class="memitem:af60bfa8d36b6d7355bf19613cae28622" id="r_af60bfa8d36b6d7355bf19613cae28622"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#af60bfa8d36b6d7355bf19613cae28622">clearTarget</a> (<a class="el" href="structZenitUI_1_1TargetHandle.html">TargetHandle</a> t, <a class="el" href="structZenitUI_1_1Color.html">Color</a> c) override</td></tr>
 <tr class="memdesc:af60bfa8d36b6d7355bf19613cae28622"><td class="mdescLeft">&#160;</td><td class="mdescRight">Clear render target <span class="tt">t</span> to solid color <span class="tt">c</span>.  <br /></td></tr>
-<tr id="pub-methods-5" class="groupHeader"><td colspan="2"><div class="groupHeader">Resource Creation Helpers (used by &lt;tt&gt;SDL3AssetProvider&lt;/tt&gt;)</div></td></tr>
-<tr class="memitem:a38d883f95d1a3544574bcc5788af926e" id="r_a38d883f95d1a3544574bcc5788af926e"><td class="memItemLeft" align="right" valign="top"><a id="a38d883f95d1a3544574bcc5788af926e" name="a38d883f95d1a3544574bcc5788af926e"></a>
-<a class="el" href="structZenitUI_1_1TextureHandle.html">TextureHandle</a>&#160;</td><td class="memItemRight" valign="bottom"><b>createTextureRGBA</b> (int width, int height, const unsigned char *rgbaPixels)</td></tr>
-<tr class="memitem:ae805a7c64ac2dc456c3187e4782526c0" id="r_ae805a7c64ac2dc456c3187e4782526c0"><td class="memItemLeft" align="right" valign="top"><a id="ae805a7c64ac2dc456c3187e4782526c0" name="ae805a7c64ac2dc456c3187e4782526c0"></a>
-<a class="el" href="structZenitUI_1_1EffectHandle.html">EffectHandle</a>&#160;</td><td class="memItemRight" valign="bottom"><b>createEffectFromSource</b> (const char *fsSource, const char *vsSource=nullptr)</td></tr>
-<tr class="memitem:adb4f54613dff81a3ae1d808bf6985c07" id="r_adb4f54613dff81a3ae1d808bf6985c07"><td class="memItemLeft" align="right" valign="top"><a id="adb4f54613dff81a3ae1d808bf6985c07" name="adb4f54613dff81a3ae1d808bf6985c07"></a>
-void&#160;</td><td class="memItemRight" valign="bottom"><b>destroyEffect</b> (<a class="el" href="structZenitUI_1_1EffectHandle.html">EffectHandle</a> h)</td></tr>
 <tr class="inherit_header pub_methods_classZenitUI_1_1IRenderer"><td colspan="2" onclick="javascript:dynsection.toggleInherit('pub_methods_classZenitUI_1_1IRenderer')"><span class="dynarrow"><span class="arrowhead closed"></span></span>Public Member Functions inherited from <a class="el" href="classZenitUI_1_1IRenderer.html">ZenitUI::IRenderer</a></td></tr>
 <tr class="memitem:ab76054196e33d8c4cc80201ba4ddd287 inherit pub_methods_classZenitUI_1_1IRenderer" id="r_ab76054196e33d8c4cc80201ba4ddd287"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classZenitUI_1_1IRenderer.html#ab76054196e33d8c4cc80201ba4ddd287">fillRect</a> (<a class="el" href="structZenitUI_1_1Rect.html">Rect</a> r, <a class="el" href="structZenitUI_1_1Color.html">Color</a> c)</td></tr>
 <tr class="memdesc:ab76054196e33d8c4cc80201ba4ddd287 inherit pub_methods_classZenitUI_1_1IRenderer"><td class="mdescLeft">&#160;</td><td class="mdescRight">Fill an axis-aligned rectangle <span class="tt">r</span> with solid color <span class="tt">c</span>.  <br /></td></tr>
@@ -211,8 +199,6 @@ virtual void&#160;</td><td class="memItemRight" valign="bottom"><b>fillBorder</b
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
 <div class="textblock"><p>Reference <span class="tt"><a class="el" href="classZenitUI_1_1IRenderer.html" title="Abstract 2D rendering backend.">IRenderer</a></span> backed by a batched OpenGL 3.3 Core 2D pipeline. </p>
-<p>Uses the same GLSL 330 fragment-shader interface (<span class="tt">fragTexCoord</span>, <span class="tt">fragColor</span>, <span class="tt">texture0</span>, <span class="tt">colDiffuse</span>, <span class="tt">finalColor</span>) as <span class="tt"><a class="el" href="classZenitUI_1_1RaylibRenderer.html" title="Reference IRenderer backed by Raylib / rlgl.">RaylibRenderer</a></span> so shader assets in <span class="tt">assets/shaders/</span> run unmodified on both backends.</p>
-<dl class="section note"><dt>Note</dt><dd>Must be constructed with an active OpenGL 3.3 Core context on <code class="param">window</code> and destroyed before <span class="tt">SDL_GL_DestroyContext</span>. </dd></dl>
 </div><a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">Member Function Documentation</h2>
 <a id="aa45f3921bcef0060c10625614b8cb8c3" name="aa45f3921bcef0060c10625614b8cb8c3"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#aa45f3921bcef0060c10625614b8cb8c3">&#9670;&#160;</a></span>beginFrame()</h2>
@@ -274,6 +260,40 @@ virtual void&#160;</td><td class="memItemRight" valign="bottom"><b>fillBorder</b
 <p>Clear render target <span class="tt">t</span> to solid color <span class="tt">c</span>. </p>
 
 <p>Implements <a class="el" href="classZenitUI_1_1IRenderer.html#a39809c7484f01987360e6297afbf3abc">ZenitUI::IRenderer</a>.</p>
+
+</div>
+</div>
+<a id="a227f38c1aed2f50318001dd2f2ff1e0f" name="a227f38c1aed2f50318001dd2f2ff1e0f"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a227f38c1aed2f50318001dd2f2ff1e0f">&#9670;&#160;</a></span>createEffect()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="structZenitUI_1_1EffectHandle.html">EffectHandle</a> ZenitUI::SDL3Renderer::createEffect </td>
+          <td>(</td>
+          <td class="paramtype">std::string_view</td>          <td class="paramname"><span class="paramname"><em></em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">std::string_view</td>          <td class="paramname"><span class="paramname"><em></em></span><span class="paramdefsep"> = </span><span class="paramdefval">{}</span>&#160;)</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel override">override</span><span class="mlabel virtual">virtual</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Compile and allocate a shader effect from GLSL/backend source strings. </p>
+<p>When <code class="param">vsSource</code> is empty, backends supply their default 2D vertex shader. </p>
+
+<p>Reimplemented from <a class="el" href="classZenitUI_1_1IRenderer.html#a3fd3ea605ba509e609fc3bd90da2e4ea">ZenitUI::IRenderer</a>.</p>
 
 </div>
 </div>
@@ -346,6 +366,35 @@ virtual void&#160;</td><td class="memItemRight" valign="bottom"><b>fillBorder</b
 <p>When <code class="param">rgbaPixels</code> is <span class="tt">nullptr</span>, the texture is initialized to transparent black. Used by <span class="tt"><a class="el" href="classZenitUI_1_1TextEngine.html" title="Per-context font store, HarfBuzz shaper, FreeType glyph atlas, and layout engine.">TextEngine</a></span> to manage dynamic glyph atlas pages. </p>
 
 <p>Reimplemented from <a class="el" href="classZenitUI_1_1IRenderer.html#a16a879da3a2307c6b74fbd8a0fe3d3c5">ZenitUI::IRenderer</a>.</p>
+
+</div>
+</div>
+<a id="a644981bf1fa5abcf4a92e4f246b85371" name="a644981bf1fa5abcf4a92e4f246b85371"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a644981bf1fa5abcf4a92e4f246b85371">&#9670;&#160;</a></span>destroyEffect()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">void ZenitUI::SDL3Renderer::destroyEffect </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="structZenitUI_1_1EffectHandle.html">EffectHandle</a></td>          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel override">override</span><span class="mlabel virtual">virtual</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Release a shader effect previously created by <span class="tt"><a class="el" href="#a227f38c1aed2f50318001dd2f2ff1e0f" title="Compile and allocate a shader effect from GLSL/backend source strings.">createEffect</a></span>. </p>
+
+<p>Reimplemented from <a class="el" href="classZenitUI_1_1IRenderer.html#a680c883956242709b3bf975b5bdd34fa">ZenitUI::IRenderer</a>.</p>
 
 </div>
 </div>
@@ -1117,7 +1166,7 @@ virtual void&#160;</td><td class="memItemRight" valign="bottom"><b>fillBorder</b
       </table>
   </td>
   <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel override">override</span><span class="mlabel virtual">virtual</span></span>  </td>
+<span class="mlabels"><span class="mlabel override">override</span><span class="mlabel virtual">virtual</span></span>  </td>
   </tr>
 </table>
 </div><div class="memdoc">
@@ -1197,7 +1246,7 @@ virtual void&#160;</td><td class="memItemRight" valign="bottom"><b>fillBorder</b
 </div>
 </div>
 <hr/>The documentation for this class was generated from the following file:<ul>
-<li>backends/sdl3/<a class="el" href="SDL3Backend_8hpp_source.html">SDL3Backend.hpp</a></li>
+<li>backends/sdl3/<a class="el" href="SDL3Renderer_8hpp_source.html">SDL3Renderer.hpp</a></li>
 </ul>
 </div><!-- contents -->
 </div><!-- doc-content -->

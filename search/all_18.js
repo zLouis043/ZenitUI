@@ -72,14 +72,13 @@ var searchData=
   ['track_69',['Track',['../structZenitUI_1_1UIAnimation_1_1Track.html',1,'ZenitUI::UIAnimation']]],
   ['trackbase_70',['TrackBase',['../structZenitUI_1_1UIAnimation_1_1TrackBase.html',1,'ZenitUI::UIAnimation']]],
   ['transform2d_71',['Transform2D',['../structZenitUI_1_1Transform2D.html',1,'ZenitUI']]],
-  ['transformcliptoscreen_72',['transformClipToScreen',['../classZenitUI_1_1RaylibRenderer.html#ac729470843fd38d79575d343ceffefca',1,'ZenitUI::RaylibRenderer']]],
-  ['transitionfunction_73',['TransitionFunction',['../group__grp__anim.html#gae27ff9cac1e9b8ddc267881d389bcdf8',1,'ZenitUI']]],
-  ['transitionprogress_74',['transitionProgress',['../structZenitUI_1_1StyleResolver.html#abfacd74d11e32d37c92f5605fd2ec08f',1,'ZenitUI::StyleResolver']]],
-  ['transitions_20filters_75',['Animations, Transitions &amp;amp; Filters',['../group__grp__anim.html',1,'']]],
-  ['transitionspec_76',['TransitionSpec',['../structZenitUI_1_1TransitionSpec.html',1,'ZenitUI']]],
-  ['transitionstate_77',['TransitionState',['../structZenitUI_1_1StyleResolver_1_1TransitionState.html',1,'ZenitUI::StyleResolver']]],
-  ['translatesubtree_78',['translateSubtree',['../classZenitUI_1_1UI_1_1Dropdown.html#afa638f14816b42df0471cfa77f7aa02f',1,'ZenitUI::UI::Dropdown::translateSubtree()'],['../classZenitUI_1_1Layout.html#a7e36c2d73ad2298c4cf330a86715c2e7',1,'ZenitUI::Layout::translateSubtree()']]],
-  ['trim_79',['trim',['../group__grp__zstyle.html#gaefe5d21f5a53c4bee62772282c260974',1,'ZenitUI::ZMarkup']]],
-  ['typetag_80',['typeTag',['../structZenitUI_1_1DragPayload.html#a6ac151f1beb31810613d876d61b5efe3',1,'ZenitUI::DragPayload']]],
-  ['typography_81',['typography',['../classZenitUI_1_1CodepointSet.html#a7650c656823aefdcad9d7f1a3a4aae9b',1,'ZenitUI::CodepointSet']]]
+  ['transitionfunction_72',['TransitionFunction',['../group__grp__anim.html#gae27ff9cac1e9b8ddc267881d389bcdf8',1,'ZenitUI']]],
+  ['transitionprogress_73',['transitionProgress',['../structZenitUI_1_1StyleResolver.html#abfacd74d11e32d37c92f5605fd2ec08f',1,'ZenitUI::StyleResolver']]],
+  ['transitions_20filters_74',['Animations, Transitions &amp;amp; Filters',['../group__grp__anim.html',1,'']]],
+  ['transitionspec_75',['TransitionSpec',['../structZenitUI_1_1TransitionSpec.html',1,'ZenitUI']]],
+  ['transitionstate_76',['TransitionState',['../structZenitUI_1_1StyleResolver_1_1TransitionState.html',1,'ZenitUI::StyleResolver']]],
+  ['translatesubtree_77',['translateSubtree',['../classZenitUI_1_1UI_1_1Dropdown.html#afa638f14816b42df0471cfa77f7aa02f',1,'ZenitUI::UI::Dropdown::translateSubtree()'],['../classZenitUI_1_1Layout.html#a7e36c2d73ad2298c4cf330a86715c2e7',1,'ZenitUI::Layout::translateSubtree()']]],
+  ['trim_78',['trim',['../group__grp__zstyle.html#gaefe5d21f5a53c4bee62772282c260974',1,'ZenitUI::ZMarkup']]],
+  ['typetag_79',['typeTag',['../structZenitUI_1_1DragPayload.html#a6ac151f1beb31810613d876d61b5efe3',1,'ZenitUI::DragPayload']]],
+  ['typography_80',['typography',['../classZenitUI_1_1CodepointSet.html#a7650c656823aefdcad9d7f1a3a4aae9b',1,'ZenitUI::CodepointSet']]]
 ];

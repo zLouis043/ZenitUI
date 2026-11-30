@@ -92,14 +92,14 @@ $(function(){initNavTree('classZenitUI_1_1SDL3Platform.html','','classZenitUI_1_
 </div>
 
 <div class="header">
-  <div class="headertitle"><div class="title">ZenitUI::SDL3Platform Class Reference<div class="ingroups"><a class="el" href="group__grp__backends.html">Backends, TextEngine, UTF-8 &amp; Debugging</a></div></div></div>
+  <div class="headertitle"><div class="title">ZenitUI::SDL3Platform Class Reference<span class="mlabels"><span class="mlabel final">final</span></span><div class="ingroups"><a class="el" href="group__grp__backends.html">Backends, TextEngine, UTF-8 &amp; Debugging</a></div></div></div>
 </div><!--header-->
 <div class="contents">
 
-<p>Reference <span class="tt"><a class="el" href="classZenitUI_1_1IPlatform.html" title="Abstract windowing, timing, input, and clipboard backend.">IPlatform</a></span> backed by SDL3 window, input, and clipboard APIs.  
+<p>Reference <span class="tt"><a class="el" href="classZenitUI_1_1IPlatform.html" title="Abstract windowing, timing, input, and clipboard backend.">IPlatform</a></span> backed by SDL3 window, input, IME, and clipboard APIs.  
  <a href="#details">More...</a></p>
 
-<p><code>#include &lt;<a class="el" href="SDL3Backend_8hpp_source.html">SDL3Backend.hpp</a>&gt;</code></p>
+<p><code>#include &lt;<a class="el" href="SDL3Platform_8hpp_source.html">SDL3Platform.hpp</a>&gt;</code></p>
 <div class="dynheader">
 Inheritance diagram for ZenitUI::SDL3Platform:</div>
 <div class="dyncontent">
@@ -110,12 +110,10 @@ Inheritance diagram for ZenitUI::SDL3Platform:</div>
 Public Member Functions</h2></td></tr>
 <tr class="memitem:a945bb201a386604bcea4f137deb451bc" id="r_a945bb201a386604bcea4f137deb451bc"><td class="memItemLeft" align="right" valign="top"><a id="a945bb201a386604bcea4f137deb451bc" name="a945bb201a386604bcea4f137deb451bc"></a>
 &#160;</td><td class="memItemRight" valign="bottom"><b>SDL3Platform</b> (SDL_Window *window)</td></tr>
-<tr class="memdesc:a945bb201a386604bcea4f137deb451bc"><td class="mdescLeft">&#160;</td><td class="mdescRight">Construct the platform adapter bound to <code class="param">window</code> (must be created after <span class="tt">SDL_Init</span>). <br /></td></tr>
 <tr class="memitem:a4298e105009b82f715e90f025538b35b" id="r_a4298e105009b82f715e90f025538b35b"><td class="memItemLeft" align="right" valign="top"><a id="a4298e105009b82f715e90f025538b35b" name="a4298e105009b82f715e90f025538b35b"></a>
 &#160;</td><td class="memItemRight" valign="bottom"><b>SDL3Platform</b> (const SDL3Platform &amp;)=delete</td></tr>
 <tr class="memitem:a73b81233ca4961040e349719be570b45" id="r_a73b81233ca4961040e349719be570b45"><td class="memItemLeft" align="right" valign="top"><a id="a73b81233ca4961040e349719be570b45" name="a73b81233ca4961040e349719be570b45"></a>
-<a class="el" href="#a945bb201a386604bcea4f137deb451bc">SDL3Platform</a> &amp;&#160;</td><td class="memItemRight" valign="bottom"><b>operator=</b> (const <a class="el" href="#a945bb201a386604bcea4f137deb451bc">SDL3Platform</a> &amp;)=delete</td></tr>
-<tr id="pub-methods-0" class="groupHeader"><td colspan="2"><div class="groupHeader">IPlatform Overrides</div></td></tr>
+SDL3Platform &amp;&#160;</td><td class="memItemRight" valign="bottom"><b>operator=</b> (const SDL3Platform &amp;)=delete</td></tr>
 <tr class="memitem:a71cec4fa5357432ca2e608b1f75b6804" id="r_a71cec4fa5357432ca2e608b1f75b6804"><td class="memItemLeft" align="right" valign="top"><a class="el" href="structZenitUI_1_1Vec2.html">Vec2</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a71cec4fa5357432ca2e608b1f75b6804">viewportSize</a> () override</td></tr>
 <tr class="memdesc:a71cec4fa5357432ca2e608b1f75b6804"><td class="mdescLeft">&#160;</td><td class="mdescRight">Return the current window/surface dimensions in <b>logical pixels</b>.  <br /></td></tr>
 <tr class="memitem:a2fbde03e4f0cc317fc67fa7d77b0b9a2" id="r_a2fbde03e4f0cc317fc67fa7d77b0b9a2"><td class="memItemLeft" align="right" valign="top"><a class="el" href="structZenitUI_1_1PointerState.html">PointerState</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a2fbde03e4f0cc317fc67fa7d77b0b9a2">pointer</a> () override</td></tr>
@@ -140,8 +138,7 @@ Public Member Functions</h2></td></tr>
 <tr class="memdesc:a57a8b6dd3c357ba14f324b6db2433a9c"><td class="mdescLeft">&#160;</td><td class="mdescRight">Inform the OS IME of the active text-input rect and caret offset (in logical window coordinates) so candidate windows appear at the caret.  <br /></td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
-<div class="textblock"><p>Reference <span class="tt"><a class="el" href="classZenitUI_1_1IPlatform.html" title="Abstract windowing, timing, input, and clipboard backend.">IPlatform</a></span> backed by SDL3 window, input, and clipboard APIs. </p>
-<p>Registers an internal <span class="tt">SDL_AddEventWatch</span> listener on construction so edge-triggered mouse, wheel, keyboard, and UTF-8 text events are captured automatically whenever <span class="tt">SDL_PollEvent</span> runs — keeping the <span class="tt"><a class="el" href="classZenitUI_1_1IPlatform.html" title="Abstract windowing, timing, input, and clipboard backend.">IPlatform</a></span> interface strictly identical to polling backends like <span class="tt"><a class="el" href="classZenitUI_1_1RaylibPlatform.html" title="Reference IPlatform backed by Raylib window, input, and clipboard APIs.">RaylibPlatform</a></span>. </p>
+<div class="textblock"><p>Reference <span class="tt"><a class="el" href="classZenitUI_1_1IPlatform.html" title="Abstract windowing, timing, input, and clipboard backend.">IPlatform</a></span> backed by SDL3 window, input, IME, and clipboard APIs. </p>
 </div><a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">Member Function Documentation</h2>
 <a id="a585b43cd7f0cf8d488a54c65f650bd20" name="a585b43cd7f0cf8d488a54c65f650bd20"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a585b43cd7f0cf8d488a54c65f650bd20">&#9670;&#160;</a></span>dpiScale()</h2>
@@ -471,7 +468,7 @@ Public Member Functions</h2></td></tr>
 </div>
 </div>
 <hr/>The documentation for this class was generated from the following file:<ul>
-<li>backends/sdl3/<a class="el" href="SDL3Backend_8hpp_source.html">SDL3Backend.hpp</a></li>
+<li>backends/sdl3/<a class="el" href="SDL3Platform_8hpp_source.html">SDL3Platform.hpp</a></li>
 </ul>
 </div><!-- contents -->
 </div><!-- doc-content -->

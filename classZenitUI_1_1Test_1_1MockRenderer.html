@@ -92,14 +92,14 @@ $(function(){initNavTree('classZenitUI_1_1Test_1_1MockRenderer.html','','classZe
 </div>
 
 <div class="header">
-  <div class="headertitle"><div class="title">ZenitUI::Test::MockRenderer Class Reference<div class="ingroups"><a class="el" href="group__grp__backends.html">Backends, TextEngine, UTF-8 &amp; Debugging</a></div></div></div>
+  <div class="headertitle"><div class="title">ZenitUI::Test::MockRenderer Class Reference<span class="mlabels"><span class="mlabel final">final</span></span><div class="ingroups"><a class="el" href="group__grp__backends.html">Backends, TextEngine, UTF-8 &amp; Debugging</a></div></div></div>
 </div><!--header-->
 <div class="contents">
 
-<p>Recording <span class="tt"><a class="el" href="classZenitUI_1_1IRenderer.html" title="Abstract 2D rendering backend.">IRenderer</a></span> that tracks draw counts, text metrics, clip stacks, render targets, and shader uniforms without a GPU.  
+<p>Recording <span class="tt"><a class="el" href="classZenitUI_1_1IRenderer.html" title="Abstract 2D rendering backend.">IRenderer</a></span> that tracks draw counts, clip stacks, render targets, dynamic textures, and shader uniforms without a GPU.  
  <a href="#details">More...</a></p>
 
-<p><code>#include &lt;<a class="el" href="MockBackend_8hpp_source.html">MockBackend.hpp</a>&gt;</code></p>
+<p><code>#include &lt;<a class="el" href="MockRenderer_8hpp_source.html">MockRenderer.hpp</a>&gt;</code></p>
 <div class="dynheader">
 Inheritance diagram for ZenitUI::Test::MockRenderer:</div>
 <div class="dyncontent">
@@ -109,7 +109,6 @@ Inheritance diagram for ZenitUI::Test::MockRenderer:</div>
 <tr class="heading"><td colspan="2"><h2 id="header-nested-classes" class="groupheader"><a id="nested-classes" name="nested-classes"></a>
 Classes</h2></td></tr>
 <tr class="memitem:CapturedUniform" id="r_CapturedUniform"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structZenitUI_1_1Test_1_1MockRenderer_1_1CapturedUniform.html">CapturedUniform</a></td></tr>
-<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">Recorded shader uniform assignment captured by <span class="tt">setEffect*</span>.  <a href="structZenitUI_1_1Test_1_1MockRenderer_1_1CapturedUniform.html#details">More...</a><br /></td></tr>
 <tr class="memitem:DynamicTexture" id="r_DynamicTexture"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structZenitUI_1_1Test_1_1MockRenderer_1_1DynamicTexture.html">DynamicTexture</a></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pub-types" class="groupheader"><a id="pub-types" name="pub-types"></a>
@@ -129,40 +128,41 @@ using&#160;</td><td class="memItemRight" valign="bottom"><b>CapturedColor</b> = 
 Public Member Functions</h2></td></tr>
 <tr class="memitem:aaf44246d7568ee21a0927a614d6ea8a6" id="r_aaf44246d7568ee21a0927a614d6ea8a6"><td class="memItemLeft" align="right" valign="top"><a id="aaf44246d7568ee21a0927a614d6ea8a6" name="aaf44246d7568ee21a0927a614d6ea8a6"></a>
 void&#160;</td><td class="memItemRight" valign="bottom"><b>reset</b> ()</td></tr>
-<tr class="memdesc:aaf44246d7568ee21a0927a614d6ea8a6"><td class="mdescLeft">&#160;</td><td class="mdescRight">Clear all counters, histories, and feature flags to defaults. <br /></td></tr>
-<tr id="pub-methods-0" class="groupHeader"><td colspan="2"><div class="groupHeader">Frame Lifecycle &amp; Capabilities</div></td></tr>
+<tr id="pub-methods-0" class="groupHeader"><td colspan="2"><div class="groupHeader">IRenderer Overrides</div></td></tr>
 <tr class="memitem:ae4530a873fd9ac9a2439aa910534cc56" id="r_ae4530a873fd9ac9a2439aa910534cc56"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ae4530a873fd9ac9a2439aa910534cc56">beginFrame</a> () override</td></tr>
 <tr class="memdesc:ae4530a873fd9ac9a2439aa910534cc56"><td class="mdescLeft">&#160;</td><td class="mdescRight">Called at the start of <span class="tt"><a class="el" href="classZenitUI_1_1Layout.html#a01ab125b033e17669efc48de5d581176" title="Render the current state: beginFrame, draw, endFrame.">Layout::renderFrame</a></span> before any draw calls (e.g.  <br /></td></tr>
 <tr class="memitem:a4a7ee5b33a57c09f7247cb681f6f1370" id="r_a4a7ee5b33a57c09f7247cb681f6f1370"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a4a7ee5b33a57c09f7247cb681f6f1370">endFrame</a> () override</td></tr>
 <tr class="memdesc:a4a7ee5b33a57c09f7247cb681f6f1370"><td class="mdescLeft">&#160;</td><td class="mdescRight">Called at the end of <span class="tt"><a class="el" href="classZenitUI_1_1Layout.html#a01ab125b033e17669efc48de5d581176" title="Render the current state: beginFrame, draw, endFrame.">Layout::renderFrame</a></span> after all draw calls and portals have rendered.  <br /></td></tr>
-<tr class="memitem:aff6e848595983ec4b910ad74b097779b" id="r_aff6e848595983ec4b910ad74b097779b"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aff6e848595983ec4b910ad74b097779b">setDpiScale</a> (float) override</td></tr>
-<tr class="memdesc:aff6e848595983ec4b910ad74b097779b"><td class="mdescLeft">&#160;</td><td class="mdescRight">Notify the renderer of the active logical-to-physical DPI scale factor for the current frame.  <br /></td></tr>
+<tr class="memitem:ad7d2f23059d9892fe54c88f059809d65" id="r_ad7d2f23059d9892fe54c88f059809d65"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ad7d2f23059d9892fe54c88f059809d65">setDpiScale</a> (float scale) override</td></tr>
+<tr class="memdesc:ad7d2f23059d9892fe54c88f059809d65"><td class="mdescLeft">&#160;</td><td class="mdescRight">Notify the renderer of the active logical-to-physical DPI scale factor for the current frame.  <br /></td></tr>
 <tr class="memitem:a6b51ab6cbed41273428962566156dfcc" id="r_a6b51ab6cbed41273428962566156dfcc"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a6b51ab6cbed41273428962566156dfcc">supports</a> (<a class="el" href="group__grp__core.html#gada7f34c1ace3e7a57e6c0b00b86505ce">Feature</a> f) const override</td></tr>
 <tr class="memdesc:a6b51ab6cbed41273428962566156dfcc"><td class="mdescLeft">&#160;</td><td class="mdescRight">Query whether this backend implements an optional <span class="tt"><a class="el" href="group__grp__core.html#gada7f34c1ace3e7a57e6c0b00b86505ce" title="Optional renderer capabilities queried via IRenderer::supports.">Feature</a></span>.  <br /></td></tr>
-<tr id="pub-methods-1" class="groupHeader"><td colspan="2"><div class="groupHeader">2D Primitives &amp; Textures</div></td></tr>
-<tr class="memitem:a0bef83b9b8d0b2959c56ccc3b7145160" id="r_a0bef83b9b8d0b2959c56ccc3b7145160"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a0bef83b9b8d0b2959c56ccc3b7145160">fillRect</a> (<a class="el" href="structZenitUI_1_1Rect.html">Rect</a>, <a class="el" href="structZenitUI_1_1Color.html">Color</a>) override</td></tr>
-<tr class="memdesc:a0bef83b9b8d0b2959c56ccc3b7145160"><td class="mdescLeft">&#160;</td><td class="mdescRight">Fill an axis-aligned rectangle <span class="tt">r</span> with solid color <span class="tt">c</span>.  <br /></td></tr>
-<tr class="memitem:a5fb39f5b46e0546c57e340a300a75786" id="r_a5fb39f5b46e0546c57e340a300a75786"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a5fb39f5b46e0546c57e340a300a75786">fillRoundedRect</a> (<a class="el" href="structZenitUI_1_1Rect.html">Rect</a>, float, <a class="el" href="structZenitUI_1_1Color.html">Color</a>) override</td></tr>
-<tr class="memdesc:a5fb39f5b46e0546c57e340a300a75786"><td class="mdescLeft">&#160;</td><td class="mdescRight">Fill a rectangle <span class="tt">r</span> with corner radius <span class="tt">radiusPx</span> (clamped to half the shorter side).  <br /></td></tr>
-<tr class="memitem:ae8e31fa9bbf816087b31d8d32f7f454b" id="r_ae8e31fa9bbf816087b31d8d32f7f454b"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ae8e31fa9bbf816087b31d8d32f7f454b">fillCircle</a> (<a class="el" href="structZenitUI_1_1Vec2.html">Vec2</a>, float, <a class="el" href="structZenitUI_1_1Color.html">Color</a>) override</td></tr>
-<tr class="memdesc:ae8e31fa9bbf816087b31d8d32f7f454b"><td class="mdescLeft">&#160;</td><td class="mdescRight">Fill a circle centered at <span class="tt">center</span> with the given logical <span class="tt">radius</span>.  <br /></td></tr>
-<tr class="memitem:a3f4ad26579a7e69b4416da5c15f9b33c" id="r_a3f4ad26579a7e69b4416da5c15f9b33c"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a3f4ad26579a7e69b4416da5c15f9b33c">strokeRect</a> (<a class="el" href="structZenitUI_1_1Rect.html">Rect</a>, float, <a class="el" href="structZenitUI_1_1Color.html">Color</a>) override</td></tr>
-<tr class="memdesc:a3f4ad26579a7e69b4416da5c15f9b33c"><td class="mdescLeft">&#160;</td><td class="mdescRight">Stroke a rectangular border strictly <b>inside</b> <span class="tt">r</span> (CSS border-box).  <br /></td></tr>
-<tr class="memitem:a45d2d5adec1be66b113fbc7301dfcf29" id="r_a45d2d5adec1be66b113fbc7301dfcf29"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a45d2d5adec1be66b113fbc7301dfcf29">strokeRoundedRect</a> (<a class="el" href="structZenitUI_1_1Rect.html">Rect</a>, float, float, <a class="el" href="structZenitUI_1_1Color.html">Color</a>) override</td></tr>
-<tr class="memdesc:a45d2d5adec1be66b113fbc7301dfcf29"><td class="mdescLeft">&#160;</td><td class="mdescRight">Stroke a rounded border strictly <b>inside</b> <span class="tt">r</span> (CSS border-box).  <br /></td></tr>
-<tr class="memitem:a2ba1e6e732a973f12536beb718cca24b" id="r_a2ba1e6e732a973f12536beb718cca24b"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a2ba1e6e732a973f12536beb718cca24b">drawTexture</a> (<a class="el" href="structZenitUI_1_1TextureHandle.html">TextureHandle</a>, <a class="el" href="structZenitUI_1_1Rect.html">Rect</a>, <a class="el" href="structZenitUI_1_1Rect.html">Rect</a>, <a class="el" href="structZenitUI_1_1Color.html">Color</a>) override</td></tr>
-<tr class="memdesc:a2ba1e6e732a973f12536beb718cca24b"><td class="mdescLeft">&#160;</td><td class="mdescRight">Draw sub-rectangle <span class="tt">src</span> (texture pixels) of texture <span class="tt">t</span> into logical rect <span class="tt">dst</span>, multiplied by <span class="tt">tint</span>.  <br /></td></tr>
-<tr class="memitem:af7bf0c0233fa3532e96689eded65ad7b" id="r_af7bf0c0233fa3532e96689eded65ad7b"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#af7bf0c0233fa3532e96689eded65ad7b">drawNineSlice</a> (<a class="el" href="structZenitUI_1_1TextureHandle.html">TextureHandle</a>, <a class="el" href="structZenitUI_1_1NineSlice.html">NineSlice</a>, <a class="el" href="structZenitUI_1_1Rect.html">Rect</a>, <a class="el" href="structZenitUI_1_1Color.html">Color</a>) override</td></tr>
-<tr class="memdesc:af7bf0c0233fa3532e96689eded65ad7b"><td class="mdescLeft">&#160;</td><td class="mdescRight">Draw texture <span class="tt">t</span> stretched into <span class="tt">dst</span> using the 9-slice insets <span class="tt">s</span> (fixed corners, stretched edges/center).  <br /></td></tr>
-<tr class="memitem:a5558e0bc74a6c8bd6fd92441c4d8e4b9" id="r_a5558e0bc74a6c8bd6fd92441c4d8e4b9"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a5558e0bc74a6c8bd6fd92441c4d8e4b9">drawGeometry</a> (std::span&lt; const <a class="el" href="structZenitUI_1_1Vertex2D.html">Vertex2D</a> &gt; vertices, std::span&lt; const uint32_t &gt; indices, <a class="el" href="structZenitUI_1_1TextureHandle.html">TextureHandle</a>={}) override</td></tr>
-<tr class="memdesc:a5558e0bc74a6c8bd6fd92441c4d8e4b9"><td class="mdescLeft">&#160;</td><td class="mdescRight">Draw an indexed triangle list in logical screen coordinates.  <br /></td></tr>
+<tr class="memitem:ae78434e2a784d6b892b4b365896e93e4" id="r_ae78434e2a784d6b892b4b365896e93e4"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ae78434e2a784d6b892b4b365896e93e4">fillRect</a> (<a class="el" href="structZenitUI_1_1Rect.html">Rect</a> r, <a class="el" href="structZenitUI_1_1Color.html">Color</a> c) override</td></tr>
+<tr class="memdesc:ae78434e2a784d6b892b4b365896e93e4"><td class="mdescLeft">&#160;</td><td class="mdescRight">Fill an axis-aligned rectangle <span class="tt">r</span> with solid color <span class="tt">c</span>.  <br /></td></tr>
+<tr class="memitem:a420e1dc9e5d85572d3edf3830d2d3e25" id="r_a420e1dc9e5d85572d3edf3830d2d3e25"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a420e1dc9e5d85572d3edf3830d2d3e25">fillRoundedRect</a> (<a class="el" href="structZenitUI_1_1Rect.html">Rect</a> r, float radiusPx, <a class="el" href="structZenitUI_1_1Color.html">Color</a> c) override</td></tr>
+<tr class="memdesc:a420e1dc9e5d85572d3edf3830d2d3e25"><td class="mdescLeft">&#160;</td><td class="mdescRight">Fill a rectangle <span class="tt">r</span> with corner radius <span class="tt">radiusPx</span> (clamped to half the shorter side).  <br /></td></tr>
+<tr class="memitem:ad3892c415c3b4b00484ec8019745cb76" id="r_ad3892c415c3b4b00484ec8019745cb76"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ad3892c415c3b4b00484ec8019745cb76">fillCircle</a> (<a class="el" href="structZenitUI_1_1Vec2.html">Vec2</a> center, float radius, <a class="el" href="structZenitUI_1_1Color.html">Color</a> c) override</td></tr>
+<tr class="memdesc:ad3892c415c3b4b00484ec8019745cb76"><td class="mdescLeft">&#160;</td><td class="mdescRight">Fill a circle centered at <span class="tt">center</span> with the given logical <span class="tt">radius</span>.  <br /></td></tr>
+<tr class="memitem:abac806316b344d08643c0a40323179a7" id="r_abac806316b344d08643c0a40323179a7"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#abac806316b344d08643c0a40323179a7">strokeRect</a> (<a class="el" href="structZenitUI_1_1Rect.html">Rect</a> r, float thickness, <a class="el" href="structZenitUI_1_1Color.html">Color</a> c) override</td></tr>
+<tr class="memdesc:abac806316b344d08643c0a40323179a7"><td class="mdescLeft">&#160;</td><td class="mdescRight">Stroke a rectangular border strictly <b>inside</b> <span class="tt">r</span> (CSS border-box).  <br /></td></tr>
+<tr class="memitem:a41891e3a7d2863f18abd4d57eb35afc7" id="r_a41891e3a7d2863f18abd4d57eb35afc7"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a41891e3a7d2863f18abd4d57eb35afc7">strokeRoundedRect</a> (<a class="el" href="structZenitUI_1_1Rect.html">Rect</a> r, float radiusPx, float thickness, <a class="el" href="structZenitUI_1_1Color.html">Color</a> c) override</td></tr>
+<tr class="memdesc:a41891e3a7d2863f18abd4d57eb35afc7"><td class="mdescLeft">&#160;</td><td class="mdescRight">Stroke a rounded border strictly <b>inside</b> <span class="tt">r</span> (CSS border-box).  <br /></td></tr>
+<tr class="memitem:a98ff398ed7769392caaa699e5b9d6fc2" id="r_a98ff398ed7769392caaa699e5b9d6fc2"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a98ff398ed7769392caaa699e5b9d6fc2">drawTexture</a> (<a class="el" href="structZenitUI_1_1TextureHandle.html">TextureHandle</a> t, <a class="el" href="structZenitUI_1_1Rect.html">Rect</a> src, <a class="el" href="structZenitUI_1_1Rect.html">Rect</a> dst, <a class="el" href="structZenitUI_1_1Color.html">Color</a> tint) override</td></tr>
+<tr class="memdesc:a98ff398ed7769392caaa699e5b9d6fc2"><td class="mdescLeft">&#160;</td><td class="mdescRight">Draw sub-rectangle <span class="tt">src</span> (texture pixels) of texture <span class="tt">t</span> into logical rect <span class="tt">dst</span>, multiplied by <span class="tt">tint</span>.  <br /></td></tr>
+<tr class="memitem:a0a9bb20ab39e60032dfa3fe116d7b63a" id="r_a0a9bb20ab39e60032dfa3fe116d7b63a"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a0a9bb20ab39e60032dfa3fe116d7b63a">drawNineSlice</a> (<a class="el" href="structZenitUI_1_1TextureHandle.html">TextureHandle</a> t, <a class="el" href="structZenitUI_1_1NineSlice.html">NineSlice</a> s, <a class="el" href="structZenitUI_1_1Rect.html">Rect</a> dst, <a class="el" href="structZenitUI_1_1Color.html">Color</a> tint) override</td></tr>
+<tr class="memdesc:a0a9bb20ab39e60032dfa3fe116d7b63a"><td class="mdescLeft">&#160;</td><td class="mdescRight">Draw texture <span class="tt">t</span> stretched into <span class="tt">dst</span> using the 9-slice insets <span class="tt">s</span> (fixed corners, stretched edges/center).  <br /></td></tr>
+<tr class="memitem:aa97053bdb0722546caa07e114e6985b3" id="r_aa97053bdb0722546caa07e114e6985b3"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aa97053bdb0722546caa07e114e6985b3">drawGeometry</a> (std::span&lt; const <a class="el" href="structZenitUI_1_1Vertex2D.html">Vertex2D</a> &gt; vertices, std::span&lt; const uint32_t &gt; indices, <a class="el" href="structZenitUI_1_1TextureHandle.html">TextureHandle</a> tex={}) override</td></tr>
+<tr class="memdesc:aa97053bdb0722546caa07e114e6985b3"><td class="mdescLeft">&#160;</td><td class="mdescRight">Draw an indexed triangle list in logical screen coordinates.  <br /></td></tr>
 <tr class="memitem:a41d1d2ee7691960f7b48d70dfd4e0262" id="r_a41d1d2ee7691960f7b48d70dfd4e0262"><td class="memItemLeft" align="right" valign="top"><a class="el" href="structZenitUI_1_1TextureHandle.html">TextureHandle</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a41d1d2ee7691960f7b48d70dfd4e0262">createTexture</a> (int w, int h, const uint8_t *rgbaPixels=nullptr) override</td></tr>
 <tr class="memdesc:a41d1d2ee7691960f7b48d70dfd4e0262"><td class="mdescLeft">&#160;</td><td class="mdescRight">Allocate a dynamic RGBA8 2D texture of <code class="param">w</code> x <code class="param">h</code> pixels.  <br /></td></tr>
 <tr class="memitem:a06b20640954eb342f5876c0b1c4f9f7c" id="r_a06b20640954eb342f5876c0b1c4f9f7c"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a06b20640954eb342f5876c0b1c4f9f7c">updateTexture</a> (<a class="el" href="structZenitUI_1_1TextureHandle.html">TextureHandle</a> t, <a class="el" href="structZenitUI_1_1Rect.html">Rect</a> region, const uint8_t *rgbaPixels) override</td></tr>
 <tr class="memdesc:a06b20640954eb342f5876c0b1c4f9f7c"><td class="mdescLeft">&#160;</td><td class="mdescRight">Upload tightly-packed RGBA8 pixels into sub-rectangle <code class="param">region</code> of texture <code class="param">t</code>.  <br /></td></tr>
 <tr class="memitem:a9aff77aa6a2db1b5a428a1de75149d11" id="r_a9aff77aa6a2db1b5a428a1de75149d11"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a9aff77aa6a2db1b5a428a1de75149d11">destroyTexture</a> (<a class="el" href="structZenitUI_1_1TextureHandle.html">TextureHandle</a> t) override</td></tr>
 <tr class="memdesc:a9aff77aa6a2db1b5a428a1de75149d11"><td class="mdescLeft">&#160;</td><td class="mdescRight">Release a dynamic texture previously created by <span class="tt"><a class="el" href="#a41d1d2ee7691960f7b48d70dfd4e0262" title="Allocate a dynamic RGBA8 2D texture of w x h pixels.">createTexture</a></span>.  <br /></td></tr>
-<tr id="pub-methods-2" class="groupHeader"><td colspan="2"><div class="groupHeader">Transform, Clip &amp; Effect Stacks</div></td></tr>
+<tr class="memitem:a72993624011641b96b83acc7eb37ac81" id="r_a72993624011641b96b83acc7eb37ac81"><td class="memItemLeft" align="right" valign="top"><a class="el" href="structZenitUI_1_1EffectHandle.html">EffectHandle</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a72993624011641b96b83acc7eb37ac81">createEffect</a> (std::string_view fsSource, std::string_view vsSource={}) override</td></tr>
+<tr class="memdesc:a72993624011641b96b83acc7eb37ac81"><td class="mdescLeft">&#160;</td><td class="mdescRight">Compile and allocate a shader effect from GLSL/backend source strings.  <br /></td></tr>
+<tr class="memitem:ab6167ab7ea318888476df7329be95f8c" id="r_ab6167ab7ea318888476df7329be95f8c"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ab6167ab7ea318888476df7329be95f8c">destroyEffect</a> (<a class="el" href="structZenitUI_1_1EffectHandle.html">EffectHandle</a> e) override</td></tr>
+<tr class="memdesc:ab6167ab7ea318888476df7329be95f8c"><td class="mdescLeft">&#160;</td><td class="mdescRight">Release a shader effect previously created by <span class="tt"><a class="el" href="#a72993624011641b96b83acc7eb37ac81" title="Compile and allocate a shader effect from GLSL/backend source strings.">createEffect</a></span>.  <br /></td></tr>
 <tr class="memitem:ae0f19825cde4aff8a6786a195dcd4834" id="r_ae0f19825cde4aff8a6786a195dcd4834"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ae0f19825cde4aff8a6786a195dcd4834">pushTransform</a> (const <a class="el" href="structZenitUI_1_1Transform2D.html">Transform2D</a> &amp;t) override</td></tr>
 <tr class="memdesc:ae0f19825cde4aff8a6786a195dcd4834"><td class="mdescLeft">&#160;</td><td class="mdescRight">Push a 2D pivot-based transform onto the transform stack.  <br /></td></tr>
 <tr class="memitem:a771cfab67ca7595c4d9bab91d739df6f" id="r_a771cfab67ca7595c4d9bab91d739df6f"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a771cfab67ca7595c4d9bab91d739df6f">popTransform</a> () override</td></tr>
@@ -177,34 +177,32 @@ void&#160;</td><td class="memItemRight" valign="bottom"><b>reset</b> ()</td></tr
 <tr class="memdesc:a0a04acb36e51e3e8392b16ecd07944cd"><td class="mdescLeft">&#160;</td><td class="mdescRight">Pop the current clip rectangle and restore the previous scissor region.  <br /></td></tr>
 <tr class="memitem:ac822987dc1bf9c5aeba616fb436af11c" id="r_ac822987dc1bf9c5aeba616fb436af11c"><td class="memItemLeft" align="right" valign="top"><a class="el" href="structZenitUI_1_1Rect.html">Rect</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ac822987dc1bf9c5aeba616fb436af11c">getClipRect</a> () const override</td></tr>
 <tr class="memdesc:ac822987dc1bf9c5aeba616fb436af11c"><td class="mdescLeft">&#160;</td><td class="mdescRight">Return the active screen-space clip rectangle in logical pixels (used for culling).  <br /></td></tr>
-<tr id="pub-methods-3" class="groupHeader"><td colspan="2"><div class="groupHeader">Off-Screen Render Targets</div></td></tr>
 <tr class="memitem:aadd29413b6b2ea4e3e3827a9962bb7d1" id="r_aadd29413b6b2ea4e3e3827a9962bb7d1"><td class="memItemLeft" align="right" valign="top"><a class="el" href="structZenitUI_1_1TargetHandle.html">TargetHandle</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aadd29413b6b2ea4e3e3827a9962bb7d1">createTarget</a> (int w, int h) override</td></tr>
 <tr class="memdesc:aadd29413b6b2ea4e3e3827a9962bb7d1"><td class="mdescLeft">&#160;</td><td class="mdescRight">Allocate an off-screen RGBA render target of <span class="tt">w x h</span> pixels (used when <span class="tt"><a class="el" href="group__grp__core.html#ggada7f34c1ace3e7a57e6c0b00b86505cea1bee6f1687595d13d1ff7531bd1f3688" title="Supports off-screen render targets (createTarget, pushTarget, popTarget, drawTarget).">Feature::NestedTargets</a></span> is supported).  <br /></td></tr>
 <tr class="memitem:ab18dbad3f320f40e7614bc0c980e4c5b" id="r_ab18dbad3f320f40e7614bc0c980e4c5b"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ab18dbad3f320f40e7614bc0c980e4c5b">destroyTarget</a> (<a class="el" href="structZenitUI_1_1TargetHandle.html">TargetHandle</a> t) override</td></tr>
 <tr class="memdesc:ab18dbad3f320f40e7614bc0c980e4c5b"><td class="mdescLeft">&#160;</td><td class="mdescRight">Release a render target previously allocated by <span class="tt"><a class="el" href="#aadd29413b6b2ea4e3e3827a9962bb7d1" title="Allocate an off-screen RGBA render target of w x h pixels (used when Feature::NestedTargets is suppor...">createTarget</a></span>.  <br /></td></tr>
-<tr class="memitem:ae00a6065ceab8225bcd1c55f8d378e32" id="r_ae00a6065ceab8225bcd1c55f8d378e32"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ae00a6065ceab8225bcd1c55f8d378e32">pushTarget</a> (<a class="el" href="structZenitUI_1_1TargetHandle.html">TargetHandle</a>) override</td></tr>
-<tr class="memdesc:ae00a6065ceab8225bcd1c55f8d378e32"><td class="mdescLeft">&#160;</td><td class="mdescRight">Redirect subsequent draw calls to target <span class="tt">t</span> and clear it to transparent black.  <br /></td></tr>
+<tr class="memitem:af57f46fb460851f13d31db7e1b95fd61" id="r_af57f46fb460851f13d31db7e1b95fd61"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#af57f46fb460851f13d31db7e1b95fd61">pushTarget</a> (<a class="el" href="structZenitUI_1_1TargetHandle.html">TargetHandle</a> t) override</td></tr>
+<tr class="memdesc:af57f46fb460851f13d31db7e1b95fd61"><td class="mdescLeft">&#160;</td><td class="mdescRight">Redirect subsequent draw calls to target <span class="tt">t</span> and clear it to transparent black.  <br /></td></tr>
 <tr class="memitem:aa44720575b9540968485cc073e7cae33" id="r_aa44720575b9540968485cc073e7cae33"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aa44720575b9540968485cc073e7cae33">popTarget</a> () override</td></tr>
 <tr class="memdesc:aa44720575b9540968485cc073e7cae33"><td class="mdescLeft">&#160;</td><td class="mdescRight">Finish drawing into the active target and restore the previous target (or main framebuffer) and stacks.  <br /></td></tr>
-<tr class="memitem:a80f3cf4c9c97de19ab69d1d1bb957bde" id="r_a80f3cf4c9c97de19ab69d1d1bb957bde"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a80f3cf4c9c97de19ab69d1d1bb957bde">drawTarget</a> (<a class="el" href="structZenitUI_1_1TargetHandle.html">TargetHandle</a> t, <a class="el" href="structZenitUI_1_1Rect.html">Rect</a> dst, <a class="el" href="structZenitUI_1_1Color.html">Color</a>) override</td></tr>
-<tr class="memdesc:a80f3cf4c9c97de19ab69d1d1bb957bde"><td class="mdescLeft">&#160;</td><td class="mdescRight">Composite the entire render target <span class="tt">t</span> into logical destination rect <span class="tt">dst</span>, multiplied by <span class="tt">tint</span>.  <br /></td></tr>
-<tr class="memitem:ae0cc438e52f973dec62fd3a8e30d3ded" id="r_ae0cc438e52f973dec62fd3a8e30d3ded"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ae0cc438e52f973dec62fd3a8e30d3ded">drawTarget</a> (<a class="el" href="structZenitUI_1_1TargetHandle.html">TargetHandle</a> t, <a class="el" href="structZenitUI_1_1Rect.html">Rect</a> src, <a class="el" href="structZenitUI_1_1Rect.html">Rect</a> dst, <a class="el" href="structZenitUI_1_1Color.html">Color</a>) override</td></tr>
-<tr class="memdesc:ae0cc438e52f973dec62fd3a8e30d3ded"><td class="mdescLeft">&#160;</td><td class="mdescRight">Composite sub-rectangle <span class="tt">src</span> (target pixels) of <span class="tt">t</span> into logical rect <span class="tt">dst</span>.  <br /></td></tr>
+<tr class="memitem:a1c4065afc92af23018851b43e68e0632" id="r_a1c4065afc92af23018851b43e68e0632"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a1c4065afc92af23018851b43e68e0632">drawTarget</a> (<a class="el" href="structZenitUI_1_1TargetHandle.html">TargetHandle</a> t, <a class="el" href="structZenitUI_1_1Rect.html">Rect</a> dst, <a class="el" href="structZenitUI_1_1Color.html">Color</a> tint) override</td></tr>
+<tr class="memdesc:a1c4065afc92af23018851b43e68e0632"><td class="mdescLeft">&#160;</td><td class="mdescRight">Composite the entire render target <span class="tt">t</span> into logical destination rect <span class="tt">dst</span>, multiplied by <span class="tt">tint</span>.  <br /></td></tr>
+<tr class="memitem:a42a62d861fc872fef96e71552f08f2fb" id="r_a42a62d861fc872fef96e71552f08f2fb"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a42a62d861fc872fef96e71552f08f2fb">drawTarget</a> (<a class="el" href="structZenitUI_1_1TargetHandle.html">TargetHandle</a> t, <a class="el" href="structZenitUI_1_1Rect.html">Rect</a> src, <a class="el" href="structZenitUI_1_1Rect.html">Rect</a> dst, <a class="el" href="structZenitUI_1_1Color.html">Color</a> tint) override</td></tr>
+<tr class="memdesc:a42a62d861fc872fef96e71552f08f2fb"><td class="mdescLeft">&#160;</td><td class="mdescRight">Composite sub-rectangle <span class="tt">src</span> (target pixels) of <span class="tt">t</span> into logical rect <span class="tt">dst</span>.  <br /></td></tr>
 <tr class="memitem:a9efdfdb1fed3fb832831b4f473cced53" id="r_a9efdfdb1fed3fb832831b4f473cced53"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a9efdfdb1fed3fb832831b4f473cced53">inTarget</a> () const override</td></tr>
-<tr class="memdesc:a9efdfdb1fed3fb832831b4f473cced53"><td class="mdescLeft">&#160;</td><td class="mdescRight">Return <span class="tt">true</span> while a <span class="tt"><a class="el" href="#ae00a6065ceab8225bcd1c55f8d378e32" title="Redirect subsequent draw calls to target t and clear it to transparent black.">pushTarget</a></span> is active without a matching <span class="tt"><a class="el" href="#aa44720575b9540968485cc073e7cae33" title="Finish drawing into the active target and restore the previous target (or main framebuffer) and stack...">popTarget</a></span>.  <br /></td></tr>
-<tr class="memitem:a34ef8c31cadad2b9f0d6c0781b5e0aff" id="r_a34ef8c31cadad2b9f0d6c0781b5e0aff"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a34ef8c31cadad2b9f0d6c0781b5e0aff">clearTarget</a> (<a class="el" href="structZenitUI_1_1TargetHandle.html">TargetHandle</a>, <a class="el" href="structZenitUI_1_1Color.html">Color</a>) override</td></tr>
-<tr class="memdesc:a34ef8c31cadad2b9f0d6c0781b5e0aff"><td class="mdescLeft">&#160;</td><td class="mdescRight">Clear render target <span class="tt">t</span> to solid color <span class="tt">c</span>.  <br /></td></tr>
-<tr id="pub-methods-4" class="groupHeader"><td colspan="2"><div class="groupHeader">Shader Uniforms</div></td></tr>
-<tr class="memitem:a8301fd4353891c2d8e856de3edc1da80" id="r_a8301fd4353891c2d8e856de3edc1da80"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a8301fd4353891c2d8e856de3edc1da80">setEffectFloat</a> (<a class="el" href="structZenitUI_1_1EffectHandle.html">EffectHandle</a>, const char *name, float value) override</td></tr>
-<tr class="memdesc:a8301fd4353891c2d8e856de3edc1da80"><td class="mdescLeft">&#160;</td><td class="mdescRight">Set a <span class="tt">float</span> uniform named <span class="tt">name</span> on effect <span class="tt">e</span>.  <br /></td></tr>
-<tr class="memitem:a12123b0cf498f3b472c8b794ce520c6b" id="r_a12123b0cf498f3b472c8b794ce520c6b"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a12123b0cf498f3b472c8b794ce520c6b">setEffectVec2</a> (<a class="el" href="structZenitUI_1_1EffectHandle.html">EffectHandle</a>, const char *name, <a class="el" href="structZenitUI_1_1Vec2.html">Vec2</a> value) override</td></tr>
-<tr class="memdesc:a12123b0cf498f3b472c8b794ce520c6b"><td class="mdescLeft">&#160;</td><td class="mdescRight">Set a <span class="tt">vec2</span> uniform named <span class="tt">name</span> on effect <span class="tt">e</span>.  <br /></td></tr>
-<tr class="memitem:a3a4b45b7248e3bfcea6895c6da4d7dc7" id="r_a3a4b45b7248e3bfcea6895c6da4d7dc7"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a3a4b45b7248e3bfcea6895c6da4d7dc7">setEffectVec3</a> (<a class="el" href="structZenitUI_1_1EffectHandle.html">EffectHandle</a>, const char *name, <a class="el" href="structZenitUI_1_1Vec3.html">Vec3</a> value) override</td></tr>
-<tr class="memdesc:a3a4b45b7248e3bfcea6895c6da4d7dc7"><td class="mdescLeft">&#160;</td><td class="mdescRight">Set a <span class="tt">vec3</span> uniform named <span class="tt">name</span> on effect <span class="tt">e</span>.  <br /></td></tr>
-<tr class="memitem:acf549b2627d43bb662bf91640b78571f" id="r_acf549b2627d43bb662bf91640b78571f"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#acf549b2627d43bb662bf91640b78571f">setEffectVec4f</a> (<a class="el" href="structZenitUI_1_1EffectHandle.html">EffectHandle</a>, const char *name, <a class="el" href="structZenitUI_1_1Vec4.html">Vec4</a> value) override</td></tr>
-<tr class="memdesc:acf549b2627d43bb662bf91640b78571f"><td class="mdescLeft">&#160;</td><td class="mdescRight">Set a <span class="tt">vec4</span> uniform named <span class="tt">name</span> on effect <span class="tt">e</span>.  <br /></td></tr>
-<tr class="memitem:addd72910f60240255cd9312ae84b9f97" id="r_addd72910f60240255cd9312ae84b9f97"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#addd72910f60240255cd9312ae84b9f97">setEffectVec4</a> (<a class="el" href="structZenitUI_1_1EffectHandle.html">EffectHandle</a>, const char *name, <a class="el" href="structZenitUI_1_1Color.html">Color</a> value) override</td></tr>
-<tr class="memdesc:addd72910f60240255cd9312ae84b9f97"><td class="mdescLeft">&#160;</td><td class="mdescRight">Set a normalized RGBA <span class="tt">vec4</span> uniform (0..1 per channel) named <span class="tt">name</span> on effect <span class="tt">e</span>.  <br /></td></tr>
+<tr class="memdesc:a9efdfdb1fed3fb832831b4f473cced53"><td class="mdescLeft">&#160;</td><td class="mdescRight">Return <span class="tt">true</span> while a <span class="tt"><a class="el" href="#af57f46fb460851f13d31db7e1b95fd61" title="Redirect subsequent draw calls to target t and clear it to transparent black.">pushTarget</a></span> is active without a matching <span class="tt"><a class="el" href="#aa44720575b9540968485cc073e7cae33" title="Finish drawing into the active target and restore the previous target (or main framebuffer) and stack...">popTarget</a></span>.  <br /></td></tr>
+<tr class="memitem:ae2162f427c0027e8f7c358dadc3c0c67" id="r_ae2162f427c0027e8f7c358dadc3c0c67"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ae2162f427c0027e8f7c358dadc3c0c67">clearTarget</a> (<a class="el" href="structZenitUI_1_1TargetHandle.html">TargetHandle</a> t, <a class="el" href="structZenitUI_1_1Color.html">Color</a> c) override</td></tr>
+<tr class="memdesc:ae2162f427c0027e8f7c358dadc3c0c67"><td class="mdescLeft">&#160;</td><td class="mdescRight">Clear render target <span class="tt">t</span> to solid color <span class="tt">c</span>.  <br /></td></tr>
+<tr class="memitem:ac40cf35ceeaef309eec7161590598e02" id="r_ac40cf35ceeaef309eec7161590598e02"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ac40cf35ceeaef309eec7161590598e02">setEffectFloat</a> (<a class="el" href="structZenitUI_1_1EffectHandle.html">EffectHandle</a> e, const char *name, float value) override</td></tr>
+<tr class="memdesc:ac40cf35ceeaef309eec7161590598e02"><td class="mdescLeft">&#160;</td><td class="mdescRight">Set a <span class="tt">float</span> uniform named <span class="tt">name</span> on effect <span class="tt">e</span>.  <br /></td></tr>
+<tr class="memitem:a738b8aec4cf4c6e25a1aeb83fa538be3" id="r_a738b8aec4cf4c6e25a1aeb83fa538be3"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a738b8aec4cf4c6e25a1aeb83fa538be3">setEffectVec2</a> (<a class="el" href="structZenitUI_1_1EffectHandle.html">EffectHandle</a> e, const char *name, <a class="el" href="structZenitUI_1_1Vec2.html">Vec2</a> value) override</td></tr>
+<tr class="memdesc:a738b8aec4cf4c6e25a1aeb83fa538be3"><td class="mdescLeft">&#160;</td><td class="mdescRight">Set a <span class="tt">vec2</span> uniform named <span class="tt">name</span> on effect <span class="tt">e</span>.  <br /></td></tr>
+<tr class="memitem:ac4ad68b2e7c8659df1ff9eb2fc450ce2" id="r_ac4ad68b2e7c8659df1ff9eb2fc450ce2"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ac4ad68b2e7c8659df1ff9eb2fc450ce2">setEffectVec3</a> (<a class="el" href="structZenitUI_1_1EffectHandle.html">EffectHandle</a> e, const char *name, <a class="el" href="structZenitUI_1_1Vec3.html">Vec3</a> value) override</td></tr>
+<tr class="memdesc:ac4ad68b2e7c8659df1ff9eb2fc450ce2"><td class="mdescLeft">&#160;</td><td class="mdescRight">Set a <span class="tt">vec3</span> uniform named <span class="tt">name</span> on effect <span class="tt">e</span>.  <br /></td></tr>
+<tr class="memitem:a5fcf9f26c6b1f76a8d02174f928856c7" id="r_a5fcf9f26c6b1f76a8d02174f928856c7"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a5fcf9f26c6b1f76a8d02174f928856c7">setEffectVec4f</a> (<a class="el" href="structZenitUI_1_1EffectHandle.html">EffectHandle</a> e, const char *name, <a class="el" href="structZenitUI_1_1Vec4.html">Vec4</a> value) override</td></tr>
+<tr class="memdesc:a5fcf9f26c6b1f76a8d02174f928856c7"><td class="mdescLeft">&#160;</td><td class="mdescRight">Set a <span class="tt">vec4</span> uniform named <span class="tt">name</span> on effect <span class="tt">e</span>.  <br /></td></tr>
+<tr class="memitem:ad5996acba2742a46c5b941db6c334258" id="r_ad5996acba2742a46c5b941db6c334258"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ad5996acba2742a46c5b941db6c334258">setEffectVec4</a> (<a class="el" href="structZenitUI_1_1EffectHandle.html">EffectHandle</a> e, const char *name, <a class="el" href="structZenitUI_1_1Color.html">Color</a> value) override</td></tr>
+<tr class="memdesc:ad5996acba2742a46c5b941db6c334258"><td class="mdescLeft">&#160;</td><td class="mdescRight">Set a normalized RGBA <span class="tt">vec4</span> uniform (0..1 per channel) named <span class="tt">name</span> on effect <span class="tt">e</span>.  <br /></td></tr>
 <tr class="inherit_header pub_methods_classZenitUI_1_1IRenderer"><td colspan="2" onclick="javascript:dynsection.toggleInherit('pub_methods_classZenitUI_1_1IRenderer')"><span class="dynarrow"><span class="arrowhead closed"></span></span>Public Member Functions inherited from <a class="el" href="classZenitUI_1_1IRenderer.html">ZenitUI::IRenderer</a></td></tr>
 <tr class="memitem:a44c53d1018dbe2f3b6d1d0fd7872bfc9 inherit pub_methods_classZenitUI_1_1IRenderer" id="r_a44c53d1018dbe2f3b6d1d0fd7872bfc9"><td class="memItemLeft" align="right" valign="top">
 virtual void&#160;</td><td class="memItemRight" valign="bottom"><b>fillBorder</b> (<a class="el" href="structZenitUI_1_1Rect.html">Rect</a> r, <a class="el" href="structZenitUI_1_1EdgeInsets.html">EdgeInsets</a> sides, <a class="el" href="structZenitUI_1_1Color.html">Color</a> c)</td></tr>
@@ -219,7 +217,6 @@ Public Attributes</h2></td></tr>
 <tr id="pub-attribs-0" class="groupHeader"><td colspan="2"><div class="groupHeader">Configuration &amp; Feature Flags</div></td></tr>
 <tr class="memitem:afa55e4aeb4af61bf4d4476fdf0e88726" id="r_afa55e4aeb4af61bf4d4476fdf0e88726"><td class="memItemLeft" align="right" valign="top"><a id="afa55e4aeb4af61bf4d4476fdf0e88726" name="afa55e4aeb4af61bf4d4476fdf0e88726"></a>
 float&#160;</td><td class="memItemRight" valign="bottom"><b>charWidth</b> {8.0f}</td></tr>
-<tr class="memdesc:afa55e4aeb4af61bf4d4476fdf0e88726"><td class="mdescLeft">&#160;</td><td class="mdescRight">Fixed monospace advance used by <span class="tt">measureText</span>. <br /></td></tr>
 <tr class="memitem:ae293b72c7cd5509b17a7d21894fcdbd5" id="r_ae293b72c7cd5509b17a7d21894fcdbd5"><td class="memItemLeft" align="right" valign="top"><a id="ae293b72c7cd5509b17a7d21894fcdbd5" name="ae293b72c7cd5509b17a7d21894fcdbd5"></a>
 bool&#160;</td><td class="memItemRight" valign="bottom"><b>supportsEffects</b> {false}</td></tr>
 <tr class="memitem:ae3a1895801a22686eaa5cec323d362ac" id="r_ae3a1895801a22686eaa5cec323d362ac"><td class="memItemLeft" align="right" valign="top"><a id="ae3a1895801a22686eaa5cec323d362ac" name="ae3a1895801a22686eaa5cec323d362ac"></a>
@@ -257,6 +254,14 @@ int&#160;</td><td class="memItemRight" valign="bottom"><b>drawGeometryCalls</b> 
 size_t&#160;</td><td class="memItemRight" valign="bottom"><b>verticesSubmitted</b> {0}</td></tr>
 <tr class="memitem:a2d318b3d49cf75c63755bd7f65a38cdf" id="r_a2d318b3d49cf75c63755bd7f65a38cdf"><td class="memItemLeft" align="right" valign="top"><a id="a2d318b3d49cf75c63755bd7f65a38cdf" name="a2d318b3d49cf75c63755bd7f65a38cdf"></a>
 size_t&#160;</td><td class="memItemRight" valign="bottom"><b>indicesSubmitted</b> {0}</td></tr>
+<tr class="memitem:a52b1e2e0053a0db99f3c0674c38a3eaf" id="r_a52b1e2e0053a0db99f3c0674c38a3eaf"><td class="memItemLeft" align="right" valign="top"><a id="a52b1e2e0053a0db99f3c0674c38a3eaf" name="a52b1e2e0053a0db99f3c0674c38a3eaf"></a>
+int&#160;</td><td class="memItemRight" valign="bottom"><b>createTextureCount</b> {0}</td></tr>
+<tr class="memitem:aeddd354b647155ca30f4c61a23db734a" id="r_aeddd354b647155ca30f4c61a23db734a"><td class="memItemLeft" align="right" valign="top"><a id="aeddd354b647155ca30f4c61a23db734a" name="aeddd354b647155ca30f4c61a23db734a"></a>
+int&#160;</td><td class="memItemRight" valign="bottom"><b>updateTextureCount</b> {0}</td></tr>
+<tr class="memitem:a34c6a998b5c448f43ad9d86d367aaa0a" id="r_a34c6a998b5c448f43ad9d86d367aaa0a"><td class="memItemLeft" align="right" valign="top"><a id="a34c6a998b5c448f43ad9d86d367aaa0a" name="a34c6a998b5c448f43ad9d86d367aaa0a"></a>
+int&#160;</td><td class="memItemRight" valign="bottom"><b>destroyTextureCount</b> {0}</td></tr>
+<tr class="memitem:a4e5f264e939afeed5bb6cc8d1c856621" id="r_a4e5f264e939afeed5bb6cc8d1c856621"><td class="memItemLeft" align="right" valign="top"><a id="a4e5f264e939afeed5bb6cc8d1c856621" name="a4e5f264e939afeed5bb6cc8d1c856621"></a>
+int&#160;</td><td class="memItemRight" valign="bottom"><b>liveTextures</b> {0}</td></tr>
 <tr class="memitem:a9dae27297385e0322f3da4a71055b7c2" id="r_a9dae27297385e0322f3da4a71055b7c2"><td class="memItemLeft" align="right" valign="top"><a id="a9dae27297385e0322f3da4a71055b7c2" name="a9dae27297385e0322f3da4a71055b7c2"></a>
 <a class="el" href="structZenitUI_1_1EffectHandle.html">EffectHandle</a>&#160;</td><td class="memItemRight" valign="bottom"><b>lastPushedEffect</b> {}</td></tr>
 <tr class="memitem:a3c2b6d4ac836e7f3e8395725e28b028d" id="r_a3c2b6d4ac836e7f3e8395725e28b028d"><td class="memItemLeft" align="right" valign="top"><a id="a3c2b6d4ac836e7f3e8395725e28b028d" name="a3c2b6d4ac836e7f3e8395725e28b028d"></a>
@@ -281,19 +286,11 @@ std::vector&lt; CapturedVec3 &gt;&#160;</td><td class="memItemRight" valign="bot
 std::vector&lt; CapturedVec4 &gt;&#160;</td><td class="memItemRight" valign="bottom"><b>capturedVec4f</b></td></tr>
 <tr class="memitem:a8363b86ef613f3d36435090c498c51dd" id="r_a8363b86ef613f3d36435090c498c51dd"><td class="memItemLeft" align="right" valign="top"><a id="a8363b86ef613f3d36435090c498c51dd" name="a8363b86ef613f3d36435090c498c51dd"></a>
 std::vector&lt; CapturedColor &gt;&#160;</td><td class="memItemRight" valign="bottom"><b>capturedColor</b></td></tr>
-<tr class="memitem:a52b1e2e0053a0db99f3c0674c38a3eaf" id="r_a52b1e2e0053a0db99f3c0674c38a3eaf"><td class="memItemLeft" align="right" valign="top"><a id="a52b1e2e0053a0db99f3c0674c38a3eaf" name="a52b1e2e0053a0db99f3c0674c38a3eaf"></a>
-int&#160;</td><td class="memItemRight" valign="bottom"><b>createTextureCount</b> {0}</td></tr>
-<tr class="memitem:aeddd354b647155ca30f4c61a23db734a" id="r_aeddd354b647155ca30f4c61a23db734a"><td class="memItemLeft" align="right" valign="top"><a id="aeddd354b647155ca30f4c61a23db734a" name="aeddd354b647155ca30f4c61a23db734a"></a>
-int&#160;</td><td class="memItemRight" valign="bottom"><b>updateTextureCount</b> {0}</td></tr>
-<tr class="memitem:a34c6a998b5c448f43ad9d86d367aaa0a" id="r_a34c6a998b5c448f43ad9d86d367aaa0a"><td class="memItemLeft" align="right" valign="top"><a id="a34c6a998b5c448f43ad9d86d367aaa0a" name="a34c6a998b5c448f43ad9d86d367aaa0a"></a>
-int&#160;</td><td class="memItemRight" valign="bottom"><b>destroyTextureCount</b> {0}</td></tr>
-<tr class="memitem:a4e5f264e939afeed5bb6cc8d1c856621" id="r_a4e5f264e939afeed5bb6cc8d1c856621"><td class="memItemLeft" align="right" valign="top"><a id="a4e5f264e939afeed5bb6cc8d1c856621" name="a4e5f264e939afeed5bb6cc8d1c856621"></a>
-int&#160;</td><td class="memItemRight" valign="bottom"><b>liveTextures</b> {0}</td></tr>
 <tr class="memitem:a2e0f1c636fb2fd32c09a50d974d88c2f" id="r_a2e0f1c636fb2fd32c09a50d974d88c2f"><td class="memItemLeft" align="right" valign="top"><a id="a2e0f1c636fb2fd32c09a50d974d88c2f" name="a2e0f1c636fb2fd32c09a50d974d88c2f"></a>
 std::unordered_map&lt; uint32_t, <a class="el" href="structZenitUI_1_1Test_1_1MockRenderer_1_1DynamicTexture.html">DynamicTexture</a> &gt;&#160;</td><td class="memItemRight" valign="bottom"><b>dynamicTextures</b></td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
-<div class="textblock"><p>Recording <span class="tt"><a class="el" href="classZenitUI_1_1IRenderer.html" title="Abstract 2D rendering backend.">IRenderer</a></span> that tracks draw counts, text metrics, clip stacks, render targets, and shader uniforms without a GPU. </p>
+<div class="textblock"><p>Recording <span class="tt"><a class="el" href="classZenitUI_1_1IRenderer.html" title="Abstract 2D rendering backend.">IRenderer</a></span> that tracks draw counts, clip stacks, render targets, dynamic textures, and shader uniforms without a GPU. </p>
 </div><a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">Member Function Documentation</h2>
 <a id="ae4530a873fd9ac9a2439aa910534cc56" name="ae4530a873fd9ac9a2439aa910534cc56"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#ae4530a873fd9ac9a2439aa910534cc56">&#9670;&#160;</a></span>beginFrame()</h2>
@@ -313,7 +310,7 @@ std::unordered_map&lt; uint32_t, <a class="el" href="structZenitUI_1_1Test_1_1Mo
       </table>
   </td>
   <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel override">override</span><span class="mlabel virtual">virtual</span></span>  </td>
+<span class="mlabels"><span class="mlabel override">override</span><span class="mlabel virtual">virtual</span></span>  </td>
   </tr>
 </table>
 </div><div class="memdoc">
@@ -325,8 +322,8 @@ std::unordered_map&lt; uint32_t, <a class="el" href="structZenitUI_1_1Test_1_1Mo
 
 </div>
 </div>
-<a id="a34ef8c31cadad2b9f0d6c0781b5e0aff" name="a34ef8c31cadad2b9f0d6c0781b5e0aff"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a34ef8c31cadad2b9f0d6c0781b5e0aff">&#9670;&#160;</a></span>clearTarget()</h2>
+<a id="ae2162f427c0027e8f7c358dadc3c0c67" name="ae2162f427c0027e8f7c358dadc3c0c67"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ae2162f427c0027e8f7c358dadc3c0c67">&#9670;&#160;</a></span>clearTarget()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -347,7 +344,7 @@ std::unordered_map&lt; uint32_t, <a class="el" href="structZenitUI_1_1Test_1_1Mo
       </table>
   </td>
   <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel override">override</span><span class="mlabel virtual">virtual</span></span>  </td>
+<span class="mlabels"><span class="mlabel override">override</span><span class="mlabel virtual">virtual</span></span>  </td>
   </tr>
 </table>
 </div><div class="memdoc">
@@ -355,6 +352,40 @@ std::unordered_map&lt; uint32_t, <a class="el" href="structZenitUI_1_1Test_1_1Mo
 <p>Clear render target <span class="tt">t</span> to solid color <span class="tt">c</span>. </p>
 
 <p>Implements <a class="el" href="classZenitUI_1_1IRenderer.html#a39809c7484f01987360e6297afbf3abc">ZenitUI::IRenderer</a>.</p>
+
+</div>
+</div>
+<a id="a72993624011641b96b83acc7eb37ac81" name="a72993624011641b96b83acc7eb37ac81"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a72993624011641b96b83acc7eb37ac81">&#9670;&#160;</a></span>createEffect()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="structZenitUI_1_1EffectHandle.html">EffectHandle</a> ZenitUI::Test::MockRenderer::createEffect </td>
+          <td>(</td>
+          <td class="paramtype">std::string_view</td>          <td class="paramname"><span class="paramname"><em></em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">std::string_view</td>          <td class="paramname"><span class="paramname"><em></em></span><span class="paramdefsep"> = </span><span class="paramdefval">{}</span>&#160;)</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel override">override</span><span class="mlabel virtual">virtual</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Compile and allocate a shader effect from GLSL/backend source strings. </p>
+<p>When <code class="param">vsSource</code> is empty, backends supply their default 2D vertex shader. </p>
+
+<p>Reimplemented from <a class="el" href="classZenitUI_1_1IRenderer.html#a3fd3ea605ba509e609fc3bd90da2e4ea">ZenitUI::IRenderer</a>.</p>
 
 </div>
 </div>
@@ -380,7 +411,7 @@ std::unordered_map&lt; uint32_t, <a class="el" href="structZenitUI_1_1Test_1_1Mo
       </table>
   </td>
   <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel override">override</span><span class="mlabel virtual">virtual</span></span>  </td>
+<span class="mlabels"><span class="mlabel override">override</span><span class="mlabel virtual">virtual</span></span>  </td>
   </tr>
 </table>
 </div><div class="memdoc">
@@ -418,7 +449,7 @@ std::unordered_map&lt; uint32_t, <a class="el" href="structZenitUI_1_1Test_1_1Mo
       </table>
   </td>
   <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel override">override</span><span class="mlabel virtual">virtual</span></span>  </td>
+<span class="mlabels"><span class="mlabel override">override</span><span class="mlabel virtual">virtual</span></span>  </td>
   </tr>
 </table>
 </div><div class="memdoc">
@@ -427,6 +458,35 @@ std::unordered_map&lt; uint32_t, <a class="el" href="structZenitUI_1_1Test_1_1Mo
 <p>When <code class="param">rgbaPixels</code> is <span class="tt">nullptr</span>, the texture is initialized to transparent black. Used by <span class="tt"><a class="el" href="classZenitUI_1_1TextEngine.html" title="Per-context font store, HarfBuzz shaper, FreeType glyph atlas, and layout engine.">TextEngine</a></span> to manage dynamic glyph atlas pages. </p>
 
 <p>Reimplemented from <a class="el" href="classZenitUI_1_1IRenderer.html#a16a879da3a2307c6b74fbd8a0fe3d3c5">ZenitUI::IRenderer</a>.</p>
+
+</div>
+</div>
+<a id="ab6167ab7ea318888476df7329be95f8c" name="ab6167ab7ea318888476df7329be95f8c"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ab6167ab7ea318888476df7329be95f8c">&#9670;&#160;</a></span>destroyEffect()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">void ZenitUI::Test::MockRenderer::destroyEffect </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="structZenitUI_1_1EffectHandle.html">EffectHandle</a></td>          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel override">override</span><span class="mlabel virtual">virtual</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Release a shader effect previously created by <span class="tt"><a class="el" href="#a72993624011641b96b83acc7eb37ac81" title="Compile and allocate a shader effect from GLSL/backend source strings.">createEffect</a></span>. </p>
+
+<p>Reimplemented from <a class="el" href="classZenitUI_1_1IRenderer.html#a680c883956242709b3bf975b5bdd34fa">ZenitUI::IRenderer</a>.</p>
 
 </div>
 </div>
@@ -448,7 +508,7 @@ std::unordered_map&lt; uint32_t, <a class="el" href="structZenitUI_1_1Test_1_1Mo
       </table>
   </td>
   <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel override">override</span><span class="mlabel virtual">virtual</span></span>  </td>
+<span class="mlabels"><span class="mlabel override">override</span><span class="mlabel virtual">virtual</span></span>  </td>
   </tr>
 </table>
 </div><div class="memdoc">
@@ -477,7 +537,7 @@ std::unordered_map&lt; uint32_t, <a class="el" href="structZenitUI_1_1Test_1_1Mo
       </table>
   </td>
   <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel override">override</span><span class="mlabel virtual">virtual</span></span>  </td>
+<span class="mlabels"><span class="mlabel override">override</span><span class="mlabel virtual">virtual</span></span>  </td>
   </tr>
 </table>
 </div><div class="memdoc">
@@ -488,8 +548,8 @@ std::unordered_map&lt; uint32_t, <a class="el" href="structZenitUI_1_1Test_1_1Mo
 
 </div>
 </div>
-<a id="a5558e0bc74a6c8bd6fd92441c4d8e4b9" name="a5558e0bc74a6c8bd6fd92441c4d8e4b9"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a5558e0bc74a6c8bd6fd92441c4d8e4b9">&#9670;&#160;</a></span>drawGeometry()</h2>
+<a id="aa97053bdb0722546caa07e114e6985b3" name="aa97053bdb0722546caa07e114e6985b3"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aa97053bdb0722546caa07e114e6985b3">&#9670;&#160;</a></span>drawGeometry()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -515,7 +575,7 @@ std::unordered_map&lt; uint32_t, <a class="el" href="structZenitUI_1_1Test_1_1Mo
       </table>
   </td>
   <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel override">override</span><span class="mlabel virtual">virtual</span></span>  </td>
+<span class="mlabels"><span class="mlabel override">override</span><span class="mlabel virtual">virtual</span></span>  </td>
   </tr>
 </table>
 </div><div class="memdoc">
@@ -528,8 +588,8 @@ std::unordered_map&lt; uint32_t, <a class="el" href="structZenitUI_1_1Test_1_1Mo
 
 </div>
 </div>
-<a id="af7bf0c0233fa3532e96689eded65ad7b" name="af7bf0c0233fa3532e96689eded65ad7b"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#af7bf0c0233fa3532e96689eded65ad7b">&#9670;&#160;</a></span>drawNineSlice()</h2>
+<a id="a0a9bb20ab39e60032dfa3fe116d7b63a" name="a0a9bb20ab39e60032dfa3fe116d7b63a"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a0a9bb20ab39e60032dfa3fe116d7b63a">&#9670;&#160;</a></span>drawNineSlice()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -560,7 +620,7 @@ std::unordered_map&lt; uint32_t, <a class="el" href="structZenitUI_1_1Test_1_1Mo
       </table>
   </td>
   <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel override">override</span><span class="mlabel virtual">virtual</span></span>  </td>
+<span class="mlabels"><span class="mlabel override">override</span><span class="mlabel virtual">virtual</span></span>  </td>
   </tr>
 </table>
 </div><div class="memdoc">
@@ -571,8 +631,8 @@ std::unordered_map&lt; uint32_t, <a class="el" href="structZenitUI_1_1Test_1_1Mo
 
 </div>
 </div>
-<a id="a80f3cf4c9c97de19ab69d1d1bb957bde" name="a80f3cf4c9c97de19ab69d1d1bb957bde"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a80f3cf4c9c97de19ab69d1d1bb957bde">&#9670;&#160;</a></span>drawTarget() <span class="overload">[1/2]</span></h2>
+<a id="a1c4065afc92af23018851b43e68e0632" name="a1c4065afc92af23018851b43e68e0632"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a1c4065afc92af23018851b43e68e0632">&#9670;&#160;</a></span>drawTarget() <span class="overload">[1/2]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -598,7 +658,7 @@ std::unordered_map&lt; uint32_t, <a class="el" href="structZenitUI_1_1Test_1_1Mo
       </table>
   </td>
   <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel override">override</span><span class="mlabel virtual">virtual</span></span>  </td>
+<span class="mlabels"><span class="mlabel override">override</span><span class="mlabel virtual">virtual</span></span>  </td>
   </tr>
 </table>
 </div><div class="memdoc">
@@ -609,8 +669,8 @@ std::unordered_map&lt; uint32_t, <a class="el" href="structZenitUI_1_1Test_1_1Mo
 
 </div>
 </div>
-<a id="ae0cc438e52f973dec62fd3a8e30d3ded" name="ae0cc438e52f973dec62fd3a8e30d3ded"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#ae0cc438e52f973dec62fd3a8e30d3ded">&#9670;&#160;</a></span>drawTarget() <span class="overload">[2/2]</span></h2>
+<a id="a42a62d861fc872fef96e71552f08f2fb" name="a42a62d861fc872fef96e71552f08f2fb"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a42a62d861fc872fef96e71552f08f2fb">&#9670;&#160;</a></span>drawTarget() <span class="overload">[2/2]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -641,7 +701,7 @@ std::unordered_map&lt; uint32_t, <a class="el" href="structZenitUI_1_1Test_1_1Mo
       </table>
   </td>
   <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel override">override</span><span class="mlabel virtual">virtual</span></span>  </td>
+<span class="mlabels"><span class="mlabel override">override</span><span class="mlabel virtual">virtual</span></span>  </td>
   </tr>
 </table>
 </div><div class="memdoc">
@@ -653,8 +713,8 @@ std::unordered_map&lt; uint32_t, <a class="el" href="structZenitUI_1_1Test_1_1Mo
 
 </div>
 </div>
-<a id="a2ba1e6e732a973f12536beb718cca24b" name="a2ba1e6e732a973f12536beb718cca24b"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a2ba1e6e732a973f12536beb718cca24b">&#9670;&#160;</a></span>drawTexture()</h2>
+<a id="a98ff398ed7769392caaa699e5b9d6fc2" name="a98ff398ed7769392caaa699e5b9d6fc2"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a98ff398ed7769392caaa699e5b9d6fc2">&#9670;&#160;</a></span>drawTexture()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -685,7 +745,7 @@ std::unordered_map&lt; uint32_t, <a class="el" href="structZenitUI_1_1Test_1_1Mo
       </table>
   </td>
   <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel override">override</span><span class="mlabel virtual">virtual</span></span>  </td>
+<span class="mlabels"><span class="mlabel override">override</span><span class="mlabel virtual">virtual</span></span>  </td>
   </tr>
 </table>
 </div><div class="memdoc">
@@ -714,7 +774,7 @@ std::unordered_map&lt; uint32_t, <a class="el" href="structZenitUI_1_1Test_1_1Mo
       </table>
   </td>
   <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel override">override</span><span class="mlabel virtual">virtual</span></span>  </td>
+<span class="mlabels"><span class="mlabel override">override</span><span class="mlabel virtual">virtual</span></span>  </td>
   </tr>
 </table>
 </div><div class="memdoc">
@@ -725,8 +785,8 @@ std::unordered_map&lt; uint32_t, <a class="el" href="structZenitUI_1_1Test_1_1Mo
 
 </div>
 </div>
-<a id="ae8e31fa9bbf816087b31d8d32f7f454b" name="ae8e31fa9bbf816087b31d8d32f7f454b"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#ae8e31fa9bbf816087b31d8d32f7f454b">&#9670;&#160;</a></span>fillCircle()</h2>
+<a id="ad3892c415c3b4b00484ec8019745cb76" name="ad3892c415c3b4b00484ec8019745cb76"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ad3892c415c3b4b00484ec8019745cb76">&#9670;&#160;</a></span>fillCircle()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -752,7 +812,7 @@ std::unordered_map&lt; uint32_t, <a class="el" href="structZenitUI_1_1Test_1_1Mo
       </table>
   </td>
   <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel override">override</span><span class="mlabel virtual">virtual</span></span>  </td>
+<span class="mlabels"><span class="mlabel override">override</span><span class="mlabel virtual">virtual</span></span>  </td>
   </tr>
 </table>
 </div><div class="memdoc">
@@ -763,8 +823,8 @@ std::unordered_map&lt; uint32_t, <a class="el" href="structZenitUI_1_1Test_1_1Mo
 
 </div>
 </div>
-<a id="a0bef83b9b8d0b2959c56ccc3b7145160" name="a0bef83b9b8d0b2959c56ccc3b7145160"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a0bef83b9b8d0b2959c56ccc3b7145160">&#9670;&#160;</a></span>fillRect()</h2>
+<a id="ae78434e2a784d6b892b4b365896e93e4" name="ae78434e2a784d6b892b4b365896e93e4"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ae78434e2a784d6b892b4b365896e93e4">&#9670;&#160;</a></span>fillRect()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -785,7 +845,7 @@ std::unordered_map&lt; uint32_t, <a class="el" href="structZenitUI_1_1Test_1_1Mo
       </table>
   </td>
   <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel override">override</span><span class="mlabel virtual">virtual</span></span>  </td>
+<span class="mlabels"><span class="mlabel override">override</span><span class="mlabel virtual">virtual</span></span>  </td>
   </tr>
 </table>
 </div><div class="memdoc">
@@ -796,8 +856,8 @@ std::unordered_map&lt; uint32_t, <a class="el" href="structZenitUI_1_1Test_1_1Mo
 
 </div>
 </div>
-<a id="a5fb39f5b46e0546c57e340a300a75786" name="a5fb39f5b46e0546c57e340a300a75786"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a5fb39f5b46e0546c57e340a300a75786">&#9670;&#160;</a></span>fillRoundedRect()</h2>
+<a id="a420e1dc9e5d85572d3edf3830d2d3e25" name="a420e1dc9e5d85572d3edf3830d2d3e25"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a420e1dc9e5d85572d3edf3830d2d3e25">&#9670;&#160;</a></span>fillRoundedRect()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -823,7 +883,7 @@ std::unordered_map&lt; uint32_t, <a class="el" href="structZenitUI_1_1Test_1_1Mo
       </table>
   </td>
   <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel override">override</span><span class="mlabel virtual">virtual</span></span>  </td>
+<span class="mlabels"><span class="mlabel override">override</span><span class="mlabel virtual">virtual</span></span>  </td>
   </tr>
 </table>
 </div><div class="memdoc">
@@ -852,7 +912,7 @@ std::unordered_map&lt; uint32_t, <a class="el" href="structZenitUI_1_1Test_1_1Mo
       </table>
   </td>
   <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel override">override</span><span class="mlabel virtual">virtual</span></span>  </td>
+<span class="mlabels"><span class="mlabel override">override</span><span class="mlabel virtual">virtual</span></span>  </td>
   </tr>
 </table>
 </div><div class="memdoc">
@@ -881,12 +941,12 @@ std::unordered_map&lt; uint32_t, <a class="el" href="structZenitUI_1_1Test_1_1Mo
       </table>
   </td>
   <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel override">override</span><span class="mlabel virtual">virtual</span></span>  </td>
+<span class="mlabels"><span class="mlabel override">override</span><span class="mlabel virtual">virtual</span></span>  </td>
   </tr>
 </table>
 </div><div class="memdoc">
 
-<p>Return <span class="tt">true</span> while a <span class="tt"><a class="el" href="#ae00a6065ceab8225bcd1c55f8d378e32" title="Redirect subsequent draw calls to target t and clear it to transparent black.">pushTarget</a></span> is active without a matching <span class="tt"><a class="el" href="#aa44720575b9540968485cc073e7cae33" title="Finish drawing into the active target and restore the previous target (or main framebuffer) and stack...">popTarget</a></span>. </p>
+<p>Return <span class="tt">true</span> while a <span class="tt"><a class="el" href="#af57f46fb460851f13d31db7e1b95fd61" title="Redirect subsequent draw calls to target t and clear it to transparent black.">pushTarget</a></span> is active without a matching <span class="tt"><a class="el" href="#aa44720575b9540968485cc073e7cae33" title="Finish drawing into the active target and restore the previous target (or main framebuffer) and stack...">popTarget</a></span>. </p>
 
 <p>Implements <a class="el" href="classZenitUI_1_1IRenderer.html#a303122b1a9eb61b07cbf0a7de2fe7e32">ZenitUI::IRenderer</a>.</p>
 
@@ -910,7 +970,7 @@ std::unordered_map&lt; uint32_t, <a class="el" href="structZenitUI_1_1Test_1_1Mo
       </table>
   </td>
   <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel override">override</span><span class="mlabel virtual">virtual</span></span>  </td>
+<span class="mlabels"><span class="mlabel override">override</span><span class="mlabel virtual">virtual</span></span>  </td>
   </tr>
 </table>
 </div><div class="memdoc">
@@ -939,7 +999,7 @@ std::unordered_map&lt; uint32_t, <a class="el" href="structZenitUI_1_1Test_1_1Mo
       </table>
   </td>
   <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel override">override</span><span class="mlabel virtual">virtual</span></span>  </td>
+<span class="mlabels"><span class="mlabel override">override</span><span class="mlabel virtual">virtual</span></span>  </td>
   </tr>
 </table>
 </div><div class="memdoc">
@@ -968,7 +1028,7 @@ std::unordered_map&lt; uint32_t, <a class="el" href="structZenitUI_1_1Test_1_1Mo
       </table>
   </td>
   <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel override">override</span><span class="mlabel virtual">virtual</span></span>  </td>
+<span class="mlabels"><span class="mlabel override">override</span><span class="mlabel virtual">virtual</span></span>  </td>
   </tr>
 </table>
 </div><div class="memdoc">
@@ -997,7 +1057,7 @@ std::unordered_map&lt; uint32_t, <a class="el" href="structZenitUI_1_1Test_1_1Mo
       </table>
   </td>
   <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel override">override</span><span class="mlabel virtual">virtual</span></span>  </td>
+<span class="mlabels"><span class="mlabel override">override</span><span class="mlabel virtual">virtual</span></span>  </td>
   </tr>
 </table>
 </div><div class="memdoc">
@@ -1026,7 +1086,7 @@ std::unordered_map&lt; uint32_t, <a class="el" href="structZenitUI_1_1Test_1_1Mo
       </table>
   </td>
   <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel override">override</span><span class="mlabel virtual">virtual</span></span>  </td>
+<span class="mlabels"><span class="mlabel override">override</span><span class="mlabel virtual">virtual</span></span>  </td>
   </tr>
 </table>
 </div><div class="memdoc">
@@ -1056,7 +1116,7 @@ std::unordered_map&lt; uint32_t, <a class="el" href="structZenitUI_1_1Test_1_1Mo
       </table>
   </td>
   <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel override">override</span><span class="mlabel virtual">virtual</span></span>  </td>
+<span class="mlabels"><span class="mlabel override">override</span><span class="mlabel virtual">virtual</span></span>  </td>
   </tr>
 </table>
 </div><div class="memdoc">
@@ -1067,8 +1127,8 @@ std::unordered_map&lt; uint32_t, <a class="el" href="structZenitUI_1_1Test_1_1Mo
 
 </div>
 </div>
-<a id="ae00a6065ceab8225bcd1c55f8d378e32" name="ae00a6065ceab8225bcd1c55f8d378e32"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#ae00a6065ceab8225bcd1c55f8d378e32">&#9670;&#160;</a></span>pushTarget()</h2>
+<a id="af57f46fb460851f13d31db7e1b95fd61" name="af57f46fb460851f13d31db7e1b95fd61"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#af57f46fb460851f13d31db7e1b95fd61">&#9670;&#160;</a></span>pushTarget()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -1085,7 +1145,7 @@ std::unordered_map&lt; uint32_t, <a class="el" href="structZenitUI_1_1Test_1_1Mo
       </table>
   </td>
   <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel override">override</span><span class="mlabel virtual">virtual</span></span>  </td>
+<span class="mlabels"><span class="mlabel override">override</span><span class="mlabel virtual">virtual</span></span>  </td>
   </tr>
 </table>
 </div><div class="memdoc">
@@ -1115,7 +1175,7 @@ std::unordered_map&lt; uint32_t, <a class="el" href="structZenitUI_1_1Test_1_1Mo
       </table>
   </td>
   <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel override">override</span><span class="mlabel virtual">virtual</span></span>  </td>
+<span class="mlabels"><span class="mlabel override">override</span><span class="mlabel virtual">virtual</span></span>  </td>
   </tr>
 </table>
 </div><div class="memdoc">
@@ -1126,8 +1186,8 @@ std::unordered_map&lt; uint32_t, <a class="el" href="structZenitUI_1_1Test_1_1Mo
 
 </div>
 </div>
-<a id="aff6e848595983ec4b910ad74b097779b" name="aff6e848595983ec4b910ad74b097779b"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#aff6e848595983ec4b910ad74b097779b">&#9670;&#160;</a></span>setDpiScale()</h2>
+<a id="ad7d2f23059d9892fe54c88f059809d65" name="ad7d2f23059d9892fe54c88f059809d65"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ad7d2f23059d9892fe54c88f059809d65">&#9670;&#160;</a></span>setDpiScale()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -1144,7 +1204,7 @@ std::unordered_map&lt; uint32_t, <a class="el" href="structZenitUI_1_1Test_1_1Mo
       </table>
   </td>
   <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel override">override</span><span class="mlabel virtual">virtual</span></span>  </td>
+<span class="mlabels"><span class="mlabel override">override</span><span class="mlabel virtual">virtual</span></span>  </td>
   </tr>
 </table>
 </div><div class="memdoc">
@@ -1155,8 +1215,8 @@ std::unordered_map&lt; uint32_t, <a class="el" href="structZenitUI_1_1Test_1_1Mo
 
 </div>
 </div>
-<a id="a8301fd4353891c2d8e856de3edc1da80" name="a8301fd4353891c2d8e856de3edc1da80"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a8301fd4353891c2d8e856de3edc1da80">&#9670;&#160;</a></span>setEffectFloat()</h2>
+<a id="ac40cf35ceeaef309eec7161590598e02" name="ac40cf35ceeaef309eec7161590598e02"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ac40cf35ceeaef309eec7161590598e02">&#9670;&#160;</a></span>setEffectFloat()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -1182,7 +1242,7 @@ std::unordered_map&lt; uint32_t, <a class="el" href="structZenitUI_1_1Test_1_1Mo
       </table>
   </td>
   <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel override">override</span><span class="mlabel virtual">virtual</span></span>  </td>
+<span class="mlabels"><span class="mlabel override">override</span><span class="mlabel virtual">virtual</span></span>  </td>
   </tr>
 </table>
 </div><div class="memdoc">
@@ -1193,8 +1253,8 @@ std::unordered_map&lt; uint32_t, <a class="el" href="structZenitUI_1_1Test_1_1Mo
 
 </div>
 </div>
-<a id="a12123b0cf498f3b472c8b794ce520c6b" name="a12123b0cf498f3b472c8b794ce520c6b"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a12123b0cf498f3b472c8b794ce520c6b">&#9670;&#160;</a></span>setEffectVec2()</h2>
+<a id="a738b8aec4cf4c6e25a1aeb83fa538be3" name="a738b8aec4cf4c6e25a1aeb83fa538be3"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a738b8aec4cf4c6e25a1aeb83fa538be3">&#9670;&#160;</a></span>setEffectVec2()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -1220,7 +1280,7 @@ std::unordered_map&lt; uint32_t, <a class="el" href="structZenitUI_1_1Test_1_1Mo
       </table>
   </td>
   <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel override">override</span><span class="mlabel virtual">virtual</span></span>  </td>
+<span class="mlabels"><span class="mlabel override">override</span><span class="mlabel virtual">virtual</span></span>  </td>
   </tr>
 </table>
 </div><div class="memdoc">
@@ -1231,8 +1291,8 @@ std::unordered_map&lt; uint32_t, <a class="el" href="structZenitUI_1_1Test_1_1Mo
 
 </div>
 </div>
-<a id="a3a4b45b7248e3bfcea6895c6da4d7dc7" name="a3a4b45b7248e3bfcea6895c6da4d7dc7"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a3a4b45b7248e3bfcea6895c6da4d7dc7">&#9670;&#160;</a></span>setEffectVec3()</h2>
+<a id="ac4ad68b2e7c8659df1ff9eb2fc450ce2" name="ac4ad68b2e7c8659df1ff9eb2fc450ce2"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ac4ad68b2e7c8659df1ff9eb2fc450ce2">&#9670;&#160;</a></span>setEffectVec3()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -1258,7 +1318,7 @@ std::unordered_map&lt; uint32_t, <a class="el" href="structZenitUI_1_1Test_1_1Mo
       </table>
   </td>
   <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel override">override</span><span class="mlabel virtual">virtual</span></span>  </td>
+<span class="mlabels"><span class="mlabel override">override</span><span class="mlabel virtual">virtual</span></span>  </td>
   </tr>
 </table>
 </div><div class="memdoc">
@@ -1269,8 +1329,8 @@ std::unordered_map&lt; uint32_t, <a class="el" href="structZenitUI_1_1Test_1_1Mo
 
 </div>
 </div>
-<a id="addd72910f60240255cd9312ae84b9f97" name="addd72910f60240255cd9312ae84b9f97"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#addd72910f60240255cd9312ae84b9f97">&#9670;&#160;</a></span>setEffectVec4()</h2>
+<a id="ad5996acba2742a46c5b941db6c334258" name="ad5996acba2742a46c5b941db6c334258"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ad5996acba2742a46c5b941db6c334258">&#9670;&#160;</a></span>setEffectVec4()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -1296,7 +1356,7 @@ std::unordered_map&lt; uint32_t, <a class="el" href="structZenitUI_1_1Test_1_1Mo
       </table>
   </td>
   <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel override">override</span><span class="mlabel virtual">virtual</span></span>  </td>
+<span class="mlabels"><span class="mlabel override">override</span><span class="mlabel virtual">virtual</span></span>  </td>
   </tr>
 </table>
 </div><div class="memdoc">
@@ -1307,8 +1367,8 @@ std::unordered_map&lt; uint32_t, <a class="el" href="structZenitUI_1_1Test_1_1Mo
 
 </div>
 </div>
-<a id="acf549b2627d43bb662bf91640b78571f" name="acf549b2627d43bb662bf91640b78571f"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#acf549b2627d43bb662bf91640b78571f">&#9670;&#160;</a></span>setEffectVec4f()</h2>
+<a id="a5fcf9f26c6b1f76a8d02174f928856c7" name="a5fcf9f26c6b1f76a8d02174f928856c7"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a5fcf9f26c6b1f76a8d02174f928856c7">&#9670;&#160;</a></span>setEffectVec4f()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -1334,7 +1394,7 @@ std::unordered_map&lt; uint32_t, <a class="el" href="structZenitUI_1_1Test_1_1Mo
       </table>
   </td>
   <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel override">override</span><span class="mlabel virtual">virtual</span></span>  </td>
+<span class="mlabels"><span class="mlabel override">override</span><span class="mlabel virtual">virtual</span></span>  </td>
   </tr>
 </table>
 </div><div class="memdoc">
@@ -1345,8 +1405,8 @@ std::unordered_map&lt; uint32_t, <a class="el" href="structZenitUI_1_1Test_1_1Mo
 
 </div>
 </div>
-<a id="a3f4ad26579a7e69b4416da5c15f9b33c" name="a3f4ad26579a7e69b4416da5c15f9b33c"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a3f4ad26579a7e69b4416da5c15f9b33c">&#9670;&#160;</a></span>strokeRect()</h2>
+<a id="abac806316b344d08643c0a40323179a7" name="abac806316b344d08643c0a40323179a7"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#abac806316b344d08643c0a40323179a7">&#9670;&#160;</a></span>strokeRect()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -1372,7 +1432,7 @@ std::unordered_map&lt; uint32_t, <a class="el" href="structZenitUI_1_1Test_1_1Mo
       </table>
   </td>
   <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel override">override</span><span class="mlabel virtual">virtual</span></span>  </td>
+<span class="mlabels"><span class="mlabel override">override</span><span class="mlabel virtual">virtual</span></span>  </td>
   </tr>
 </table>
 </div><div class="memdoc">
@@ -1384,8 +1444,8 @@ std::unordered_map&lt; uint32_t, <a class="el" href="structZenitUI_1_1Test_1_1Mo
 
 </div>
 </div>
-<a id="a45d2d5adec1be66b113fbc7301dfcf29" name="a45d2d5adec1be66b113fbc7301dfcf29"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a45d2d5adec1be66b113fbc7301dfcf29">&#9670;&#160;</a></span>strokeRoundedRect()</h2>
+<a id="a41891e3a7d2863f18abd4d57eb35afc7" name="a41891e3a7d2863f18abd4d57eb35afc7"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a41891e3a7d2863f18abd4d57eb35afc7">&#9670;&#160;</a></span>strokeRoundedRect()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -1416,7 +1476,7 @@ std::unordered_map&lt; uint32_t, <a class="el" href="structZenitUI_1_1Test_1_1Mo
       </table>
   </td>
   <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel override">override</span><span class="mlabel virtual">virtual</span></span>  </td>
+<span class="mlabels"><span class="mlabel override">override</span><span class="mlabel virtual">virtual</span></span>  </td>
   </tr>
 </table>
 </div><div class="memdoc">
@@ -1446,7 +1506,7 @@ std::unordered_map&lt; uint32_t, <a class="el" href="structZenitUI_1_1Test_1_1Mo
       </table>
   </td>
   <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel override">override</span><span class="mlabel virtual">virtual</span></span>  </td>
+<span class="mlabels"><span class="mlabel override">override</span><span class="mlabel virtual">virtual</span></span>  </td>
   </tr>
 </table>
 </div><div class="memdoc">
@@ -1484,7 +1544,7 @@ std::unordered_map&lt; uint32_t, <a class="el" href="structZenitUI_1_1Test_1_1Mo
       </table>
   </td>
   <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel override">override</span><span class="mlabel virtual">virtual</span></span>  </td>
+<span class="mlabels"><span class="mlabel override">override</span><span class="mlabel virtual">virtual</span></span>  </td>
   </tr>
 </table>
 </div><div class="memdoc">
@@ -1497,7 +1557,7 @@ std::unordered_map&lt; uint32_t, <a class="el" href="structZenitUI_1_1Test_1_1Mo
 </div>
 </div>
 <hr/>The documentation for this class was generated from the following file:<ul>
-<li>backends/mock/<a class="el" href="MockBackend_8hpp_source.html">MockBackend.hpp</a></li>
+<li>backends/mock/<a class="el" href="MockRenderer_8hpp_source.html">MockRenderer.hpp</a></li>
 </ul>
 </div><!-- contents -->
 </div><!-- doc-content -->
