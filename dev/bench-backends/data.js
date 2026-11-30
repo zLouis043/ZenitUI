@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1795992431395,
+  "lastUpdate": 1796036726150,
   "repoUrl": "https://github.com/zLouis043/ZenitUI",
   "entries": {
     "ZenitUI backend benchmarks (Raylib & SDL3)": [
@@ -2145,6 +2145,80 @@ window.BENCHMARK_DATA = {
           {
             "name": "sdl3.frame.filters_10",
             "value": 2581.53,
+            "unit": "us"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "louis.003.lt@gmail.com",
+            "name": "zLouis043",
+            "username": "zLouis043"
+          },
+          "committer": {
+            "email": "louis.003.lt@gmail.com",
+            "name": "zLouis043",
+            "username": "zLouis043"
+          },
+          "distinct": true,
+          "id": "e07e24ff934706671a385cbdf5983289a3586195",
+          "message": "feat(style): support >, +, ~, *, and :not() selectors in ZStyle (§5.46)\n\n- Style/Theme: add SelectorCombinator, Kind::Any, CSS4 :not() negation lists, updated computeSpecificity(), and Theme::hasSiblingCombinators fast-path flag\n- StyleParser: parse >, +, ~, *, and :not(...) with parenthesis-aware comma splitting and diagnostics for malformed combinators or :not() arguments\n- Layout/StyleResolver: implement recursive backtracking ruleMatches(), EachAnchor-skipping previousStyleSibling(), guarded sibling cache keys/invalidation, and :not()/Any reverse-dependency tracking\n- Tests/Docs: add 8 selector tests in tests/test_selectors.cpp; mark §5.46 / Proposal 16 shipped in ROADMAP.md and PROPOSALS.md",
+          "timestamp": "2026-11-30T11:58:49+01:00",
+          "tree_id": "6c2408eeef5f4f0ac61bebaba986325223e069e5",
+          "url": "https://github.com/zLouis043/ZenitUI/commit/e07e24ff934706671a385cbdf5983289a3586195"
+        },
+        "date": 1796036724517,
+        "tool": "customSmallerIsBetter",
+        "benches": [
+          {
+            "name": "raylib.frame.static_dashboard",
+            "value": 6870.69,
+            "unit": "us"
+          },
+          {
+            "name": "raylib.render.static_dashboard",
+            "value": 6830.76,
+            "unit": "us"
+          },
+          {
+            "name": "raylib.frame.rounded_cards_200",
+            "value": 14236.5,
+            "unit": "us"
+          },
+          {
+            "name": "raylib.frame.virtual_scroll_10k",
+            "value": 6755.81,
+            "unit": "us"
+          },
+          {
+            "name": "raylib.frame.filters_10",
+            "value": 3425.97,
+            "unit": "us"
+          },
+          {
+            "name": "sdl3.frame.static_dashboard",
+            "value": 7041.94,
+            "unit": "us"
+          },
+          {
+            "name": "sdl3.render.static_dashboard",
+            "value": 6967.79,
+            "unit": "us"
+          },
+          {
+            "name": "sdl3.frame.rounded_cards_200",
+            "value": 12731.7,
+            "unit": "us"
+          },
+          {
+            "name": "sdl3.frame.virtual_scroll_10k",
+            "value": 6190.55,
+            "unit": "us"
+          },
+          {
+            "name": "sdl3.frame.filters_10",
+            "value": 3242.42,
             "unit": "us"
           }
         ]
