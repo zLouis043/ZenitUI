@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1796048094576,
+  "lastUpdate": 1796061142867,
   "repoUrl": "https://github.com/zLouis043/ZenitUI",
   "entries": {
     "ZenitUI backend benchmarks (Raylib & SDL3)": [
@@ -2737,6 +2737,80 @@ window.BENCHMARK_DATA = {
           {
             "name": "sdl3.frame.filters_10",
             "value": 1737.37,
+            "unit": "us"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "louis.003.lt@gmail.com",
+            "name": "zLouis043",
+            "username": "zLouis043"
+          },
+          "committer": {
+            "email": "louis.003.lt@gmail.com",
+            "name": "zLouis043",
+            "username": "zLouis043"
+          },
+          "distinct": true,
+          "id": "26905beeff432b580dac200a008ef07af7db0abf",
+          "message": "refactor(backends,core): unify asset API on UIContext and split backends into 4 strict modules\n\n- Core (UIContext/IRenderer/IAssetProvider): add createEffect/destroyEffect on IRenderer, loadTextureFromMemory/loadEffectFromMemory on IAssetProvider, and unified load*/unload*/get* asset facade on UIContext for fonts, textures, and shaders\n- Raylib/SDL3/Mock backends: split each backend into 4 .hpp/.cpp pairs (*Platform, *Renderer, *AssetProvider, *Backend), remove non-standard public APIs and header leakage, and update backend CMakeLists.txt targets",
+          "timestamp": "2026-11-30T18:44:39+01:00",
+          "tree_id": "45e5a122fe00159ba7a6abb4b8122488c5e0b217",
+          "url": "https://github.com/zLouis043/ZenitUI/commit/26905beeff432b580dac200a008ef07af7db0abf"
+        },
+        "date": 1796061141265,
+        "tool": "customSmallerIsBetter",
+        "benches": [
+          {
+            "name": "raylib.frame.static_dashboard",
+            "value": 7241.18,
+            "unit": "us"
+          },
+          {
+            "name": "raylib.render.static_dashboard",
+            "value": 7326.45,
+            "unit": "us"
+          },
+          {
+            "name": "raylib.frame.rounded_cards_200",
+            "value": 15467.7,
+            "unit": "us"
+          },
+          {
+            "name": "raylib.frame.virtual_scroll_10k",
+            "value": 7322.72,
+            "unit": "us"
+          },
+          {
+            "name": "raylib.frame.filters_10",
+            "value": 3631.76,
+            "unit": "us"
+          },
+          {
+            "name": "sdl3.frame.static_dashboard",
+            "value": 7571.89,
+            "unit": "us"
+          },
+          {
+            "name": "sdl3.render.static_dashboard",
+            "value": 7305.24,
+            "unit": "us"
+          },
+          {
+            "name": "sdl3.frame.rounded_cards_200",
+            "value": 13818.6,
+            "unit": "us"
+          },
+          {
+            "name": "sdl3.frame.virtual_scroll_10k",
+            "value": 6423.22,
+            "unit": "us"
+          },
+          {
+            "name": "sdl3.frame.filters_10",
+            "value": 3360.54,
             "unit": "us"
           }
         ]
