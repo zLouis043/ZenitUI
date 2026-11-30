@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1796047941777,
+  "lastUpdate": 1796060899770,
   "repoUrl": "https://github.com/zLouis043/ZenitUI",
   "entries": {
     "ZenitUI benchmarks": [
@@ -21964,6 +21964,170 @@ window.BENCHMARK_DATA = {
           {
             "name": "system.frame.filtered50.rotAnim",
             "value": 91.3298,
+            "unit": "us"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "louis.003.lt@gmail.com",
+            "name": "zLouis043",
+            "username": "zLouis043"
+          },
+          "committer": {
+            "email": "louis.003.lt@gmail.com",
+            "name": "zLouis043",
+            "username": "zLouis043"
+          },
+          "distinct": true,
+          "id": "26905beeff432b580dac200a008ef07af7db0abf",
+          "message": "refactor(backends,core): unify asset API on UIContext and split backends into 4 strict modules\n\n- Core (UIContext/IRenderer/IAssetProvider): add createEffect/destroyEffect on IRenderer, loadTextureFromMemory/loadEffectFromMemory on IAssetProvider, and unified load*/unload*/get* asset facade on UIContext for fonts, textures, and shaders\n- Raylib/SDL3/Mock backends: split each backend into 4 .hpp/.cpp pairs (*Platform, *Renderer, *AssetProvider, *Backend), remove non-standard public APIs and header leakage, and update backend CMakeLists.txt targets",
+          "timestamp": "2026-11-30T18:44:39+01:00",
+          "tree_id": "45e5a122fe00159ba7a6abb4b8122488c5e0b217",
+          "url": "https://github.com/zLouis043/ZenitUI/commit/26905beeff432b580dac200a008ef07af7db0abf"
+        },
+        "date": 1796060898256,
+        "tool": "customSmallerIsBetter",
+        "benches": [
+          {
+            "name": "parse.zstyle.200rules",
+            "value": 265.824,
+            "unit": "us"
+          },
+          {
+            "name": "parse.zmarkup.100elements",
+            "value": 1.09538,
+            "unit": "us"
+          },
+          {
+            "name": "micro.Value.construct_1term",
+            "value": 0.00469639,
+            "unit": "us"
+          },
+          {
+            "name": "micro.Value.construct_2term",
+            "value": 0.036026,
+            "unit": "us"
+          },
+          {
+            "name": "micro.Value.lerp",
+            "value": 0.0260406,
+            "unit": "us"
+          },
+          {
+            "name": "micro.ComputedStyle.from",
+            "value": 0.607728,
+            "unit": "us"
+          },
+          {
+            "name": "micro.ComputedStyle.copy",
+            "value": 0.761764,
+            "unit": "us"
+          },
+          {
+            "name": "micro.ComputedStyle.from_with_parent",
+            "value": 0.71105,
+            "unit": "us"
+          },
+          {
+            "name": "micro.evaluateKeyframes",
+            "value": 0.368352,
+            "unit": "us"
+          },
+          {
+            "name": "micro.tickCss.100",
+            "value": 0.986901,
+            "unit": "us"
+          },
+          {
+            "name": "micro.tickCssAndOverlay.100",
+            "value": 37.938,
+            "unit": "us"
+          },
+          {
+            "name": "micro.tickImperative.100",
+            "value": 33.6437,
+            "unit": "us"
+          },
+          {
+            "name": "micro.tree.addChild.1000",
+            "value": 10.0207,
+            "unit": "us"
+          },
+          {
+            "name": "micro.tree.removeAllChildren.1000",
+            "value": 0.99999,
+            "unit": "us"
+          },
+          {
+            "name": "micro.tree.drawChildren.500",
+            "value": 30.5187,
+            "unit": "us"
+          },
+          {
+            "name": "micro.SmallVector.push_back_inline",
+            "value": 0.00328693,
+            "unit": "us"
+          },
+          {
+            "name": "system.frame.static100",
+            "value": 41.9115,
+            "unit": "us"
+          },
+          {
+            "name": "system.frame.200rules",
+            "value": 102.004,
+            "unit": "us"
+          },
+          {
+            "name": "system.frame.transitions100",
+            "value": 50.74,
+            "unit": "us"
+          },
+          {
+            "name": "system.frame.animated100",
+            "value": 107.134,
+            "unit": "us"
+          },
+          {
+            "name": "system.frame.wide200",
+            "value": 84.8212,
+            "unit": "us"
+          },
+          {
+            "name": "system.frame.layout_stress",
+            "value": 65.6303,
+            "unit": "us"
+          },
+          {
+            "name": "system.frame.mixed200",
+            "value": 97.0622,
+            "unit": "us"
+          },
+          {
+            "name": "system.frame.large1000",
+            "value": 458.077,
+            "unit": "us"
+          },
+          {
+            "name": "system.frame.classChange.1000",
+            "value": 474.078,
+            "unit": "us"
+          },
+          {
+            "name": "system.frame.filtered50.static",
+            "value": 39.5233,
+            "unit": "us"
+          },
+          {
+            "name": "system.frame.filtered50.scaleAnim",
+            "value": 73.3012,
+            "unit": "us"
+          },
+          {
+            "name": "system.frame.filtered50.rotAnim",
+            "value": 63.4749,
             "unit": "us"
           }
         ]
