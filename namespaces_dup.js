@@ -68,7 +68,7 @@ var namespaces_dup =
       [ "AnimationRef", "structZenitUI_1_1AnimationRef.html", null ],
       [ "ZIndex", "structZenitUI_1_1ZIndex.html", null ],
       [ "TextureRef", "structZenitUI_1_1TextureRef.html", null ],
-      [ "SimpleSelector", "structZenitUI_1_1SimpleSelector.html", null ],
+      [ "SimpleSelector", "structZenitUI_1_1SimpleSelector.html", "structZenitUI_1_1SimpleSelector" ],
       [ "FilterRef", "structZenitUI_1_1FilterRef.html", null ],
       [ "BoxShadow", "structZenitUI_1_1BoxShadow.html", null ],
       [ "Style", "structZenitUI_1_1Style.html", "structZenitUI_1_1Style" ],
@@ -160,6 +160,12 @@ var namespaces_dup =
       [ "MouseButton", "group__grp__core.html#ga83c77986199d7a5f4201d6a3d1482b75", null ],
       [ "Overflow", "group__grp__zstyle.html#gada49a5d270525bd8ccc73cd680f9dc5d", null ],
       [ "Position", "group__grp__zstyle.html#gad1c0d7e8bd09eeea85e1f3acd4e1e678", null ],
+      [ "SelectorCombinator", "group__grp__zstyle.html#ga61465d725d3a5ae91642a3f0e01aa113", [
+        [ "Descendant", "group__grp__zstyle.html#gga61465d725d3a5ae91642a3f0e01aa113a66cfc6d3293129634b681bc5476cc895", null ],
+        [ "Child", "group__grp__zstyle.html#gga61465d725d3a5ae91642a3f0e01aa113aa82fea383f121c803741f8de1c209734", null ],
+        [ "AdjacentSibling", "group__grp__zstyle.html#gga61465d725d3a5ae91642a3f0e01aa113a55519b6dc789225fff048f33a3ded0ab", null ],
+        [ "GeneralSibling", "group__grp__zstyle.html#gga61465d725d3a5ae91642a3f0e01aa113a246f6efc07b6640438db830af1708935", null ]
+      ] ],
       [ "ShaderLanguage", "group__grp__core.html#ga544be25d4522a6a93f8e7a6300def03e", [
         [ "None", "group__grp__core.html#gga544be25d4522a6a93f8e7a6300def03ea6adf97f83acf6453d4a6a4b1070f3754", null ],
         [ "GLSL330", "group__grp__core.html#gga544be25d4522a6a93f8e7a6300def03eaa0e6ab91ff8da26d476a797b90aee303", null ],
@@ -204,6 +210,7 @@ var namespaces_dup =
       [ "parseEasing", "group__grp__anim.html#ga93a6d4f8c090c992bad60eb2df15356d", null ],
       [ "parseSpacingToken", "group__grp__zstyle.html#gabb3091e492d423d868c1e104e6d51a51", null ],
       [ "parseValueToken", "group__grp__zstyle.html#ga8656f029ee654d19997fcca71c9d19ff", null ],
+      [ "previousStyleSibling", "group__grp__core.html#ga1e0301a353959dc3c3187e71148b4848", null ],
       [ "resolveUnresolvedProps", "group__grp__zstyle.html#ga5c79d7fb621baadf6022f21f2d37df11", null ],
       [ "ruleMatches", "group__grp__core.html#ga726d61167fb87085933d4f51ecb6007c", null ],
       [ "sampleActive", "group__grp__anim.html#ga1ba79222e3dc1a0c72b7cba4012971d5", null ],

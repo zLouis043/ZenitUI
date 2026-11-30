@@ -396,11 +396,17 @@ std::string&#160;</td><td class="memItemRight" valign="bottom"><b>ref</b></td></
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pro-methods" class="groupheader"><a id="pro-methods" name="pro-methods"></a>
 Protected Member Functions</h2></td></tr>
-<tr class="memitem:a5782ee0432840cdebbea4cd893bdbde1" id="r_a5782ee0432840cdebbea4cd893bdbde1"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a5782ee0432840cdebbea4cd893bdbde1">invalidateIfRelevant</a> (SimpleSelector::Kind kind, std::string_view name)</td></tr>
+<tr class="memitem:a5782ee0432840cdebbea4cd893bdbde1" id="r_a5782ee0432840cdebbea4cd893bdbde1"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a5782ee0432840cdebbea4cd893bdbde1">invalidateIfRelevant</a> (<a class="el" href="structZenitUI_1_1SimpleSelector.html#a32a6fc6da798b9ad87f285add3249940">SimpleSelector::Kind</a> kind, std::string_view name)</td></tr>
 <tr class="memdesc:a5782ee0432840cdebbea4cd893bdbde1"><td class="mdescLeft">&#160;</td><td class="mdescRight">Propagate a class/tag change to descendants that may match it.  <br /></td></tr>
 <tr class="memitem:aa56e9c718bbe17f8e8cbecf0647c58ac" id="r_aa56e9c718bbe17f8e8cbecf0647c58ac"><td class="memItemLeft" align="right" valign="top"><a id="aa56e9c718bbe17f8e8cbecf0647c58ac" name="aa56e9c718bbe17f8e8cbecf0647c58ac"></a>
 void&#160;</td><td class="memItemRight" valign="bottom"><b>invalidateStyleCacheRecursive</b> ()</td></tr>
 <tr class="memdesc:aa56e9c718bbe17f8e8cbecf0647c58ac"><td class="mdescLeft">&#160;</td><td class="mdescRight">Mark the whole subtree as needing style re-resolution. <br /></td></tr>
+<tr class="memitem:aa7f42072eb8c98595ebe5d2626e65859" id="r_aa7f42072eb8c98595ebe5d2626e65859"><td class="memItemLeft" align="right" valign="top"><a id="aa7f42072eb8c98595ebe5d2626e65859" name="aa7f42072eb8c98595ebe5d2626e65859"></a>
+void&#160;</td><td class="memItemRight" valign="bottom"><b>invalidateFollowingSiblings</b> (<a class="el" href="structZenitUI_1_1SimpleSelector.html#a32a6fc6da798b9ad87f285add3249940">SimpleSelector::Kind</a> kind, std::string_view name)</td></tr>
+<tr class="memitem:a5071e97fd7295164170a4169a977d690" id="r_a5071e97fd7295164170a4169a977d690"><td class="memItemLeft" align="right" valign="top"><a id="a5071e97fd7295164170a4169a977d690" name="a5071e97fd7295164170a4169a977d690"></a>
+void&#160;</td><td class="memItemRight" valign="bottom"><b>invalidateFollowingSiblingsCache</b> ()</td></tr>
+<tr class="memitem:a9bc58781441ee2e10908fb63f41b018f" id="r_a9bc58781441ee2e10908fb63f41b018f"><td class="memItemLeft" align="right" valign="top"><a id="a9bc58781441ee2e10908fb63f41b018f" name="a9bc58781441ee2e10908fb63f41b018f"></a>
+void&#160;</td><td class="memItemRight" valign="bottom"><b>invalidateChildrenForSiblingRules</b> ()</td></tr>
 <tr class="memitem:a3fc53b532fdda7e012ad4fa7d78c4d7b" id="r_a3fc53b532fdda7e012ad4fa7d78c4d7b"><td class="memItemLeft" align="right" valign="top"><a class="el" href="structZenitUI_1_1Style.html">Style</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a3fc53b532fdda7e012ad4fa7d78c4d7b">partStyle</a> (const std::string &amp;partName)</td></tr>
 <tr class="memdesc:a3fc53b532fdda7e012ad4fa7d78c4d7b"><td class="mdescLeft">&#160;</td><td class="mdescRight">Resolve the style for pseudo-element <code class="param">partName</code>.  <br /></td></tr>
 <tr class="memitem:a64992532175cef48e851af91864b7216" id="r_a64992532175cef48e851af91864b7216"><td class="memItemLeft" align="right" valign="top">virtual <a class="el" href="structZenitUI_1_1Vec2.html">Vec2</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a64992532175cef48e851af91864b7216">computeIntrinsicSize</a> (float, float)</td></tr>
@@ -985,7 +991,7 @@ template&lt;typename T = Layout&gt; </div>
         <tr>
           <td class="memname">void ZenitUI::Layout::invalidateIfRelevant </td>
           <td>(</td>
-          <td class="paramtype">SimpleSelector::Kind</td>          <td class="paramname"><span class="paramname"><em>kind</em></span>, </td>
+          <td class="paramtype"><a class="el" href="structZenitUI_1_1SimpleSelector.html#a32a6fc6da798b9ad87f285add3249940">SimpleSelector::Kind</a></td>          <td class="paramname"><span class="paramname"><em>kind</em></span>, </td>
         </tr>
         <tr>
           <td class="paramkey"></td>

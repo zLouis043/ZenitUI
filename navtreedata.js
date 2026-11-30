@@ -42,7 +42,8 @@ var NAVTREE =
         [ "All", "functions.html", "functions_dup" ],
         [ "Functions", "functions_func.html", "functions_func" ],
         [ "Variables", "functions_vars.html", null ],
-        [ "Typedefs", "functions_type.html", null ]
+        [ "Typedefs", "functions_type.html", null ],
+        [ "Enumerations", "functions_enum.html", null ]
       ] ]
     ] ],
     [ "Files", "files.html", [
@@ -58,8 +59,8 @@ var NAVTREEINDEX =
 "classZenitUI_1_1Layout.html#a10d1aa92b372d3414760aab602df3e0e",
 "classZenitUI_1_1Test_1_1MockAssetProvider.html",
 "classZenitUI_1_1ZMarkup_1_1Registry.html#a6952403bb68bb093aa374322495ea3d9",
-"index.html#sec_mental_model",
-"structZenitUI_1_1UIContext.html#a90dcd34dfd0f306b6db8080481be96f2"
+"group__grp__zstyle.html#gga61465d725d3a5ae91642a3f0e01aa113a66cfc6d3293129634b681bc5476cc895",
+"structZenitUI_1_1UIContext.html#a35d7e7331aa90603d52036941bb75446"
 ];
 
 var SYNCONMSG = 'click to disable panel synchronization';

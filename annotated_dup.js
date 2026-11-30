@@ -105,7 +105,7 @@ var annotated_dup =
       [ "AnimationRef", "structZenitUI_1_1AnimationRef.html", null ],
       [ "ZIndex", "structZenitUI_1_1ZIndex.html", null ],
       [ "TextureRef", "structZenitUI_1_1TextureRef.html", null ],
-      [ "SimpleSelector", "structZenitUI_1_1SimpleSelector.html", null ],
+      [ "SimpleSelector", "structZenitUI_1_1SimpleSelector.html", "structZenitUI_1_1SimpleSelector" ],
       [ "FilterRef", "structZenitUI_1_1FilterRef.html", null ],
       [ "BoxShadow", "structZenitUI_1_1BoxShadow.html", null ],
       [ "Style", "structZenitUI_1_1Style.html", "structZenitUI_1_1Style" ],

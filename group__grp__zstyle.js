@@ -13,7 +13,13 @@ var group__grp__zstyle =
     [ "ZenitUI::AnimationRef", "structZenitUI_1_1AnimationRef.html", null ],
     [ "ZenitUI::ZIndex", "structZenitUI_1_1ZIndex.html", null ],
     [ "ZenitUI::TextureRef", "structZenitUI_1_1TextureRef.html", null ],
-    [ "ZenitUI::SimpleSelector", "structZenitUI_1_1SimpleSelector.html", null ],
+    [ "ZenitUI::SimpleSelector", "structZenitUI_1_1SimpleSelector.html", [
+      [ "NegatedItem", "structZenitUI_1_1SimpleSelector_1_1NegatedItem.html", null ],
+      [ "Negation", "structZenitUI_1_1SimpleSelector_1_1Negation.html", null ],
+      [ "Kind", "structZenitUI_1_1SimpleSelector.html#a32a6fc6da798b9ad87f285add3249940", [
+        [ "Any", "structZenitUI_1_1SimpleSelector.html#a32a6fc6da798b9ad87f285add3249940aed36a1ef76a59ee3f15180e0441188ad", null ]
+      ] ]
+    ] ],
     [ "ZenitUI::FilterRef", "structZenitUI_1_1FilterRef.html", null ],
     [ "ZenitUI::BoxShadow", "structZenitUI_1_1BoxShadow.html", null ],
     [ "ZenitUI::Style", "structZenitUI_1_1Style.html", [
@@ -80,6 +86,12 @@ var group__grp__zstyle =
     [ "ZenitUI::DiagnosticSeverity", "group__grp__zstyle.html#ga33499078caccb3f383cf6da856c7a7dc", null ],
     [ "ZenitUI::Overflow", "group__grp__zstyle.html#gada49a5d270525bd8ccc73cd680f9dc5d", null ],
     [ "ZenitUI::Position", "group__grp__zstyle.html#gad1c0d7e8bd09eeea85e1f3acd4e1e678", null ],
+    [ "ZenitUI::SelectorCombinator", "group__grp__zstyle.html#ga61465d725d3a5ae91642a3f0e01aa113", [
+      [ "ZenitUI::SelectorCombinator::Descendant", "group__grp__zstyle.html#gga61465d725d3a5ae91642a3f0e01aa113a66cfc6d3293129634b681bc5476cc895", null ],
+      [ "ZenitUI::SelectorCombinator::Child", "group__grp__zstyle.html#gga61465d725d3a5ae91642a3f0e01aa113aa82fea383f121c803741f8de1c209734", null ],
+      [ "ZenitUI::SelectorCombinator::AdjacentSibling", "group__grp__zstyle.html#gga61465d725d3a5ae91642a3f0e01aa113a55519b6dc789225fff048f33a3ded0ab", null ],
+      [ "ZenitUI::SelectorCombinator::GeneralSibling", "group__grp__zstyle.html#gga61465d725d3a5ae91642a3f0e01aa113a246f6efc07b6640438db830af1708935", null ]
+    ] ],
     [ "ZenitUI::TextOverflow", "group__grp__zstyle.html#ga1b3a2c403488abdad1ad1118fbd38d86", null ],
     [ "ZenitUI::WhiteSpace", "group__grp__zstyle.html#gaa130abd7bfd76fae4452d5c8acd586de", null ],
     [ "ZenitUI::applyStyleAttr", "group__grp__zstyle.html#ga3b08ecc67b418b732b266b107fff1578", null ],

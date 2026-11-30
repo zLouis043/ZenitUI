@@ -177,8 +177,8 @@ std::string_view&#160;</td><td class="memItemRight" valign="bottom"><b>ZenitUI::
 <div class="line">    Button { padding: 12px 24px; }</div>
 <div class="line">}</div>
 </div><!-- fragment --><p>Supported features:</p><ul>
-<li>Type / class / id selectors, descendant combinator (space) only.</li>
-<li>Pseudo-classes <span class="tt">:hover</span>, <span class="tt">:pressed</span>, <span class="tt">:focus</span>, <span class="tt">:disabled</span>, <span class="tt">:checked</span>.</li>
+<li>Type / class / id selectors, universal <span class="tt">*</span>, compound selectors, and combinators: descendant (<span class="tt">A B</span>), direct child (<span class="tt">A &gt; B</span>), adjacent sibling (<span class="tt">A + B</span>), and general sibling (<span class="tt">A ~ B</span>).</li>
+<li>Pseudo-classes <span class="tt">:hover</span>, <span class="tt">:pressed</span>, <span class="tt">:focus</span>, <span class="tt">:disabled</span>, <span class="tt">:checked</span>, and negation <span class="tt">:not(...)</span> (including CSS4 selector lists like <span class="tt">:not(.a, .b)</span>).</li>
 <li>Pseudo-elements <span class="tt">::part</span> (e.g. <span class="tt">Slider::knob</span>).</li>
 <li><span class="tt">:root</span> for the global inherited style.</li>
 <li><span class="tt">@keyframes</span> with <span class="tt">from</span>, <span class="tt">to</span>, <span class="tt">%</span> frames.</li>
@@ -186,7 +186,7 @@ std::string_view&#160;</td><td class="memItemRight" valign="bottom"><b>ZenitUI::
 <li><span class="tt">--custom-props</span> and <span class="tt">var(--name)</span> resolution.</li>
 <li>Property-level transitions and animations (see <span class="tt"><a class="el" href="Style_8hpp.html" title="The Style / ComputedStyle pair and all style-related value types.">Style.hpp</a></span>).</li>
 </ul>
-<p>Not supported: child (<span class="tt">&gt;</span>) and sibling (<span class="tt">+</span>, <span class="tt">~</span>) combinators, <span class="tt">@import</span>, <span class="tt">:not()</span>, <span class="tt">:nth-child()</span>, <span class="tt">@supports</span>.</p>
+<p>Not supported: <span class="tt">@import</span>, <span class="tt">:nth-child()</span>, <span class="tt">@supports</span>, nested <span class="tt">:not()</span>.</p>
 <p>Error handling: the parser produces diagnostics through an optional <span class="tt">DiagnosticSink</span>. Without a sink, warnings are logged via <span class="tt">logWarn</span>. <span class="tt">loadStyleString</span> / <span class="tt">loadStyleFile</span> return <span class="tt">false</span> if any error was reported (errors only — warnings do not fail the load).</p>
 <p>Implementation lives in <span class="tt">src/StyleParser.cpp</span> (compiled into <span class="tt">libZenitUI</span>). </p>
 </div></div><!-- contents -->

@@ -101,11 +101,19 @@ $(function(){initNavTree('structZenitUI_1_1SimpleSelector.html','','structZenitU
 
 <p><code>#include &lt;<a class="el" href="Style_8hpp_source.html">Style.hpp</a>&gt;</code></p>
 <table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 id="header-nested-classes" class="groupheader"><a id="nested-classes" name="nested-classes"></a>
+Classes</h2></td></tr>
+<tr class="memitem:NegatedItem" id="r_NegatedItem"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structZenitUI_1_1SimpleSelector_1_1NegatedItem.html">NegatedItem</a></td></tr>
+<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">Single compound argument inside a <span class="tt">:not(...)</span> pseudo-class.  <a href="structZenitUI_1_1SimpleSelector_1_1NegatedItem.html#details">More...</a><br /></td></tr>
+<tr class="memitem:Negation" id="r_Negation"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structZenitUI_1_1SimpleSelector_1_1Negation.html">Negation</a></td></tr>
+<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">One <span class="tt">:not(a, b, ...)</span> clause; matches when none of <span class="tt">items</span> match.  <a href="structZenitUI_1_1SimpleSelector_1_1Negation.html#details">More...</a><br /></td></tr>
+</table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pub-types" class="groupheader"><a id="pub-types" name="pub-types"></a>
 Public Types</h2></td></tr>
-<tr class="memitem:a32a6fc6da798b9ad87f285add3249940" id="r_a32a6fc6da798b9ad87f285add3249940"><td class="memItemLeft" align="right" valign="top"><a id="a32a6fc6da798b9ad87f285add3249940" name="a32a6fc6da798b9ad87f285add3249940"></a>enum class &#160;</td><td class="memItemRight" valign="bottom"><b>Kind</b> { <b>Tag</b>
+<tr class="memitem:a32a6fc6da798b9ad87f285add3249940" id="r_a32a6fc6da798b9ad87f285add3249940"><td class="memItemLeft" align="right" valign="top">enum class &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a32a6fc6da798b9ad87f285add3249940">Kind</a> { <b>Tag</b>
 , <b>Class</b>
 , <b>Id</b>
+, <a class="el" href="#a32a6fc6da798b9ad87f285add3249940aed36a1ef76a59ee3f15180e0441188ad">Any</a>
  }</td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pub-attribs" class="groupheader"><a id="pub-attribs" name="pub-attribs"></a>
@@ -113,9 +121,13 @@ Public Attributes</h2></td></tr>
 <tr class="memitem:a4b5a8d2dafa4dc223d8fd598efb80220" id="r_a4b5a8d2dafa4dc223d8fd598efb80220"><td class="memItemLeft" align="right" valign="top"><a id="a4b5a8d2dafa4dc223d8fd598efb80220" name="a4b5a8d2dafa4dc223d8fd598efb80220"></a>
 std::string&#160;</td><td class="memItemRight" valign="bottom"><b>name</b></td></tr>
 <tr class="memitem:a5867f1f7830a1c7940bd677137abcf91" id="r_a5867f1f7830a1c7940bd677137abcf91"><td class="memItemLeft" align="right" valign="top"><a id="a5867f1f7830a1c7940bd677137abcf91" name="a5867f1f7830a1c7940bd677137abcf91"></a>
-Kind&#160;</td><td class="memItemRight" valign="bottom"><b>kind</b> {Kind::Tag}</td></tr>
+<a class="el" href="#a32a6fc6da798b9ad87f285add3249940">Kind</a>&#160;</td><td class="memItemRight" valign="bottom"><b>kind</b> {Kind::Tag}</td></tr>
+<tr class="memitem:a379b5c0b98820999c1a9590657325538" id="r_a379b5c0b98820999c1a9590657325538"><td class="memItemLeft" align="right" valign="top"><a id="a379b5c0b98820999c1a9590657325538" name="a379b5c0b98820999c1a9590657325538"></a>
+<a class="el" href="group__grp__zstyle.html#ga61465d725d3a5ae91642a3f0e01aa113">SelectorCombinator</a>&#160;</td><td class="memItemRight" valign="bottom"><b>combinator</b> {<a class="el" href="group__grp__zstyle.html#gga61465d725d3a5ae91642a3f0e01aa113a66cfc6d3293129634b681bc5476cc895">SelectorCombinator::Descendant</a>}</td></tr>
 <tr class="memitem:a49a0352713899bbeda3e09dc76c1796c" id="r_a49a0352713899bbeda3e09dc76c1796c"><td class="memItemLeft" align="right" valign="top"><a id="a49a0352713899bbeda3e09dc76c1796c" name="a49a0352713899bbeda3e09dc76c1796c"></a>
-std::vector&lt; std::pair&lt; Kind, std::string &gt; &gt;&#160;</td><td class="memItemRight" valign="bottom"><b>extras</b></td></tr>
+std::vector&lt; std::pair&lt; <a class="el" href="#a32a6fc6da798b9ad87f285add3249940">Kind</a>, std::string &gt; &gt;&#160;</td><td class="memItemRight" valign="bottom"><b>extras</b></td></tr>
+<tr class="memitem:a78dfa820466dda9e52c986ee0ac43c62" id="r_a78dfa820466dda9e52c986ee0ac43c62"><td class="memItemLeft" align="right" valign="top"><a id="a78dfa820466dda9e52c986ee0ac43c62" name="a78dfa820466dda9e52c986ee0ac43c62"></a>
+std::vector&lt; <a class="el" href="structZenitUI_1_1SimpleSelector_1_1Negation.html">Negation</a> &gt;&#160;</td><td class="memItemRight" valign="bottom"><b>negations</b></td></tr>
 <tr class="memitem:ab521a01cbce77cc8f3d792b27bbd8738" id="r_ab521a01cbce77cc8f3d792b27bbd8738"><td class="memItemLeft" align="right" valign="top"><a id="ab521a01cbce77cc8f3d792b27bbd8738" name="ab521a01cbce77cc8f3d792b27bbd8738"></a>
 bool&#160;</td><td class="memItemRight" valign="bottom"><b>requireHover</b> {false}</td></tr>
 <tr class="memitem:a271e83b4b11c78d0fb265025d1585392" id="r_a271e83b4b11c78d0fb265025d1585392"><td class="memItemLeft" align="right" valign="top"><a id="a271e83b4b11c78d0fb265025d1585392" name="a271e83b4b11c78d0fb265025d1585392"></a>
@@ -129,7 +141,34 @@ bool&#160;</td><td class="memItemRight" valign="bottom"><b>requireChecked</b> {f
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
 <div class="textblock"><p>One component of a CSS selector chain. </p>
-</div><hr/>The documentation for this struct was generated from the following file:<ul>
+</div><a name="doc-enum-members" id="doc-enum-members"></a><h2 id="header-doc-enum-members" class="groupheader">Member Enumeration Documentation</h2>
+<a id="a32a6fc6da798b9ad87f285add3249940" name="a32a6fc6da798b9ad87f285add3249940"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a32a6fc6da798b9ad87f285add3249940">&#9670;&#160;</a></span>Kind</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">enum class <a class="el" href="#a32a6fc6da798b9ad87f285add3249940">ZenitUI::SimpleSelector::Kind</a></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel strong">strong</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+<table class="fieldtable">
+<tr><th colspan="2">Enumerator</th></tr><tr><td class="fieldname"><a id="a32a6fc6da798b9ad87f285add3249940aed36a1ef76a59ee3f15180e0441188ad" name="a32a6fc6da798b9ad87f285add3249940aed36a1ef76a59ee3f15180e0441188ad"></a>Any&#160;</td><td class="fielddoc"><p>Universal selector <span class="tt">*</span> or implicit base for standalone <span class="tt">:not(...)</span> / <span class="tt">:hover</span>. </p>
+</td></tr>
+</table>
+
+</div>
+</div>
+<hr/>The documentation for this struct was generated from the following file:<ul>
 <li>include/<a class="el" href="Style_8hpp_source.html">Style.hpp</a></li>
 </ul>
 </div><!-- contents -->

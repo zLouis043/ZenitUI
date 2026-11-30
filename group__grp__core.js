@@ -455,5 +455,6 @@ var group__grp__core =
     [ "ZenitUI::applyInverseTransform", "group__grp__core.html#gaa0a5aa40122e6e04d83da4ba6adadb31", null ],
     [ "ZenitUI::applyTransform", "group__grp__core.html#gaed05b39d9355d400bb04a40e87845ccf", null ],
     [ "ZenitUI::nodeMatchesSimple", "group__grp__core.html#ga2589cc2fb5af6f324e0567ede1affa4e", null ],
+    [ "ZenitUI::previousStyleSibling", "group__grp__core.html#ga1e0301a353959dc3c3187e71148b4848", null ],
     [ "ZenitUI::ruleMatches", "group__grp__core.html#ga726d61167fb87085933d4f51ecb6007c", null ]
 ];

@@ -206,6 +206,12 @@ Enumerations</h2></td></tr>
 , <b>Ellipsis</b>
  }</td></tr>
 <tr class="memdesc:ga1b3a2c403488abdad1ad1118fbd38d86"><td class="mdescLeft">&#160;</td><td class="mdescRight">CSS <span class="tt">text-overflow</span> modes supported by the text renderer. <br /></td></tr>
+<tr class="memitem:ga61465d725d3a5ae91642a3f0e01aa113" id="r_ga61465d725d3a5ae91642a3f0e01aa113"><td class="memItemLeft" align="right" valign="top">enum class &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ga61465d725d3a5ae91642a3f0e01aa113">ZenitUI::SelectorCombinator</a> { <a class="el" href="#gga61465d725d3a5ae91642a3f0e01aa113a66cfc6d3293129634b681bc5476cc895">SelectorCombinator::Descendant</a>
+, <a class="el" href="#gga61465d725d3a5ae91642a3f0e01aa113aa82fea383f121c803741f8de1c209734">SelectorCombinator::Child</a>
+, <a class="el" href="#gga61465d725d3a5ae91642a3f0e01aa113a55519b6dc789225fff048f33a3ded0ab">SelectorCombinator::AdjacentSibling</a>
+, <a class="el" href="#gga61465d725d3a5ae91642a3f0e01aa113a246f6efc07b6640438db830af1708935">SelectorCombinator::GeneralSibling</a>
+ }</td></tr>
+<tr class="memdesc:ga61465d725d3a5ae91642a3f0e01aa113"><td class="mdescLeft">&#160;</td><td class="mdescRight">Relationship between a selector and the preceding selector in a chain.  <a href="#ga61465d725d3a5ae91642a3f0e01aa113">More...</a><br /></td></tr>
 <tr class="memitem:gad3dc3d3980af141d7d971b54deca0c16" id="r_gad3dc3d3980af141d7d971b54deca0c16"><td class="memItemLeft" align="right" valign="top"><a id="gad3dc3d3980af141d7d971b54deca0c16" name="gad3dc3d3980af141d7d971b54deca0c16"></a>enum class &#160;</td><td class="memItemRight" valign="bottom"><b>Direction</b> { <b>Auto</b>
 , <b>Row</b>
 , <b>Column</b>
@@ -349,6 +355,8 @@ std::string_view&#160;</td><td class="memItemRight" valign="bottom"><b>ZenitUI::
 <tr class="memdesc:gafe7c99c73e3ea499452731da8fcabcd9"><td class="mdescLeft">&#160;</td><td class="mdescRight">Parse <code class="param">src</code> and apply it to <code class="param">theme</code>.  <br /></td></tr>
 <tr class="memitem:gade664a5d3be01bd4f924caba5a3fc00d" id="r_gade664a5d3be01bd4f924caba5a3fc00d"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#gade664a5d3be01bd4f924caba5a3fc00d">ZenitUI::ZMarkup::loadStyleFile</a> (const std::filesystem::path &amp;path, <a class="el" href="classZenitUI_1_1Theme.html">Theme</a> &amp;theme, <a class="el" href="classZenitUI_1_1DiagnosticSink.html">DiagnosticSink</a> *sink=nullptr, bool strict=false)</td></tr>
 <tr class="memdesc:gade664a5d3be01bd4f924caba5a3fc00d"><td class="mdescLeft">&#160;</td><td class="mdescRight">Load a stylesheet from a file and apply it to <code class="param">theme</code>.  <br /></td></tr>
+<tr class="memitem:ga9e00cd3566d3de13ebf4e662246a6d71" id="r_ga9e00cd3566d3de13ebf4e662246a6d71"><td class="memItemLeft" align="right" valign="top"><a id="ga9e00cd3566d3de13ebf4e662246a6d71" name="ga9e00cd3566d3de13ebf4e662246a6d71"></a>
+<a class="el" href="structZenitUI_1_1Specificity.html">Specificity</a>&#160;</td><td class="memItemRight" valign="bottom"><b>ZenitUI::computeNegatedItemSpecificity</b> (const <a class="el" href="structZenitUI_1_1SimpleSelector_1_1NegatedItem.html">SimpleSelector::NegatedItem</a> &amp;item)</td></tr>
 <tr class="memitem:ga4a4e4c4428a9d695815f5a9343e5f64f" id="r_ga4a4e4c4428a9d695815f5a9343e5f64f"><td class="memItemLeft" align="right" valign="top"><a id="ga4a4e4c4428a9d695815f5a9343e5f64f" name="ga4a4e4c4428a9d695815f5a9343e5f64f"></a>
 <a class="el" href="structZenitUI_1_1Specificity.html">Specificity</a>&#160;</td><td class="memItemRight" valign="bottom"><b>ZenitUI::computeSpecificity</b> (const std::vector&lt; <a class="el" href="structZenitUI_1_1SimpleSelector.html">SimpleSelector</a> &gt; &amp;chain)</td></tr>
 <tr class="memdesc:ga4a4e4c4428a9d695815f5a9343e5f64f"><td class="mdescLeft">&#160;</td><td class="mdescRight">Compute the specificity of a full selector chain. <br /></td></tr>
@@ -389,7 +397,7 @@ std::string_view&#160;</td><td class="memItemRight" valign="bottom"><b>ZenitUI::
 <div class="ttc" id="agroup__grp__zstyle_html_gaa130abd7bfd76fae4452d5c8acd586de"><div class="ttname"><a href="#gaa130abd7bfd76fae4452d5c8acd586de">ZenitUI::WhiteSpace</a></div><div class="ttdeci">WhiteSpace</div><div class="ttdoc">CSS white-space values relevant to text layout.</div><div class="ttdef"><b>Definition</b> Style.hpp:172</div></div>
 <div class="ttc" id="agroup__grp__zstyle_html_gad1c0d7e8bd09eeea85e1f3acd4e1e678"><div class="ttname"><a href="#gad1c0d7e8bd09eeea85e1f3acd4e1e678">ZenitUI::Position</a></div><div class="ttdeci">Position</div><div class="ttdoc">CSS-style position modes supported by the layout system.</div><div class="ttdef"><b>Definition</b> Style.hpp:136</div></div>
 <div class="ttc" id="agroup__grp__zstyle_html_gada49a5d270525bd8ccc73cd680f9dc5d"><div class="ttname"><a href="#gada49a5d270525bd8ccc73cd680f9dc5d">ZenitUI::Overflow</a></div><div class="ttdeci">Overflow</div><div class="ttdoc">CSS overflow modes for one axis.</div><div class="ttdef"><b>Definition</b> Style.hpp:163</div></div>
-<div class="ttc" id="astructZenitUI_1_1BoxShadow_html"><div class="ttname"><a href="structZenitUI_1_1BoxShadow.html">ZenitUI::BoxShadow</a></div><div class="ttdoc">CSS box-shadow payload.</div><div class="ttdef"><b>Definition</b> Style.hpp:257</div></div>
+<div class="ttc" id="astructZenitUI_1_1BoxShadow_html"><div class="ttname"><a href="structZenitUI_1_1BoxShadow.html">ZenitUI::BoxShadow</a></div><div class="ttdoc">CSS box-shadow payload.</div><div class="ttdef"><b>Definition</b> Style.hpp:289</div></div>
 <div class="ttc" id="astructZenitUI_1_1Color_html"><div class="ttname"><a href="structZenitUI_1_1Color.html">ZenitUI::Color</a></div><div class="ttdoc">8-bit-per-channel RGBA color, non-premultiplied.</div><div class="ttdef"><b>Definition</b> CoreTypes.hpp:77</div></div>
 <div class="ttc" id="astructZenitUI_1_1FontStack_html"><div class="ttname"><a href="structZenitUI_1_1FontStack.html">ZenitUI::FontStack</a></div><div class="ttdoc">Ordered list of font family names to try, first match wins.</div><div class="ttdef"><b>Definition</b> CoreTypes.hpp:189</div></div>
 <div class="ttc" id="astructZenitUI_1_1Spacing_html"><div class="ttname"><a href="structZenitUI_1_1Spacing.html">ZenitUI::Spacing</a></div><div class="ttdoc">Four-sided Value tuple used for padding, margin and border-width.</div><div class="ttdef"><b>Definition</b> Style.hpp:70</div></div>
@@ -427,6 +435,40 @@ std::string_view&#160;</td><td class="memItemRight" valign="bottom"><b>ZenitUI::
 <li>Selector-level: <span class="tt">UnknownSelectorTag</span>, <span class="tt">SelectorMatchesNothing</span>, <span class="tt">DuplicateRule</span></li>
 </ul>
 <p>Tools can switch on <span class="tt">code</span> without matching localized message strings. </p>
+
+</div>
+</div>
+<a id="ga61465d725d3a5ae91642a3f0e01aa113" name="ga61465d725d3a5ae91642a3f0e01aa113"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ga61465d725d3a5ae91642a3f0e01aa113">&#9670;&#160;</a></span>SelectorCombinator</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">enum class <a class="el" href="#ga61465d725d3a5ae91642a3f0e01aa113">ZenitUI::SelectorCombinator</a></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel strong">strong</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Relationship between a selector and the preceding selector in a chain. </p>
+<table class="fieldtable">
+<tr><th colspan="2">Enumerator</th></tr><tr><td class="fieldname"><a id="gga61465d725d3a5ae91642a3f0e01aa113a66cfc6d3293129634b681bc5476cc895" name="gga61465d725d3a5ae91642a3f0e01aa113a66cfc6d3293129634b681bc5476cc895"></a>Descendant&#160;</td><td class="fielddoc"><p><span class="tt">A B</span> (any ancestor). </p>
+</td></tr>
+<tr><td class="fieldname"><a id="gga61465d725d3a5ae91642a3f0e01aa113aa82fea383f121c803741f8de1c209734" name="gga61465d725d3a5ae91642a3f0e01aa113aa82fea383f121c803741f8de1c209734"></a>Child&#160;</td><td class="fielddoc"><p><span class="tt">A &gt; B</span> (direct parent). </p>
+</td></tr>
+<tr><td class="fieldname"><a id="gga61465d725d3a5ae91642a3f0e01aa113a55519b6dc789225fff048f33a3ded0ab" name="gga61465d725d3a5ae91642a3f0e01aa113a55519b6dc789225fff048f33a3ded0ab"></a>AdjacentSibling&#160;</td><td class="fielddoc"><p><span class="tt">A + B</span> (immediately preceding sibling). </p>
+</td></tr>
+<tr><td class="fieldname"><a id="gga61465d725d3a5ae91642a3f0e01aa113a246f6efc07b6640438db830af1708935" name="gga61465d725d3a5ae91642a3f0e01aa113a246f6efc07b6640438db830af1708935"></a>GeneralSibling&#160;</td><td class="fielddoc"><p><span class="tt">A ~ B</span> (any preceding sibling). </p>
+</td></tr>
+</table>
 
 </div>
 </div>

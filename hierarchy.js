@@ -117,6 +117,8 @@ var hierarchy =
     [ "ZenitUI::MediaCondition", "structZenitUI_1_1MediaCondition.html", null ],
     [ "ZenitUI::MediaQuery", "structZenitUI_1_1MediaQuery.html", null ],
     [ "ZenitUI::ModifierState", "structZenitUI_1_1ModifierState.html", null ],
+    [ "ZenitUI::SimpleSelector::NegatedItem", "structZenitUI_1_1SimpleSelector_1_1NegatedItem.html", null ],
+    [ "ZenitUI::SimpleSelector::Negation", "structZenitUI_1_1SimpleSelector_1_1Negation.html", null ],
     [ "ZenitUI::NineSlice", "structZenitUI_1_1NineSlice.html", null ],
     [ "ZenitUI::NodeConfig", "structZenitUI_1_1NodeConfig.html", null ],
     [ "ZenitUI::NodeInternal", "structZenitUI_1_1NodeInternal.html", null ],

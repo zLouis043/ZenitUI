@@ -122,6 +122,10 @@ Classes</h2></td></tr>
 <tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">Reference to a texture asset with optional nine-slice insets.  <a href="structZenitUI_1_1TextureRef.html#details">More...</a><br /></td></tr>
 <tr class="memitem:ZenitUI_3A_3ASimpleSelector" id="r_ZenitUI_3A_3ASimpleSelector"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structZenitUI_1_1SimpleSelector.html">ZenitUI::SimpleSelector</a></td></tr>
 <tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">One component of a CSS selector chain.  <a href="structZenitUI_1_1SimpleSelector.html#details">More...</a><br /></td></tr>
+<tr class="memitem:ZenitUI_3A_3ASimpleSelector_3A_3ANegatedItem" id="r_ZenitUI_3A_3ASimpleSelector_3A_3ANegatedItem"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structZenitUI_1_1SimpleSelector_1_1NegatedItem.html">ZenitUI::SimpleSelector::NegatedItem</a></td></tr>
+<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">Single compound argument inside a <span class="tt">:not(...)</span> pseudo-class.  <a href="structZenitUI_1_1SimpleSelector_1_1NegatedItem.html#details">More...</a><br /></td></tr>
+<tr class="memitem:ZenitUI_3A_3ASimpleSelector_3A_3ANegation" id="r_ZenitUI_3A_3ASimpleSelector_3A_3ANegation"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structZenitUI_1_1SimpleSelector_1_1Negation.html">ZenitUI::SimpleSelector::Negation</a></td></tr>
+<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">One <span class="tt">:not(a, b, ...)</span> clause; matches when none of <span class="tt">items</span> match.  <a href="structZenitUI_1_1SimpleSelector_1_1Negation.html#details">More...</a><br /></td></tr>
 <tr class="memitem:ZenitUI_3A_3AFilterRef" id="r_ZenitUI_3A_3AFilterRef"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structZenitUI_1_1FilterRef.html">ZenitUI::FilterRef</a></td></tr>
 <tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">One filter in the <span class="tt">filters</span> list of a <span class="tt"><a class="el" href="structZenitUI_1_1Style.html" title="Sparse style: every property is Opt&lt;T&gt;, unset by default.">Style</a></span>.  <a href="structZenitUI_1_1FilterRef.html#details">More...</a><br /></td></tr>
 <tr class="memitem:ZenitUI_3A_3ABoxShadow" id="r_ZenitUI_3A_3ABoxShadow"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structZenitUI_1_1BoxShadow.html">ZenitUI::BoxShadow</a></td></tr>
@@ -177,6 +181,12 @@ Enumerations</h2></td></tr>
 , <b>Ellipsis</b>
  }</td></tr>
 <tr class="memdesc:ga1b3a2c403488abdad1ad1118fbd38d86"><td class="mdescLeft">&#160;</td><td class="mdescRight">CSS <span class="tt">text-overflow</span> modes supported by the text renderer. <br /></td></tr>
+<tr class="memitem:ga61465d725d3a5ae91642a3f0e01aa113" id="r_ga61465d725d3a5ae91642a3f0e01aa113"><td class="memItemLeft" align="right" valign="top">enum class &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group__grp__zstyle.html#ga61465d725d3a5ae91642a3f0e01aa113">ZenitUI::SelectorCombinator</a> { <a class="el" href="group__grp__zstyle.html#gga61465d725d3a5ae91642a3f0e01aa113a66cfc6d3293129634b681bc5476cc895">SelectorCombinator::Descendant</a>
+, <a class="el" href="group__grp__zstyle.html#gga61465d725d3a5ae91642a3f0e01aa113aa82fea383f121c803741f8de1c209734">SelectorCombinator::Child</a>
+, <a class="el" href="group__grp__zstyle.html#gga61465d725d3a5ae91642a3f0e01aa113a55519b6dc789225fff048f33a3ded0ab">SelectorCombinator::AdjacentSibling</a>
+, <a class="el" href="group__grp__zstyle.html#gga61465d725d3a5ae91642a3f0e01aa113a246f6efc07b6640438db830af1708935">SelectorCombinator::GeneralSibling</a>
+ }</td></tr>
+<tr class="memdesc:ga61465d725d3a5ae91642a3f0e01aa113"><td class="mdescLeft">&#160;</td><td class="mdescRight">Relationship between a selector and the preceding selector in a chain.  <a href="group__grp__zstyle.html#ga61465d725d3a5ae91642a3f0e01aa113">More...</a><br /></td></tr>
 <tr class="memitem:gad3dc3d3980af141d7d971b54deca0c16" id="r_gad3dc3d3980af141d7d971b54deca0c16"><td class="memItemLeft" align="right" valign="top"><a id="gad3dc3d3980af141d7d971b54deca0c16" name="gad3dc3d3980af141d7d971b54deca0c16"></a>enum class &#160;</td><td class="memItemRight" valign="bottom"><b>Direction</b> { <b>Auto</b>
 , <b>Row</b>
 , <b>Column</b>
