@@ -160,7 +160,7 @@ Macros</h2></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-typedef-members" class="groupheader"><a id="typedef-members" name="typedef-members"></a>
 Typedefs</h2></td></tr>
-<tr class="memitem:ga3aca120e92cf8ee94042309508299390" id="r_ga3aca120e92cf8ee94042309508299390"><td class="memItemLeft" align="right" valign="top">using&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ga3aca120e92cf8ee94042309508299390">ZenitUI::PropValue</a></td></tr>
+<tr class="memitem:ga3375683ef2a5aee60327ffeb98de7098" id="r_ga3375683ef2a5aee60327ffeb98de7098"><td class="memItemLeft" align="right" valign="top">using&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ga3375683ef2a5aee60327ffeb98de7098">ZenitUI::PropValue</a></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-enum-members" class="groupheader"><a id="enum-members" name="enum-members"></a>
 Enumerations</h2></td></tr>
@@ -318,6 +318,8 @@ PropValue&#160;</td><td class="memItemRight" valign="bottom"><b>ZenitUI::lerpVal
 std::optional&lt; <a class="el" href="group__grp__core.html#ga0f6a074d868a17d846a8e99282b084a5">Align</a> &gt;&#160;</td><td class="memItemRight" valign="bottom"><b>ZenitUI::parseAlignToken</b> (std::string_view s)</td></tr>
 <tr class="memitem:ga4bc9fb769fabf773021a4f1b0567dd73" id="r_ga4bc9fb769fabf773021a4f1b0567dd73"><td class="memItemLeft" align="right" valign="top"><a id="ga4bc9fb769fabf773021a4f1b0567dd73" name="ga4bc9fb769fabf773021a4f1b0567dd73"></a>
 std::optional&lt; Direction &gt;&#160;</td><td class="memItemRight" valign="bottom"><b>ZenitUI::parseDirectionToken</b> (std::string_view s)</td></tr>
+<tr class="memitem:gae5c59ea28604bf088ab636159356717e" id="r_gae5c59ea28604bf088ab636159356717e"><td class="memItemLeft" align="right" valign="top"><a id="gae5c59ea28604bf088ab636159356717e" name="gae5c59ea28604bf088ab636159356717e"></a>
+std::optional&lt; <a class="el" href="group__grp__core.html#gac28fa96e54442ae1067808809aa83e9f">TextDirection</a> &gt;&#160;</td><td class="memItemRight" valign="bottom"><b>ZenitUI::parseTextDirectionToken</b> (std::string_view s)</td></tr>
 <tr class="memitem:ga7a56c7b227bde0a9323569386d9a473d" id="r_ga7a56c7b227bde0a9323569386d9a473d"><td class="memItemLeft" align="right" valign="top"><a id="ga7a56c7b227bde0a9323569386d9a473d" name="ga7a56c7b227bde0a9323569386d9a473d"></a>
 std::optional&lt; <a class="el" href="group__grp__core.html#ga89eb7866ba43696b07adaac980a2a5b0">Justify</a> &gt;&#160;</td><td class="memItemRight" valign="bottom"><b>ZenitUI::parseJustifyToken</b> (std::string_view s)</td></tr>
 <tr class="memitem:gafd6d542f8bee703aa32e479f06367b1d" id="r_gafd6d542f8bee703aa32e479f06367b1d"><td class="memItemLeft" align="right" valign="top"><a id="gafd6d542f8bee703aa32e479f06367b1d" name="gafd6d542f8bee703aa32e479f06367b1d"></a>
@@ -373,8 +375,8 @@ std::string_view&#160;</td><td class="memItemRight" valign="bottom"><b>ZenitUI::
 </ul>
 </dd></dl>
 <a name="doc-typedef-members" id="doc-typedef-members"></a><h2 id="header-doc-typedef-members" class="groupheader">Typedef Documentation</h2>
-<a id="ga3aca120e92cf8ee94042309508299390" name="ga3aca120e92cf8ee94042309508299390"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#ga3aca120e92cf8ee94042309508299390">&#9670;&#160;</a></span>PropValue</h2>
+<a id="ga3375683ef2a5aee60327ffeb98de7098" name="ga3375683ef2a5aee60327ffeb98de7098"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ga3375683ef2a5aee60327ffeb98de7098">&#9670;&#160;</a></span>PropValue</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -385,13 +387,14 @@ std::string_view&#160;</td><td class="memItemRight" valign="bottom"><b>ZenitUI::
       </table>
 </div><div class="memdoc">
 <b>Initial value:</b><div class="fragment"><div class="line"> std::variant&lt;bool, float, <a class="code hl_struct" href="structZenitUI_1_1Value.html">Value</a>, <a class="code hl_struct" href="structZenitUI_1_1Color.html">Color</a>, <a class="code hl_struct" href="structZenitUI_1_1Spacing.html">Spacing</a>, <a class="code hl_enumeration" href="group__grp__core.html#ga0f6a074d868a17d846a8e99282b084a5">Align</a>, <a class="code hl_enumeration" href="group__grp__core.html#ga89eb7866ba43696b07adaac980a2a5b0">Justify</a>,</div>
-<div class="line">                                <a class="code hl_enumeration" href="group__grp__anim.html#gae27ff9cac1e9b8ddc267881d389bcdf8">TransitionFunction</a>, <a class="code hl_enumeration" href="#gada49a5d270525bd8ccc73cd680f9dc5d">Overflow</a>, <a class="code hl_enumeration" href="#gad1c0d7e8bd09eeea85e1f3acd4e1e678">Position</a>, <a class="code hl_struct" href="structZenitUI_1_1ZIndex.html">ZIndex</a>,</div>
-<div class="line">                                std::string, <a class="code hl_struct" href="structZenitUI_1_1FontStack.html">FontStack</a>, <a class="code hl_struct" href="structZenitUI_1_1TextureRef.html">TextureRef</a>,</div>
-<div class="line">                                std::vector&lt;FilterRef&gt;, <a class="code hl_struct" href="structZenitUI_1_1BoxShadow.html">BoxShadow</a>,</div>
-<div class="line">                                <a class="code hl_enumeration" href="#gaa130abd7bfd76fae4452d5c8acd586de">WhiteSpace</a>, <a class="code hl_enumeration" href="#ga1b3a2c403488abdad1ad1118fbd38d86">TextOverflow</a>, Direction, <a class="code hl_enumeration" href="group__grp__core.html#gaf524a64f20c77d932214bfed383b3289">CursorShape</a>&gt;</div>
+<div class="line">                            <a class="code hl_enumeration" href="group__grp__anim.html#gae27ff9cac1e9b8ddc267881d389bcdf8">TransitionFunction</a>, <a class="code hl_enumeration" href="#gada49a5d270525bd8ccc73cd680f9dc5d">Overflow</a>, <a class="code hl_enumeration" href="#gad1c0d7e8bd09eeea85e1f3acd4e1e678">Position</a>, <a class="code hl_struct" href="structZenitUI_1_1ZIndex.html">ZIndex</a>,</div>
+<div class="line">                            std::string, <a class="code hl_struct" href="structZenitUI_1_1FontStack.html">FontStack</a>, <a class="code hl_struct" href="structZenitUI_1_1TextureRef.html">TextureRef</a>,</div>
+<div class="line">                            std::vector&lt;FilterRef&gt;, <a class="code hl_struct" href="structZenitUI_1_1BoxShadow.html">BoxShadow</a>,</div>
+<div class="line">                            <a class="code hl_enumeration" href="#gaa130abd7bfd76fae4452d5c8acd586de">WhiteSpace</a>, <a class="code hl_enumeration" href="#ga1b3a2c403488abdad1ad1118fbd38d86">TextOverflow</a>, Direction, <a class="code hl_enumeration" href="group__grp__core.html#gaf524a64f20c77d932214bfed383b3289">CursorShape</a>, <a class="code hl_enumeration" href="group__grp__core.html#gac28fa96e54442ae1067808809aa83e9f">TextDirection</a>&gt;</div>
 <div class="ttc" id="agroup__grp__anim_html_gae27ff9cac1e9b8ddc267881d389bcdf8"><div class="ttname"><a href="group__grp__anim.html#gae27ff9cac1e9b8ddc267881d389bcdf8">ZenitUI::TransitionFunction</a></div><div class="ttdeci">TransitionFunction</div><div class="ttdoc">Timing function applied between two keyframe values.</div><div class="ttdef"><b>Definition</b> Easing.hpp:28</div></div>
 <div class="ttc" id="agroup__grp__core_html_ga0f6a074d868a17d846a8e99282b084a5"><div class="ttname"><a href="group__grp__core.html#ga0f6a074d868a17d846a8e99282b084a5">ZenitUI::Align</a></div><div class="ttdeci">Align</div><div class="ttdoc">Cross-axis alignment for flex items and content.</div><div class="ttdef"><b>Definition</b> CoreTypes.hpp:294</div></div>
 <div class="ttc" id="agroup__grp__core_html_ga89eb7866ba43696b07adaac980a2a5b0"><div class="ttname"><a href="group__grp__core.html#ga89eb7866ba43696b07adaac980a2a5b0">ZenitUI::Justify</a></div><div class="ttdeci">Justify</div><div class="ttdoc">Main-axis distribution for flex containers.</div><div class="ttdef"><b>Definition</b> CoreTypes.hpp:304</div></div>
+<div class="ttc" id="agroup__grp__core_html_gac28fa96e54442ae1067808809aa83e9f"><div class="ttname"><a href="group__grp__core.html#gac28fa96e54442ae1067808809aa83e9f">ZenitUI::TextDirection</a></div><div class="ttdeci">TextDirection</div><div class="ttdoc">Inline / layout writing direction for Bidi text and RTL layout mirroring (§6.2).</div><div class="ttdef"><b>Definition</b> UIEnums.hpp:80</div></div>
 <div class="ttc" id="agroup__grp__core_html_gaf524a64f20c77d932214bfed383b3289"><div class="ttname"><a href="group__grp__core.html#gaf524a64f20c77d932214bfed383b3289">ZenitUI::CursorShape</a></div><div class="ttdeci">CursorShape</div><div class="ttdoc">Standard OS cursor shapes requested via ZStyle cursor: and IPlatform::setCursor.</div><div class="ttdef"><b>Definition</b> UIEnums.hpp:58</div></div>
 <div class="ttc" id="agroup__grp__zstyle_html_ga1b3a2c403488abdad1ad1118fbd38d86"><div class="ttname"><a href="#ga1b3a2c403488abdad1ad1118fbd38d86">ZenitUI::TextOverflow</a></div><div class="ttdeci">TextOverflow</div><div class="ttdoc">CSS text-overflow modes supported by the text renderer.</div><div class="ttdef"><b>Definition</b> Style.hpp:179</div></div>
 <div class="ttc" id="agroup__grp__zstyle_html_gaa130abd7bfd76fae4452d5c8acd586de"><div class="ttname"><a href="#gaa130abd7bfd76fae4452d5c8acd586de">ZenitUI::WhiteSpace</a></div><div class="ttdeci">WhiteSpace</div><div class="ttdoc">CSS white-space values relevant to text layout.</div><div class="ttdef"><b>Definition</b> Style.hpp:172</div></div>
