@@ -103,7 +103,7 @@ const std::vector<std::string_view>& getKnownStyleProperties() {
     static const std::vector<std::string_view> kNames = {
         "width", "height", "min-width", "min-height", "max-width", "max-height",
         "grow", "shrink", "flex", "flex-basis", "gap", "padding", "margin",
-        "align-h", "align-v", "items-h", "items-v", "align-items", "vertical-align", "justify",
+        "align-h", "align-v", "align-items", "vertical-align", "justify",
         "direction", "flex-direction", "wrap",
         "position", "top", "left", "right", "bottom", "z-index",
         "background", "background-texture", "tint",

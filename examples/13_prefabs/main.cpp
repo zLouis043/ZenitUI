@@ -62,7 +62,7 @@ int main(void)
     // Register a reusable prefab: children passed to `SettingRow { ... }`
     // are injected where `Slot` appears.
     ZMarkup::registerPrefab("SettingRow", R"(
-        HStack width="100%" justify="space-between" items-v="center" padding="10px" background="#2A2A32" radius="6px" {
+        HStack width="100%" justify="space-between" align-items="center" padding="10px" background="#2A2A32" radius="6px" {
             Slot
         }
     )");

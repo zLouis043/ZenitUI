@@ -328,8 +328,6 @@ namespace ZenitUI
     X(Spacing, padding, Spacing())                          \
     X(Align, alignH, Align::Auto)                           \
     X(Align, alignV, Align::Auto)                           \
-    X(Align, itemsH, Align::Start)                          \
-    X(Align, itemsV, Align::Start)                          \
     X(Align, alignItems, Align::Stretch)                    \
     X(Align, verticalAlign, Align::Auto)                    \
     X(Justify, justify, Justify::Start)                     \

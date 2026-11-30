@@ -45,8 +45,7 @@ int main()
     auto root = std::make_shared<Layout>(LayoutType::Stack);
     root->size(Percent(100), Percent(100));
     root->getInlineBase().background = ZenitUI::Color{24, 24, 28, 255};
-    root->getInlineBase().itemsH = Align::Center;
-    root->getInlineBase().itemsV = Align::Center;
+    root->getInlineBase().alignItems = Align::Center;
 
     // -------------------------------------------------------------------
     //  The button

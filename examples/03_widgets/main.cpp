@@ -32,7 +32,7 @@ static std::shared_ptr<Layout> Row(const std::string &title,
 {
     auto row = std::make_shared<Layout>(LayoutType::Horizontal);
     row->getInlineBase().gap = Px(16);
-    row->getInlineBase().itemsV = Align::Center;
+    row->getInlineBase().alignItems = Align::Center;
     row->getInlineBase().padding = Spacing(Px(10), Px(14));
     row->getInlineBase().background = ZenitUI::Color{32, 32, 38, 255};
     row->getInlineBase().radius = Px(6);
@@ -195,7 +195,7 @@ int main()
 
         auto stacked = std::make_shared<Layout>(LayoutType::Horizontal);
         stacked->getInlineBase().gap = Px(12);
-        stacked->getInlineBase().itemsV = Align::Center;
+        stacked->getInlineBase().alignItems = Align::Center;
         stacked->addChild(slider);
         stacked->addChild(progress);
 

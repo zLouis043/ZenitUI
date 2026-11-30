@@ -120,7 +120,7 @@ TEST(Layout_wrap, wrap_cross_axis_alignment) {
     auto root = std::make_shared<Layout>(LayoutType::Horizontal);
     root->size(Px(100), Auto());
     root->getInlineBase().wrap = true;
-    root->getInlineBase().itemsV = Align::Center;
+    root->getInlineBase().alignItems = Align::Center;
 
     auto c1 = makeBox(40, 40);
     auto c2 = makeBox(40, 20);

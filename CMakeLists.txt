@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.20)
-project(ZenitUI VERSION 0.1.0 LANGUAGES C CXX)
+project(ZenitUI VERSION 1.0.0 LANGUAGES C CXX)
 
 if(APPLE)
     enable_language(OBJC)
@@ -154,7 +154,7 @@ elseif(ZENITUI_FIND_PACKAGES)
 endif()
 
 if(NOT _zenit_sb_target)
-    if(NOT ZENITUI_ALLOW_FETCH)
+    if(NOT ZENITUI_ALLOW_FETCH AND (NOT DEFINED FETCHCONTENT_SOURCE_DIR_SHEENBIDI OR FETCHCONTENT_SOURCE_DIR_SHEENBIDI STREQUAL ""))
         message(FATAL_ERROR
             "SheenBidi not found and ZENITUI_ALLOW_FETCH=OFF. "
             "Install SheenBidi or provide a SheenBidi::SheenBidi / SheenBidi target.")

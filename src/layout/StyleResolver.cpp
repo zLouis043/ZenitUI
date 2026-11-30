@@ -182,14 +182,7 @@ namespace ZenitUI
 				ComputedStyle result = themeCache_->style;
 				applyInlineOverlays(node, result);
 
-				deriveAlignAliases(node, inlineBase_.get(),
-								   themeCache_->alignItemsSet,
-								   themeCache_->itemsHSet,
-								   themeCache_->itemsVSet,
-								   themeCache_->style.itemsH,
-								   themeCache_->style.itemsV,
-								   result);
-
+				applyStackAlignDefault(node, inlineBase_.get(), themeCache_->alignItemsSet, result);
 				return result;
 			}
 		}
@@ -262,8 +255,6 @@ namespace ZenitUI
 			if (!themeCache_)
 				themeCache_ = std::make_unique<ThemeCache>();
 			themeCache_->alignItemsSet = finalStyle.alignItems.is_set;
-			themeCache_->itemsHSet = finalStyle.itemsH.is_set;
-			themeCache_->itemsVSet = finalStyle.itemsV.is_set;
 			themeCache_->style = result;
 			themeCache_->key = key;
 			themeCache_->valid = true;
@@ -275,13 +266,7 @@ namespace ZenitUI
 
 		applyInlineOverlays(node, result);
 
-		deriveAlignAliases(node, inlineBase_.get(),
-						   finalStyle.alignItems.is_set,
-						   finalStyle.itemsH.is_set,
-						   finalStyle.itemsV.is_set,
-						   finalStyle.itemsH.get_or(Align::Start),
-						   finalStyle.itemsV.get_or(Align::Start),
-						   result);
+		applyStackAlignDefault(node, inlineBase_.get(), finalStyle.alignItems.is_set, result);
 
 		node.relevantSymbols_.clear();
 
@@ -594,40 +579,14 @@ namespace ZenitUI
 		writeInheritedSnapshot(*lastInherited_, node, currentStyle);
 	}
 
-	void StyleResolver::deriveAlignAliases(Layout &node,
-										   const Style *inlineBase,
-										   bool alignItemsSet, bool itemsHSet, bool itemsVSet,
-										   Align styleItemsH, Align styleItemsV,
-										   ComputedStyle &result)
+	void StyleResolver::applyStackAlignDefault(const Layout &node,
+											   const Style *inlineBase,
+											   bool alignItemsSet,
+											   ComputedStyle &result) const
 	{
-		const bool ibAlignSet = inlineBase && inlineBase->alignItems.is_set;
-		if (alignItemsSet || ibAlignSet)
+		if (alignItemsSet || (inlineBase && inlineBase->alignItems.is_set))
 			return;
-
-		const LayoutType selfType = node.getLayoutType();
-		const bool ibHasH = inlineBase && inlineBase->itemsH.is_set;
-		const bool ibHasV = inlineBase && inlineBase->itemsV.is_set;
-		const bool hasH = itemsHSet || ibHasH;
-		const bool hasV = itemsVSet || ibHasV;
-		const Align hVal = ibHasH ? inlineBase->itemsH.value : styleItemsH;
-		const Align vVal = ibHasV ? inlineBase->itemsV.value : styleItemsV;
-
-		if (selfType == LayoutType::Stack)
-		{
-			if (hasH)
-				result.alignItems = hVal;
-			else if (hasV)
-				result.alignItems = vVal;
-			else
-				result.alignItems = Align::Start;
-		}
-		else if (selfType == LayoutType::Vertical && hasH)
-		{
-			result.alignItems = hVal;
-		}
-		else if (selfType == LayoutType::Horizontal && hasV)
-		{
-			result.alignItems = vVal;
-		}
-	}
+		if (node.getLayoutType() == LayoutType::Stack)
+			result.alignItems = Align::Start;
+	}	
 } // namespace ZenitUI

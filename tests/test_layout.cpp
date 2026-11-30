@@ -409,7 +409,7 @@ TEST(Layout_align, deprecated_items_h_on_hstack_is_noop)
 
     auto child = std::make_shared<Layout>(LayoutType::Stack);
     child->size(Px(50), Px(50));
-    child->getInlineBase().itemsH = Align::Center;
+    child->getInlineBase().alignItems = Align::Center;
     parent->addChild(child);
 
     parent->measure(200, 200);
@@ -615,7 +615,7 @@ TEST(Layout_align, items_h_on_child_does_not_affect_self_alignment)
     auto child = std::make_shared<Layout>(LayoutType::Stack);
     child->size(Auto(), Px(50));
     child->getInlineBase().minWidth = Px(50);
-    child->getInlineBase().itemsH = Align::Center;
+    child->getInlineBase().alignItems = Align::Center;
     parent->addChild(child);
 
     parent->measure(200, 200);

@@ -94,7 +94,7 @@ int main()
 
     auto content = std::make_shared<Layout>(LayoutType::Horizontal);
     content->getInlineBase().gap    = Px(16);
-    content->getInlineBase().itemsV = Align::Center;
+    content->getInlineBase().alignItems = Align::Center;
     content->addChild(rating);
     content->addChild(valueLabel);
 

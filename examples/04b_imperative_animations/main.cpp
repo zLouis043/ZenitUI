@@ -38,7 +38,7 @@ static std::shared_ptr<Layout> Row(const std::string &title,
 {
     auto row = std::make_shared<Layout>(LayoutType::Horizontal);
     row->getInlineBase().gap = Px(16);
-    row->getInlineBase().itemsV = Align::Center;
+    row->getInlineBase().alignItems = Align::Center;
     row->getInlineBase().padding = Spacing(Px(14));
     row->getInlineBase().background = ZenitUI::Color{32, 32, 38, 255};
     row->getInlineBase().radius = Px(6);
@@ -71,8 +71,7 @@ static std::shared_ptr<Layout> Card(ZenitUI::Color bg)
     card->getInlineBase().background = bg;
     card->getInlineBase().radius = Px(8);
     card->getInlineBase().minWidth = Px(140);
-    card->getInlineBase().itemsH = Align::Center;
-    card->getInlineBase().itemsV = Align::Center;
+    card->getInlineBase().alignItems = Align::Center;
     return card;
 }
 
@@ -139,7 +138,7 @@ int main()
 
         auto content = std::make_shared<Layout>(LayoutType::Horizontal);
         content->getInlineBase().gap = Px(16);
-        content->getInlineBase().itemsV = Align::Center;
+        content->getInlineBase().alignItems = Align::Center;
         content->addChild(card);
         content->addChild(buttons);
 
@@ -174,7 +173,7 @@ int main()
 
         auto content = std::make_shared<Layout>(LayoutType::Horizontal);
         content->getInlineBase().gap = Px(16);
-        content->getInlineBase().itemsV = Align::Center;
+        content->getInlineBase().alignItems = Align::Center;
         content->addChild(card);
         content->addChild(trigger);
 
@@ -235,7 +234,7 @@ int main()
 
         auto content = std::make_shared<Layout>(LayoutType::Horizontal);
         content->getInlineBase().gap = Px(16);
-        content->getInlineBase().itemsV = Align::Center;
+        content->getInlineBase().alignItems = Align::Center;
         content->addChild(card);
         content->addChild(trigger);
 

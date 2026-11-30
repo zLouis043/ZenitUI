@@ -60,8 +60,6 @@ namespace ZenitUI
             uint64_t key{0};
             bool valid{false};
             bool alignItemsSet{false};
-            bool itemsHSet{false};
-            bool itemsVSet{false};
         };
 
         /**
@@ -204,11 +202,10 @@ namespace ZenitUI
 
         void applyInlineOverlays(const Layout &node, ComputedStyle &result) const;
 
-        void deriveAlignAliases(Layout &node,
-                                const Style *inlineBase,
-                                bool alignItemsSet, bool itemsHSet, bool itemsVSet,
-                                Align styleItemsH, Align styleItemsV,
-                                ComputedStyle &result);
+        void applyStackAlignDefault(const Layout &node,
+                                 const Style *inlineBase,
+                                 bool alignItemsSet,
+                                 ComputedStyle &result) const;
     };
     /** @} */
 } // namespace ZenitUI

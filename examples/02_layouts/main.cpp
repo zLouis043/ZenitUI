@@ -28,8 +28,7 @@ static std::shared_ptr<Layout> Box(const std::string &text, ZenitUI::Color color
     box->getInlineBase().minWidth = Px(60);
     box->getInlineBase().background = color;
     box->getInlineBase().radius = Px(4);
-    box->getInlineBase().itemsH = Align::Center;
-    box->getInlineBase().itemsV = Align::Center;
+    box->getInlineBase().alignItems = Align::Center;
     box->getInlineBase().padding = Spacing(Px(8), Px(12));
     box->addChild(Label(text));
     return box;
@@ -40,7 +39,7 @@ static std::shared_ptr<Layout> DemoRow(const std::string &title,
 {
     auto row = std::make_shared<Layout>(LayoutType::Horizontal);
     row->getInlineBase().gap = Px(16);
-    row->getInlineBase().itemsV = Align::Center;
+    row->getInlineBase().alignItems = Align::Center;
     row->getInlineBase().padding = Spacing(Px(12));
     row->getInlineBase().background = ZenitUI::Color{32, 32, 38, 255};
     row->getInlineBase().radius = Px(6);

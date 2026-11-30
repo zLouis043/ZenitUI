@@ -946,30 +946,6 @@ namespace ZenitUI
                 st.letterSpacing = *v;
             return true;
         }
-        else if (key == "items-h")
-        {
-            if (auto v = parseAlignToken(val))
-            {
-                st.itemsH = *v;
-                static int warned = 0;
-                if (warned++ < 5)
-                    logWarn("Style", "", 0, 0,
-                            "items-h is deprecated, use align-items instead");
-            }
-            return true;
-        }
-        else if (key == "items-v")
-        {
-            if (auto v = parseAlignToken(val))
-            {
-                st.itemsV = *v;
-                static int warned = 0;
-                if (warned++ < 5)
-                    logWarn("Style", "", 0, 0,
-                            "items-v is deprecated, use align-items instead");
-            }
-            return true;
-        }
         else if (key == "align-h")
         {
             if (auto v = parseAlignToken(val))

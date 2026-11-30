@@ -830,7 +830,7 @@ namespace Showcase
 
                     HStack.row-wrap {
                         Stack@canvas-slot {}
-                        VStack grow="1" min-width="240px" items-h="start" gap="8px" {
+                        VStack grow="1" min-width="240px" align-items="start" gap="8px" {
                             Text.card-title wrap="true" "CanvasLayout Offscreen Target"
                             Text.muted wrap "Toggle a whole-canvas fragment shader (hue_shift.fs) on the composited subtree."
                             HStack.row {

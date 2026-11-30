@@ -29,7 +29,7 @@ static std::shared_ptr<Layout> Row(const std::string &title,
 {
     auto row = std::make_shared<Layout>(LayoutType::Horizontal);
     row->getInlineBase().gap = Px(16);
-    row->getInlineBase().itemsV = Align::Center;
+    row->getInlineBase().alignItems = Align::Center;
     row->getInlineBase().padding = Spacing(Px(14));
     row->getInlineBase().background = ZenitUI::Color{32, 32, 38, 255};
     row->getInlineBase().radius = Px(6);
@@ -51,8 +51,7 @@ static std::shared_ptr<Layout> Swatch(const std::string &text,
     box->cls(cls);
     box->getInlineBase().minWidth = Px(140);
     box->getInlineBase().padding = Spacing(Px(14), Px(20));
-    box->getInlineBase().itemsH = Align::Center;
-    box->getInlineBase().itemsV = Align::Center;
+    box->getInlineBase().alignItems = Align::Center;
     box->addChild(Label(text));
     return box;
 }
