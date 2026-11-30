@@ -200,6 +200,15 @@ namespace ZenitUI
         bool operator!=(const TextureRef &o) const { return !(*this == o); }
     };
 
+    /** \brief Relationship between a selector and the preceding selector in a chain. */
+    enum class SelectorCombinator
+    {
+        Descendant,      ///< `A B` (any ancestor).
+        Child,           ///< `A > B` (direct parent).
+        AdjacentSibling, ///< `A + B` (immediately preceding sibling).
+        GeneralSibling   ///< `A ~ B` (any preceding sibling).
+    };
+
     /**
      * \brief One component of a CSS selector chain.
      */
@@ -209,13 +218,36 @@ namespace ZenitUI
         {
             Tag,
             Class,
-            Id
+            Id,
+            Any ///< Universal selector `*` or implicit base for standalone `:not(...)` / `:hover`.
+        };
+
+        /** \brief Single compound argument inside a `:not(...)` pseudo-class. */
+        struct NegatedItem
+        {
+            std::string name;
+            Kind kind{Kind::Any};
+            std::vector<std::pair<Kind, std::string>> extras;
+
+            bool requireHover{false};
+            bool requirePressed{false};
+            bool requireFocus{false};
+            bool requireDisabled{false};
+            bool requireChecked{false};
+        };
+
+        /** \brief One `:not(a, b, ...)` clause; matches when none of `items` match. */
+        struct Negation
+        {
+            std::vector<NegatedItem> items;
         };
 
         std::string name;
         Kind kind{Kind::Tag};
+        SelectorCombinator combinator{SelectorCombinator::Descendant};
 
         std::vector<std::pair<Kind, std::string>> extras;
+        std::vector<Negation> negations;
 
         bool requireHover{false};
         bool requirePressed{false};

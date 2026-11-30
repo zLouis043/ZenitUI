@@ -1149,18 +1149,246 @@ namespace ZenitUI::ZMarkup
         std::vector<std::string> selectors;
         {
             std::string cur;
+            int parenDepth = 0;
             for (char c : selector)
             {
-                if (c == ',')
+                if (c == '(')
+                    ++parenDepth;
+                else if (c == ')' && parenDepth > 0)
+                    --parenDepth;
+
+                if (c == ',' && parenDepth == 0)
                 {
                     selectors.push_back(std::string(trim(cur)));
                     cur.clear();
                 }
                 else
+                {
                     cur.push_back(c);
+                }
             }
             selectors.push_back(std::string(trim(cur)));
         }
+
+        auto reportSelectorDiag = [&](DiagnosticCode code, const std::string &msg, uint32_t len = 0)
+        {
+            if (sink_)
+                sink_->report(makeDiagnostic(code, propSeverity(), spanFrom(ruleLine, ruleCol, len), msg));
+            else
+                logWarn("StyleParser", fileName, ruleLine, ruleCol, msg);
+        };
+
+        auto parseBaseComponents = [](std::string_view base,
+                                      SimpleSelector::Kind &outKind,
+                                      std::string &outName,
+                                      std::vector<std::pair<SimpleSelector::Kind, std::string>> &outExtras)
+        {
+            std::vector<std::pair<SimpleSelector::Kind, std::string>> components;
+            size_t i = 0;
+            if (i < base.size() && base[i] == '*')
+            {
+                components.push_back({SimpleSelector::Kind::Any, ""});
+                ++i;
+            }
+            else if (i < base.size() && base[i] != '.' && base[i] != '#')
+            {
+                size_t start = i;
+                while (i < base.size() && base[i] != '.' && base[i] != '#')
+                    ++i;
+                components.push_back({SimpleSelector::Kind::Tag,
+                                      std::string(base.substr(start, i - start))});
+            }
+            while (i < base.size())
+            {
+                char marker = base[i];
+                if (marker != '.' && marker != '#')
+                {
+                    ++i;
+                    continue;
+                }
+                ++i;
+                size_t start = i;
+                while (i < base.size() && base[i] != '.' && base[i] != '#')
+                    ++i;
+                std::string name(base.substr(start, i - start));
+                if (marker == '.')
+                    components.push_back({SimpleSelector::Kind::Class, std::move(name)});
+                else
+                    components.push_back({SimpleSelector::Kind::Id, std::move(name)});
+            }
+
+            if (components.empty())
+            {
+                outKind = SimpleSelector::Kind::Any;
+                outName.clear();
+                return;
+            }
+            outKind = components[0].first;
+            outName = std::move(components[0].second);
+            for (size_t ci = 1; ci < components.size(); ++ci)
+                outExtras.push_back(std::move(components[ci]));
+        };
+
+        auto parsePseudoList = [&](std::string_view tok,
+                                   size_t startPos,
+                                   bool allowNot,
+                                   bool &reqHover,
+                                   bool &reqPressed,
+                                   bool &reqFocus,
+                                   bool &reqDisabled,
+                                   bool &reqChecked,
+                                   std::vector<SimpleSelector::Negation> *outNegations)
+        {
+            auto parseNegatedItem = [&](std::string_view rawArg, SimpleSelector::NegatedItem &item) -> bool
+            {
+                std::string_view arg = trim(rawArg);
+                if (arg.empty())
+                    return false;
+                for (char ch : arg)
+                {
+                    if (std::isspace((unsigned char)ch) || ch == '>' || ch == '+' || ch == '~')
+                    {
+                        reportSelectorDiag(
+                            DiagnosticCode::UnexpectedToken,
+                            "combinators are not supported inside :not('" + std::string(arg) + "')");
+                        return false;
+                    }
+                }
+                size_t colon = arg.find(':');
+                std::string_view basePart = (colon == std::string_view::npos) ? arg : arg.substr(0, colon);
+                parseBaseComponents(basePart, item.kind, item.name, item.extras);
+
+                if (colon != std::string_view::npos)
+                {
+                    size_t p2 = colon;
+                    while (p2 < arg.size() && arg[p2] == ':')
+                    {
+                        ++p2;
+                        size_t nameStart = p2;
+                        while (p2 < arg.size() && arg[p2] != ':' && arg[p2] != '(')
+                            ++p2;
+                        std::string_view pName = arg.substr(nameStart, p2 - nameStart);
+                        if (p2 < arg.size() && arg[p2] == '(')
+                        {
+                            reportSelectorDiag(
+                                DiagnosticCode::UnexpectedToken,
+                                "nested functional pseudo-class ':" + std::string(pName) + "(...)' is not supported inside :not()");
+                            return false;
+                        }
+                        if (pName == "hover")
+                            item.requireHover = true;
+                        else if (pName == "pressed")
+                            item.requirePressed = true;
+                        else if (pName == "focus")
+                            item.requireFocus = true;
+                        else if (pName == "disabled")
+                            item.requireDisabled = true;
+                        else if (pName == "checked")
+                            item.requireChecked = true;
+                        else if (!pName.empty())
+                        {
+                            reportSelectorDiag(
+                                DiagnosticCode::UnknownPseudo,
+                                "unknown pseudo-class ':" + std::string(pName) + "'",
+                                static_cast<uint32_t>(pName.size()));
+                        }
+                    }
+                }
+                return true;
+            };
+
+            size_t pos = startPos;
+            while (pos < tok.size() && tok[pos] == ':')
+            {
+                ++pos;
+                size_t nameStart = pos;
+                while (pos < tok.size() && tok[pos] != ':' && tok[pos] != '(')
+                    ++pos;
+                std::string_view pName = tok.substr(nameStart, pos - nameStart);
+
+                if (pName == "not" && pos < tok.size() && tok[pos] == '(')
+                {
+                    size_t openPos = pos;
+                    int depth = 0;
+                    size_t closePos = std::string_view::npos;
+                    for (size_t j = openPos; j < tok.size(); ++j)
+                    {
+                        if (tok[j] == '(')
+                            ++depth;
+                        else if (tok[j] == ')')
+                        {
+                            --depth;
+                            if (depth == 0)
+                            {
+                                closePos = j;
+                                break;
+                            }
+                        }
+                    }
+
+                    if (closePos == std::string_view::npos)
+                    {
+                        reportSelectorDiag(DiagnosticCode::UnexpectedToken, "unterminated :not(...) selector");
+                        break;
+                    }
+
+                    std::string_view inside = tok.substr(openPos + 1, closePos - openPos - 1);
+                    pos = closePos + 1;
+
+                    if (!allowNot || !outNegations)
+                    {
+                        reportSelectorDiag(DiagnosticCode::UnexpectedToken, "nested :not() is not supported");
+                        continue;
+                    }
+
+                    SimpleSelector::Negation neg;
+                    size_t partStart = 0;
+                    int innerDepth = 0;
+                    for (size_t j = 0; j <= inside.size(); ++j)
+                    {
+                        if (j < inside.size())
+                        {
+                            if (inside[j] == '(')
+                                ++innerDepth;
+                            else if (inside[j] == ')' && innerDepth > 0)
+                                --innerDepth;
+                        }
+                        if (j == inside.size() || (inside[j] == ',' && innerDepth == 0))
+                        {
+                            std::string_view piece = inside.substr(partStart, j - partStart);
+                            SimpleSelector::NegatedItem item;
+                            if (parseNegatedItem(piece, item))
+                                neg.items.push_back(std::move(item));
+                            partStart = j + 1;
+                        }
+                    }
+
+                    if (neg.items.empty())
+                        reportSelectorDiag(DiagnosticCode::UnexpectedToken, "empty :not() argument");
+                    else
+                        outNegations->push_back(std::move(neg));
+                    continue;
+                }
+
+                if (pName == "hover")
+                    reqHover = true;
+                else if (pName == "pressed")
+                    reqPressed = true;
+                else if (pName == "focus")
+                    reqFocus = true;
+                else if (pName == "disabled")
+                    reqDisabled = true;
+                else if (pName == "checked")
+                    reqChecked = true;
+                else if (!pName.empty())
+                {
+                    reportSelectorDiag(
+                        DiagnosticCode::UnknownPseudo,
+                        "unknown pseudo-class ':" + std::string(pName) + "'",
+                        static_cast<uint32_t>(pName.size()));
+                }
+            }
+        };
 
         for (auto &rawSel : selectors)
         {
@@ -1181,113 +1409,105 @@ namespace ZenitUI::ZMarkup
                 rule.part = std::string(trim(std::string_view(sel).substr(dcolon + 2)));
             }
 
-            std::vector<std::string> tokens;
+            struct ChainToken
             {
-                std::string cur;
-                for (char c : chainPart)
+                SelectorCombinator comb{SelectorCombinator::Descendant};
+                std::string text;
+            };
+            std::vector<ChainToken> tokens;
+            bool malformed = false;
+            {
+                size_t i = 0;
+                const size_t n = chainPart.size();
+                auto skipSp = [&]()
                 {
-                    if (std::isspace((unsigned char)c))
+                    while (i < n && std::isspace((unsigned char)chainPart[i]))
+                        ++i;
+                };
+
+                skipSp();
+                SelectorCombinator pendingComb = SelectorCombinator::Descendant;
+                bool expectingOperand = false;
+
+                while (i < n)
+                {
+                    char c = chainPart[i];
+                    if (c == '>' || c == '+' || c == '~')
                     {
-                        if (!cur.empty())
+                        if (tokens.empty() || expectingOperand)
                         {
-                            tokens.push_back(cur);
-                            cur.clear();
+                            reportSelectorDiag(
+                                DiagnosticCode::UnexpectedToken,
+                                std::string("unexpected combinator '") + c + "' in selector '" + sel + "'");
+                            malformed = true;
+                            break;
                         }
+                        if (c == '>')
+                            pendingComb = SelectorCombinator::Child;
+                        else if (c == '+')
+                            pendingComb = SelectorCombinator::AdjacentSibling;
+                        else
+                            pendingComb = SelectorCombinator::GeneralSibling;
+                        expectingOperand = true;
+                        ++i;
+                        skipSp();
+                        continue;
                     }
-                    else
-                        cur.push_back(c);
+
+                    size_t start = i;
+                    int parenDepth = 0;
+                    while (i < n)
+                    {
+                        char ch = chainPart[i];
+                        if (ch == '(')
+                            ++parenDepth;
+                        else if (ch == ')' && parenDepth > 0)
+                            --parenDepth;
+                        else if (parenDepth == 0 &&
+                                 (std::isspace((unsigned char)ch) || ch == '>' || ch == '+' || ch == '~'))
+                            break;
+                        ++i;
+                    }
+
+                    std::string tok = chainPart.substr(start, i - start);
+                    if (!tok.empty())
+                    {
+                        tokens.push_back({tokens.empty() ? SelectorCombinator::Descendant : pendingComb,
+                                          std::move(tok)});
+                        pendingComb = SelectorCombinator::Descendant;
+                        expectingOperand = false;
+                    }
+                    skipSp();
                 }
-                if (!cur.empty())
-                    tokens.push_back(cur);
+
+                if (!malformed && expectingOperand)
+                {
+                    reportSelectorDiag(
+                        DiagnosticCode::UnexpectedToken,
+                        "trailing combinator in selector '" + sel + "'");
+                    malformed = true;
+                }
             }
-            if (tokens.empty())
+
+            if (malformed || tokens.empty())
                 continue;
 
-            for (auto &tok : tokens)
+            for (auto &ct : tokens)
             {
                 SimpleSelector ss;
+                ss.combinator = ct.comb;
 
-                std::string base = tok;
-                std::string state;
-                size_t colon = tok.find(':');
-                if (colon != std::string::npos)
+                std::string_view sv(ct.text);
+                size_t colon = sv.find(':');
+                std::string_view base = (colon == std::string_view::npos) ? sv : sv.substr(0, colon);
+
+                parseBaseComponents(base, ss.kind, ss.name, ss.extras);
+
+                if (colon != std::string_view::npos)
                 {
-                    base = tok.substr(0, colon);
-                    state = tok.substr(colon + 1);
-                }
-
-                std::vector<std::pair<SimpleSelector::Kind, std::string>> components;
-                {
-                    size_t i = 0;
-                    if (i < base.size() && base[i] != '.' && base[i] != '#')
-                    {
-                        size_t start = i;
-                        while (i < base.size() && base[i] != '.' && base[i] != '#')
-                            ++i;
-                        components.push_back({SimpleSelector::Kind::Tag,
-                                              base.substr(start, i - start)});
-                    }
-                    while (i < base.size())
-                    {
-                        char marker = base[i];
-                        ++i;
-                        size_t start = i;
-                        while (i < base.size() && base[i] != '.' && base[i] != '#')
-                            ++i;
-                        std::string name = base.substr(start, i - start);
-                        if (marker == '.')
-                            components.push_back({SimpleSelector::Kind::Class, name});
-                        else
-                            components.push_back({SimpleSelector::Kind::Id, name});
-                    }
-                }
-
-                if (components.empty())
-                {
-                    continue;
-                }
-
-                ss.kind = components[0].first;
-                ss.name = components[0].second;
-                for (size_t ci = 1; ci < components.size(); ++ci)
-                    ss.extras.push_back(components[ci]);
-
-                size_t pos = 0;
-                while (pos < state.size())
-                {
-                    size_t next = state.find(':', pos);
-                    std::string one = (next == std::string::npos)
-                                          ? state.substr(pos)
-                                          : state.substr(pos, next - pos);
-
-                    if (one == "hover")
-                        ss.requireHover = true;
-                    else if (one == "pressed")
-                        ss.requirePressed = true;
-                    else if (one == "focus")
-                        ss.requireFocus = true;
-                    else if (one == "disabled")
-                        ss.requireDisabled = true;
-                    else if (one == "checked")
-                        ss.requireChecked = true;
-                    else if (!one.empty())
-                    {
-                        if (sink_)
-                        {
-                            sink_->report(makeDiagnostic(
-                                DiagnosticCode::UnknownPseudo, propSeverity(),
-                                spanFrom(ruleLine, ruleCol, static_cast<std::uint32_t>(one.size())),
-                                "unknown pseudo-class ':" + one + "'"));
-                        }
-                        else
-                        {
-                            logWarn("StyleParser", fileName, ruleLine, ruleCol, "unknown pseudo-class ':" + one + "'. Ignored.");
-                        }
-                    }
-
-                    if (next == std::string::npos)
-                        break;
-                    pos = next + 1;
+                    parsePseudoList(sv, colon, /*allowNot=*/true,
+                                    ss.requireHover, ss.requirePressed, ss.requireFocus,
+                                    ss.requireDisabled, ss.requireChecked, &ss.negations);
                 }
 
                 rule.chain.push_back(std::move(ss));

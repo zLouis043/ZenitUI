@@ -59,6 +59,9 @@ namespace ZenitUI
 			anim_.syncCss(*this);
 		}
 
+		if (stateChanged && theme().hasSiblingCombinators)
+			invalidateFollowingSiblingsCache();
+
 		style_.tick(*this, dt);
 		anim_.tickCss(*this, dt);
 		style_.propagateInheritance(*this);
@@ -117,7 +120,11 @@ namespace ZenitUI
 				++it;
 		}
 		if (removed)
+		{
 			internal_.hadRemovedChildren = 1;
+			if (theme().hasSiblingCombinators)
+				invalidateChildrenForSiblingRules();
+		}
 	}
 
 	void Layout::recomputeDirty(bool wasPending, const ComputedStyle &styleBefore)
@@ -391,6 +398,9 @@ namespace ZenitUI
 
 		for (auto &c : children)
 			c->invalidateIfRelevant(SimpleSelector::Kind::Class, className);
+
+		if (theme().hasSiblingCombinators)
+			invalidateFollowingSiblings(SimpleSelector::Kind::Class, className);
 	}
 
 	void Layout::removeClass(const std::string &className)
@@ -407,6 +417,9 @@ namespace ZenitUI
 
 		for (auto &c : children)
 			c->invalidateIfRelevant(SimpleSelector::Kind::Class, className);
+
+		if (theme().hasSiblingCombinators)
+			invalidateFollowingSiblings(SimpleSelector::Kind::Class, className);
 	}
 
 	void Layout::clearStyleClasses()
@@ -421,8 +434,12 @@ namespace ZenitUI
 		internal_.pendingTransition = 1;
 
 		for (const auto &name : removed)
+		{
 			for (auto &c : children)
 				c->invalidateIfRelevant(SimpleSelector::Kind::Class, name);
+			if (theme().hasSiblingCombinators)
+				invalidateFollowingSiblings(SimpleSelector::Kind::Class, name);
+		}
 	}
 
 	void Layout::setStyleTag(const std::string &t)
@@ -439,6 +456,11 @@ namespace ZenitUI
 			{
 				c->invalidateIfRelevant(SimpleSelector::Kind::Tag, oldTag);
 				c->invalidateIfRelevant(SimpleSelector::Kind::Tag, t);
+			}
+			if (theme().hasSiblingCombinators)
+			{
+				invalidateFollowingSiblings(SimpleSelector::Kind::Tag, oldTag);
+				invalidateFollowingSiblings(SimpleSelector::Kind::Tag, t);
 			}
 		}
 	}
@@ -465,6 +487,13 @@ namespace ZenitUI
 				c->invalidateIfRelevant(SimpleSelector::Kind::Id, oldId);
 			if (!nodeId.empty())
 				c->invalidateIfRelevant(SimpleSelector::Kind::Id, nodeId);
+		}
+		if (theme().hasSiblingCombinators)
+		{
+			if (!oldId.empty())
+				invalidateFollowingSiblings(SimpleSelector::Kind::Id, oldId);
+			if (!nodeId.empty())
+				invalidateFollowingSiblings(SimpleSelector::Kind::Id, nodeId);
 		}
 	}
 
@@ -497,6 +526,8 @@ namespace ZenitUI
 							   { return c.get() == anchor; });
 		children.insert(it, std::move(child));
 		internal_.pendingTransition = 1;
+		if (theme().hasSiblingCombinators)
+			invalidateChildrenForSiblingRules();
 		markLayoutDirtyUpward();
 	}
 
@@ -524,6 +555,8 @@ namespace ZenitUI
 			std::rotate(anchorIt, it, std::next(it));
 
 		internal_.pendingTransition = 1;
+		if (theme().hasSiblingCombinators)
+			invalidateChildrenForSiblingRules();
 		markLayoutDirtyUpward();
 		return true;
 	}
@@ -542,6 +575,8 @@ namespace ZenitUI
 		children.erase(it);
 		internal_.hadRemovedChildren = 1;
 		internal_.pendingTransition = 1;
+		if (theme().hasSiblingCombinators)
+			invalidateChildrenForSiblingRules();
 		markLayoutDirtyUpward();
 		return true;
 	}
@@ -577,6 +612,9 @@ namespace ZenitUI
 					ctx->pointerCapture.reset();
 			}
 		}
+
+		if (theme().hasSiblingCombinators)
+			invalidateFollowingSiblingsCache();
 
 		onEnabledChanged(e);
 	}
@@ -660,6 +698,53 @@ namespace ZenitUI
 		internal_.pendingTransition = 1;
 		for (auto &c : children)
 			c->invalidateStyleCacheRecursive();
+	}
+
+	void Layout::invalidateFollowingSiblings(SimpleSelector::Kind kind, std::string_view name)
+	{
+		auto p = parent.lock();
+		if (!p)
+			return;
+		bool seenSelf = false;
+		for (auto &sib : p->children)
+		{
+			if (!sib)
+				continue;
+			if (sib.get() == this)
+			{
+				seenSelf = true;
+				continue;
+			}
+			if (seenSelf)
+				sib->invalidateIfRelevant(kind, name);
+		}
+	}
+
+	void Layout::invalidateFollowingSiblingsCache()
+	{
+		auto p = parent.lock();
+		if (!p)
+			return;
+		bool seenSelf = false;
+		for (auto &sib : p->children)
+		{
+			if (!sib)
+				continue;
+			if (sib.get() == this)
+			{
+				seenSelf = true;
+				continue;
+			}
+			if (seenSelf)
+				sib->invalidateStyleCacheRecursive();
+		}
+	}
+
+	void Layout::invalidateChildrenForSiblingRules()
+	{
+		for (auto &c : children)
+			if (c)
+				c->invalidateStyleCacheRecursive();
 	}
 
 	void Layout::renderChrome(float op, const ComputedStyle &style)

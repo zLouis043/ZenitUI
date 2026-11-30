@@ -301,6 +301,8 @@ namespace ZenitUI
 				child->attachContext(ctx_);
 			children.push_back(std::move(child));
 			internal_.pendingTransition = 1;
+			if (theme().hasSiblingCombinators)
+				invalidateChildrenForSiblingRules();
 		}
 
 		/**
@@ -426,6 +428,8 @@ namespace ZenitUI
 			state.checked = c ? 1 : 0;
 			internal_.pendingTransition = 1;
 			invalidateLayerCache();
+			if (theme().hasSiblingCombinators)
+				invalidateFollowingSiblingsCache();
 			onCheckedChanged(c);
 		}
 		bool getChecked() const { return state.checked != 0; }
@@ -1018,6 +1022,10 @@ namespace ZenitUI
 
 		/** \brief Mark the whole subtree as needing style re-resolution. */
 		void invalidateStyleCacheRecursive();
+
+		void invalidateFollowingSiblings(SimpleSelector::Kind kind, std::string_view name);
+		void invalidateFollowingSiblingsCache();
+		void invalidateChildrenForSiblingRules();
 		/**
 		 * \brief Resolve the style for pseudo-element \p partName.
 		 *
@@ -1383,48 +1391,51 @@ namespace ZenitUI
 		virtual void onBuild() {}
 	};
 
-	/**
-	 * \brief `true` if \p node matches the primary selector and all of its extras.
-	 *
-	 * Checks the pseudo-class requirements first (cheap), then tag / class / id
-	 * components. A compound selector like `.a.b#c` requires all components to
-	 * match; a state pseudo-class like `:hover` requires the corresponding flag.
-	 */
-	inline bool nodeMatchesSimple(const Layout *node, const SimpleSelector &ss)
+	inline bool nodeMatchesAtom(const Layout *node,
+								SimpleSelector::Kind kind,
+								const std::string &name,
+								const std::vector<std::pair<SimpleSelector::Kind, std::string>> &extras,
+								bool reqHover,
+								bool reqPressed,
+								bool reqFocus,
+								bool reqDisabled,
+								bool reqChecked)
 	{
 		if (!node)
 			return false;
 
-		if (ss.requireHover && !node->isHoveredState())
+		if (reqHover && !node->isHoveredState())
 			return false;
-		if (ss.requirePressed && !node->isPressedState())
+		if (reqPressed && !node->isPressedState())
 			return false;
-		if (ss.requireFocus && !node->isFocusedState())
+		if (reqFocus && !node->isFocusedState())
 			return false;
-		if (ss.requireDisabled && !node->isDisabledState())
+		if (reqDisabled && !node->isDisabledState())
 			return false;
-		if (ss.requireChecked && !node->isCheckedState())
+		if (reqChecked && !node->isCheckedState())
 			return false;
 
-		auto matchesComponent = [node](SimpleSelector::Kind kind,
-									   const std::string &name) -> bool
+		auto matchesComponent = [node](SimpleSelector::Kind k,
+									   const std::string &n) -> bool
 		{
-			if (kind == SimpleSelector::Kind::Tag)
-				return node->getStyleTag() == name;
-			if (kind == SimpleSelector::Kind::Id)
-				return node->nodeId == name;
+			if (k == SimpleSelector::Kind::Any)
+				return true;
+			if (k == SimpleSelector::Kind::Tag)
+				return node->getStyleTag() == n;
+			if (k == SimpleSelector::Kind::Id)
+				return node->nodeId == n;
 			for (const auto &c : node->getStyleClasses())
-				if (c == name)
+				if (c == n)
 					return true;
 			return false;
 		};
 
-		if (!matchesComponent(ss.kind, ss.name))
+		if (!matchesComponent(kind, name))
 			return false;
 
-		for (const auto &[kind, name] : ss.extras)
+		for (const auto &[k, n] : extras)
 		{
-			if (!matchesComponent(kind, name))
+			if (!matchesComponent(k, n))
 				return false;
 		}
 
@@ -1432,18 +1443,104 @@ namespace ZenitUI
 	}
 
 	/**
-	 * \brief `true` if \p node matches the full rule selector chain.
-	 *
-	 * The chain is evaluated right-to-left (innermost selector first, matching
-	 * the node itself), then each ancestor is checked against the previous
-	 * component in the chain. Any node in between that does not match is
-	 * skipped (matches the CSS descendant combinator `A B`). Only descendant
-	 * combinators are supported; child (`>`) and sibling (`+`, `~`) combinators
-	 * are not.
-	 *
-	 * \param r        Stylesheet rule to test.
-	 * \param node     Target node.
-	 * \param viewport Active logical viewport size used to evaluate `@media` queries.
+	 * \brief `true` if \p node matches the primary selector, all extras, and none of its `:not()` clauses.
+	 */
+	inline bool nodeMatchesSimple(const Layout *node, const SimpleSelector &ss)
+	{
+		if (!nodeMatchesAtom(node, ss.kind, ss.name, ss.extras,
+							 ss.requireHover, ss.requirePressed, ss.requireFocus,
+							 ss.requireDisabled, ss.requireChecked))
+			return false;
+
+		for (const auto &neg : ss.negations)
+		{
+			for (const auto &item : neg.items)
+			{
+				if (nodeMatchesAtom(node, item.kind, item.name, item.extras,
+									item.requireHover, item.requirePressed, item.requireFocus,
+									item.requireDisabled, item.requireChecked))
+					return false;
+			}
+		}
+
+		return true;
+	}
+
+	/** \brief Return the immediately preceding non-sentinel sibling of \p node, or `nullptr`. */
+	inline const Layout *previousStyleSibling(const Layout *node)
+	{
+		if (!node)
+			return nullptr;
+		auto parent = node->getParent();
+		if (!parent)
+			return nullptr;
+		const auto &sibs = parent->children;
+		for (size_t i = 0; i < sibs.size(); ++i)
+		{
+			if (sibs[i].get() == node)
+			{
+				while (i > 0)
+				{
+					--i;
+					const Layout *prev = sibs[i].get();
+					if (prev && prev->getStyleTag() != "EachAnchor")
+						return prev;
+				}
+				return nullptr;
+			}
+		}
+		return nullptr;
+	}
+
+	inline bool matchSelectorChainAt(const std::vector<SimpleSelector> &chain,
+									 size_t idx,
+									 const Layout *node)
+	{
+		if (!node || !nodeMatchesSimple(node, chain[idx]))
+			return false;
+		if (idx == 0)
+			return true;
+
+		switch (chain[idx].combinator)
+		{
+		case SelectorCombinator::Child:
+		{
+			auto p = node->getParent();
+			return p && matchSelectorChainAt(chain, idx - 1, p.get());
+		}
+		case SelectorCombinator::Descendant:
+		{
+			auto p = node->getParent();
+			while (p)
+			{
+				if (matchSelectorChainAt(chain, idx - 1, p.get()))
+					return true;
+				p = p->getParent();
+			}
+			return false;
+		}
+		case SelectorCombinator::AdjacentSibling:
+		{
+			const Layout *prev = previousStyleSibling(node);
+			return prev && matchSelectorChainAt(chain, idx - 1, prev);
+		}
+		case SelectorCombinator::GeneralSibling:
+		{
+			const Layout *prev = previousStyleSibling(node);
+			while (prev)
+			{
+				if (matchSelectorChainAt(chain, idx - 1, prev))
+					return true;
+				prev = previousStyleSibling(prev);
+			}
+			return false;
+		}
+		}
+		return false;
+	}
+
+	/**
+	 * \brief `true` if \p node matches the full rule selector chain (` `, `>`, `+`, `~`, `:not()`).
 	 */
 	inline bool ruleMatches(const ThemeRule &r, const Layout *node, Vec2 viewport)
 	{
@@ -1451,19 +1548,7 @@ namespace ZenitUI
 			return false;
 		if (r.media.has_value() && !evaluateMedia(*r.media, viewport))
 			return false;
-		if (!nodeMatchesSimple(node, r.chain.back()))
-			return false;
-
-		int i = (int)r.chain.size() - 2;
-		const Layout *cur = node->getParent().get();
-		while (i >= 0 && cur)
-		{
-			if (nodeMatchesSimple(cur, r.chain[i]))
-				--i;
-			cur = cur->getParent().get();
-		}
-		return i < 0;
+		return matchSelectorChainAt(r.chain, r.chain.size() - 1, node);
 	}
-
 	/** @} */
 }

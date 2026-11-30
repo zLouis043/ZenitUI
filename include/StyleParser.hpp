@@ -32,8 +32,11 @@
  * \endcode
  *
  * Supported features:
- *  - Type / class / id selectors, descendant combinator (space) only.
- *  - Pseudo-classes `:hover`, `:pressed`, `:focus`, `:disabled`, `:checked`.
+ *  - Type / class / id selectors, universal `*`, compound selectors, and
+ *    combinators: descendant (`A B`), direct child (`A > B`), adjacent sibling
+ *    (`A + B`), and general sibling (`A ~ B`).
+ *  - Pseudo-classes `:hover`, `:pressed`, `:focus`, `:disabled`, `:checked`,
+ *    and negation `:not(...)` (including CSS4 selector lists like `:not(.a, .b)`).
  *  - Pseudo-elements `::part` (e.g. `Slider::knob`).
  *  - `:root` for the global inherited style.
  *  - `@keyframes` with `from`, `to`, `%` frames.
@@ -41,8 +44,7 @@
  *  - `--custom-props` and `var(--name)` resolution.
  *  - Property-level transitions and animations (see `Style.hpp`).
  *
- * Not supported: child (`>`) and sibling (`+`, `~`) combinators, `@import`,
- * `:not()`, `:nth-child()`, `@supports`.
+ * Not supported: `@import`, `:nth-child()`, `@supports`, nested `:not()`.
  *
  * Error handling: the parser produces diagnostics through an optional
  * `DiagnosticSink`. Without a sink, warnings are logged via `logWarn`.

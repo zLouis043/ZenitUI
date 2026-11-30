@@ -148,6 +148,34 @@ namespace ZenitUI
 				mix((uint32_t)p->isCheckedState());
 			}
 
+			if (theme.hasSiblingCombinators && parent)
+			{
+				mix(0x5B1B5B1BULL);
+				for (const auto &sib : parent->children)
+				{
+					if (sib.get() == &node)
+						break;
+					if (!sib || sib->getStyleTag() == "EachAnchor")
+						continue;
+					mix((uint64_t)reinterpret_cast<uintptr_t>(sib.get()));
+					mix(sib->getEnabled() ? 1u : 0u);
+					mix((uint32_t)sib->isHoveredState());
+					mix((uint32_t)sib->isPressedState());
+					mix((uint32_t)sib->isFocusedState());
+					mix((uint32_t)sib->isCheckedState());
+					for (char c : sib->getStyleTag())
+						mix((uint64_t)(unsigned char)c);
+					mix(0xFE);
+					for (const auto &cls : sib->getStyleClasses())
+					{
+						for (char ch : cls)
+							mix((uint64_t)(unsigned char)ch);
+						mix(0xFD);
+					}
+					mix(0xFC);
+				}
+			}
+
 			if (themeCache_ && themeCache_->valid && themeCache_->key == key)
 			{
 				ComputedStyle result = themeCache_->style;
@@ -267,13 +295,27 @@ namespace ZenitUI
 				const auto &r = theme.rules[idx];
 				for (const auto &sel : r.chain)
 				{
-					node.relevantSymbols_.push_back({sel.kind, sel.name});
+					if (sel.kind != SimpleSelector::Kind::Any)
+						node.relevantSymbols_.push_back({sel.kind, sel.name});
 					for (const auto &[k, n] : sel.extras)
-						node.relevantSymbols_.push_back({k, n});
+						if (k != SimpleSelector::Kind::Any)
+							node.relevantSymbols_.push_back({k, n});
+					for (const auto &neg : sel.negations)
+					{
+						for (const auto &item : neg.items)
+						{
+							if (item.kind != SimpleSelector::Kind::Any)
+								node.relevantSymbols_.push_back({item.kind, item.name});
+							for (const auto &[k, n] : item.extras)
+								if (k != SimpleSelector::Kind::Any)
+									node.relevantSymbols_.push_back({k, n});
+						}
+					}
 				}
 			}
 		};
 
+		collectFrom(SimpleSelector::Kind::Any, "");
 		collectFrom(SimpleSelector::Kind::Tag, node.getStyleTag());
 		for (const auto &cls : node.getStyleClasses())
 			collectFrom(SimpleSelector::Kind::Class, cls);

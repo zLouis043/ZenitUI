@@ -54,6 +54,40 @@ namespace ZenitUI
         }
     };
 
+    inline Specificity computeNegatedItemSpecificity(const SimpleSelector::NegatedItem &item)
+    {
+        Specificity s;
+        if (item.kind == SimpleSelector::Kind::Id)
+            s.ids++;
+        else if (item.kind == SimpleSelector::Kind::Class)
+            s.classes++;
+        else if (item.kind == SimpleSelector::Kind::Tag)
+            s.tags++;
+
+        for (const auto &[kind, name] : item.extras)
+        {
+            (void)name;
+            if (kind == SimpleSelector::Kind::Id)
+                s.ids++;
+            else if (kind == SimpleSelector::Kind::Class)
+                s.classes++;
+            else if (kind == SimpleSelector::Kind::Tag)
+                s.tags++;
+        }
+
+        if (item.requireHover)
+            s.classes++;
+        if (item.requirePressed)
+            s.classes++;
+        if (item.requireFocus)
+            s.classes++;
+        if (item.requireDisabled)
+            s.classes++;
+        if (item.requireChecked)
+            s.classes++;
+        return s;
+    }
+
     /** \brief Compute the specificity of a full selector chain. */
     inline Specificity computeSpecificity(const std::vector<SimpleSelector> &chain)
     {
@@ -64,7 +98,7 @@ namespace ZenitUI
                 s.ids++;
             else if (sel.kind == SimpleSelector::Kind::Class)
                 s.classes++;
-            else
+            else if (sel.kind == SimpleSelector::Kind::Tag)
                 s.tags++;
 
             for (const auto &[kind, name] : sel.extras)
@@ -74,7 +108,7 @@ namespace ZenitUI
                     s.ids++;
                 else if (kind == SimpleSelector::Kind::Class)
                     s.classes++;
-                else
+                else if (kind == SimpleSelector::Kind::Tag)
                     s.tags++;
             }
 
@@ -88,6 +122,20 @@ namespace ZenitUI
                 s.classes++;
             if (sel.requireChecked)
                 s.classes++;
+
+            for (const auto &neg : sel.negations)
+            {
+                Specificity best;
+                for (const auto &item : neg.items)
+                {
+                    Specificity cur = computeNegatedItemSpecificity(item);
+                    if (best < cur)
+                        best = cur;
+                }
+                s.ids += best.ids;
+                s.classes += best.classes;
+                s.tags += best.tags;
+            }
         }
         return s;
     }
@@ -143,6 +191,7 @@ namespace ZenitUI
         std::unordered_map<std::string, std::vector<size_t>> rulesByTag;
         std::vector<size_t> rulesNoTag;
         std::unordered_map<SymbolKey, std::vector<uint32_t>, SymbolKeyHash> rulesByLastSymbol;
+        bool hasSiblingCombinators{false};
         uint32_t version{0};
 
         /**
@@ -152,6 +201,16 @@ namespace ZenitUI
         {
             r.specificity = computeSpecificity(r.chain);
             r.order = (int)rules.size();
+
+            for (size_t i = 1; i < r.chain.size(); ++i)
+            {
+                if (r.chain[i].combinator == SelectorCombinator::AdjacentSibling ||
+                    r.chain[i].combinator == SelectorCombinator::GeneralSibling)
+                {
+                    hasSiblingCombinators = true;
+                    break;
+                }
+            }
 
             if (r.part.empty() && !r.chain.empty())
             {
@@ -189,6 +248,7 @@ namespace ZenitUI
             rulesNoTag.clear();
             rulesByLastSymbol.clear();
             ++version;
+            hasSiblingCombinators = false;
         }
     };
 

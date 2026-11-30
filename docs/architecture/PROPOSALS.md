@@ -51,6 +51,10 @@ implementation.
 - ✅ **Proposal 15 — System cursors**: shipped as roadmap §5.44. See
   `include/UIEnums.hpp`, `include/UIContext.hpp`, `backends/`,
   `tests/test_interaction.cpp`, and the change log at the end of this file.
+- ✅ **Proposal 16 — Extended ZStyle selectors (`>`, `+`, `~`, `*`, `:not()`)**:
+  shipped as roadmap §5.46. See `include/Style.hpp`, `include/Theme.hpp`,
+  `include/Layout.hpp`, `src/StyleParser.cpp`, `tests/test_selectors.cpp`,
+  and the change log at the end of this file.
 
 ---
 
@@ -3013,7 +3017,7 @@ In `include/Style.hpp` / `StyleAttr.hpp`:
 
 **Depends on:** nothing.
 
-**Status:** 🟡 proposed.
+**Status:** ✅ shipped as roadmap §5.46.
 
 **Roadmap mapping:** ships as §5.46.
 
@@ -3053,7 +3057,7 @@ re-discussing them.
 
 ---
 
-**Shipped** (roadmap §4.9–§4.10, §5.16–§5.24, §5.35–§5.37, §5.43–§5.44):
+**Shipped** (roadmap §4.9–§4.10, §5.16–§5.24, §5.35–§5.37, §5.43–§5.46):
 
 1. Proposal 1 — `ref` → §5.16
 2. Proposal 2 — `Bindable<T>` → §5.17
@@ -3069,10 +3073,10 @@ re-discussing them.
 12. Proposal 13 — Lean `Layout` & lazy `StyleResolver` → §4.10
 13. Proposal 14 — Per-context `ZMarkup::Registry` → §5.43
 14. Proposal 15 — System cursors → §5.44
+15. Proposal 16 — Extended ZStyle selectors (`>`, `+`, `~`, `*`, `:not()`) → §5.46
 
 **Proposed** (next, ordered by dependency):
 
-15. Proposal 16 — Extended ZStyle selectors (`>`, `+`, `:not()`) → §5.46.
 16. Proposal 6 — VirtualList → §5.23 (depends on §4.10, §5.18, §5.19, §5.43).
 17. Proposal 7 — Drag & Drop → §5.22 (split into a/b/c; benefits from §5.44 and §5.23).
 
@@ -3525,4 +3529,35 @@ VirtualList ships.
   `backends/sdl3/SDL3Backend.{hpp,cpp}` — platform cursor implementations.
 - `tests/test_interaction.cpp`, `tests/test_virtual_view.cpp` — cursor and
   clipped-overscan regression tests.
-  
+
+### Proposal 16 — Extended ZStyle selectors
+
+**Shipped:** roadmap §5.46.
+
+**Changes from the proposal:**
+
+- **Included `~` (general sibling) and `*` (universal selector).** Alongside
+  `>`, `+`, and `:not()`, the tokenizer and matcher support `~` and `*` (as
+  `SimpleSelector::Kind::Any`, also serving as the implicit base for
+  standalone `:not(...)` selectors like `.box > :not(.muted)`).
+- **CSS Selectors Level 4 `:not(a, b)` lists & specificity.** `:not(...)`
+  accepts comma-separated compound selectors and contributes the maximum
+  specificity of its arguments to `computeSpecificity()`.
+- **Zero-cost fast path via `Theme::hasSiblingCombinators`.** Sibling
+  cache-key hashing in `StyleResolver` and following-sibling invalidation in
+  `Layout` are skipped completely when no rule in the active `Theme` uses
+  `+` or `~`. Structural `EachAnchor` sentinel nodes are skipped transparently
+  when resolving previous siblings.
+
+**What landed:**
+
+- `include/Style.hpp`, `include/Theme.hpp` — `SelectorCombinator`, `Kind::Any`,
+  `Negation`/`NegatedItem`, CSS4 specificity, and `Theme::hasSiblingCombinators`.
+- `include/StyleParser.hpp`, `src/StyleParser.cpp` — combinator & `:not()`
+  parsing with parenthesis-aware comma splitting and malformed-selector diagnostics.
+- `include/Layout.hpp`, `src/layout/Layout.cpp`, `src/layout/StyleResolver.cpp` —
+  backtracking `ruleMatches()`, `EachAnchor`-aware `previousStyleSibling()`,
+  guarded sibling cache-key mixing and invalidation, and `:not()`/`Kind::Any`
+  reverse-dependency tracking.
+- `tests/test_selectors.cpp` — 8 test cases for combinators, backtracking,
+  dynamic sibling invalidation, `:not()`, `*`, specificity, and diagnostics.

@@ -12,7 +12,8 @@ items (bugs, missing API, critical test gaps) are prioritized. The
 Last updated: after §7.7a (conditional `find_dependency` in `ZenitUIConfig`),
 §4.10 (lean `Layout` & lazy `StyleResolver`), §4.11 (`src/components/*.cpp`
 split), §5.45 (widget API & overlay consistency pass), §5.43 (per-context
-`ZMarkup::Registry`), and §5.44 (system cursors).
+`ZMarkup::Registry`), §5.44 (system cursors), and §5.46 (extended ZStyle
+selectors).
 
 ---
 
@@ -44,7 +45,7 @@ breaking the API.
 4. ~~**§5.45** — Widget API & overlay consistency pass~~ ✅
 5. ~~**§5.43** — Per-context `ZMarkup::Registry` (Proposal 14)~~ ✅
 6. ~~**§5.44** — System cursors (`IPlatform::setCursor` & ZStyle `cursor:`, Proposal 15)~~ ✅
-7. **§5.46** — Extended ZStyle selectors (`>`, `+`, `:not()`, Proposal 16)
+7. ~~**§5.46** — Extended ZStyle selectors (`>`, `+`, `:not()`, Proposal 16)~~ ✅
 8. **§5.23** — `VirtualList` with node recycling (Proposal 6)
 9. **§5.22** — Drag & Drop (Proposal 7)
 10. **§6.3** — IME & keyboard composition support
@@ -2686,19 +2687,45 @@ styles every frame, keeping `VirtualView` permanently dirty).
 - [x] `VirtualView`: only set `subtreeDirty = 1` when `updateMaterialization()` actually adds or removes items
 - [x] Regression tests for each widget fix
 
-### 5.46 Extended ZStyle selectors (`>`, `+`, `:not()`)
+### 5.46 Extended ZStyle selectors (`>`, `+`, `~`, `*`, `:not()`)
 
-**Status:** 🟡 planned — design in
+**Status:** 🟢 done — design in
 [PROPOSALS.md, Proposal 16](architecture/PROPOSALS.md#proposal-16--extended-zstyle-selectors).
 
-**Problem:** ZStyle only supports the descendant combinator (`A B`),
-forcing large stylesheets to add helper classes to avoid unintended
-deep matches.
+**Problem:** ZStyle only supported the descendant combinator (`A B`), making
+direct-child scoping (`.card > .row`), sibling styling (`Checkbox:checked + Text`),
+universal rules (`.box > *`), and exclusions (`Button:not(.ghost, :disabled)`)
+impossible without extra helper classes.
 
-- [ ] Add `Combinator` (`Descendant`, `Child` `>`, `AdjacentSibling` `+`) to `ThemeRule` selector chains
-- [ ] Add simple `:not(...)` negation (single class, tag, or state pseudo-class) on `SimpleSelector`
-- [ ] Update `StyleParser`, `ruleMatches`, `computeSpecificity`, and `Debug::selectorToString`
-- [ ] Add selector & specificity tests in `tests/test_selectors.cpp`
+**What landed:**
+
+- Extended `SimpleSelector` in `include/Style.hpp` with `SelectorCombinator`
+  (`Descendant`, `Child`, `AdjacentSibling`, `GeneralSibling`), `Kind::Any`
+  (`*` / implicit base for standalone `:not(...)`), and CSS4-style
+  `Negation` lists (`:not(a, b, ...)`).
+- Updated `StyleParser::parseRule()` to tokenize `>`, `+`, `~` (with or
+  without surrounding spaces), split selector lists respecting parentheses,
+  parse `:not(...)` arguments, and report diagnostics on leading/trailing/
+  consecutive combinators, empty `:not()`, combinators inside `:not()`, and
+  nested functional pseudo-classes.
+- Updated `computeSpecificity()` in `include/Theme.hpp` so `*` contributes
+  `(0, 0, 0)` and each `:not(...)` clause contributes the highest specificity
+  among its arguments; added `Theme::hasSiblingCombinators` so themes without
+  `+`/`~` pay zero sibling-tracking overhead.
+- Replaced `ruleMatches()` in `include/Layout.hpp` with recursive
+  right-to-left backtracking across ` `, `>`, `+`, `~` (skipping `EachAnchor`
+  sentinels), wired sibling cache-key mixing and `:not()`/`Kind::Any`
+  reverse-dependency collection in `StyleResolver.cpp`, and added guarded
+  sibling invalidation hooks in `Layout.hpp` / `Layout.cpp`.
+- Added 8 test cases in `tests/test_selectors.cpp` covering `>`, mixed
+  backtracking, `+`, `~`, dynamic sibling invalidation, `:not()` lists and
+  specificity, `*`, and parser diagnostics.
+
+- [x] Add `SelectorCombinator` (`Descendant`, `Child`, `AdjacentSibling`, `GeneralSibling`), `Kind::Any`, and `:not(...)` to `SimpleSelector`
+- [x] Parse `>`, `+`, `~`, `*`, and `:not(...)` (including comma-separated lists) in `StyleParser` with diagnostics on malformed selectors
+- [x] Update specificity calculation and backtracking `ruleMatches()` in `Theme.hpp` and `Layout.hpp`
+- [x] Add zero-overhead-when-unused sibling cache key & invalidation (`Theme::hasSiblingCombinators`) in `StyleResolver` and `Layout`
+- [x] Add unit tests for all combinators, `:not()`, specificity, dynamic invalidation, and diagnostics in `tests/test_selectors.cpp`
 
 ---
 
