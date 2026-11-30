@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1796039367376,
+  "lastUpdate": 1796040403533,
   "repoUrl": "https://github.com/zLouis043/ZenitUI",
   "entries": {
     "ZenitUI backend benchmarks (Raylib & SDL3)": [
@@ -2367,6 +2367,80 @@ window.BENCHMARK_DATA = {
           {
             "name": "sdl3.frame.filters_10",
             "value": 1928.79,
+            "unit": "us"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "louis.003.lt@gmail.com",
+            "name": "zLouis043",
+            "username": "zLouis043"
+          },
+          "committer": {
+            "email": "louis.003.lt@gmail.com",
+            "name": "zLouis043",
+            "username": "zLouis043"
+          },
+          "distinct": true,
+          "id": "8cfb39e01648c61f1cca8781db94b9d8cd0ff3bc",
+          "message": "feat(input): add droppable hit-testing and lazy DragHandlers storage (§5.22b)\n\n- Layout: move drag callbacks into lazily allocated DragHandlers (unique_ptr) to preserve §4.10 Layout footprint on MSVC\n- Layout/Measure: add hitTestDroppable() in reverse paint order skipping source/ghost, non-droppables, and rejected targets\n- Layout: dispatch onDragEnter, onDragLeave, and onDrop in updateTree() and silence MSVC C4458 shadowing in UIContext::runFrame\n- Tests: update §5.22a tests for drag() accessor and add 8 drop-target tests in tests/test_drag.cpp",
+          "timestamp": "2026-11-30T13:01:34+01:00",
+          "tree_id": "98408f70d844611a46b9e692dff1519643382f21",
+          "url": "https://github.com/zLouis043/ZenitUI/commit/8cfb39e01648c61f1cca8781db94b9d8cd0ff3bc"
+        },
+        "date": 1796040401577,
+        "tool": "customSmallerIsBetter",
+        "benches": [
+          {
+            "name": "raylib.frame.static_dashboard",
+            "value": 4243.37,
+            "unit": "us"
+          },
+          {
+            "name": "raylib.render.static_dashboard",
+            "value": 4080.04,
+            "unit": "us"
+          },
+          {
+            "name": "raylib.frame.rounded_cards_200",
+            "value": 8940.96,
+            "unit": "us"
+          },
+          {
+            "name": "raylib.frame.virtual_scroll_10k",
+            "value": 4302.35,
+            "unit": "us"
+          },
+          {
+            "name": "raylib.frame.filters_10",
+            "value": 2024.92,
+            "unit": "us"
+          },
+          {
+            "name": "sdl3.frame.static_dashboard",
+            "value": 4551.41,
+            "unit": "us"
+          },
+          {
+            "name": "sdl3.render.static_dashboard",
+            "value": 4467.17,
+            "unit": "us"
+          },
+          {
+            "name": "sdl3.frame.rounded_cards_200",
+            "value": 8979.94,
+            "unit": "us"
+          },
+          {
+            "name": "sdl3.frame.virtual_scroll_10k",
+            "value": 3963.66,
+            "unit": "us"
+          },
+          {
+            "name": "sdl3.frame.filters_10",
+            "value": 2007.09,
             "unit": "us"
           }
         ]
