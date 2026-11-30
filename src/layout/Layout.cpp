@@ -285,6 +285,109 @@ namespace ZenitUI
 			notifyFocusAncestors(ctx->focusedNode.lock().get());
 		}
 
+		// ---- Drag & Drop state machine  ----
+		{
+			const auto &leftBtn = ctx->pointer[MouseButton::Left];
+
+			// 1. Start a pending drag on left press over a draggable node (or its descendant).
+			if (leftBtn.pressed && !ctx->activeDrag.active && !ctx->activeDrag.pending)
+			{
+				Layout *cand = ctx->topmostConsumer;
+				while (cand)
+				{
+					if (!cand->getEnabled() || !cand->isVisible())
+					{
+						cand = nullptr;
+						break;
+					}
+					if (cand->isDraggable())
+						break;
+					cand = cand->getParent().get();
+				}
+
+				if (cand && !cand->weak_from_this().expired())
+				{
+					ctx->activeDrag = ActiveDrag{};
+					ctx->activeDrag.source = cand->shared_from_this();
+					ctx->activeDrag.startPos = ctx->pointer.pos;
+					ctx->activeDrag.currentPos = ctx->pointer.pos;
+					ctx->activeDrag.grabOffset = {
+						ctx->pointer.pos.x - cand->rect.x,
+						ctx->pointer.pos.y - cand->rect.y};
+					ctx->activeDrag.pending = true;
+				}
+			}
+
+			// 2. Pending drag: cancel if invalid/released, promote to active past threshold.
+			if (ctx->activeDrag.pending)
+			{
+				auto src = ctx->activeDrag.source.lock();
+				if (!src || src->context() != ctx || !src->getEnabled() || !src->isVisible() ||
+					!leftBtn.down || leftBtn.released)
+				{
+					ctx->clearDragState();
+				}
+				else
+				{
+					ctx->activeDrag.currentPos = ctx->pointer.pos;
+					const float dx = ctx->pointer.pos.x - ctx->activeDrag.startPos.x;
+					const float dy = ctx->pointer.pos.y - ctx->activeDrag.startPos.y;
+					const float threshold = std::max(0.0f, ctx->dragThreshold);
+					const float distSq = dx * dx + dy * dy;
+					if (distSq > 0.0f && distSq >= threshold * threshold)
+					{
+						ctx->activeDrag.pending = false;
+						ctx->activeDrag.active = true;
+						ctx->activeDrag.payload = DragPayload{};
+						ctx->pressTarget = nullptr;
+						ctx->pointerCapture = src;
+						if (src->onDragStart)
+							src->onDragStart(ctx->activeDrag.payload);
+					}
+				}
+			}
+
+			// 3. Active drag: handle source loss, Escape cancel, or button release.
+			if (ctx->activeDrag.active)
+			{
+				ctx->activeDrag.currentPos = ctx->pointer.pos;
+				auto src = ctx->activeDrag.source.lock();
+				const bool sourceValid =
+					src && src->context() == ctx && src->getEnabled() && src->isVisible();
+
+				bool escapePressed = false;
+				auto &keys = ctx->inputEvents.keys;
+				if (auto it = std::find(keys.begin(), keys.end(), Key::Escape); it != keys.end())
+				{
+					escapePressed = true;
+					keys.erase(it);
+				}
+
+				if (!sourceValid || escapePressed)
+				{
+					if (src && src->onDragCancel)
+						src->onDragCancel();
+					ctx->clearDragState();
+					ctx->pressTarget = nullptr;
+					if (!src || ctx->pointerCapture.lock().get() == src.get())
+						ctx->pointerCapture.reset();
+					ctx->topmostConsumer = hitTest(ctx->pointer.pos, false, nullptr);
+					ctx->hoverTarget = ctx->topmostConsumer;
+				}
+				else if (!leftBtn.down || leftBtn.released)
+				{
+					if (src && src->onDragEnd)
+						src->onDragEnd();
+					ctx->clearDragState();
+					ctx->pressTarget = nullptr;
+					if (ctx->pointerCapture.lock().get() == src.get())
+						ctx->pointerCapture.reset();
+					ctx->topmostConsumer = hitTest(ctx->pointer.pos, false, nullptr);
+					ctx->hoverTarget = ctx->topmostConsumer;
+				}
+			}
+		}
+
 		update(dt, false);
 
 		if (anyReleased)
@@ -295,20 +398,22 @@ namespace ZenitUI
 			ctx->hoverTarget = hitTest(ctx->pointer.pos, false, nullptr);
 		}
 
-		Layout *cursorTarget = nullptr;
-		if (auto cap = ctx->pointerCapture.lock(); cap && cap->getEnabled() && cap->isVisible())
-			cursorTarget = cap.get();
+		CursorShape desiredCursor = CursorShape::Default;
+		if (ctx->isDragging())
+		{
+			desiredCursor = CursorShape::Grabbing;
+		}
 		else
-			cursorTarget = ctx->hoverTarget;
+		{
+			Layout *cursorTarget = nullptr;
+			if (auto cap = ctx->pointerCapture.lock(); cap && cap->getEnabled() && cap->isVisible())
+				cursorTarget = cap.get();
+			else
+				cursorTarget = ctx->hoverTarget;
 
-		const CursorShape desiredCursor =
-			cursorTarget ? cursorTarget->getStyle().cursor : CursorShape::Default;
+			desiredCursor = cursorTarget ? cursorTarget->getStyle().cursor : CursorShape::Default;
+		}
 		ctx->applyCursor(desiredCursor);
-
-		if (anyReleased)
-			ctx->pressTarget = nullptr;
-		if (!anyDown && !ctx->pointerCapture.expired())
-			ctx->pointerCapture.reset();
 	}
 
 	void Layout::runFrame(float dt)
@@ -372,6 +477,8 @@ namespace ZenitUI
 			oldCtx->focusedNode.reset();
 		if (oldCtx->pointerCapture.lock().get() == this)
 			oldCtx->pointerCapture.reset();
+		if (oldCtx->activeDrag.hoverTarget == this)
+			oldCtx->activeDrag.hoverTarget = nullptr;
 
 		onDetachContext(oldCtx);
 		releaseLayerCache();
@@ -659,6 +766,8 @@ namespace ZenitUI
 				ctx->topmostConsumer = nullptr;
 			if (ctx->hoverTarget == this)
 				ctx->hoverTarget = nullptr;
+			if (ctx->activeDrag.hoverTarget == this)
+				ctx->activeDrag.hoverTarget = nullptr;
 		}
 
 		for (auto &c : children)
@@ -691,6 +800,8 @@ namespace ZenitUI
 				ctx->topmostConsumer = nullptr;
 			if (ctx->hoverTarget == this)
 				ctx->hoverTarget = nullptr;
+			if (ctx->activeDrag.hoverTarget == this)
+				ctx->activeDrag.hoverTarget = nullptr;
 		}
 
 		if (wasHovered && onHoverExit)

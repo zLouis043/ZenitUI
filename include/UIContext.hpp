@@ -35,6 +35,7 @@
 #include "UIEnums.hpp"
 
 #include <span>
+#include <any>
 
 namespace ZenitUI
 {
@@ -647,6 +648,33 @@ namespace ZenitUI
 	};
 
 	/**
+	 * \struct DragPayload
+	 * \brief Opaque user payload carried during an active drag-and-drop operation.
+	 */
+	struct DragPayload
+	{
+		std::any data;
+		std::string typeTag; ///< User-defined discriminator (e.g. "list-item", "card", "file").
+	};
+
+	/**
+	 * \struct ActiveDrag
+	 * \brief Per-context state tracking a pending or active drag operation.
+	 */
+	struct ActiveDrag
+	{
+		std::weak_ptr<Layout> source;
+		std::weak_ptr<Layout> ghost;
+		DragPayload payload;
+		Vec2 startPos{0.0f, 0.0f};
+		Vec2 currentPos{0.0f, 0.0f};
+		Vec2 grabOffset{0.0f, 0.0f};
+		Layout *hoverTarget{nullptr};
+		bool pending{false};
+		bool active{false};
+	};
+
+	/**
 	 * \struct UIContext
 	 * \brief Per-instance UI context: backends, theme, text engine, frame state, and routing.
 	 */
@@ -764,6 +792,18 @@ namespace ZenitUI
 		{
 			return pressTarget && releaseTarget && pressTarget == releaseTarget;
 		}
+
+		// ---- Drag & Drop ----
+		ActiveDrag activeDrag;
+		float dragThreshold{5.0f};
+		std::function<std::shared_ptr<Layout>(const DragPayload &)> dragGhostFactory;
+
+		/** \brief `true` while a drag gesture has crossed `dragThreshold` and is active. */
+		bool isDragging() const noexcept { return activeDrag.active; }
+		/** \brief `true` while a press on a draggable node is waiting to cross `dragThreshold`. */
+		bool hasPendingDrag() const noexcept { return activeDrag.pending; }
+		/** \brief Reset all pending/active drag state without invoking callbacks. */
+		void clearDragState() { activeDrag = ActiveDrag{}; }
 
 		/** \brief Apply \p shape to the active platform backend, deduplicating unchanged requests. */
 		void applyCursor(CursorShape shape)

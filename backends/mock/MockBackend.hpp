@@ -618,6 +618,9 @@ namespace ZenitUI::Test
 			ctx.detachAllRoots();
 			ctx.focusedNode.reset();
 			ctx.pointerCapture.reset();
+			ctx.clearDragState();
+			ctx.dragThreshold = 5.0f;
+			ctx.dragGhostFactory = nullptr;
 			ctx.topmostConsumer = nullptr;
 			ctx.hoverTarget = nullptr;
 			ctx.pressTarget = nullptr;

@@ -557,6 +557,10 @@ namespace ZenitUI::ZMarkup
 
         if (el.has("passthrough"))
             node->setPassThrough(el.attrBool("passthrough"));
+        if (el.has("draggable"))
+            node->setDraggable(el.attrBool("draggable"));
+        if (el.has("droppable"))
+            node->setDroppable(el.attrBool("droppable"));
 
         for (const auto &c : el.classes)
             node->cls(c);
@@ -573,7 +577,7 @@ namespace ZenitUI::ZMarkup
 
         for (const auto &[k, v] : el.attrs)
         {
-            if (k == "slot" || k == "passthrough")
+            if (k == "slot" || k == "passthrough" || k == "draggable" || k == "droppable")
                 continue;
             applyStyleAttr(node->getInlineBase(), k, v);
         }

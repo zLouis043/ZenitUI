@@ -94,6 +94,8 @@ namespace ZenitUI
 		uint32_t updateWhenDisabled : 1; ///< Still runs `onUpdate` while disabled.
 		uint32_t portal : 1;			 ///< Rendered at the root above clip rects.
 		uint32_t passThrough : 1;		 ///< Forwards press/click events to ancestor nodes.
+		uint32_t draggable : 1;			 ///< Can initiate a drag-and-drop gesture on press + move.
+		uint32_t droppable : 1;			 ///< Can accept drops during an active drag-and-drop gesture.
 	};
 
 	/**
@@ -570,6 +572,12 @@ namespace ZenitUI
 		void setPassThrough(bool p) { config.passThrough = p ? 1 : 0; }
 		bool getPassThrough() const { return config.passThrough != 0; }
 
+		void setDraggable(bool d) { config.draggable = d ? 1 : 0; }
+		bool isDraggable() const { return config.draggable != 0; }
+
+		void setDroppable(bool d) { config.droppable = d ? 1 : 0; }
+		bool isDroppable() const { return config.droppable != 0; }
+
 		/**
 		 * \brief Capture the pointer: all subsequent input events go to this node.
 		 *
@@ -874,6 +882,11 @@ namespace ZenitUI
 		std::function<void(MouseButton)> onButtonPress;
 		std::function<void(MouseButton)> onButtonRelease;
 		std::function<void(MouseButton)> onButtonClick;
+
+		/** \brief Drag & Drop source lifecycle hooks (§5.22a). */
+		std::function<void(DragPayload &)> onDragStart;
+		std::function<void()> onDragEnd;
+		std::function<void()> onDragCancel;
 
 		/**
 		 * \brief Called when the node had active local animations and now has none.

@@ -86,6 +86,9 @@ namespace ZenitUI
 
 		auto fireClickButton = [&](MouseButton button, bool isLeftLegacy)
 		{
+			if (button == MouseButton::Left && ctx->isDragging())
+				return;
+
 			const auto &btn = pointer[button];
 
 			if (btn.pressed && !ctx->wasConsumed(button))
