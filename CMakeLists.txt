@@ -136,7 +136,70 @@ if(NOT _zenit_hb_target)
     set(_zenit_hb_fetched ON)
 endif()
 
-target_link_libraries(ZenitUI PRIVATE ${_zenit_ft_target} ${_zenit_hb_target})
+# ---- SheenBidi (existing target -> find_package -> FetchContent) ----
+set(_zenit_sb_target "")
+set(_zenit_sb_fetched OFF)
+
+if(TARGET SheenBidi::SheenBidi)
+    set(_zenit_sb_target SheenBidi::SheenBidi)
+elseif(TARGET SheenBidi)
+    set(_zenit_sb_target SheenBidi)
+elseif(ZENITUI_FIND_PACKAGES)
+    find_package(SheenBidi CONFIG QUIET)
+    if(TARGET SheenBidi::SheenBidi)
+        set(_zenit_sb_target SheenBidi::SheenBidi)
+    elseif(TARGET SheenBidi)
+        set(_zenit_sb_target SheenBidi)
+    endif()
+endif()
+
+if(NOT _zenit_sb_target)
+    if(NOT ZENITUI_ALLOW_FETCH)
+        message(FATAL_ERROR
+            "SheenBidi not found and ZENITUI_ALLOW_FETCH=OFF. "
+            "Install SheenBidi or provide a SheenBidi::SheenBidi / SheenBidi target.")
+    endif()
+    include(FetchContent)
+
+    FetchContent_Declare(
+        sheenbidi
+        GIT_REPOSITORY https://github.com/Tehreer/SheenBidi.git
+        GIT_TAG        v2.7
+        GIT_SHALLOW    TRUE
+    )
+    set(_zenit_prev_log_level "${CMAKE_MESSAGE_LOG_LEVEL}")
+    set(CMAKE_MESSAGE_LOG_LEVEL WARNING)
+    FetchContent_MakeAvailable(sheenbidi)
+    if(NOT _zenit_prev_log_level STREQUAL "")
+        set(CMAKE_MESSAGE_LOG_LEVEL "${_zenit_prev_log_level}")
+    else()
+        unset(CMAKE_MESSAGE_LOG_LEVEL)
+    endif()
+
+    if(TARGET SheenBidi::SheenBidi)
+        set(_zenit_sb_target SheenBidi::SheenBidi)
+    elseif(TARGET SheenBidi)
+        set(_zenit_sb_target SheenBidi)
+    elseif(TARGET sheenbidi)
+        set(_zenit_sb_target sheenbidi)
+    else()
+        add_library(SheenBidi STATIC "${sheenbidi_SOURCE_DIR}/Source/SheenBidi.c")
+        target_compile_definitions(SheenBidi PRIVATE SB_CONFIG_UNITY)
+        target_include_directories(SheenBidi
+            PUBLIC
+                $<BUILD_INTERFACE:${sheenbidi_SOURCE_DIR}/Headers>
+            PRIVATE
+                "${sheenbidi_SOURCE_DIR}/Source"
+        )
+        if(CMAKE_C_COMPILER_ID STREQUAL "GNU")
+            target_compile_options(SheenBidi PRIVATE -Wno-stringop-overflow)
+        endif()
+        set(_zenit_sb_target SheenBidi)
+    endif()
+    set(_zenit_sb_fetched ON)
+endif()
+
+target_link_libraries(ZenitUI PRIVATE ${_zenit_ft_target} ${_zenit_hb_target} ${_zenit_sb_target})
 target_compile_features(ZenitUI PUBLIC cxx_std_20)
 
 if(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
@@ -251,6 +314,9 @@ if(ZENITUI_INSTALL)
     if(_zenit_hb_fetched)
         list(APPEND _zenit_install_deps harfbuzz)
     endif()
+    if(_zenit_sb_fetched)
+        list(APPEND _zenit_install_deps ${_zenit_sb_target})
+    endif()
     if(_zenit_install_deps)
         install(TARGETS ${_zenit_install_deps}
             EXPORT ZenitUITargets
@@ -277,6 +343,11 @@ if(ZENITUI_INSTALL)
     set(ZENITUI_EXTERNAL_HARFBUZZ ON)
     if(_zenit_hb_fetched)
         set(ZENITUI_EXTERNAL_HARFBUZZ OFF)
+    endif()
+
+    set(ZENITUI_EXTERNAL_SHEENBIDI ON)
+    if(_zenit_sb_fetched)
+        set(ZENITUI_EXTERNAL_SHEENBIDI OFF)
     endif()
 
     configure_package_config_file(

@@ -72,5 +72,16 @@ namespace ZenitUI
         Wait        ///< Busy / loading indicator (`wait`, `progress`).
     };
 
+    /**
+     * \enum TextDirection
+     * \brief Inline / layout writing direction for Bidi text and RTL layout mirroring (§6.2).
+     */
+    enum class TextDirection : uint8_t
+    {
+        Auto, ///< Infer paragraph direction from first strong Bidi character (fallback LTR).
+        LTR,  ///< Explicit left-to-right direction.
+        RTL   ///< Explicit right-to-left direction.
+    };
+
     /** @} */
 }

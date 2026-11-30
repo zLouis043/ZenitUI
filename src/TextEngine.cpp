@@ -9,6 +9,15 @@
 #include <hb.h>
 #include <hb-ot.h>
 
+extern "C"
+{
+#if __has_include(<SheenBidi/SheenBidi.h>)
+#include <SheenBidi/SheenBidi.h>
+#else
+#include <SheenBidi.h>
+#endif
+}
+
 #include <algorithm>
 #include <cmath>
 #include <cstring>
@@ -169,13 +178,13 @@ namespace ZenitUI
             }
         };
 
-        inline float alignOffsetX(float boxW, float lineW, Align align) noexcept
+        inline float alignOffsetX(float boxW, float lineW, Align align, bool isRtl) noexcept
         {
             if (align == Align::Center)
                 return (boxW - lineW) * 0.5f;
             if (align == Align::End)
-                return boxW - lineW;
-            return 0.0f;
+                return isRtl ? 0.0f : (boxW - lineW);
+            return isRtl ? (boxW - lineW) : 0.0f;
         }
 
         inline int quantizePx(float v) noexcept
@@ -331,53 +340,95 @@ namespace ZenitUI
             return (lineH - contentH) * 0.5f + m.ascent;
         }
 
-        // Shape a single contiguous line slice (no '\n') into `outGlyphs`, returning total logical width.
-        float shapeSlice(std::string_view slice,
-                         size_t baseByteOffset,
-                         const std::vector<uint32_t> &fontChain,
-                         float fontSize,
-                         float letterSpacing,
-                         std::vector<ShapedGlyph> &outGlyphs) const
+        struct BidiRunSpan
+        {
+            size_t offset{0}; // Byte offset relative to paragraph start.
+            size_t length{0}; // Byte length.
+            bool rtl{false};
+        };
+
+        static SBLevel toSbBaseLevel(TextDirection dir) noexcept
+        {
+            if (dir == TextDirection::LTR)
+                return 0;
+            if (dir == TextDirection::RTL)
+                return 1;
+            return SBLevelDefaultLTR;
+        }
+
+        // Shape an ordered list of visual Bidi runs inside `para` (starting at `paraBaseByte` in fullText).
+        float shapeVisualRuns(std::string_view para,
+                              size_t paraBaseByte,
+                              const std::vector<BidiRunSpan> &visualRuns,
+                              const std::vector<uint32_t> &fontChain,
+                              float fontSize,
+                              float letterSpacing,
+                              std::vector<ShapedGlyph> &outGlyphs) const
         {
             outGlyphs.clear();
-            if (slice.empty())
+            if (para.empty() || visualRuns.empty())
                 return 0.0f;
 
-            // Synthetic headless path when no real fonts are available.
+            // Synthetic headless path when no real fonts are loaded.
             if (fontChain.empty())
             {
-                float penX = 0.0f;
-                size_t pos = 0;
-                while (pos < slice.size())
+                struct ClusterInfo
                 {
-                    const size_t next = Utf8::nextCluster(slice, pos);
-                    const size_t cpCount = std::max<size_t>(1, Utf8::codepointCount(slice.substr(pos, next - pos)));
-                    float adv = fallbackCharWidth * static_cast<float>(cpCount);
-                    if (next < slice.size())
-                        adv += letterSpacing;
+                    size_t start;
+                    size_t end;
+                    float adv;
+                };
+                std::vector<ClusterInfo> runClusters;
 
-                    ShapedGlyph g;
-                    g.fontId = 0;
-                    g.glyphId = 0;
-                    g.cluster = static_cast<uint32_t>(baseByteOffset + pos);
-                    g.x = penX;
-                    g.xAdvance = adv;
-                    outGlyphs.push_back(g);
+                for (const auto &br : visualRuns)
+                {
+                    if (br.length == 0 || br.offset >= para.size())
+                        continue;
+                    const size_t runEnd = std::min(para.size(), br.offset + br.length);
+                    const std::string_view runView = para.substr(br.offset, runEnd - br.offset);
 
-                    penX += adv;
-                    pos = next;
+                    runClusters.clear();
+                    size_t pos = 0;
+                    while (pos < runView.size())
+                    {
+                        const size_t next = Utf8::nextCluster(runView, pos);
+                        const size_t cpCount = std::max<size_t>(1, Utf8::codepointCount(runView.substr(pos, next - pos)));
+                        runClusters.push_back({br.offset + pos,
+                                               br.offset + next,
+                                               fallbackCharWidth * static_cast<float>(cpCount)});
+                        pos = next;
+                    }
+
+                    if (br.rtl)
+                        std::reverse(runClusters.begin(), runClusters.end());
+
+                    for (const auto &ci : runClusters)
+                    {
+                        ShapedGlyph g;
+                        g.fontId = 0;
+                        g.glyphId = 0;
+                        g.cluster = static_cast<uint32_t>(paraBaseByte + ci.start);
+                        g.clusterEnd = static_cast<uint32_t>(paraBaseByte + ci.end);
+                        g.xAdvance = ci.adv;
+                        g.rtl = br.rtl;
+                        outGlyphs.push_back(g);
+                    }
+                }
+
+                float penX = 0.0f;
+                for (size_t i = 0; i < outGlyphs.size(); ++i)
+                {
+                    outGlyphs[i].x = penX;
+                    if (letterSpacing != 0.0f &&
+                        i + 1 < outGlyphs.size() &&
+                        outGlyphs[i + 1].cluster != outGlyphs[i].cluster)
+                    {
+                        outGlyphs[i].xAdvance += letterSpacing;
+                    }
+                    penX += outGlyphs[i].xAdvance;
                 }
                 return penX;
             }
-
-            // Pick a font per grapheme cluster so combining marks stay with their base glyph.
-            struct FontRun
-            {
-                size_t start{0};
-                size_t end{0};
-                uint32_t fontId{0};
-            };
-            std::vector<FontRun> runs;
 
             auto pickFontForCodepoint = [&](uint32_t cp) -> uint32_t
             {
@@ -393,57 +444,107 @@ namespace ZenitUI
                 return fontChain.front();
             };
 
-            size_t pos = 0;
-            while (pos < slice.size())
+            struct FontRun
             {
-                uint32_t baseCp = 0;
-                Utf8::decode(slice, pos, baseCp);
-                const size_t next = Utf8::nextCluster(slice, pos);
-                const uint32_t chosenFont = pickFontForCodepoint(baseCp);
-
-                if (!runs.empty() && runs.back().fontId == chosenFont)
-                    runs.back().end = next;
-                else
-                    runs.push_back({pos, next, chosenFont});
-                pos = next;
-            }
+                size_t start{0};
+                size_t end{0};
+                uint32_t fontId{0};
+            };
 
             const int scale266 = static_cast<int>(std::lround(std::max(1.0f, fontSize) * 64.0f));
             const unsigned int ppem = static_cast<unsigned int>(std::max<long>(1L, std::lround(fontSize)));
+            std::vector<FontRun> fontRuns;
 
-            for (const auto &run : runs)
+            for (const auto &br : visualRuns)
             {
-                auto *rec = findFont(run.fontId);
-                if (!rec || !rec->hbFont || !hbBuf)
+                if (br.length == 0 || br.offset >= para.size())
                     continue;
+                const size_t runStart = br.offset;
+                const size_t runEnd = std::min(para.size(), br.offset + br.length);
 
-                hb_font_set_scale(rec->hbFont, scale266, scale266);
-                hb_font_set_ppem(rec->hbFont, ppem, ppem);
-
-                hb_buffer_clear_contents(hbBuf);
-                hb_buffer_add_utf8(hbBuf,
-                                   slice.data(),
-                                   static_cast<int>(slice.size()),
-                                   static_cast<unsigned int>(run.start),
-                                   static_cast<int>(run.end - run.start));
-                hb_buffer_guess_segment_properties(hbBuf);
-                hb_shape(rec->hbFont, hbBuf, nullptr, 0);
-
-                unsigned int count = 0;
-                const hb_glyph_info_t *infos = hb_buffer_get_glyph_infos(hbBuf, &count);
-                const hb_glyph_position_t *positions = hb_buffer_get_glyph_positions(hbBuf, &count);
-
-                outGlyphs.reserve(outGlyphs.size() + count);
-                for (unsigned int i = 0; i < count; ++i)
+                fontRuns.clear();
+                size_t pos = runStart;
+                while (pos < runEnd)
                 {
-                    ShapedGlyph g;
-                    g.fontId = run.fontId;
-                    g.glyphId = infos[i].codepoint;
-                    g.cluster = static_cast<uint32_t>(baseByteOffset + infos[i].cluster);
-                    g.xAdvance = static_cast<float>(positions[i].x_advance) / 64.0f;
-                    g.xOffset = static_cast<float>(positions[i].x_offset) / 64.0f;
-                    g.yOffset = static_cast<float>(positions[i].y_offset) / 64.0f;
-                    outGlyphs.push_back(g);
+                    uint32_t baseCp = 0;
+                    Utf8::decode(para, pos, baseCp);
+                    const size_t next = std::min(runEnd, Utf8::nextCluster(para, pos));
+                    const uint32_t chosenFont = pickFontForCodepoint(baseCp);
+
+                    if (!fontRuns.empty() && fontRuns.back().fontId == chosenFont)
+                        fontRuns.back().end = next;
+                    else
+                        fontRuns.push_back({pos, next, chosenFont});
+                    pos = next;
+                }
+
+                // Inside an RTL Bidi run, visual order of font sub-runs is right-to-left.
+                if (br.rtl)
+                    std::reverse(fontRuns.begin(), fontRuns.end());
+
+                for (const auto &fr : fontRuns)
+                {
+                    auto *rec = findFont(fr.fontId);
+                    if (!rec || !rec->hbFont || !hbBuf)
+                        continue;
+
+                    hb_font_set_scale(rec->hbFont, scale266, scale266);
+                    hb_font_set_ppem(rec->hbFont, ppem, ppem);
+
+                    hb_buffer_clear_contents(hbBuf);
+                    hb_buffer_add_utf8(hbBuf,
+                                       para.data(),
+                                       static_cast<int>(para.size()),
+                                       static_cast<unsigned int>(fr.start),
+                                       static_cast<int>(fr.end - fr.start));
+                    hb_buffer_set_direction(hbBuf, br.rtl ? HB_DIRECTION_RTL : HB_DIRECTION_LTR);
+                    hb_buffer_guess_segment_properties(hbBuf);
+                    hb_shape(rec->hbFont, hbBuf, nullptr, 0);
+
+                    unsigned int count = 0;
+                    const hb_glyph_info_t *infos = hb_buffer_get_glyph_infos(hbBuf, &count);
+                    const hb_glyph_position_t *positions = hb_buffer_get_glyph_positions(hbBuf, &count);
+
+                    outGlyphs.reserve(outGlyphs.size() + count);
+                    for (unsigned int i = 0; i < count; ++i)
+                    {
+                        const uint32_t curCluster = infos[i].cluster;
+                        uint32_t cEndRel = static_cast<uint32_t>(fr.end);
+
+                        if (!br.rtl)
+                        {
+                            for (unsigned int j = i + 1; j < count; ++j)
+                            {
+                                if (infos[j].cluster != curCluster)
+                                {
+                                    cEndRel = infos[j].cluster;
+                                    break;
+                                }
+                            }
+                        }
+                        else
+                        {
+                            for (unsigned int j = i; j > 0; --j)
+                            {
+                                if (infos[j - 1].cluster != curCluster)
+                                {
+                                    cEndRel = infos[j - 1].cluster;
+                                    break;
+                                }
+                            }
+                        }
+
+                        ShapedGlyph g;
+                        g.fontId = fr.fontId;
+                        g.glyphId = infos[i].codepoint;
+                        g.cluster = static_cast<uint32_t>(paraBaseByte + curCluster);
+                        g.clusterEnd = static_cast<uint32_t>(paraBaseByte + std::max(curCluster, cEndRel));
+                        g.xAdvance = static_cast<float>(positions[i].x_advance) / 64.0f;
+                        g.xOffset = static_cast<float>(positions[i].x_offset) / 64.0f;
+                        g.yOffset = static_cast<float>(positions[i].y_offset) / 64.0f;
+                        g.rtl = br.rtl;
+                        outGlyphs.push_back(g);
+                    }
                 }
             }
 
@@ -463,9 +564,74 @@ namespace ZenitUI
             return penX;
         }
 
+        // Shape a standalone single-line slice using SheenBidi under `dir`.
+        float shapeStandaloneBidi(std::string_view slice,
+                                  size_t baseByteOffset,
+                                  TextDirection dir,
+                                  const std::vector<uint32_t> &fontChain,
+                                  float fontSize,
+                                  float letterSpacing,
+                                  std::vector<ShapedGlyph> &outGlyphs,
+                                  bool *outIsRtl = nullptr) const
+        {
+            outGlyphs.clear();
+            if (slice.empty())
+            {
+                if (outIsRtl)
+                    *outIsRtl = (dir == TextDirection::RTL);
+                return 0.0f;
+            }
+
+            SBCodepointSequence seq{
+                SBStringEncodingUTF8,
+                const_cast<char *>(slice.data()),
+                static_cast<SBUInteger>(slice.size())};
+            SBAlgorithmRef algo = SBAlgorithmCreate(&seq);
+            SBParagraphRef para = algo
+                                      ? SBAlgorithmCreateParagraph(
+                                            algo, 0, static_cast<SBUInteger>(slice.size()), toSbBaseLevel(dir))
+                                      : nullptr;
+            SBLineRef sbLine = para
+                                   ? SBParagraphCreateLine(para, 0, static_cast<SBUInteger>(slice.size()))
+                                   : nullptr;
+
+            const bool isRtl = para ? ((SBParagraphGetBaseLevel(para) & 1u) != 0) : (dir == TextDirection::RTL);
+            if (outIsRtl)
+                *outIsRtl = isRtl;
+
+            std::vector<BidiRunSpan> runs;
+            if (sbLine)
+            {
+                const SBUInteger rc = SBLineGetRunCount(sbLine);
+                const SBRun *raw = SBLineGetRunsPtr(sbLine);
+                runs.reserve(static_cast<size_t>(rc));
+                for (SBUInteger i = 0; i < rc; ++i)
+                {
+                    runs.push_back({static_cast<size_t>(raw[i].offset),
+                                    static_cast<size_t>(raw[i].length),
+                                    (raw[i].level & 1u) != 0});
+                }
+            }
+            else
+            {
+                runs.push_back({0, slice.size(), isRtl});
+            }
+
+            const float w = shapeVisualRuns(slice, baseByteOffset, runs, fontChain, fontSize, letterSpacing, outGlyphs);
+
+            if (sbLine)
+                SBLineRelease(sbLine);
+            if (para)
+                SBParagraphRelease(para);
+            if (algo)
+                SBAlgorithmRelease(algo);
+            return w;
+        }
+
         // Build an ellipsized single line that fits inside `maxWidth`.
         std::string ellipsizeSlice(std::string_view slice,
                                    size_t baseByteOffset,
+                                   TextDirection resolvedDir,
                                    const std::vector<uint32_t> &fontChain,
                                    float fontSize,
                                    float letterSpacing,
@@ -474,17 +640,18 @@ namespace ZenitUI
                                    TextLine &outLine) const
         {
             std::vector<ShapedGlyph> probe;
-            const float ellW = shapeSlice(ellipsisText, 0, fontChain, fontSize, letterSpacing, probe);
+            const float ellW = shapeStandaloneBidi(
+                ellipsisText, 0, resolvedDir, fontChain, fontSize, letterSpacing, probe);
 
             if (ellW > maxWidth)
             {
-                // Shrink bare ellipsis ("..." -> ".." -> "." -> "") when box is tiny.
                 std::string shrunk;
                 auto eBounds = Utf8::clusterBoundaries(ellipsisText);
                 for (size_t k = eBounds.size() - 1; k > 0; --k)
                 {
                     std::string_view cand = ellipsisText.substr(0, eBounds[k]);
-                    const float w = shapeSlice(cand, baseByteOffset, fontChain, fontSize, letterSpacing, probe);
+                    const float w = shapeStandaloneBidi(
+                        cand, baseByteOffset, resolvedDir, fontChain, fontSize, letterSpacing, probe);
                     if (w <= maxWidth)
                     {
                         shrunk.assign(cand);
@@ -500,7 +667,6 @@ namespace ZenitUI
                 return {};
             }
 
-            // Binary search longest cluster prefix such that (prefix + ellipsisText) fits.
             auto bounds = Utf8::clusterBoundaries(slice);
             size_t lo = 0;
             size_t hi = bounds.size() - 1;
@@ -510,7 +676,8 @@ namespace ZenitUI
                 const size_t mid = lo + (hi - lo) / 2;
                 std::string candidate(slice.substr(0, bounds[mid]));
                 candidate.append(ellipsisText);
-                const float w = shapeSlice(candidate, baseByteOffset, fontChain, fontSize, letterSpacing, probe);
+                const float w = shapeStandaloneBidi(
+                    candidate, baseByteOffset, resolvedDir, fontChain, fontSize, letterSpacing, probe);
                 if (w <= maxWidth)
                 {
                     bestIdx = mid;
@@ -530,12 +697,13 @@ namespace ZenitUI
 
             std::string finalStr(slice.substr(0, cut));
             finalStr.append(ellipsisText);
-            outLine.width = shapeSlice(finalStr, baseByteOffset, fontChain, fontSize, letterSpacing, outLine.glyphs);
+            outLine.width = shapeStandaloneBidi(
+                finalStr, baseByteOffset, resolvedDir, fontChain, fontSize, letterSpacing, outLine.glyphs);
             outLine.ellipsized = true;
             return finalStr;
         }
 
-        // Split one paragraph `[pStart, pEnd)` into wrapped byte ranges.
+        // Split one paragraph `[pStart, pEnd)` into wrapped logical byte ranges.
         struct LineSlice
         {
             size_t start{0};
@@ -546,6 +714,7 @@ namespace ZenitUI
         void wrapParagraph(std::string_view fullText,
                            size_t pStart,
                            size_t pEnd,
+                           const std::vector<BidiRunSpan> &paraRuns,
                            const std::vector<uint32_t> &fontChain,
                            float fontSize,
                            float letterSpacing,
@@ -561,7 +730,7 @@ namespace ZenitUI
 
             const std::string_view para = fullText.substr(pStart, pEnd - pStart);
             std::vector<ShapedGlyph> paraGlyphs;
-            const float fullW = shapeSlice(para, pStart, fontChain, fontSize, letterSpacing, paraGlyphs);
+            const float fullW = shapeVisualRuns(para, pStart, paraRuns, fontChain, fontSize, letterSpacing, paraGlyphs);
 
             if (fullW <= maxWidth)
             {
@@ -569,7 +738,6 @@ namespace ZenitUI
                 return;
             }
 
-            // Aggregate shaped glyphs into grapheme clusters for O(N) break scanning.
             struct ClusterSpan
             {
                 size_t byteStart{0};
@@ -583,26 +751,32 @@ namespace ZenitUI
             std::vector<ClusterSpan> clusters;
             clusters.reserve(numClusters);
 
-            size_t gIdx = 0;
             for (size_t ci = 0; ci < numClusters; ++ci)
             {
                 const size_t bStart = pStart + bounds[ci];
                 const size_t bEnd = pStart + bounds[ci + 1];
-                float w = 0.0f;
-                while (gIdx < paraGlyphs.size() && paraGlyphs[gIdx].cluster < bEnd)
-                {
-                    if (paraGlyphs[gIdx].cluster >= bStart)
-                        w += paraGlyphs[gIdx].xAdvance;
-                    ++gIdx;
-                }
                 const bool isSpace = (bEnd - bStart == 1 && fullText[bStart] == ' ');
-                clusters.push_back({bStart, bEnd, w, isSpace});
+                clusters.push_back({bStart, bEnd, 0.0f, isSpace});
+            }
+
+            // Map each shaped glyph's advance back to its logical cluster (order-independent for RTL/Bidi).
+            for (const auto &g : paraGlyphs)
+            {
+                if (g.cluster < pStart)
+                    continue;
+                const size_t rel = static_cast<size_t>(g.cluster) - pStart;
+                auto it = std::upper_bound(bounds.begin(), bounds.end(), rel);
+                if (it != bounds.begin())
+                {
+                    const size_t ci = static_cast<size_t>((it - bounds.begin()) - 1);
+                    if (ci < clusters.size())
+                        clusters[ci].width += g.xAdvance;
+                }
             }
 
             size_t lineStartIdx = 0;
             while (lineStartIdx < numClusters)
             {
-                // In non-preserving mode (static Text), skip leading spaces on wrapped lines.
                 if (!preserveSpaces && lineStartIdx > 0)
                 {
                     while (lineStartIdx < numClusters && clusters[lineStartIdx].isSpace)
@@ -612,14 +786,13 @@ namespace ZenitUI
                 }
 
                 float curW = 0.0f;
-                size_t lastBreakAfter = lineStartIdx; // 0 = no space seen yet on this line
+                size_t lastBreakAfter = lineStartIdx;
                 bool hasSpaceBreak = false;
                 size_t i = lineStartIdx;
 
                 while (i < numClusters)
                 {
                     const float nextW = curW + clusters[i].width;
-                    // Subtract trailing letterSpacing when testing if the last cluster fits.
                     const float effectiveW = (letterSpacing > 0.0f && i + 1 < numClusters)
                                                  ? (nextW - letterSpacing)
                                                  : nextW;
@@ -648,7 +821,6 @@ namespace ZenitUI
                     break;
                 }
 
-                // Overflow occurred at cluster `i`.
                 size_t breakIdx = i;
                 if (preserveSpaces)
                 {
@@ -664,7 +836,7 @@ namespace ZenitUI
                 }
 
                 if (breakIdx <= lineStartIdx)
-                    breakIdx = lineStartIdx + 1; // Always make forward progress.
+                    breakIdx = lineStartIdx + 1;
 
                 size_t sliceEnd = clusters[breakIdx - 1].byteEnd;
                 if (!preserveSpaces)
@@ -685,70 +857,177 @@ namespace ZenitUI
             TextLayout result;
             const auto fontChain = buildFontChain(spec);
             result.synthetic = fontChain.empty();
+            result.resolvedDirection = (spec.direction == TextDirection::RTL) ? TextDirection::RTL : TextDirection::LTR;
 
             const uint32_t primaryId = fontChain.empty() ? 0u : fontChain.front();
             result.metrics = computeMetrics(primaryId, spec.fontSize, spec.lineHeight);
 
             const float lineH = result.metrics.lineHeight;
             const float baselineOff = computeBaselineOffset(result.metrics, lineH);
+            const SBLevel reqBaseLevel = toSbBaseLevel(spec.direction);
 
-            // 1. Collect line byte slices across hard paragraphs.
-            std::vector<LineSlice> slices;
+            struct PendingLine
+            {
+                size_t start{0};
+                size_t end{0};
+                size_t paraStart{0};
+                size_t paraEnd{0};
+                bool hardBreak{true};
+                bool isRtl{false};
+                std::vector<BidiRunSpan> runs;
+            };
+
+            std::vector<PendingLine> pending;
+            bool firstParaResolved = false;
+
+            // 1. Analyze each paragraph with SheenBidi, wrap logically, then reorder each line visually (UAX #9 L2).
             size_t pStart = 0;
             while (pStart <= text.size())
             {
                 const size_t nl = text.find('\n', pStart);
                 const size_t pEnd = (nl == std::string_view::npos) ? text.size() : nl;
+                const std::string_view para = text.substr(pStart, pEnd - pStart);
 
+                SBAlgorithmRef algo = nullptr;
+                SBParagraphRef sbPara = nullptr;
+                bool paraIsRtl = (spec.direction == TextDirection::RTL);
+                std::vector<BidiRunSpan> wholeParaRuns;
+
+                if (!para.empty())
+                {
+                    SBCodepointSequence seq{
+                        SBStringEncodingUTF8,
+                        const_cast<char *>(para.data()),
+                        static_cast<SBUInteger>(para.size())};
+                    algo = SBAlgorithmCreate(&seq);
+                    if (algo)
+                        sbPara = SBAlgorithmCreateParagraph(algo, 0, static_cast<SBUInteger>(para.size()), reqBaseLevel);
+                    if (sbPara)
+                    {
+                        paraIsRtl = (SBParagraphGetBaseLevel(sbPara) & 1u) != 0;
+                        if (SBLineRef fullLine = SBParagraphCreateLine(sbPara, 0, static_cast<SBUInteger>(para.size())))
+                        {
+                            const SBUInteger rc = SBLineGetRunCount(fullLine);
+                            const SBRun *raw = SBLineGetRunsPtr(fullLine);
+                            wholeParaRuns.reserve(static_cast<size_t>(rc));
+                            for (SBUInteger i = 0; i < rc; ++i)
+                            {
+                                wholeParaRuns.push_back({static_cast<size_t>(raw[i].offset),
+                                                         static_cast<size_t>(raw[i].length),
+                                                         (raw[i].level & 1u) != 0});
+                            }
+                            SBLineRelease(fullLine);
+                        }
+                    }
+                    if (wholeParaRuns.empty())
+                        wholeParaRuns.push_back({0, para.size(), paraIsRtl});
+                }
+
+                if (!firstParaResolved)
+                {
+                    result.resolvedDirection = paraIsRtl ? TextDirection::RTL : TextDirection::LTR;
+                    firstParaResolved = true;
+                }
+
+                std::vector<LineSlice> slices;
                 if (options.wrap && options.maxWidth > 0.0f)
                 {
-                    wrapParagraph(text, pStart, pEnd, fontChain, spec.fontSize,
-                                  spec.letterSpacing, options.maxWidth,
-                                  options.preserveSpaces, slices);
+                    wrapParagraph(text, pStart, pEnd, wholeParaRuns, fontChain, spec.fontSize,
+                                  spec.letterSpacing, options.maxWidth, options.preserveSpaces, slices);
                 }
                 else
                 {
                     slices.push_back({pStart, pEnd, true});
                 }
 
+                for (const auto &sl : slices)
+                {
+                    PendingLine pl;
+                    pl.start = sl.start;
+                    pl.end = sl.end;
+                    pl.paraStart = pStart;
+                    pl.paraEnd = pEnd;
+                    pl.hardBreak = sl.hardBreak;
+                    pl.isRtl = paraIsRtl;
+
+                    const size_t relStart = sl.start - pStart;
+                    const size_t relLen = sl.end - sl.start;
+                    if (relLen > 0)
+                    {
+                        if (sbPara)
+                        {
+                            if (SBLineRef sbLine = SBParagraphCreateLine(
+                                    sbPara,
+                                    static_cast<SBUInteger>(relStart),
+                                    static_cast<SBUInteger>(relLen)))
+                            {
+                                const SBUInteger rc = SBLineGetRunCount(sbLine);
+                                const SBRun *raw = SBLineGetRunsPtr(sbLine);
+                                pl.runs.reserve(static_cast<size_t>(rc));
+                                for (SBUInteger i = 0; i < rc; ++i)
+                                {
+                                    pl.runs.push_back({static_cast<size_t>(raw[i].offset),
+                                                       static_cast<size_t>(raw[i].length),
+                                                       (raw[i].level & 1u) != 0});
+                                }
+                                SBLineRelease(sbLine);
+                            }
+                        }
+                        if (pl.runs.empty())
+                            pl.runs.push_back({relStart, relLen, paraIsRtl});
+                    }
+
+                    pending.push_back(std::move(pl));
+                }
+
+                if (sbPara)
+                    SBParagraphRelease(sbPara);
+                if (algo)
+                    SBAlgorithmRelease(algo);
+
                 if (nl == std::string_view::npos)
                     break;
                 pStart = nl + 1;
             }
 
-            if (slices.empty())
-                slices.push_back({0, 0, true});
+            if (pending.empty())
+            {
+                PendingLine emptyLine;
+                emptyLine.isRtl = (spec.direction == TextDirection::RTL);
+                pending.push_back(std::move(emptyLine));
+            }
 
             // 2. Enforce maxLines if requested.
             bool cutByMaxLines = false;
-            if (options.maxLines > 0 && slices.size() > static_cast<size_t>(options.maxLines))
+            if (options.maxLines > 0 && pending.size() > static_cast<size_t>(options.maxLines))
             {
-                slices.resize(static_cast<size_t>(options.maxLines));
+                pending.resize(static_cast<size_t>(options.maxLines));
                 cutByMaxLines = true;
                 result.truncated = true;
             }
 
-            // 3. Shape each resulting line and apply ellipsis when needed.
-            result.lines.reserve(slices.size());
+            // 3. Shape each resulting line in visual order and apply ellipsis when needed.
+            result.lines.reserve(pending.size());
             float maxLineW = 0.0f;
             float curY = 0.0f;
 
-            for (size_t li = 0; li < slices.size(); ++li)
+            for (size_t li = 0; li < pending.size(); ++li)
             {
-                const auto &sl = slices[li];
+                const auto &pl = pending[li];
                 TextLine line;
-                line.byteStart = sl.start;
-                line.byteEnd = sl.end;
+                line.byteStart = pl.start;
+                line.byteEnd = pl.end;
                 line.height = lineH;
                 line.yOffset = curY;
                 line.baselineOffset = baselineOff;
-                line.hardBreak = sl.hardBreak;
+                line.hardBreak = pl.hardBreak;
+                line.isRtl = pl.isRtl;
 
-                const std::string_view lineView = text.substr(sl.start, sl.end - sl.start);
-                line.width = shapeSlice(lineView, sl.start, fontChain, spec.fontSize,
-                                        spec.letterSpacing, line.glyphs);
+                const std::string_view paraView = text.substr(pl.paraStart, pl.paraEnd - pl.paraStart);
+                line.width = shapeVisualRuns(paraView, pl.paraStart, pl.runs, fontChain,
+                                             spec.fontSize, spec.letterSpacing, line.glyphs);
 
-                const bool isLastLine = (li + 1 == slices.size());
+                const bool isLastLine = (li + 1 == pending.size());
                 const bool needsEllipsis =
                     options.ellipsis && options.maxWidth > 0.0f &&
                     ((!options.wrap && line.width > options.maxWidth) ||
@@ -756,8 +1035,10 @@ namespace ZenitUI
 
                 if (needsEllipsis)
                 {
+                    const std::string_view lineView = text.substr(pl.start, pl.end - pl.start);
+                    const TextDirection lineDir = pl.isRtl ? TextDirection::RTL : TextDirection::LTR;
                     result.ellipsizedText = ellipsizeSlice(
-                        lineView, sl.start, fontChain, spec.fontSize, spec.letterSpacing,
+                        lineView, pl.start, lineDir, fontChain, spec.fontSize, spec.letterSpacing,
                         options.maxWidth, options.ellipsisText, line);
                     result.truncated = true;
                 }
@@ -1172,7 +1453,8 @@ namespace ZenitUI
         key.flags = static_cast<uint8_t>(
             (options.wrap ? 1u : 0u) |
             (options.ellipsis ? 2u : 0u) |
-            (options.preserveSpaces ? 4u : 0u));
+            (options.preserveSpaces ? 4u : 0u) |
+            (static_cast<uint8_t>(spec.direction) << 3));
         key.ellipsisText = options.ellipsisText;
 
         if (auto it = impl_->lruMap.find(key); it != impl_->lruMap.end())
@@ -1202,6 +1484,29 @@ namespace ZenitUI
         return impl_->computeLayout(text, spec, {}).size;
     }
 
+    TextDirection TextEngine::detectDirection(std::string_view text)
+    {
+        if (text.empty())
+            return TextDirection::LTR;
+
+        SBCodepointSequence seq{
+            SBStringEncodingUTF8,
+            const_cast<char *>(text.data()),
+            static_cast<SBUInteger>(text.size())};
+        SBAlgorithmRef algo = SBAlgorithmCreate(&seq);
+        if (!algo)
+            return TextDirection::LTR;
+
+        SBParagraphRef para = SBAlgorithmCreateParagraph(
+            algo, 0, static_cast<SBUInteger>(text.size()), SBLevelDefaultLTR);
+        const bool isRtl = para && ((SBParagraphGetBaseLevel(para) & 1u) != 0);
+
+        if (para)
+            SBParagraphRelease(para);
+        SBAlgorithmRelease(algo);
+        return isRtl ? TextDirection::RTL : TextDirection::LTR;
+    }
+
     // ---- Hit-testing, Caret & Selection ----
 
     size_t TextEngine::lineIndexForByte(const TextLayout &layout, size_t byteIndex)
@@ -1221,17 +1526,44 @@ namespace ZenitUI
 
     float TextEngine::caretXOnLine(const TextLine &line, size_t byteIndex)
     {
-        if (byteIndex <= line.byteStart)
+        if (line.glyphs.empty())
             return 0.0f;
+        if (byteIndex < line.byteStart)
+            return line.isRtl ? line.width : 0.0f;
         if (byteIndex >= line.byteEnd)
-            return line.width;
+            return line.isRtl ? 0.0f : line.width;
 
-        for (const auto &g : line.glyphs)
+        bool hasFallback = false;
+        size_t bestCluster = static_cast<size_t>(-1);
+        float bestX = line.isRtl ? 0.0f : line.width;
+
+        size_t i = 0;
+        while (i < line.glyphs.size())
         {
-            if (g.cluster >= byteIndex)
-                return g.x;
+            const uint32_t cStart = line.glyphs[i].cluster;
+            const uint32_t cEnd = line.glyphs[i].clusterEnd;
+            const bool rtl = line.glyphs[i].rtl;
+            const float startX = line.glyphs[i].x;
+            float endX = startX;
+            while (i < line.glyphs.size() && line.glyphs[i].cluster == cStart)
+            {
+                endX += line.glyphs[i].xAdvance;
+                ++i;
+            }
+
+            const float leadingX = rtl ? endX : startX;
+            if (byteIndex >= cStart && byteIndex < cEnd)
+                return leadingX;
+
+            if (cStart >= byteIndex && (!hasFallback || cStart < bestCluster))
+            {
+                hasFallback = true;
+                bestCluster = cStart;
+                bestX = leadingX;
+            }
         }
-        return line.width;
+
+        return bestX;
     }
 
     size_t TextEngine::hitTestLine(std::string_view fullText,
@@ -1239,7 +1571,7 @@ namespace ZenitUI
                                    float localX,
                                    bool clampSoftBreak)
     {
-        if (line.byteEnd <= line.byteStart || localX <= 0.0f)
+        if (line.byteEnd <= line.byteStart)
             return line.byteStart;
 
         const size_t maxEditable =
@@ -1250,27 +1582,37 @@ namespace ZenitUI
         if (maxEditable <= line.byteStart)
             return line.byteStart;
 
+        if (localX <= 0.0f)
+            return line.isRtl ? maxEditable : line.byteStart;
+        if (localX >= line.width)
+            return line.isRtl ? line.byteStart : maxEditable;
+
         size_t i = 0;
         while (i < line.glyphs.size())
         {
-            const uint32_t cluster = line.glyphs[i].cluster;
-            if (cluster >= maxEditable)
-                return maxEditable;
-
+            const uint32_t cStart = line.glyphs[i].cluster;
+            const uint32_t cEnd = line.glyphs[i].clusterEnd;
+            const bool rtl = line.glyphs[i].rtl;
             const float startX = line.glyphs[i].x;
             float endX = startX;
-            while (i < line.glyphs.size() && line.glyphs[i].cluster == cluster)
+            while (i < line.glyphs.size() && line.glyphs[i].cluster == cStart)
             {
                 endX += line.glyphs[i].xAdvance;
                 ++i;
             }
 
-            const float midX = (startX + endX) * 0.5f;
-            if (localX < midX)
-                return static_cast<size_t>(cluster);
+            if (localX < endX)
+            {
+                const float midX = (startX + endX) * 0.5f;
+                const size_t clampedStart = std::min(static_cast<size_t>(cStart), maxEditable);
+                const size_t clampedEnd = std::min(static_cast<size_t>(std::max(cStart, cEnd)), maxEditable);
+                if (rtl)
+                    return (localX < midX) ? clampedEnd : clampedStart;
+                return (localX < midX) ? clampedStart : clampedEnd;
+            }
         }
 
-        return maxEditable;
+        return line.isRtl ? line.byteStart : maxEditable;
     }
 
     size_t TextEngine::hitTestPoint(std::string_view fullText,
@@ -1303,7 +1645,7 @@ namespace ZenitUI
 
         const auto &ln = layout.lines[lineIdx];
         const float effectiveW = (boxWidth > 0.0f) ? boxWidth : layout.size.x;
-        const float offX = alignOffsetX(effectiveW, ln.width, textAlign);
+        const float offX = alignOffsetX(effectiveW, ln.width, textAlign, ln.isRtl);
         return hitTestLine(fullText, ln, localPos.x - offX, clampSoftBreak);
     }
 
@@ -1319,7 +1661,7 @@ namespace ZenitUI
         const size_t idx = lineIndexForByte(layout, byteIndex);
         const auto &ln = layout.lines[idx];
         const float effectiveW = (boxWidth > 0.0f) ? boxWidth : layout.size.x;
-        const float offX = alignOffsetX(effectiveW, ln.width, textAlign);
+        const float offX = alignOffsetX(effectiveW, ln.width, textAlign, ln.isRtl);
         const float cx = offX + caretXOnLine(ln, byteIndex);
         return {cx, ln.yOffset, caretWidth, ln.height};
     }
@@ -1346,16 +1688,64 @@ namespace ZenitUI
 
             const size_t a = std::max(selStart, ln.byteStart);
             const size_t b = std::min(selEnd, ln.byteEnd);
-            if (a == b && selEnd <= ln.byteEnd)
+            const float offX = alignOffsetX(effectiveW, ln.width, textAlign, ln.isRtl);
+
+            if (a == b)
+            {
+                if (selEnd > ln.byteEnd)
+                {
+                    const float x0 = offX + caretXOnLine(ln, a);
+                    rects.push_back({x0, ln.yOffset, 6.0f, ln.height});
+                }
                 continue;
+            }
 
-            const float offX = alignOffsetX(effectiveW, ln.width, textAlign);
-            const float x0 = offX + caretXOnLine(ln, a);
-            float x1 = offX + caretXOnLine(ln, b);
-            if (selEnd > ln.byteEnd && (x1 - x0) < 4.0f)
-                x1 = x0 + 6.0f;
+            // Collect visual cluster spans overlapping [a, b) and merge adjacent runs (Bidi-safe).
+            bool spanOpen = false;
+            float spanX0 = 0.0f;
+            float spanX1 = 0.0f;
+            size_t i = 0;
+            while (i < ln.glyphs.size())
+            {
+                const uint32_t cStart = ln.glyphs[i].cluster;
+                const uint32_t cEnd = ln.glyphs[i].clusterEnd;
+                const float startX = ln.glyphs[i].x;
+                float endX = startX;
+                while (i < ln.glyphs.size() && ln.glyphs[i].cluster == cStart)
+                {
+                    endX += ln.glyphs[i].xAdvance;
+                    ++i;
+                }
 
-            rects.push_back({x0, ln.yOffset, std::max(0.0f, x1 - x0), ln.height});
+                const bool selected = (cEnd > a && cStart < b);
+                if (selected)
+                {
+                    if (!spanOpen)
+                    {
+                        spanOpen = true;
+                        spanX0 = startX;
+                        spanX1 = endX;
+                    }
+                    else if (std::abs(startX - spanX1) <= 0.5f)
+                    {
+                        spanX1 = endX;
+                    }
+                    else
+                    {
+                        rects.push_back({offX + spanX0, ln.yOffset, std::max(0.0f, spanX1 - spanX0), ln.height});
+                        spanX0 = startX;
+                        spanX1 = endX;
+                    }
+                }
+            }
+
+            if (spanOpen)
+                rects.push_back({offX + spanX0, ln.yOffset, std::max(0.0f, spanX1 - spanX0), ln.height});
+            else if (selEnd > ln.byteEnd)
+            {
+                const float x0 = offX + caretXOnLine(ln, a);
+                rects.push_back({x0, ln.yOffset, 6.0f, ln.height});
+            }
         }
         return rects;
     }
@@ -1431,7 +1821,7 @@ namespace ZenitUI
             if (cullRect && (lineBot <= cullRect->y || lineTop >= cullRect->y + cullRect->height))
                 continue;
 
-            const float lineX = std::round((bounds.x + alignOffsetX(boxW, ln.width, align)) * effectiveDpi) * invDpi;
+            const float lineX = std::round((bounds.x + alignOffsetX(boxW, ln.width, align, ln.isRtl)) * effectiveDpi) * invDpi;
             const float baselineY = std::round((lineTop + ln.baselineOffset) * effectiveDpi) * invDpi;
 
             for (const auto &sg : ln.glyphs)

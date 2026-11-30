@@ -54,6 +54,7 @@ namespace ZenitUI
         float fontSize{16.0f};     ///< Logical font size in pixels.
         float letterSpacing{0.0f}; ///< Additional horizontal tracking between grapheme clusters (logical px).
         float lineHeight{0.0f};    ///< Explicit line height in logical px (`<= 0` uses font's natural height).
+        TextDirection direction{TextDirection::Auto}; ///< Base paragraph direction (`Auto`, `LTR`, `RTL`).
     };
 
     /**
@@ -76,13 +77,15 @@ namespace ZenitUI
      */
     struct ShapedGlyph
     {
-        uint32_t fontId{0};   ///< `FontHandle::id` that owns `glyphId` (`0` in synthetic fallback mode).
-        uint32_t glyphId{0};  ///< Font-specific glyph index (GID).
-        uint32_t cluster{0};  ///< Byte offset in the original UTF-8 input string.
-        float x{0.0f};        ///< Pen X offset from the start of the line (logical px).
-        float xAdvance{0.0f}; ///< Logical advance including tracking on cluster boundaries.
-        float xOffset{0.0f};  ///< HarfBuzz horizontal glyph offset (logical px).
-        float yOffset{0.0f};  ///< HarfBuzz vertical glyph offset (positive upward, logical px).
+        uint32_t fontId{0};     ///< `FontHandle::id` that owns `glyphId` (`0` in synthetic fallback mode).
+        uint32_t glyphId{0};    ///< Font-specific glyph index (GID).
+        uint32_t cluster{0};    ///< Inclusive byte offset in the original UTF-8 input string.
+        uint32_t clusterEnd{0}; ///< Exclusive byte offset of this glyph's cluster in the UTF-8 string.
+        float x{0.0f};          ///< Pen X offset from the start of the line (logical px).
+        float xAdvance{0.0f};   ///< Logical advance including tracking on cluster boundaries.
+        float xOffset{0.0f};    ///< HarfBuzz horizontal glyph offset (logical px).
+        float yOffset{0.0f};    ///< HarfBuzz vertical glyph offset (positive upward, logical px).
+        bool rtl{false};        ///< `true` if this glyph belongs to a right-to-left Bidi run.
     };
 
     /**
@@ -99,6 +102,7 @@ namespace ZenitUI
         float baselineOffset{0.0f}; ///< Distance from `yOffset` down to the typographic baseline.
         bool hardBreak{true};       ///< `true` if terminated by `\n` or end-of-string; `false` on soft wrap.
         bool ellipsized{false};     ///< `true` if this line was truncated with `ellipsisText`.
+        bool isRtl{false};
         std::vector<ShapedGlyph> glyphs;
     };
 
@@ -114,6 +118,7 @@ namespace ZenitUI
         std::string ellipsizedText; ///< Populated with the truncated last line when `truncated` is `true`.
         bool truncated{false};
         bool synthetic{false}; ///< `true` when measured via synthetic fallback (no loaded fonts).
+        TextDirection resolvedDirection{TextDirection::LTR};
     };
 
     /**
@@ -210,6 +215,9 @@ namespace ZenitUI
 
         /** \brief Measure a single line (no wrapping, splits on `\n`) and return its `{width, height}`. */
         Vec2 measureText(std::string_view text, const TextMeasureSpec &spec) const;
+
+        /** \brief Detect the strong base direction of \p text via UAX #9 (`RTL` or `LTR`). */
+        static TextDirection detectDirection(std::string_view text);
 
         // ---- Hit-testing, Caret & Selection ----
 
