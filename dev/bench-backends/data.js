@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1796043646804,
+  "lastUpdate": 1796045237657,
   "repoUrl": "https://github.com/zLouis043/ZenitUI",
   "entries": {
     "ZenitUI backend benchmarks (Raylib & SDL3)": [
@@ -2515,6 +2515,80 @@ window.BENCHMARK_DATA = {
           {
             "name": "sdl3.frame.filters_10",
             "value": 3245.32,
+            "unit": "us"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "louis.003.lt@gmail.com",
+            "name": "zLouis043",
+            "username": "zLouis043"
+          },
+          "committer": {
+            "email": "louis.003.lt@gmail.com",
+            "name": "zLouis043",
+            "username": "zLouis043"
+          },
+          "distinct": true,
+          "id": "aec82f140ce59a27f5f0d0723686628116ffc4fc",
+          "message": "feat(input,text): add IME composition and candidate-rect support (§6.3)\n\n- CoreTypes/InputAccumulator: add IME pre-edit fields to InputEvents and pushComposition/cancelComposition/commit tracking\n- Platform/Context: add IPlatform::setTextInputRect() and deduplicating UIContext::setTextInputRect() with automatic blur clear in Layout::updateTree()\n- Widgets: render underlined pre-edit text and active clauses in TextInput and TextArea, suppress Enter/Escape/navigation keys during composition, and report caret rects\n- Backends: wire SDL_EVENT_TEXT_EDITING and SDL_SetTextInputArea in SDL3Platform and add IME helpers/probes in MockPlatform\n- Tests/Docs: add 8 IME tests in tests/test_ime.cpp and mark §6.3 shipped in ROADMAP.md",
+          "timestamp": "2026-11-30T14:20:44+01:00",
+          "tree_id": "dec5b30a2ef9c396b76394c00da22a46c1d57566",
+          "url": "https://github.com/zLouis043/ZenitUI/commit/aec82f140ce59a27f5f0d0723686628116ffc4fc"
+        },
+        "date": 1796045236071,
+        "tool": "customSmallerIsBetter",
+        "benches": [
+          {
+            "name": "raylib.frame.static_dashboard",
+            "value": 6869.43,
+            "unit": "us"
+          },
+          {
+            "name": "raylib.render.static_dashboard",
+            "value": 6772.77,
+            "unit": "us"
+          },
+          {
+            "name": "raylib.frame.rounded_cards_200",
+            "value": 14631.2,
+            "unit": "us"
+          },
+          {
+            "name": "raylib.frame.virtual_scroll_10k",
+            "value": 6739.09,
+            "unit": "us"
+          },
+          {
+            "name": "raylib.frame.filters_10",
+            "value": 3328.25,
+            "unit": "us"
+          },
+          {
+            "name": "sdl3.frame.static_dashboard",
+            "value": 7073.56,
+            "unit": "us"
+          },
+          {
+            "name": "sdl3.render.static_dashboard",
+            "value": 7029.88,
+            "unit": "us"
+          },
+          {
+            "name": "sdl3.frame.rounded_cards_200",
+            "value": 12877.1,
+            "unit": "us"
+          },
+          {
+            "name": "sdl3.frame.virtual_scroll_10k",
+            "value": 6217.59,
+            "unit": "us"
+          },
+          {
+            "name": "sdl3.frame.filters_10",
+            "value": 3276.02,
             "unit": "us"
           }
         ]
