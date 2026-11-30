@@ -144,7 +144,10 @@ bool&#160;</td><td class="memItemRight" valign="bottom"><b>hasPendingDrag</b> ()
 <tr class="memdesc:a3152cf5f869ecef7f889cba03d2bbe7b"><td class="mdescLeft">&#160;</td><td class="mdescRight"><span class="tt">true</span> while a press on a draggable node is waiting to cross <span class="tt">dragThreshold</span>. <br /></td></tr>
 <tr class="memitem:a570c12c73f7449404f7a99e4274dea5e" id="r_a570c12c73f7449404f7a99e4274dea5e"><td class="memItemLeft" align="right" valign="top"><a id="a570c12c73f7449404f7a99e4274dea5e" name="a570c12c73f7449404f7a99e4274dea5e"></a>
 void&#160;</td><td class="memItemRight" valign="bottom"><b>clearDragState</b> ()</td></tr>
-<tr class="memdesc:a570c12c73f7449404f7a99e4274dea5e"><td class="mdescLeft">&#160;</td><td class="mdescRight">Reset all pending/active drag state without invoking callbacks. <br /></td></tr>
+<tr class="memdesc:a570c12c73f7449404f7a99e4274dea5e"><td class="mdescLeft">&#160;</td><td class="mdescRight">Reset all pending/active drag state and destroy any active drag ghost without invoking callbacks. <br /></td></tr>
+<tr class="memitem:a0f89fcabb28c3d6ccfbd98bb5faa5dee" id="r_a0f89fcabb28c3d6ccfbd98bb5faa5dee"><td class="memItemLeft" align="right" valign="top"><a id="a0f89fcabb28c3d6ccfbd98bb5faa5dee" name="a0f89fcabb28c3d6ccfbd98bb5faa5dee"></a>
+std::shared_ptr&lt; Layout &gt;&#160;</td><td class="memItemRight" valign="bottom"><b>dragGhost</b> () const</td></tr>
+<tr class="memdesc:a0f89fcabb28c3d6ccfbd98bb5faa5dee"><td class="mdescLeft">&#160;</td><td class="mdescRight">Return the currently active drag ghost node, or <span class="tt">nullptr</span> if none. <br /></td></tr>
 <tr class="memitem:a5f949811133736ee9826f83594d754d0" id="r_a5f949811133736ee9826f83594d754d0"><td class="memItemLeft" align="right" valign="top"><a id="a5f949811133736ee9826f83594d754d0" name="a5f949811133736ee9826f83594d754d0"></a>
 void&#160;</td><td class="memItemRight" valign="bottom"><b>applyCursor</b> (<a class="el" href="group__grp__core.html#gaf524a64f20c77d932214bfed383b3289">CursorShape</a> shape)</td></tr>
 <tr class="memdesc:a5f949811133736ee9826f83594d754d0"><td class="mdescLeft">&#160;</td><td class="mdescRight">Apply <code class="param">shape</code> to the active platform backend, deduplicating unchanged requests. <br /></td></tr>

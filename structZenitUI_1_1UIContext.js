@@ -7,6 +7,7 @@ var structZenitUI_1_1UIContext =
     [ "consumeClick", "structZenitUI_1_1UIContext.html#a214e0406e09b6432835da164d5032635", null ],
     [ "detachAllRoots", "structZenitUI_1_1UIContext.html#a89695a2fabc5b4cccdb883a604405800", null ],
     [ "detachBackend", "structZenitUI_1_1UIContext.html#a06a3a3e21c6249d6fd298c9a84b1dd81", null ],
+    [ "dragGhost", "structZenitUI_1_1UIContext.html#a0f89fcabb28c3d6ccfbd98bb5faa5dee", null ],
     [ "endFrame", "structZenitUI_1_1UIContext.html#a6c789023ad9f0c5e9960e3d62050beec", null ],
     [ "getCullingClip", "structZenitUI_1_1UIContext.html#a510ee97a57a08b49054a057e7124b523", null ],
     [ "hasFocus", "structZenitUI_1_1UIContext.html#ad6a585461c24f02be608e55513feeec8", null ],

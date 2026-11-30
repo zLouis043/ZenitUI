@@ -691,180 +691,183 @@ $(function(){initNavTree('UIContext_8hpp_source.html','',''); });
 <div class="line"><a id="l00800" name="l00800"></a><span class="lineno">  800</span></div>
 <div class="line"><a id="l00802" name="l00802"></a><span class="lineno"><a class="line" href="structZenitUI_1_1UIContext.html#ab453ecb3d0784b5f7f9178ff94f52ad2">  802</a></span>        <span class="keywordtype">bool</span> <a class="code hl_function" href="structZenitUI_1_1UIContext.html#ab453ecb3d0784b5f7f9178ff94f52ad2">isDragging</a>() const noexcept { <span class="keywordflow">return</span> activeDrag.active; }</div>
 <div class="line"><a id="l00804" name="l00804"></a><span class="lineno"><a class="line" href="structZenitUI_1_1UIContext.html#a3152cf5f869ecef7f889cba03d2bbe7b">  804</a></span>        <span class="keywordtype">bool</span> <a class="code hl_function" href="structZenitUI_1_1UIContext.html#a3152cf5f869ecef7f889cba03d2bbe7b">hasPendingDrag</a>() const noexcept { <span class="keywordflow">return</span> activeDrag.pending; }</div>
-<div class="line"><a id="l00806" name="l00806"></a><span class="lineno"><a class="line" href="structZenitUI_1_1UIContext.html#a570c12c73f7449404f7a99e4274dea5e">  806</a></span>        <span class="keywordtype">void</span> <a class="code hl_function" href="structZenitUI_1_1UIContext.html#a570c12c73f7449404f7a99e4274dea5e">clearDragState</a>() { activeDrag = <a class="code hl_struct" href="structZenitUI_1_1ActiveDrag.html">ActiveDrag</a>{}; }</div>
+<div class="line"><a id="l00806" name="l00806"></a><span class="lineno"><a class="line" href="structZenitUI_1_1UIContext.html#a570c12c73f7449404f7a99e4274dea5e">  806</a></span>        <span class="keywordtype">void</span> <a class="code hl_function" href="structZenitUI_1_1UIContext.html#a570c12c73f7449404f7a99e4274dea5e">clearDragState</a>();</div>
 <div class="line"><a id="l00807" name="l00807"></a><span class="lineno">  807</span></div>
-<div class="foldopen" id="foldopen00809" data-start="{" data-end="}">
-<div class="line"><a id="l00809" name="l00809"></a><span class="lineno"><a class="line" href="structZenitUI_1_1UIContext.html#a5f949811133736ee9826f83594d754d0">  809</a></span>        <span class="keywordtype">void</span> <a class="code hl_function" href="structZenitUI_1_1UIContext.html#a5f949811133736ee9826f83594d754d0">applyCursor</a>(<a class="code hl_enumeration" href="group__grp__core.html#gaf524a64f20c77d932214bfed383b3289">CursorShape</a> shape)</div>
-<div class="line"><a id="l00810" name="l00810"></a><span class="lineno">  810</span>        {</div>
-<div class="line"><a id="l00811" name="l00811"></a><span class="lineno">  811</span>            <span class="keyword">const</span> <a class="code hl_enumeration" href="group__grp__core.html#gaf524a64f20c77d932214bfed383b3289">CursorShape</a> resolved = (shape == <a class="code hl_enumvalue" href="group__grp__core.html#ggaf524a64f20c77d932214bfed383b3289a06b9281e396db002010bde1de57262eb">CursorShape::Auto</a>) ? <a class="code hl_enumvalue" href="group__grp__core.html#ggaf524a64f20c77d932214bfed383b3289a7a1920d61156abc05a60135aefe8bc67">CursorShape::Default</a> : shape;</div>
-<div class="line"><a id="l00812" name="l00812"></a><span class="lineno">  812</span>            <span class="keywordflow">if</span> (cursorInitialized_ &amp;&amp; activeCursor == resolved)</div>
-<div class="line"><a id="l00813" name="l00813"></a><span class="lineno">  813</span>                <span class="keywordflow">return</span>;</div>
-<div class="line"><a id="l00814" name="l00814"></a><span class="lineno">  814</span>            activeCursor = resolved;</div>
-<div class="line"><a id="l00815" name="l00815"></a><span class="lineno">  815</span>            cursorInitialized_ = <span class="keyword">true</span>;</div>
-<div class="line"><a id="l00816" name="l00816"></a><span class="lineno">  816</span>            <span class="keywordflow">if</span> (platform)</div>
-<div class="line"><a id="l00817" name="l00817"></a><span class="lineno">  817</span>                platform-&gt;setCursor(resolved);</div>
-<div class="line"><a id="l00818" name="l00818"></a><span class="lineno">  818</span>        }</div>
+<div class="line"><a id="l00809" name="l00809"></a><span class="lineno"><a class="line" href="structZenitUI_1_1UIContext.html#a0f89fcabb28c3d6ccfbd98bb5faa5dee">  809</a></span>        std::shared_ptr&lt;Layout&gt; <a class="code hl_function" href="structZenitUI_1_1UIContext.html#a0f89fcabb28c3d6ccfbd98bb5faa5dee">dragGhost</a>()<span class="keyword"> const </span>{ <span class="keywordflow">return</span> dragGhost_; }</div>
+<div class="line"><a id="l00810" name="l00810"></a><span class="lineno">  810</span></div>
+<div class="foldopen" id="foldopen00812" data-start="{" data-end="}">
+<div class="line"><a id="l00812" name="l00812"></a><span class="lineno"><a class="line" href="structZenitUI_1_1UIContext.html#a5f949811133736ee9826f83594d754d0">  812</a></span>        <span class="keywordtype">void</span> <a class="code hl_function" href="structZenitUI_1_1UIContext.html#a5f949811133736ee9826f83594d754d0">applyCursor</a>(<a class="code hl_enumeration" href="group__grp__core.html#gaf524a64f20c77d932214bfed383b3289">CursorShape</a> shape)</div>
+<div class="line"><a id="l00813" name="l00813"></a><span class="lineno">  813</span>        {</div>
+<div class="line"><a id="l00814" name="l00814"></a><span class="lineno">  814</span>            <span class="keyword">const</span> <a class="code hl_enumeration" href="group__grp__core.html#gaf524a64f20c77d932214bfed383b3289">CursorShape</a> resolved = (shape == <a class="code hl_enumvalue" href="group__grp__core.html#ggaf524a64f20c77d932214bfed383b3289a06b9281e396db002010bde1de57262eb">CursorShape::Auto</a>) ? <a class="code hl_enumvalue" href="group__grp__core.html#ggaf524a64f20c77d932214bfed383b3289a7a1920d61156abc05a60135aefe8bc67">CursorShape::Default</a> : shape;</div>
+<div class="line"><a id="l00815" name="l00815"></a><span class="lineno">  815</span>            <span class="keywordflow">if</span> (cursorInitialized_ &amp;&amp; activeCursor == resolved)</div>
+<div class="line"><a id="l00816" name="l00816"></a><span class="lineno">  816</span>                <span class="keywordflow">return</span>;</div>
+<div class="line"><a id="l00817" name="l00817"></a><span class="lineno">  817</span>            activeCursor = resolved;</div>
+<div class="line"><a id="l00818" name="l00818"></a><span class="lineno">  818</span>            cursorInitialized_ = <span class="keyword">true</span>;</div>
+<div class="line"><a id="l00819" name="l00819"></a><span class="lineno">  819</span>            <span class="keywordflow">if</span> (platform)</div>
+<div class="line"><a id="l00820" name="l00820"></a><span class="lineno">  820</span>                platform-&gt;setCursor(resolved);</div>
+<div class="line"><a id="l00821" name="l00821"></a><span class="lineno">  821</span>        }</div>
 </div>
-<div class="line"><a id="l00819" name="l00819"></a><span class="lineno">  819</span> </div>
-<div class="line"><a id="l00820" name="l00820"></a><span class="lineno">  820</span>        <span class="comment">// ---- Portals ----</span></div>
-<div class="line"><a id="l00821" name="l00821"></a><span class="lineno">  821</span>        std::vector&lt;std::weak_ptr&lt;Layout&gt;&gt; activePortals;</div>
-<div class="line"><a id="l00822" name="l00822"></a><span class="lineno">  822</span>        std::vector&lt;std::weak_ptr&lt;Layout&gt;&gt; framePortals;</div>
-<div class="line"><a id="l00823" name="l00823"></a><span class="lineno">  823</span> </div>
-<div class="line"><a id="l00824" name="l00824"></a><span class="lineno">  824</span>        std::mt19937 rng;</div>
-<div class="line"><a id="l00825" name="l00825"></a><span class="lineno">  825</span> </div>
-<div class="line"><a id="l00826" name="l00826"></a><span class="lineno">  826</span>        <span class="comment">// ---- Render instrumentation &amp; target pool ----</span></div>
-<div class="line"><a id="l00827" name="l00827"></a><span class="lineno">  827</span>        <a class="code hl_struct" href="structZenitUI_1_1RenderStats.html">RenderStats</a> renderStats;</div>
-<div class="line"><a id="l00828" name="l00828"></a><span class="lineno">  828</span>        <a class="code hl_class" href="classZenitUI_1_1TargetPool.html">TargetPool</a> targetPool;</div>
-<div class="line"><a id="l00829" name="l00829"></a><span class="lineno">  829</span> </div>
-<div class="line"><a id="l00830" name="l00830"></a><span class="lineno">  830</span>        <span class="comment">// ---- Screen-space culling clip stack across off-screen targets ----</span></div>
-<div class="line"><a id="l00831" name="l00831"></a><span class="lineno">  831</span>        std::vector&lt;Rect&gt; cullingClipStack;</div>
-<div class="line"><a id="l00832" name="l00832"></a><span class="lineno">  832</span></div>
-<div class="foldopen" id="foldopen00834" data-start="{" data-end="}">
-<div class="line"><a id="l00834" name="l00834"></a><span class="lineno"><a class="line" href="structZenitUI_1_1UIContext.html#a510ee97a57a08b49054a057e7124b523">  834</a></span>        <a class="code hl_struct" href="structZenitUI_1_1Rect.html">Rect</a> <a class="code hl_function" href="structZenitUI_1_1UIContext.html#a510ee97a57a08b49054a057e7124b523">getCullingClip</a>()<span class="keyword"> const</span></div>
-<div class="line"><a id="l00835" name="l00835"></a><span class="lineno">  835</span><span class="keyword">        </span>{</div>
-<div class="line"><a id="l00836" name="l00836"></a><span class="lineno">  836</span>            <span class="keywordflow">if</span> (!cullingClipStack.empty())</div>
-<div class="line"><a id="l00837" name="l00837"></a><span class="lineno">  837</span>                <span class="keywordflow">return</span> cullingClipStack.front();</div>
-<div class="line"><a id="l00838" name="l00838"></a><span class="lineno">  838</span>            <span class="keywordflow">return</span> renderer ? renderer-&gt;getClipRect()</div>
-<div class="line"><a id="l00839" name="l00839"></a><span class="lineno">  839</span>                            : <a class="code hl_struct" href="structZenitUI_1_1Rect.html">Rect</a>{0.0f, 0.0f, <a class="code hl_variable" href="structZenitUI_1_1UIContext.html#a9169b6dd2baa66f81ac2c41ede5bc0c4">viewport</a>.x, <a class="code hl_variable" href="structZenitUI_1_1UIContext.html#a9169b6dd2baa66f81ac2c41ede5bc0c4">viewport</a>.y};</div>
-<div class="line"><a id="l00840" name="l00840"></a><span class="lineno">  840</span>        }</div>
+<div class="line"><a id="l00822" name="l00822"></a><span class="lineno">  822</span> </div>
+<div class="line"><a id="l00823" name="l00823"></a><span class="lineno">  823</span>        <span class="comment">// ---- Portals ----</span></div>
+<div class="line"><a id="l00824" name="l00824"></a><span class="lineno">  824</span>        std::vector&lt;std::weak_ptr&lt;Layout&gt;&gt; activePortals;</div>
+<div class="line"><a id="l00825" name="l00825"></a><span class="lineno">  825</span>        std::vector&lt;std::weak_ptr&lt;Layout&gt;&gt; framePortals;</div>
+<div class="line"><a id="l00826" name="l00826"></a><span class="lineno">  826</span> </div>
+<div class="line"><a id="l00827" name="l00827"></a><span class="lineno">  827</span>        std::mt19937 rng;</div>
+<div class="line"><a id="l00828" name="l00828"></a><span class="lineno">  828</span> </div>
+<div class="line"><a id="l00829" name="l00829"></a><span class="lineno">  829</span>        <span class="comment">// ---- Render instrumentation &amp; target pool ----</span></div>
+<div class="line"><a id="l00830" name="l00830"></a><span class="lineno">  830</span>        <a class="code hl_struct" href="structZenitUI_1_1RenderStats.html">RenderStats</a> renderStats;</div>
+<div class="line"><a id="l00831" name="l00831"></a><span class="lineno">  831</span>        <a class="code hl_class" href="classZenitUI_1_1TargetPool.html">TargetPool</a> targetPool;</div>
+<div class="line"><a id="l00832" name="l00832"></a><span class="lineno">  832</span> </div>
+<div class="line"><a id="l00833" name="l00833"></a><span class="lineno">  833</span>        <span class="comment">// ---- Screen-space culling clip stack across off-screen targets ----</span></div>
+<div class="line"><a id="l00834" name="l00834"></a><span class="lineno">  834</span>        std::vector&lt;Rect&gt; cullingClipStack;</div>
+<div class="line"><a id="l00835" name="l00835"></a><span class="lineno">  835</span></div>
+<div class="foldopen" id="foldopen00837" data-start="{" data-end="}">
+<div class="line"><a id="l00837" name="l00837"></a><span class="lineno"><a class="line" href="structZenitUI_1_1UIContext.html#a510ee97a57a08b49054a057e7124b523">  837</a></span>        <a class="code hl_struct" href="structZenitUI_1_1Rect.html">Rect</a> <a class="code hl_function" href="structZenitUI_1_1UIContext.html#a510ee97a57a08b49054a057e7124b523">getCullingClip</a>()<span class="keyword"> const</span></div>
+<div class="line"><a id="l00838" name="l00838"></a><span class="lineno">  838</span><span class="keyword">        </span>{</div>
+<div class="line"><a id="l00839" name="l00839"></a><span class="lineno">  839</span>            <span class="keywordflow">if</span> (!cullingClipStack.empty())</div>
+<div class="line"><a id="l00840" name="l00840"></a><span class="lineno">  840</span>                <span class="keywordflow">return</span> cullingClipStack.front();</div>
+<div class="line"><a id="l00841" name="l00841"></a><span class="lineno">  841</span>            <span class="keywordflow">return</span> renderer ? renderer-&gt;getClipRect()</div>
+<div class="line"><a id="l00842" name="l00842"></a><span class="lineno">  842</span>                            : <a class="code hl_struct" href="structZenitUI_1_1Rect.html">Rect</a>{0.0f, 0.0f, <a class="code hl_variable" href="structZenitUI_1_1UIContext.html#a9169b6dd2baa66f81ac2c41ede5bc0c4">viewport</a>.x, <a class="code hl_variable" href="structZenitUI_1_1UIContext.html#a9169b6dd2baa66f81ac2c41ede5bc0c4">viewport</a>.y};</div>
+<div class="line"><a id="l00843" name="l00843"></a><span class="lineno">  843</span>        }</div>
 </div>
-<div class="line"><a id="l00841" name="l00841"></a><span class="lineno">  841</span></div>
-<div class="foldopen" id="foldopen00843" data-start="{" data-end="}">
-<div class="line"><a id="l00843" name="l00843"></a><span class="lineno"><a class="line" href="structZenitUI_1_1UIContext.html#a90dcd34dfd0f306b6db8080481be96f2">  843</a></span>        <span class="keywordtype">void</span> <a class="code hl_function" href="structZenitUI_1_1UIContext.html#a90dcd34dfd0f306b6db8080481be96f2">pushLayerTarget</a>(<a class="code hl_struct" href="structZenitUI_1_1TargetHandle.html">TargetHandle</a> t)</div>
-<div class="line"><a id="l00844" name="l00844"></a><span class="lineno">  844</span>        {</div>
-<div class="line"><a id="l00845" name="l00845"></a><span class="lineno">  845</span>            <span class="keywordflow">if</span> (!renderer)</div>
-<div class="line"><a id="l00846" name="l00846"></a><span class="lineno">  846</span>                <span class="keywordflow">return</span>;</div>
-<div class="line"><a id="l00847" name="l00847"></a><span class="lineno">  847</span>            cullingClipStack.push_back(<a class="code hl_function" href="structZenitUI_1_1UIContext.html#a510ee97a57a08b49054a057e7124b523">getCullingClip</a>());</div>
-<div class="line"><a id="l00848" name="l00848"></a><span class="lineno">  848</span>            renderer-&gt;pushTarget(t);</div>
-<div class="line"><a id="l00849" name="l00849"></a><span class="lineno">  849</span>            renderStats.pushTargetCalls++;</div>
-<div class="line"><a id="l00850" name="l00850"></a><span class="lineno">  850</span>        }</div>
+<div class="line"><a id="l00844" name="l00844"></a><span class="lineno">  844</span></div>
+<div class="foldopen" id="foldopen00846" data-start="{" data-end="}">
+<div class="line"><a id="l00846" name="l00846"></a><span class="lineno"><a class="line" href="structZenitUI_1_1UIContext.html#a90dcd34dfd0f306b6db8080481be96f2">  846</a></span>        <span class="keywordtype">void</span> <a class="code hl_function" href="structZenitUI_1_1UIContext.html#a90dcd34dfd0f306b6db8080481be96f2">pushLayerTarget</a>(<a class="code hl_struct" href="structZenitUI_1_1TargetHandle.html">TargetHandle</a> t)</div>
+<div class="line"><a id="l00847" name="l00847"></a><span class="lineno">  847</span>        {</div>
+<div class="line"><a id="l00848" name="l00848"></a><span class="lineno">  848</span>            <span class="keywordflow">if</span> (!renderer)</div>
+<div class="line"><a id="l00849" name="l00849"></a><span class="lineno">  849</span>                <span class="keywordflow">return</span>;</div>
+<div class="line"><a id="l00850" name="l00850"></a><span class="lineno">  850</span>            cullingClipStack.push_back(<a class="code hl_function" href="structZenitUI_1_1UIContext.html#a510ee97a57a08b49054a057e7124b523">getCullingClip</a>());</div>
+<div class="line"><a id="l00851" name="l00851"></a><span class="lineno">  851</span>            renderer-&gt;pushTarget(t);</div>
+<div class="line"><a id="l00852" name="l00852"></a><span class="lineno">  852</span>            renderStats.pushTargetCalls++;</div>
+<div class="line"><a id="l00853" name="l00853"></a><span class="lineno">  853</span>        }</div>
 </div>
-<div class="line"><a id="l00851" name="l00851"></a><span class="lineno">  851</span></div>
-<div class="foldopen" id="foldopen00853" data-start="{" data-end="}">
-<div class="line"><a id="l00853" name="l00853"></a><span class="lineno"><a class="line" href="structZenitUI_1_1UIContext.html#ae4e40fe3770dfbdf1ac1dc7db2587887">  853</a></span>        <span class="keywordtype">void</span> <a class="code hl_function" href="structZenitUI_1_1UIContext.html#ae4e40fe3770dfbdf1ac1dc7db2587887">popLayerTarget</a>()</div>
-<div class="line"><a id="l00854" name="l00854"></a><span class="lineno">  854</span>        {</div>
-<div class="line"><a id="l00855" name="l00855"></a><span class="lineno">  855</span>            <span class="keywordflow">if</span> (!renderer)</div>
-<div class="line"><a id="l00856" name="l00856"></a><span class="lineno">  856</span>                <span class="keywordflow">return</span>;</div>
-<div class="line"><a id="l00857" name="l00857"></a><span class="lineno">  857</span>            renderer-&gt;popTarget();</div>
-<div class="line"><a id="l00858" name="l00858"></a><span class="lineno">  858</span>            <span class="keywordflow">if</span> (!cullingClipStack.empty())</div>
-<div class="line"><a id="l00859" name="l00859"></a><span class="lineno">  859</span>                cullingClipStack.pop_back();</div>
-<div class="line"><a id="l00860" name="l00860"></a><span class="lineno">  860</span>        }</div>
+<div class="line"><a id="l00854" name="l00854"></a><span class="lineno">  854</span></div>
+<div class="foldopen" id="foldopen00856" data-start="{" data-end="}">
+<div class="line"><a id="l00856" name="l00856"></a><span class="lineno"><a class="line" href="structZenitUI_1_1UIContext.html#ae4e40fe3770dfbdf1ac1dc7db2587887">  856</a></span>        <span class="keywordtype">void</span> <a class="code hl_function" href="structZenitUI_1_1UIContext.html#ae4e40fe3770dfbdf1ac1dc7db2587887">popLayerTarget</a>()</div>
+<div class="line"><a id="l00857" name="l00857"></a><span class="lineno">  857</span>        {</div>
+<div class="line"><a id="l00858" name="l00858"></a><span class="lineno">  858</span>            <span class="keywordflow">if</span> (!renderer)</div>
+<div class="line"><a id="l00859" name="l00859"></a><span class="lineno">  859</span>                <span class="keywordflow">return</span>;</div>
+<div class="line"><a id="l00860" name="l00860"></a><span class="lineno">  860</span>            renderer-&gt;popTarget();</div>
+<div class="line"><a id="l00861" name="l00861"></a><span class="lineno">  861</span>            <span class="keywordflow">if</span> (!cullingClipStack.empty())</div>
+<div class="line"><a id="l00862" name="l00862"></a><span class="lineno">  862</span>                cullingClipStack.pop_back();</div>
+<div class="line"><a id="l00863" name="l00863"></a><span class="lineno">  863</span>        }</div>
 </div>
-<div class="line"><a id="l00861" name="l00861"></a><span class="lineno">  861</span></div>
-<div class="foldopen" id="foldopen00871" data-start="{" data-end="}">
-<div class="line"><a id="l00871" name="l00871"></a><span class="lineno"><a class="line" href="structZenitUI_1_1UIContext.html#ac65b879662445e21ba0c08c1ff693422">  871</a></span>        <span class="keywordtype">void</span> <a class="code hl_function" href="structZenitUI_1_1UIContext.html#ac65b879662445e21ba0c08c1ff693422">beginFrame</a>(<span class="keywordtype">float</span> delta_time)</div>
-<div class="line"><a id="l00872" name="l00872"></a><span class="lineno">  872</span>        {</div>
-<div class="line"><a id="l00873" name="l00873"></a><span class="lineno">  873</span>            dt = delta_time;</div>
-<div class="line"><a id="l00874" name="l00874"></a><span class="lineno">  874</span>            time += delta_time;</div>
-<div class="line"><a id="l00875" name="l00875"></a><span class="lineno">  875</span>            wheelConsumedThisFrame = <span class="keyword">false</span>;</div>
-<div class="line"><a id="l00876" name="l00876"></a><span class="lineno">  876</span>            buttonConsumed.fill(<span class="keyword">false</span>);</div>
-<div class="line"><a id="l00877" name="l00877"></a><span class="lineno">  877</span>            topmostConsumer = <span class="keyword">nullptr</span>;</div>
-<div class="line"><a id="l00878" name="l00878"></a><span class="lineno">  878</span>            hoverTarget = <span class="keyword">nullptr</span>;</div>
-<div class="line"><a id="l00879" name="l00879"></a><span class="lineno">  879</span>            releaseTarget = <span class="keyword">nullptr</span>;</div>
-<div class="line"><a id="l00880" name="l00880"></a><span class="lineno">  880</span>            cullingClipStack.clear();</div>
-<div class="line"><a id="l00881" name="l00881"></a><span class="lineno">  881</span>            renderStats.beginFrame();</div>
-<div class="line"><a id="l00882" name="l00882"></a><span class="lineno">  882</span>            activePortals = std::move(framePortals);</div>
-<div class="line"><a id="l00883" name="l00883"></a><span class="lineno">  883</span>            framePortals.clear();</div>
-<div class="line"><a id="l00884" name="l00884"></a><span class="lineno">  884</span>            <span class="keywordflow">if</span> (platform)</div>
-<div class="line"><a id="l00885" name="l00885"></a><span class="lineno">  885</span>            {</div>
-<div class="line"><a id="l00886" name="l00886"></a><span class="lineno">  886</span>                <a class="code hl_struct" href="structZenitUI_1_1Vec2.html">Vec2</a> newVp = platform-&gt;viewportSize();</div>
-<div class="line"><a id="l00887" name="l00887"></a><span class="lineno">  887</span>                <a class="code hl_struct" href="structZenitUI_1_1EdgeInsets.html">EdgeInsets</a> newSafe = platform-&gt;safeArea();</div>
-<div class="line"><a id="l00888" name="l00888"></a><span class="lineno">  888</span>                <span class="keywordflow">if</span> (newVp.x != <a class="code hl_variable" href="structZenitUI_1_1UIContext.html#a9169b6dd2baa66f81ac2c41ede5bc0c4">viewport</a>.x || newVp.y != <a class="code hl_variable" href="structZenitUI_1_1UIContext.html#a9169b6dd2baa66f81ac2c41ede5bc0c4">viewport</a>.y ||</div>
-<div class="line"><a id="l00889" name="l00889"></a><span class="lineno">  889</span>                    newSafe != safeArea)</div>
-<div class="line"><a id="l00890" name="l00890"></a><span class="lineno">  890</span>                {</div>
-<div class="line"><a id="l00891" name="l00891"></a><span class="lineno">  891</span>                    viewportGeneration++;</div>
-<div class="line"><a id="l00892" name="l00892"></a><span class="lineno">  892</span>                }</div>
-<div class="line"><a id="l00893" name="l00893"></a><span class="lineno">  893</span>                <a class="code hl_variable" href="structZenitUI_1_1UIContext.html#a9169b6dd2baa66f81ac2c41ede5bc0c4">viewport</a> = newVp;</div>
-<div class="line"><a id="l00894" name="l00894"></a><span class="lineno">  894</span>                safeArea = newSafe;</div>
-<div class="line"><a id="l00895" name="l00895"></a><span class="lineno">  895</span>                pointer = platform-&gt;pointer();</div>
-<div class="line"><a id="l00896" name="l00896"></a><span class="lineno">  896</span>                modifiers = platform-&gt;modifiers();</div>
-<div class="line"><a id="l00897" name="l00897"></a><span class="lineno">  897</span>                inputEvents = platform-&gt;pollInputEvents();</div>
-<div class="line"><a id="l00898" name="l00898"></a><span class="lineno">  898</span>                dpiScale = platform-&gt;dpiScale();</div>
-<div class="line"><a id="l00899" name="l00899"></a><span class="lineno">  899</span>                <a class="code hl_variable" href="structZenitUI_1_1UIContext.html#a84dfc8a8611c7997a07c3400f7d144bf">textEngine</a>.setDpiScale(dpiScale);</div>
-<div class="line"><a id="l00900" name="l00900"></a><span class="lineno">  900</span>                <span class="keywordflow">if</span> (renderer)</div>
-<div class="line"><a id="l00901" name="l00901"></a><span class="lineno">  901</span>                {</div>
-<div class="line"><a id="l00902" name="l00902"></a><span class="lineno">  902</span>                    renderer-&gt;setDpiScale(dpiScale);</div>
-<div class="line"><a id="l00903" name="l00903"></a><span class="lineno">  903</span>                }</div>
-<div class="line"><a id="l00904" name="l00904"></a><span class="lineno">  904</span>            }</div>
-<div class="line"><a id="l00905" name="l00905"></a><span class="lineno">  905</span>        }</div>
+<div class="line"><a id="l00864" name="l00864"></a><span class="lineno">  864</span></div>
+<div class="foldopen" id="foldopen00874" data-start="{" data-end="}">
+<div class="line"><a id="l00874" name="l00874"></a><span class="lineno"><a class="line" href="structZenitUI_1_1UIContext.html#ac65b879662445e21ba0c08c1ff693422">  874</a></span>        <span class="keywordtype">void</span> <a class="code hl_function" href="structZenitUI_1_1UIContext.html#ac65b879662445e21ba0c08c1ff693422">beginFrame</a>(<span class="keywordtype">float</span> delta_time)</div>
+<div class="line"><a id="l00875" name="l00875"></a><span class="lineno">  875</span>        {</div>
+<div class="line"><a id="l00876" name="l00876"></a><span class="lineno">  876</span>            dt = delta_time;</div>
+<div class="line"><a id="l00877" name="l00877"></a><span class="lineno">  877</span>            time += delta_time;</div>
+<div class="line"><a id="l00878" name="l00878"></a><span class="lineno">  878</span>            wheelConsumedThisFrame = <span class="keyword">false</span>;</div>
+<div class="line"><a id="l00879" name="l00879"></a><span class="lineno">  879</span>            buttonConsumed.fill(<span class="keyword">false</span>);</div>
+<div class="line"><a id="l00880" name="l00880"></a><span class="lineno">  880</span>            topmostConsumer = <span class="keyword">nullptr</span>;</div>
+<div class="line"><a id="l00881" name="l00881"></a><span class="lineno">  881</span>            hoverTarget = <span class="keyword">nullptr</span>;</div>
+<div class="line"><a id="l00882" name="l00882"></a><span class="lineno">  882</span>            releaseTarget = <span class="keyword">nullptr</span>;</div>
+<div class="line"><a id="l00883" name="l00883"></a><span class="lineno">  883</span>            cullingClipStack.clear();</div>
+<div class="line"><a id="l00884" name="l00884"></a><span class="lineno">  884</span>            renderStats.beginFrame();</div>
+<div class="line"><a id="l00885" name="l00885"></a><span class="lineno">  885</span>            activePortals = std::move(framePortals);</div>
+<div class="line"><a id="l00886" name="l00886"></a><span class="lineno">  886</span>            framePortals.clear();</div>
+<div class="line"><a id="l00887" name="l00887"></a><span class="lineno">  887</span>            <span class="keywordflow">if</span> (platform)</div>
+<div class="line"><a id="l00888" name="l00888"></a><span class="lineno">  888</span>            {</div>
+<div class="line"><a id="l00889" name="l00889"></a><span class="lineno">  889</span>                <a class="code hl_struct" href="structZenitUI_1_1Vec2.html">Vec2</a> newVp = platform-&gt;viewportSize();</div>
+<div class="line"><a id="l00890" name="l00890"></a><span class="lineno">  890</span>                <a class="code hl_struct" href="structZenitUI_1_1EdgeInsets.html">EdgeInsets</a> newSafe = platform-&gt;safeArea();</div>
+<div class="line"><a id="l00891" name="l00891"></a><span class="lineno">  891</span>                <span class="keywordflow">if</span> (newVp.x != <a class="code hl_variable" href="structZenitUI_1_1UIContext.html#a9169b6dd2baa66f81ac2c41ede5bc0c4">viewport</a>.x || newVp.y != <a class="code hl_variable" href="structZenitUI_1_1UIContext.html#a9169b6dd2baa66f81ac2c41ede5bc0c4">viewport</a>.y ||</div>
+<div class="line"><a id="l00892" name="l00892"></a><span class="lineno">  892</span>                    newSafe != safeArea)</div>
+<div class="line"><a id="l00893" name="l00893"></a><span class="lineno">  893</span>                {</div>
+<div class="line"><a id="l00894" name="l00894"></a><span class="lineno">  894</span>                    viewportGeneration++;</div>
+<div class="line"><a id="l00895" name="l00895"></a><span class="lineno">  895</span>                }</div>
+<div class="line"><a id="l00896" name="l00896"></a><span class="lineno">  896</span>                <a class="code hl_variable" href="structZenitUI_1_1UIContext.html#a9169b6dd2baa66f81ac2c41ede5bc0c4">viewport</a> = newVp;</div>
+<div class="line"><a id="l00897" name="l00897"></a><span class="lineno">  897</span>                safeArea = newSafe;</div>
+<div class="line"><a id="l00898" name="l00898"></a><span class="lineno">  898</span>                pointer = platform-&gt;pointer();</div>
+<div class="line"><a id="l00899" name="l00899"></a><span class="lineno">  899</span>                modifiers = platform-&gt;modifiers();</div>
+<div class="line"><a id="l00900" name="l00900"></a><span class="lineno">  900</span>                inputEvents = platform-&gt;pollInputEvents();</div>
+<div class="line"><a id="l00901" name="l00901"></a><span class="lineno">  901</span>                dpiScale = platform-&gt;dpiScale();</div>
+<div class="line"><a id="l00902" name="l00902"></a><span class="lineno">  902</span>                <a class="code hl_variable" href="structZenitUI_1_1UIContext.html#a84dfc8a8611c7997a07c3400f7d144bf">textEngine</a>.setDpiScale(dpiScale);</div>
+<div class="line"><a id="l00903" name="l00903"></a><span class="lineno">  903</span>                <span class="keywordflow">if</span> (renderer)</div>
+<div class="line"><a id="l00904" name="l00904"></a><span class="lineno">  904</span>                {</div>
+<div class="line"><a id="l00905" name="l00905"></a><span class="lineno">  905</span>                    renderer-&gt;setDpiScale(dpiScale);</div>
+<div class="line"><a id="l00906" name="l00906"></a><span class="lineno">  906</span>                }</div>
+<div class="line"><a id="l00907" name="l00907"></a><span class="lineno">  907</span>            }</div>
+<div class="line"><a id="l00908" name="l00908"></a><span class="lineno">  908</span>        }</div>
 </div>
-<div class="line"><a id="l00906" name="l00906"></a><span class="lineno">  906</span></div>
-<div class="foldopen" id="foldopen00908" data-start="{" data-end="}">
-<div class="line"><a id="l00908" name="l00908"></a><span class="lineno"><a class="line" href="structZenitUI_1_1UIContext.html#a6c789023ad9f0c5e9960e3d62050beec">  908</a></span>        <span class="keywordtype">void</span> <a class="code hl_function" href="structZenitUI_1_1UIContext.html#a6c789023ad9f0c5e9960e3d62050beec">endFrame</a>()</div>
-<div class="line"><a id="l00909" name="l00909"></a><span class="lineno">  909</span>        {</div>
-<div class="line"><a id="l00910" name="l00910"></a><span class="lineno">  910</span>            <span class="keywordflow">if</span> (renderer)</div>
-<div class="line"><a id="l00911" name="l00911"></a><span class="lineno">  911</span>                targetPool.trim(*renderer, &amp;renderStats);</div>
-<div class="line"><a id="l00912" name="l00912"></a><span class="lineno">  912</span>        }</div>
+<div class="line"><a id="l00909" name="l00909"></a><span class="lineno">  909</span></div>
+<div class="foldopen" id="foldopen00911" data-start="{" data-end="}">
+<div class="line"><a id="l00911" name="l00911"></a><span class="lineno"><a class="line" href="structZenitUI_1_1UIContext.html#a6c789023ad9f0c5e9960e3d62050beec">  911</a></span>        <span class="keywordtype">void</span> <a class="code hl_function" href="structZenitUI_1_1UIContext.html#a6c789023ad9f0c5e9960e3d62050beec">endFrame</a>()</div>
+<div class="line"><a id="l00912" name="l00912"></a><span class="lineno">  912</span>        {</div>
+<div class="line"><a id="l00913" name="l00913"></a><span class="lineno">  913</span>            <span class="keywordflow">if</span> (renderer)</div>
+<div class="line"><a id="l00914" name="l00914"></a><span class="lineno">  914</span>                targetPool.trim(*renderer, &amp;renderStats);</div>
+<div class="line"><a id="l00915" name="l00915"></a><span class="lineno">  915</span>        }</div>
 </div>
-<div class="line"><a id="l00913" name="l00913"></a><span class="lineno">  913</span></div>
-<div class="line"><a id="l00915" name="l00915"></a><span class="lineno"><a class="line" href="structZenitUI_1_1UIContext.html#a1d74768d6e555ac06c84c3025acb364a">  915</a></span>        <span class="keywordtype">void</span> <a class="code hl_function" href="structZenitUI_1_1UIContext.html#a1d74768d6e555ac06c84c3025acb364a">requestFocus</a>(std::shared_ptr&lt;Layout&gt; n);</div>
 <div class="line"><a id="l00916" name="l00916"></a><span class="lineno">  916</span></div>
-<div class="line"><a id="l00918" name="l00918"></a><span class="lineno"><a class="line" href="structZenitUI_1_1UIContext.html#a060d4a5bd680b7dd632a06b08177145e">  918</a></span>        <span class="keywordtype">void</span> <a class="code hl_function" href="structZenitUI_1_1UIContext.html#a060d4a5bd680b7dd632a06b08177145e">mount</a>(Layout &amp;root);</div>
-<div class="line"><a id="l00919" name="l00919"></a><span class="lineno">  919</span>        <span class="keywordtype">void</span> <a class="code hl_function" href="structZenitUI_1_1UIContext.html#a060d4a5bd680b7dd632a06b08177145e">mount</a>(<span class="keyword">const</span> std::shared_ptr&lt;Layout&gt; &amp;root)</div>
-<div class="line"><a id="l00920" name="l00920"></a><span class="lineno">  920</span>        {</div>
-<div class="line"><a id="l00921" name="l00921"></a><span class="lineno">  921</span>            <span class="keywordflow">if</span> (root)</div>
-<div class="line"><a id="l00922" name="l00922"></a><span class="lineno">  922</span>                <a class="code hl_function" href="structZenitUI_1_1UIContext.html#a060d4a5bd680b7dd632a06b08177145e">mount</a>(*root);</div>
-<div class="line"><a id="l00923" name="l00923"></a><span class="lineno">  923</span>        }</div>
-<div class="line"><a id="l00924" name="l00924"></a><span class="lineno">  924</span></div>
-<div class="line"><a id="l00926" name="l00926"></a><span class="lineno"><a class="line" href="structZenitUI_1_1UIContext.html#a35d7e7331aa90603d52036941bb75446">  926</a></span>        <span class="keywordtype">void</span> <a class="code hl_function" href="structZenitUI_1_1UIContext.html#a35d7e7331aa90603d52036941bb75446">unmount</a>(Layout &amp;root);</div>
-<div class="line"><a id="l00927" name="l00927"></a><span class="lineno">  927</span>        <span class="keywordtype">void</span> <a class="code hl_function" href="structZenitUI_1_1UIContext.html#a1efe51bf941e4d8b5ad7566ab288bc78">unmount</a>(<span class="keyword">const</span> std::shared_ptr&lt;Layout&gt; &amp;root)</div>
-<div class="line"><a id="l00928" name="l00928"></a><span class="lineno">  928</span>        {</div>
-<div class="line"><a id="l00929" name="l00929"></a><span class="lineno">  929</span>            <span class="keywordflow">if</span> (root)</div>
-<div class="line"><a id="l00930" name="l00930"></a><span class="lineno">  930</span>                <a class="code hl_function" href="structZenitUI_1_1UIContext.html#a1efe51bf941e4d8b5ad7566ab288bc78">unmount</a>(*root);</div>
-<div class="line"><a id="l00931" name="l00931"></a><span class="lineno">  931</span>        }</div>
-<div class="line"><a id="l00932" name="l00932"></a><span class="lineno">  932</span></div>
-<div class="line"><a id="l00934" name="l00934"></a><span class="lineno"><a class="line" href="structZenitUI_1_1UIContext.html#a1efe51bf941e4d8b5ad7566ab288bc78">  934</a></span>        <span class="keywordtype">void</span> <a class="code hl_function" href="structZenitUI_1_1UIContext.html#a1efe51bf941e4d8b5ad7566ab288bc78">unmount</a>();</div>
+<div class="line"><a id="l00918" name="l00918"></a><span class="lineno"><a class="line" href="structZenitUI_1_1UIContext.html#a1d74768d6e555ac06c84c3025acb364a">  918</a></span>        <span class="keywordtype">void</span> <a class="code hl_function" href="structZenitUI_1_1UIContext.html#a1d74768d6e555ac06c84c3025acb364a">requestFocus</a>(std::shared_ptr&lt;Layout&gt; n);</div>
+<div class="line"><a id="l00919" name="l00919"></a><span class="lineno">  919</span></div>
+<div class="line"><a id="l00921" name="l00921"></a><span class="lineno"><a class="line" href="structZenitUI_1_1UIContext.html#a060d4a5bd680b7dd632a06b08177145e">  921</a></span>        <span class="keywordtype">void</span> <a class="code hl_function" href="structZenitUI_1_1UIContext.html#a060d4a5bd680b7dd632a06b08177145e">mount</a>(Layout &amp;root);</div>
+<div class="line"><a id="l00922" name="l00922"></a><span class="lineno">  922</span>        <span class="keywordtype">void</span> <a class="code hl_function" href="structZenitUI_1_1UIContext.html#a060d4a5bd680b7dd632a06b08177145e">mount</a>(<span class="keyword">const</span> std::shared_ptr&lt;Layout&gt; &amp;root)</div>
+<div class="line"><a id="l00923" name="l00923"></a><span class="lineno">  923</span>        {</div>
+<div class="line"><a id="l00924" name="l00924"></a><span class="lineno">  924</span>            <span class="keywordflow">if</span> (root)</div>
+<div class="line"><a id="l00925" name="l00925"></a><span class="lineno">  925</span>                <a class="code hl_function" href="structZenitUI_1_1UIContext.html#a060d4a5bd680b7dd632a06b08177145e">mount</a>(*root);</div>
+<div class="line"><a id="l00926" name="l00926"></a><span class="lineno">  926</span>        }</div>
+<div class="line"><a id="l00927" name="l00927"></a><span class="lineno">  927</span></div>
+<div class="line"><a id="l00929" name="l00929"></a><span class="lineno"><a class="line" href="structZenitUI_1_1UIContext.html#a35d7e7331aa90603d52036941bb75446">  929</a></span>        <span class="keywordtype">void</span> <a class="code hl_function" href="structZenitUI_1_1UIContext.html#a35d7e7331aa90603d52036941bb75446">unmount</a>(Layout &amp;root);</div>
+<div class="line"><a id="l00930" name="l00930"></a><span class="lineno">  930</span>        <span class="keywordtype">void</span> <a class="code hl_function" href="structZenitUI_1_1UIContext.html#a1efe51bf941e4d8b5ad7566ab288bc78">unmount</a>(<span class="keyword">const</span> std::shared_ptr&lt;Layout&gt; &amp;root)</div>
+<div class="line"><a id="l00931" name="l00931"></a><span class="lineno">  931</span>        {</div>
+<div class="line"><a id="l00932" name="l00932"></a><span class="lineno">  932</span>            <span class="keywordflow">if</span> (root)</div>
+<div class="line"><a id="l00933" name="l00933"></a><span class="lineno">  933</span>                <a class="code hl_function" href="structZenitUI_1_1UIContext.html#a1efe51bf941e4d8b5ad7566ab288bc78">unmount</a>(*root);</div>
+<div class="line"><a id="l00934" name="l00934"></a><span class="lineno">  934</span>        }</div>
 <div class="line"><a id="l00935" name="l00935"></a><span class="lineno">  935</span></div>
-<div class="line"><a id="l00937" name="l00937"></a><span class="lineno"><a class="line" href="structZenitUI_1_1UIContext.html#af5e0b45a1aca846c6f53189b0594b871">  937</a></span>        Layout *<a class="code hl_function" href="structZenitUI_1_1UIContext.html#af5e0b45a1aca846c6f53189b0594b871">mountedRoot</a>()<span class="keyword"> const </span>{ <span class="keywordflow">return</span> primaryRoot_; }</div>
+<div class="line"><a id="l00937" name="l00937"></a><span class="lineno"><a class="line" href="structZenitUI_1_1UIContext.html#a1efe51bf941e4d8b5ad7566ab288bc78">  937</a></span>        <span class="keywordtype">void</span> <a class="code hl_function" href="structZenitUI_1_1UIContext.html#a1efe51bf941e4d8b5ad7566ab288bc78">unmount</a>();</div>
 <div class="line"><a id="l00938" name="l00938"></a><span class="lineno">  938</span></div>
-<div class="line"><a id="l00940" name="l00940"></a><span class="lineno"><a class="line" href="structZenitUI_1_1UIContext.html#a89695a2fabc5b4cccdb883a604405800">  940</a></span>        <span class="keywordtype">void</span> <a class="code hl_function" href="structZenitUI_1_1UIContext.html#a89695a2fabc5b4cccdb883a604405800">detachAllRoots</a>();</div>
+<div class="line"><a id="l00940" name="l00940"></a><span class="lineno"><a class="line" href="structZenitUI_1_1UIContext.html#af5e0b45a1aca846c6f53189b0594b871">  940</a></span>        Layout *<a class="code hl_function" href="structZenitUI_1_1UIContext.html#af5e0b45a1aca846c6f53189b0594b871">mountedRoot</a>()<span class="keyword"> const </span>{ <span class="keywordflow">return</span> primaryRoot_; }</div>
 <div class="line"><a id="l00941" name="l00941"></a><span class="lineno">  941</span></div>
-<div class="line"><a id="l00943" name="l00943"></a><span class="lineno"><a class="line" href="structZenitUI_1_1UIContext.html#a44015b5a106a074212fedb6d5394a764">  943</a></span>        <span class="keywordtype">void</span> <a class="code hl_function" href="structZenitUI_1_1UIContext.html#a44015b5a106a074212fedb6d5394a764">runFrame</a>(<span class="keywordtype">float</span> dt);</div>
+<div class="line"><a id="l00943" name="l00943"></a><span class="lineno"><a class="line" href="structZenitUI_1_1UIContext.html#a89695a2fabc5b4cccdb883a604405800">  943</a></span>        <span class="keywordtype">void</span> <a class="code hl_function" href="structZenitUI_1_1UIContext.html#a89695a2fabc5b4cccdb883a604405800">detachAllRoots</a>();</div>
 <div class="line"><a id="l00944" name="l00944"></a><span class="lineno">  944</span></div>
-<div class="line"><a id="l00946" name="l00946"></a><span class="lineno"><a class="line" href="structZenitUI_1_1UIContext.html#a3272b6b8d1ecb3ca8953b474567ccc73">  946</a></span>        <span class="keywordtype">void</span> <a class="code hl_function" href="structZenitUI_1_1UIContext.html#a3272b6b8d1ecb3ca8953b474567ccc73">renderFrame</a>();</div>
+<div class="line"><a id="l00946" name="l00946"></a><span class="lineno"><a class="line" href="structZenitUI_1_1UIContext.html#a44015b5a106a074212fedb6d5394a764">  946</a></span>        <span class="keywordtype">void</span> <a class="code hl_function" href="structZenitUI_1_1UIContext.html#a44015b5a106a074212fedb6d5394a764">runFrame</a>(<span class="keywordtype">float</span> dt);</div>
 <div class="line"><a id="l00947" name="l00947"></a><span class="lineno">  947</span></div>
-<div class="line"><a id="l00949" name="l00949"></a><span class="lineno"><a class="line" href="structZenitUI_1_1UIContext.html#aa8db3965f90fa983ed6d7f23fb343343">  949</a></span>        <span class="keywordtype">void</span> <a class="code hl_function" href="structZenitUI_1_1UIContext.html#aa8db3965f90fa983ed6d7f23fb343343">runFrame</a>(Layout &amp;root, <span class="keywordtype">float</span> dt);</div>
+<div class="line"><a id="l00949" name="l00949"></a><span class="lineno"><a class="line" href="structZenitUI_1_1UIContext.html#a3272b6b8d1ecb3ca8953b474567ccc73">  949</a></span>        <span class="keywordtype">void</span> <a class="code hl_function" href="structZenitUI_1_1UIContext.html#a3272b6b8d1ecb3ca8953b474567ccc73">renderFrame</a>();</div>
 <div class="line"><a id="l00950" name="l00950"></a><span class="lineno">  950</span></div>
-<div class="line"><a id="l00952" name="l00952"></a><span class="lineno"><a class="line" href="structZenitUI_1_1UIContext.html#ab18c777821167f1d49bf2788e22dd76f">  952</a></span>        <span class="keywordtype">void</span> <a class="code hl_function" href="structZenitUI_1_1UIContext.html#ab18c777821167f1d49bf2788e22dd76f">renderFrame</a>(Layout &amp;root);</div>
+<div class="line"><a id="l00952" name="l00952"></a><span class="lineno"><a class="line" href="structZenitUI_1_1UIContext.html#aa8db3965f90fa983ed6d7f23fb343343">  952</a></span>        <span class="keywordtype">void</span> <a class="code hl_function" href="structZenitUI_1_1UIContext.html#aa8db3965f90fa983ed6d7f23fb343343">runFrame</a>(Layout &amp;root, <span class="keywordtype">float</span> dt);</div>
 <div class="line"><a id="l00953" name="l00953"></a><span class="lineno">  953</span></div>
-<div class="line"><a id="l00955" name="l00955"></a><span class="lineno"><a class="line" href="structZenitUI_1_1UIContext.html#a4787a68f0c89cbe5527f010d579f22e9">  955</a></span>        <span class="keywordtype">void</span> <a class="code hl_function" href="structZenitUI_1_1UIContext.html#a4787a68f0c89cbe5527f010d579f22e9">releaseFocus</a>() { focusedNode.reset(); }</div>
-<div class="foldopen" id="foldopen00957" data-start="{" data-end="}">
-<div class="line"><a id="l00957" name="l00957"></a><span class="lineno"><a class="line" href="structZenitUI_1_1UIContext.html#ad6a585461c24f02be608e55513feeec8">  957</a></span>        <span class="keywordtype">bool</span> <a class="code hl_function" href="structZenitUI_1_1UIContext.html#ad6a585461c24f02be608e55513feeec8">hasFocus</a>(<span class="keyword">const</span> Layout *n)<span class="keyword"> const</span></div>
-<div class="line"><a id="l00958" name="l00958"></a><span class="lineno">  958</span><span class="keyword">        </span>{</div>
-<div class="line"><a id="l00959" name="l00959"></a><span class="lineno">  959</span>            <span class="keyword">auto</span> sp = focusedNode.lock();</div>
-<div class="line"><a id="l00960" name="l00960"></a><span class="lineno">  960</span>            <span class="keywordflow">return</span> sp &amp;&amp; sp.get() == n;</div>
-<div class="line"><a id="l00961" name="l00961"></a><span class="lineno">  961</span>        }</div>
+<div class="line"><a id="l00955" name="l00955"></a><span class="lineno"><a class="line" href="structZenitUI_1_1UIContext.html#ab18c777821167f1d49bf2788e22dd76f">  955</a></span>        <span class="keywordtype">void</span> <a class="code hl_function" href="structZenitUI_1_1UIContext.html#ab18c777821167f1d49bf2788e22dd76f">renderFrame</a>(Layout &amp;root);</div>
+<div class="line"><a id="l00956" name="l00956"></a><span class="lineno">  956</span></div>
+<div class="line"><a id="l00958" name="l00958"></a><span class="lineno"><a class="line" href="structZenitUI_1_1UIContext.html#a4787a68f0c89cbe5527f010d579f22e9">  958</a></span>        <span class="keywordtype">void</span> <a class="code hl_function" href="structZenitUI_1_1UIContext.html#a4787a68f0c89cbe5527f010d579f22e9">releaseFocus</a>() { focusedNode.reset(); }</div>
+<div class="foldopen" id="foldopen00960" data-start="{" data-end="}">
+<div class="line"><a id="l00960" name="l00960"></a><span class="lineno"><a class="line" href="structZenitUI_1_1UIContext.html#ad6a585461c24f02be608e55513feeec8">  960</a></span>        <span class="keywordtype">bool</span> <a class="code hl_function" href="structZenitUI_1_1UIContext.html#ad6a585461c24f02be608e55513feeec8">hasFocus</a>(<span class="keyword">const</span> Layout *n)<span class="keyword"> const</span></div>
+<div class="line"><a id="l00961" name="l00961"></a><span class="lineno">  961</span><span class="keyword">        </span>{</div>
+<div class="line"><a id="l00962" name="l00962"></a><span class="lineno">  962</span>            <span class="keyword">auto</span> sp = focusedNode.lock();</div>
+<div class="line"><a id="l00963" name="l00963"></a><span class="lineno">  963</span>            <span class="keywordflow">return</span> sp &amp;&amp; sp.get() == n;</div>
+<div class="line"><a id="l00964" name="l00964"></a><span class="lineno">  964</span>        }</div>
 </div>
-<div class="line"><a id="l00962" name="l00962"></a><span class="lineno">  962</span> </div>
-<div class="line"><a id="l00963" name="l00963"></a><span class="lineno">  963</span>    <span class="keyword">private</span>:</div>
-<div class="line"><a id="l00964" name="l00964"></a><span class="lineno">  964</span>        <span class="keyword">friend</span> <span class="keyword">class </span><a class="code hl_class" href="classZenitUI_1_1Layout.html">Layout</a>;</div>
 <div class="line"><a id="l00965" name="l00965"></a><span class="lineno">  965</span> </div>
-<div class="line"><a id="l00966" name="l00966"></a><span class="lineno">  966</span>        <span class="keywordtype">void</span> registerRoot(<a class="code hl_class" href="classZenitUI_1_1Layout.html">Layout</a> *root)</div>
-<div class="line"><a id="l00967" name="l00967"></a><span class="lineno">  967</span>        {</div>
-<div class="line"><a id="l00968" name="l00968"></a><span class="lineno">  968</span>            <span class="keywordflow">if</span> (!root)</div>
-<div class="line"><a id="l00969" name="l00969"></a><span class="lineno">  969</span>                <span class="keywordflow">return</span>;</div>
-<div class="line"><a id="l00970" name="l00970"></a><span class="lineno">  970</span>            <span class="keywordflow">if</span> (std::find(attachedRoots_.begin(), attachedRoots_.end(), root) == attachedRoots_.end())</div>
-<div class="line"><a id="l00971" name="l00971"></a><span class="lineno">  971</span>                attachedRoots_.push_back(root);</div>
-<div class="line"><a id="l00972" name="l00972"></a><span class="lineno">  972</span>        }</div>
-<div class="line"><a id="l00973" name="l00973"></a><span class="lineno">  973</span> </div>
-<div class="line"><a id="l00974" name="l00974"></a><span class="lineno">  974</span>        <span class="keywordtype">void</span> unregisterRoot(Layout *root)</div>
-<div class="line"><a id="l00975" name="l00975"></a><span class="lineno">  975</span>        {</div>
-<div class="line"><a id="l00976" name="l00976"></a><span class="lineno">  976</span>            <span class="keywordflow">if</span> (primaryRoot_ == root)</div>
-<div class="line"><a id="l00977" name="l00977"></a><span class="lineno">  977</span>                primaryRoot_ = <span class="keyword">nullptr</span>;</div>
-<div class="line"><a id="l00978" name="l00978"></a><span class="lineno">  978</span>            <span class="keyword">auto</span> it = std::find(attachedRoots_.begin(), attachedRoots_.end(), root);</div>
-<div class="line"><a id="l00979" name="l00979"></a><span class="lineno">  979</span>            <span class="keywordflow">if</span> (it != attachedRoots_.end())</div>
-<div class="line"><a id="l00980" name="l00980"></a><span class="lineno">  980</span>                attachedRoots_.erase(it);</div>
-<div class="line"><a id="l00981" name="l00981"></a><span class="lineno">  981</span>        }</div>
-<div class="line"><a id="l00982" name="l00982"></a><span class="lineno">  982</span> </div>
-<div class="line"><a id="l00983" name="l00983"></a><span class="lineno">  983</span>        std::vector&lt;Layout *&gt; attachedRoots_;</div>
-<div class="line"><a id="l00984" name="l00984"></a><span class="lineno">  984</span>        Layout *primaryRoot_{<span class="keyword">nullptr</span>};</div>
-<div class="line"><a id="l00985" name="l00985"></a><span class="lineno">  985</span>        UIContext **backendOwnerSlot_{<span class="keyword">nullptr</span>};</div>
-<div class="line"><a id="l00986" name="l00986"></a><span class="lineno">  986</span>        std::shared_ptr&lt;ZMarkup::Registry&gt; markupRegistry_;</div>
-<div class="line"><a id="l00987" name="l00987"></a><span class="lineno">  987</span>        <span class="keywordtype">bool</span> cursorInitialized_{<span class="keyword">false</span>};</div>
-<div class="line"><a id="l00988" name="l00988"></a><span class="lineno">  988</span>    };</div>
+<div class="line"><a id="l00966" name="l00966"></a><span class="lineno">  966</span>    <span class="keyword">private</span>:</div>
+<div class="line"><a id="l00967" name="l00967"></a><span class="lineno">  967</span>        <span class="keyword">friend</span> <span class="keyword">class </span><a class="code hl_class" href="classZenitUI_1_1Layout.html">Layout</a>;</div>
+<div class="line"><a id="l00968" name="l00968"></a><span class="lineno">  968</span> </div>
+<div class="line"><a id="l00969" name="l00969"></a><span class="lineno">  969</span>        <span class="keywordtype">void</span> registerRoot(<a class="code hl_class" href="classZenitUI_1_1Layout.html">Layout</a> *root)</div>
+<div class="line"><a id="l00970" name="l00970"></a><span class="lineno">  970</span>        {</div>
+<div class="line"><a id="l00971" name="l00971"></a><span class="lineno">  971</span>            <span class="keywordflow">if</span> (!root)</div>
+<div class="line"><a id="l00972" name="l00972"></a><span class="lineno">  972</span>                <span class="keywordflow">return</span>;</div>
+<div class="line"><a id="l00973" name="l00973"></a><span class="lineno">  973</span>            <span class="keywordflow">if</span> (std::find(attachedRoots_.begin(), attachedRoots_.end(), root) == attachedRoots_.end())</div>
+<div class="line"><a id="l00974" name="l00974"></a><span class="lineno">  974</span>                attachedRoots_.push_back(root);</div>
+<div class="line"><a id="l00975" name="l00975"></a><span class="lineno">  975</span>        }</div>
+<div class="line"><a id="l00976" name="l00976"></a><span class="lineno">  976</span> </div>
+<div class="line"><a id="l00977" name="l00977"></a><span class="lineno">  977</span>        <span class="keywordtype">void</span> unregisterRoot(Layout *root)</div>
+<div class="line"><a id="l00978" name="l00978"></a><span class="lineno">  978</span>        {</div>
+<div class="line"><a id="l00979" name="l00979"></a><span class="lineno">  979</span>            <span class="keywordflow">if</span> (primaryRoot_ == root)</div>
+<div class="line"><a id="l00980" name="l00980"></a><span class="lineno">  980</span>                primaryRoot_ = <span class="keyword">nullptr</span>;</div>
+<div class="line"><a id="l00981" name="l00981"></a><span class="lineno">  981</span>            <span class="keyword">auto</span> it = std::find(attachedRoots_.begin(), attachedRoots_.end(), root);</div>
+<div class="line"><a id="l00982" name="l00982"></a><span class="lineno">  982</span>            <span class="keywordflow">if</span> (it != attachedRoots_.end())</div>
+<div class="line"><a id="l00983" name="l00983"></a><span class="lineno">  983</span>                attachedRoots_.erase(it);</div>
+<div class="line"><a id="l00984" name="l00984"></a><span class="lineno">  984</span>        }</div>
+<div class="line"><a id="l00985" name="l00985"></a><span class="lineno">  985</span> </div>
+<div class="line"><a id="l00986" name="l00986"></a><span class="lineno">  986</span>        std::vector&lt;Layout *&gt; attachedRoots_;</div>
+<div class="line"><a id="l00987" name="l00987"></a><span class="lineno">  987</span>        Layout *primaryRoot_{<span class="keyword">nullptr</span>};</div>
+<div class="line"><a id="l00988" name="l00988"></a><span class="lineno">  988</span>        UIContext **backendOwnerSlot_{<span class="keyword">nullptr</span>};</div>
+<div class="line"><a id="l00989" name="l00989"></a><span class="lineno">  989</span>        std::shared_ptr&lt;ZMarkup::Registry&gt; markupRegistry_;</div>
+<div class="line"><a id="l00990" name="l00990"></a><span class="lineno">  990</span>        <span class="keywordtype">bool</span> cursorInitialized_{<span class="keyword">false</span>};</div>
+<div class="line"><a id="l00991" name="l00991"></a><span class="lineno">  991</span>        std::shared_ptr&lt;Layout&gt; dragGhost_;</div>
+<div class="line"><a id="l00992" name="l00992"></a><span class="lineno">  992</span>    };</div>
 </div>
-<div class="line"><a id="l00989" name="l00989"></a><span class="lineno">  989</span></div>
-<div class="line"><a id="l00991" name="l00991"></a><span class="lineno">  991</span>}</div>
+<div class="line"><a id="l00993" name="l00993"></a><span class="lineno">  993</span></div>
+<div class="line"><a id="l00995" name="l00995"></a><span class="lineno">  995</span>}</div>
 <div class="ttc" id="aCommon_8hpp_html"><div class="ttname"><a href="Common_8hpp.html">Common.hpp</a></div><div class="ttdoc">Centralized standard library includes used throughout ZenitUI.</div></div>
 <div class="ttc" id="aCoreTypes_8hpp_html"><div class="ttname"><a href="CoreTypes_8hpp.html">CoreTypes.hpp</a></div><div class="ttdoc">Small value types shared by the layout, rendering and input layers.</div></div>
 <div class="ttc" id="aFilterRegistry_8hpp_html"><div class="ttname"><a href="FilterRegistry_8hpp.html">FilterRegistry.hpp</a></div><div class="ttdoc">Post-processing filter registry and the filter execution context.</div></div>
@@ -984,6 +987,7 @@ $(function(){initNavTree('UIContext_8hpp_source.html','',''); });
 <div class="ttc" id="astructZenitUI_1_1UIContext_html_a03704ff1e8843dc3b4ee0f7c13030d09"><div class="ttname"><a href="structZenitUI_1_1UIContext.html#a03704ff1e8843dc3b4ee0f7c13030d09">ZenitUI::UIContext::wasConsumed</a></div><div class="ttdeci">bool wasConsumed(MouseButton b) const</div><div class="ttdoc">true if b was already consumed this frame.</div><div class="ttdef"><b>Definition</b> UIContext.hpp:754</div></div>
 <div class="ttc" id="astructZenitUI_1_1UIContext_html_a060d4a5bd680b7dd632a06b08177145e"><div class="ttname"><a href="structZenitUI_1_1UIContext.html#a060d4a5bd680b7dd632a06b08177145e">ZenitUI::UIContext::mount</a></div><div class="ttdeci">void mount(Layout &amp;root)</div><div class="ttdoc">Attach a root Layout subtree to this context and set it as the primary root.</div></div>
 <div class="ttc" id="astructZenitUI_1_1UIContext_html_a06a3a3e21c6249d6fd298c9a84b1dd81"><div class="ttname"><a href="structZenitUI_1_1UIContext.html#a06a3a3e21c6249d6fd298c9a84b1dd81">ZenitUI::UIContext::detachBackend</a></div><div class="ttdeci">void detachBackend()</div><div class="ttdoc">Flush pooled render targets while the renderer is still valid and clear backend pointers.</div><div class="ttdef"><b>Definition</b> UIContext.hpp:721</div></div>
+<div class="ttc" id="astructZenitUI_1_1UIContext_html_a0f89fcabb28c3d6ccfbd98bb5faa5dee"><div class="ttname"><a href="structZenitUI_1_1UIContext.html#a0f89fcabb28c3d6ccfbd98bb5faa5dee">ZenitUI::UIContext::dragGhost</a></div><div class="ttdeci">std::shared_ptr&lt; Layout &gt; dragGhost() const</div><div class="ttdoc">Return the currently active drag ghost node, or nullptr if none.</div><div class="ttdef"><b>Definition</b> UIContext.hpp:809</div></div>
 <div class="ttc" id="astructZenitUI_1_1UIContext_html_a1251c63242025549325c6993af6edb7e"><div class="ttname"><a href="structZenitUI_1_1UIContext.html#a1251c63242025549325c6993af6edb7e">ZenitUI::UIContext::filters</a></div><div class="ttdeci">FilterRegistry filters</div><div class="ttdoc">Per-context post-processing filter definitions (preloaded with builtins).</div><div class="ttdef"><b>Definition</b> UIContext.hpp:760</div></div>
 <div class="ttc" id="astructZenitUI_1_1UIContext_html_a1d74768d6e555ac06c84c3025acb364a"><div class="ttname"><a href="structZenitUI_1_1UIContext.html#a1d74768d6e555ac06c84c3025acb364a">ZenitUI::UIContext::requestFocus</a></div><div class="ttdeci">void requestFocus(std::shared_ptr&lt; Layout &gt; n)</div><div class="ttdoc">Set n as the focused node; null clears focus.</div></div>
 <div class="ttc" id="astructZenitUI_1_1UIContext_html_a1efe51bf941e4d8b5ad7566ab288bc78"><div class="ttname"><a href="structZenitUI_1_1UIContext.html#a1efe51bf941e4d8b5ad7566ab288bc78">ZenitUI::UIContext::unmount</a></div><div class="ttdeci">void unmount()</div><div class="ttdoc">Detach the currently mounted primary root, if any.</div></div>
@@ -992,17 +996,17 @@ $(function(){initNavTree('UIContext_8hpp_source.html','',''); });
 <div class="ttc" id="astructZenitUI_1_1UIContext_html_a3272b6b8d1ecb3ca8953b474567ccc73"><div class="ttname"><a href="structZenitUI_1_1UIContext.html#a3272b6b8d1ecb3ca8953b474567ccc73">ZenitUI::UIContext::renderFrame</a></div><div class="ttdeci">void renderFrame()</div><div class="ttdoc">Render the mounted primary root (beginFrame, draw, endFrame).</div></div>
 <div class="ttc" id="astructZenitUI_1_1UIContext_html_a35d7e7331aa90603d52036941bb75446"><div class="ttname"><a href="structZenitUI_1_1UIContext.html#a35d7e7331aa90603d52036941bb75446">ZenitUI::UIContext::unmount</a></div><div class="ttdeci">void unmount(Layout &amp;root)</div><div class="ttdoc">Detach a previously mounted root Layout subtree from this context.</div></div>
 <div class="ttc" id="astructZenitUI_1_1UIContext_html_a44015b5a106a074212fedb6d5394a764"><div class="ttname"><a href="structZenitUI_1_1UIContext.html#a44015b5a106a074212fedb6d5394a764">ZenitUI::UIContext::runFrame</a></div><div class="ttdeci">void runFrame(float dt)</div><div class="ttdoc">Run one full update/measure/arrange frame on the mounted primary root.</div></div>
-<div class="ttc" id="astructZenitUI_1_1UIContext_html_a4787a68f0c89cbe5527f010d579f22e9"><div class="ttname"><a href="structZenitUI_1_1UIContext.html#a4787a68f0c89cbe5527f010d579f22e9">ZenitUI::UIContext::releaseFocus</a></div><div class="ttdeci">void releaseFocus()</div><div class="ttdoc">Clear focus.</div><div class="ttdef"><b>Definition</b> UIContext.hpp:955</div></div>
-<div class="ttc" id="astructZenitUI_1_1UIContext_html_a510ee97a57a08b49054a057e7124b523"><div class="ttname"><a href="structZenitUI_1_1UIContext.html#a510ee97a57a08b49054a057e7124b523">ZenitUI::UIContext::getCullingClip</a></div><div class="ttdeci">Rect getCullingClip() const</div><div class="ttdoc">Active screen-space clip rect used by Layout::draw() for off-screen culling.</div><div class="ttdef"><b>Definition</b> UIContext.hpp:834</div></div>
-<div class="ttc" id="astructZenitUI_1_1UIContext_html_a570c12c73f7449404f7a99e4274dea5e"><div class="ttname"><a href="structZenitUI_1_1UIContext.html#a570c12c73f7449404f7a99e4274dea5e">ZenitUI::UIContext::clearDragState</a></div><div class="ttdeci">void clearDragState()</div><div class="ttdoc">Reset all pending/active drag state without invoking callbacks.</div><div class="ttdef"><b>Definition</b> UIContext.hpp:806</div></div>
+<div class="ttc" id="astructZenitUI_1_1UIContext_html_a4787a68f0c89cbe5527f010d579f22e9"><div class="ttname"><a href="structZenitUI_1_1UIContext.html#a4787a68f0c89cbe5527f010d579f22e9">ZenitUI::UIContext::releaseFocus</a></div><div class="ttdeci">void releaseFocus()</div><div class="ttdoc">Clear focus.</div><div class="ttdef"><b>Definition</b> UIContext.hpp:958</div></div>
+<div class="ttc" id="astructZenitUI_1_1UIContext_html_a510ee97a57a08b49054a057e7124b523"><div class="ttname"><a href="structZenitUI_1_1UIContext.html#a510ee97a57a08b49054a057e7124b523">ZenitUI::UIContext::getCullingClip</a></div><div class="ttdeci">Rect getCullingClip() const</div><div class="ttdoc">Active screen-space clip rect used by Layout::draw() for off-screen culling.</div><div class="ttdef"><b>Definition</b> UIContext.hpp:837</div></div>
+<div class="ttc" id="astructZenitUI_1_1UIContext_html_a570c12c73f7449404f7a99e4274dea5e"><div class="ttname"><a href="structZenitUI_1_1UIContext.html#a570c12c73f7449404f7a99e4274dea5e">ZenitUI::UIContext::clearDragState</a></div><div class="ttdeci">void clearDragState()</div><div class="ttdoc">Reset all pending/active drag state and destroy any active drag ghost without invoking callbacks.</div></div>
 <div class="ttc" id="astructZenitUI_1_1UIContext_html_a5de7e7bb4e67c89f789afec6350bc8b4"><div class="ttname"><a href="structZenitUI_1_1UIContext.html#a5de7e7bb4e67c89f789afec6350bc8b4">ZenitUI::UIContext::invalidateStyles</a></div><div class="ttdeci">void invalidateStyles()</div><div class="ttdoc">Force style-cache invalidation across the tree.</div><div class="ttdef"><b>Definition</b> UIContext.hpp:778</div></div>
-<div class="ttc" id="astructZenitUI_1_1UIContext_html_a5f949811133736ee9826f83594d754d0"><div class="ttname"><a href="structZenitUI_1_1UIContext.html#a5f949811133736ee9826f83594d754d0">ZenitUI::UIContext::applyCursor</a></div><div class="ttdeci">void applyCursor(CursorShape shape)</div><div class="ttdoc">Apply shape to the active platform backend, deduplicating unchanged requests.</div><div class="ttdef"><b>Definition</b> UIContext.hpp:809</div></div>
-<div class="ttc" id="astructZenitUI_1_1UIContext_html_a6c789023ad9f0c5e9960e3d62050beec"><div class="ttname"><a href="structZenitUI_1_1UIContext.html#a6c789023ad9f0c5e9960e3d62050beec">ZenitUI::UIContext::endFrame</a></div><div class="ttdeci">void endFrame()</div><div class="ttdoc">End-of-frame housekeeping (trims idle pooled render targets).</div><div class="ttdef"><b>Definition</b> UIContext.hpp:908</div></div>
+<div class="ttc" id="astructZenitUI_1_1UIContext_html_a5f949811133736ee9826f83594d754d0"><div class="ttname"><a href="structZenitUI_1_1UIContext.html#a5f949811133736ee9826f83594d754d0">ZenitUI::UIContext::applyCursor</a></div><div class="ttdeci">void applyCursor(CursorShape shape)</div><div class="ttdoc">Apply shape to the active platform backend, deduplicating unchanged requests.</div><div class="ttdef"><b>Definition</b> UIContext.hpp:812</div></div>
+<div class="ttc" id="astructZenitUI_1_1UIContext_html_a6c789023ad9f0c5e9960e3d62050beec"><div class="ttname"><a href="structZenitUI_1_1UIContext.html#a6c789023ad9f0c5e9960e3d62050beec">ZenitUI::UIContext::endFrame</a></div><div class="ttdeci">void endFrame()</div><div class="ttdoc">End-of-frame housekeeping (trims idle pooled render targets).</div><div class="ttdef"><b>Definition</b> UIContext.hpp:911</div></div>
 <div class="ttc" id="astructZenitUI_1_1UIContext_html_a6d48c76abbdb32a5566711ee5ab9f318"><div class="ttname"><a href="structZenitUI_1_1UIContext.html#a6d48c76abbdb32a5566711ee5ab9f318">ZenitUI::UIContext::isValidClick</a></div><div class="ttdeci">bool isValidClick() const</div><div class="ttdoc">true if press and release targets agree (a valid click).</div><div class="ttdef"><b>Definition</b> UIContext.hpp:791</div></div>
 <div class="ttc" id="astructZenitUI_1_1UIContext_html_a74fa4dface75bab1e6a3e9c274939c7f"><div class="ttname"><a href="structZenitUI_1_1UIContext.html#a74fa4dface75bab1e6a3e9c274939c7f">ZenitUI::UIContext::attachBackend</a></div><div class="ttdeci">void attachBackend(IRenderer *r, IPlatform *p, IAssetProvider *a, UIContext **ownerSlot=nullptr)</div><div class="ttdoc">Attach renderer, platform, and asset backends to this context.</div><div class="ttdef"><b>Definition</b> UIContext.hpp:704</div></div>
 <div class="ttc" id="astructZenitUI_1_1UIContext_html_a84dfc8a8611c7997a07c3400f7d144bf"><div class="ttname"><a href="structZenitUI_1_1UIContext.html#a84dfc8a8611c7997a07c3400f7d144bf">ZenitUI::UIContext::textEngine</a></div><div class="ttdeci">TextEngine textEngine</div><div class="ttdoc">Per-context FreeType/HarfBuzz shaper, glyph atlas, and layout cache.</div><div class="ttdef"><b>Definition</b> UIContext.hpp:762</div></div>
 <div class="ttc" id="astructZenitUI_1_1UIContext_html_a89695a2fabc5b4cccdb883a604405800"><div class="ttname"><a href="structZenitUI_1_1UIContext.html#a89695a2fabc5b4cccdb883a604405800">ZenitUI::UIContext::detachAllRoots</a></div><div class="ttdeci">void detachAllRoots()</div><div class="ttdoc">Detach every root currently attached to this context.</div></div>
-<div class="ttc" id="astructZenitUI_1_1UIContext_html_a90dcd34dfd0f306b6db8080481be96f2"><div class="ttname"><a href="structZenitUI_1_1UIContext.html#a90dcd34dfd0f306b6db8080481be96f2">ZenitUI::UIContext::pushLayerTarget</a></div><div class="ttdeci">void pushLayerTarget(TargetHandle t)</div><div class="ttdoc">Push an off-screen target while preserving the root screen-space culling clip.</div><div class="ttdef"><b>Definition</b> UIContext.hpp:843</div></div>
+<div class="ttc" id="astructZenitUI_1_1UIContext_html_a90dcd34dfd0f306b6db8080481be96f2"><div class="ttname"><a href="structZenitUI_1_1UIContext.html#a90dcd34dfd0f306b6db8080481be96f2">ZenitUI::UIContext::pushLayerTarget</a></div><div class="ttdeci">void pushLayerTarget(TargetHandle t)</div><div class="ttdoc">Push an off-screen target while preserving the root screen-space culling clip.</div><div class="ttdef"><b>Definition</b> UIContext.hpp:846</div></div>
 <div class="ttc" id="astructZenitUI_1_1UIContext_html_a9169b6dd2baa66f81ac2c41ede5bc0c4"><div class="ttname"><a href="structZenitUI_1_1UIContext.html#a9169b6dd2baa66f81ac2c41ede5bc0c4">ZenitUI::UIContext::viewport</a></div><div class="ttdeci">Vec2 viewport</div><div class="ttdoc">Current logical viewport dimensions.</div><div class="ttdef"><b>Definition</b> UIContext.hpp:749</div></div>
 <div class="ttc" id="astructZenitUI_1_1UIContext_html_aa5971b720238593647a2f0899bb46201"><div class="ttname"><a href="structZenitUI_1_1UIContext.html#aa5971b720238593647a2f0899bb46201">ZenitUI::UIContext::markupRegistry</a></div><div class="ttdeci">ZMarkup::Registry &amp; markupRegistry()</div><div class="ttdoc">Return this context&#39;s isolated ZMarkup::Registry, lazily initialized with built-in widgets.</div></div>
 <div class="ttc" id="astructZenitUI_1_1UIContext_html_aa8db3965f90fa983ed6d7f23fb343343"><div class="ttname"><a href="structZenitUI_1_1UIContext.html#aa8db3965f90fa983ed6d7f23fb343343">ZenitUI::UIContext::runFrame</a></div><div class="ttdeci">void runFrame(Layout &amp;root, float dt)</div><div class="ttdoc">Run one full update/measure/arrange frame on root using this context.</div></div>
@@ -1010,10 +1014,10 @@ $(function(){initNavTree('UIContext_8hpp_source.html','',''); });
 <div class="ttc" id="astructZenitUI_1_1UIContext_html_aa94bfb6b51ac6813206b083cdb1ecf72"><div class="ttname"><a href="structZenitUI_1_1UIContext.html#aa94bfb6b51ac6813206b083cdb1ecf72">ZenitUI::UIContext::markupRegistryPtr</a></div><div class="ttdeci">const ZMarkup::Registry * markupRegistryPtr() const noexcept</div><div class="ttdoc">Return this context&#39;s ZMarkup::Registry if initialized, or nullptr without allocating.</div><div class="ttdef"><b>Definition</b> UIContext.hpp:773</div></div>
 <div class="ttc" id="astructZenitUI_1_1UIContext_html_ab18c777821167f1d49bf2788e22dd76f"><div class="ttname"><a href="structZenitUI_1_1UIContext.html#ab18c777821167f1d49bf2788e22dd76f">ZenitUI::UIContext::renderFrame</a></div><div class="ttdeci">void renderFrame(Layout &amp;root)</div><div class="ttdoc">Render root (beginFrame, draw, endFrame) using this context.</div></div>
 <div class="ttc" id="astructZenitUI_1_1UIContext_html_ab453ecb3d0784b5f7f9178ff94f52ad2"><div class="ttname"><a href="structZenitUI_1_1UIContext.html#ab453ecb3d0784b5f7f9178ff94f52ad2">ZenitUI::UIContext::isDragging</a></div><div class="ttdeci">bool isDragging() const noexcept</div><div class="ttdoc">true while a drag gesture has crossed dragThreshold and is active.</div><div class="ttdef"><b>Definition</b> UIContext.hpp:802</div></div>
-<div class="ttc" id="astructZenitUI_1_1UIContext_html_ac65b879662445e21ba0c08c1ff693422"><div class="ttname"><a href="structZenitUI_1_1UIContext.html#ac65b879662445e21ba0c08c1ff693422">ZenitUI::UIContext::beginFrame</a></div><div class="ttdeci">void beginFrame(float delta_time)</div><div class="ttdoc">Advance the frame: pull platform state and reset one-shot flags.</div><div class="ttdef"><b>Definition</b> UIContext.hpp:871</div></div>
-<div class="ttc" id="astructZenitUI_1_1UIContext_html_ad6a585461c24f02be608e55513feeec8"><div class="ttname"><a href="structZenitUI_1_1UIContext.html#ad6a585461c24f02be608e55513feeec8">ZenitUI::UIContext::hasFocus</a></div><div class="ttdeci">bool hasFocus(const Layout *n) const</div><div class="ttdoc">true if n is the current focused node.</div><div class="ttdef"><b>Definition</b> UIContext.hpp:957</div></div>
-<div class="ttc" id="astructZenitUI_1_1UIContext_html_ae4e40fe3770dfbdf1ac1dc7db2587887"><div class="ttname"><a href="structZenitUI_1_1UIContext.html#ae4e40fe3770dfbdf1ac1dc7db2587887">ZenitUI::UIContext::popLayerTarget</a></div><div class="ttdeci">void popLayerTarget()</div><div class="ttdoc">Pop an off-screen target pushed via pushLayerTarget.</div><div class="ttdef"><b>Definition</b> UIContext.hpp:853</div></div>
-<div class="ttc" id="astructZenitUI_1_1UIContext_html_af5e0b45a1aca846c6f53189b0594b871"><div class="ttname"><a href="structZenitUI_1_1UIContext.html#af5e0b45a1aca846c6f53189b0594b871">ZenitUI::UIContext::mountedRoot</a></div><div class="ttdeci">Layout * mountedRoot() const</div><div class="ttdoc">Return the primary root set by mount(), or nullptr if none.</div><div class="ttdef"><b>Definition</b> UIContext.hpp:937</div></div>
+<div class="ttc" id="astructZenitUI_1_1UIContext_html_ac65b879662445e21ba0c08c1ff693422"><div class="ttname"><a href="structZenitUI_1_1UIContext.html#ac65b879662445e21ba0c08c1ff693422">ZenitUI::UIContext::beginFrame</a></div><div class="ttdeci">void beginFrame(float delta_time)</div><div class="ttdoc">Advance the frame: pull platform state and reset one-shot flags.</div><div class="ttdef"><b>Definition</b> UIContext.hpp:874</div></div>
+<div class="ttc" id="astructZenitUI_1_1UIContext_html_ad6a585461c24f02be608e55513feeec8"><div class="ttname"><a href="structZenitUI_1_1UIContext.html#ad6a585461c24f02be608e55513feeec8">ZenitUI::UIContext::hasFocus</a></div><div class="ttdeci">bool hasFocus(const Layout *n) const</div><div class="ttdoc">true if n is the current focused node.</div><div class="ttdef"><b>Definition</b> UIContext.hpp:960</div></div>
+<div class="ttc" id="astructZenitUI_1_1UIContext_html_ae4e40fe3770dfbdf1ac1dc7db2587887"><div class="ttname"><a href="structZenitUI_1_1UIContext.html#ae4e40fe3770dfbdf1ac1dc7db2587887">ZenitUI::UIContext::popLayerTarget</a></div><div class="ttdeci">void popLayerTarget()</div><div class="ttdoc">Pop an off-screen target pushed via pushLayerTarget.</div><div class="ttdef"><b>Definition</b> UIContext.hpp:856</div></div>
+<div class="ttc" id="astructZenitUI_1_1UIContext_html_af5e0b45a1aca846c6f53189b0594b871"><div class="ttname"><a href="structZenitUI_1_1UIContext.html#af5e0b45a1aca846c6f53189b0594b871">ZenitUI::UIContext::mountedRoot</a></div><div class="ttdeci">Layout * mountedRoot() const</div><div class="ttdoc">Return the primary root set by mount(), or nullptr if none.</div><div class="ttdef"><b>Definition</b> UIContext.hpp:940</div></div>
 <div class="ttc" id="astructZenitUI_1_1UIContext_html_afeddbe732b94c595f2c3b917e97677ff"><div class="ttname"><a href="structZenitUI_1_1UIContext.html#afeddbe732b94c595f2c3b917e97677ff">ZenitUI::UIContext::isPressTarget</a></div><div class="ttdeci">bool isPressTarget(const Layout *n) const</div><div class="ttdoc">true if n is the current press target.</div><div class="ttdef"><b>Definition</b> UIContext.hpp:789</div></div>
 <div class="ttc" id="astructZenitUI_1_1Vec2_html"><div class="ttname"><a href="structZenitUI_1_1Vec2.html">ZenitUI::Vec2</a></div><div class="ttdoc">2D vector with component-wise arithmetic.</div><div class="ttdef"><b>Definition</b> CoreTypes.hpp:24</div></div>
 <div class="ttc" id="astructZenitUI_1_1Vec3_html"><div class="ttname"><a href="structZenitUI_1_1Vec3.html">ZenitUI::Vec3</a></div><div class="ttdoc">3D vector.</div><div class="ttdef"><b>Definition</b> CoreTypes.hpp:33</div></div>
