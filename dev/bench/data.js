@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1796045005743,
+  "lastUpdate": 1796046275753,
   "repoUrl": "https://github.com/zLouis043/ZenitUI",
   "entries": {
     "ZenitUI benchmarks": [
@@ -21636,6 +21636,170 @@ window.BENCHMARK_DATA = {
           {
             "name": "system.frame.filtered50.rotAnim",
             "value": 63.3448,
+            "unit": "us"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "louis.003.lt@gmail.com",
+            "name": "zLouis043",
+            "username": "zLouis043"
+          },
+          "committer": {
+            "email": "louis.003.lt@gmail.com",
+            "name": "zLouis043",
+            "username": "zLouis043"
+          },
+          "distinct": true,
+          "id": "3b3246e1d06c9c4e545ea2673feb89c2cc2aab9a",
+          "message": "feat(text): integrate SheenBidi (UAX #9) and RTL/Bidi shaping in TextEngine (§6.2a)\n\n- Build: fetch/link SheenBidi v2.7 in CMakeLists.txt alongside FreeType and HarfBuzz\n- Core: add TextDirection enum (Auto, LTR, RTL) in UIEnums.hpp\n- TextEngine: analyze paragraphs with SheenBidi, reorder wrapped lines visually, shape RTL runs with HB_DIRECTION_RTL, and make caretXOnLine, hitTestLine, selectionRects, and Align::Start/End Bidi-aware\n- Tests: add 4 Bidi/RTL text tests in tests/test_bidi.cpp",
+          "timestamp": "2026-11-30T14:41:31+01:00",
+          "tree_id": "9ec4747910d196725c0cec234831bde8ac70bba4",
+          "url": "https://github.com/zLouis043/ZenitUI/commit/3b3246e1d06c9c4e545ea2673feb89c2cc2aab9a"
+        },
+        "date": 1796046272437,
+        "tool": "customSmallerIsBetter",
+        "benches": [
+          {
+            "name": "parse.zstyle.200rules",
+            "value": 363.12,
+            "unit": "us"
+          },
+          {
+            "name": "parse.zmarkup.100elements",
+            "value": 1.29739,
+            "unit": "us"
+          },
+          {
+            "name": "micro.Value.construct_1term",
+            "value": 0.00437066,
+            "unit": "us"
+          },
+          {
+            "name": "micro.Value.construct_2term",
+            "value": 0.0303442,
+            "unit": "us"
+          },
+          {
+            "name": "micro.Value.lerp",
+            "value": 0.0273884,
+            "unit": "us"
+          },
+          {
+            "name": "micro.ComputedStyle.from",
+            "value": 0.780103,
+            "unit": "us"
+          },
+          {
+            "name": "micro.ComputedStyle.copy",
+            "value": 1.04783,
+            "unit": "us"
+          },
+          {
+            "name": "micro.ComputedStyle.from_with_parent",
+            "value": 0.905483,
+            "unit": "us"
+          },
+          {
+            "name": "micro.evaluateKeyframes",
+            "value": 0.491608,
+            "unit": "us"
+          },
+          {
+            "name": "micro.tickCss.100",
+            "value": 1.0573,
+            "unit": "us"
+          },
+          {
+            "name": "micro.tickCssAndOverlay.100",
+            "value": 48.4267,
+            "unit": "us"
+          },
+          {
+            "name": "micro.tickImperative.100",
+            "value": 49.0726,
+            "unit": "us"
+          },
+          {
+            "name": "micro.tree.addChild.1000",
+            "value": 11.8094,
+            "unit": "us"
+          },
+          {
+            "name": "micro.tree.removeAllChildren.1000",
+            "value": 1.29131,
+            "unit": "us"
+          },
+          {
+            "name": "micro.tree.drawChildren.500",
+            "value": 38.3216,
+            "unit": "us"
+          },
+          {
+            "name": "micro.SmallVector.push_back_inline",
+            "value": 0.00269338,
+            "unit": "us"
+          },
+          {
+            "name": "system.frame.static100",
+            "value": 61.0097,
+            "unit": "us"
+          },
+          {
+            "name": "system.frame.200rules",
+            "value": 140.111,
+            "unit": "us"
+          },
+          {
+            "name": "system.frame.transitions100",
+            "value": 71.116,
+            "unit": "us"
+          },
+          {
+            "name": "system.frame.animated100",
+            "value": 141.335,
+            "unit": "us"
+          },
+          {
+            "name": "system.frame.wide200",
+            "value": 119.109,
+            "unit": "us"
+          },
+          {
+            "name": "system.frame.layout_stress",
+            "value": 96.6163,
+            "unit": "us"
+          },
+          {
+            "name": "system.frame.mixed200",
+            "value": 135.192,
+            "unit": "us"
+          },
+          {
+            "name": "system.frame.large1000",
+            "value": 639.817,
+            "unit": "us"
+          },
+          {
+            "name": "system.frame.classChange.1000",
+            "value": 643.292,
+            "unit": "us"
+          },
+          {
+            "name": "system.frame.filtered50.static",
+            "value": 53.0892,
+            "unit": "us"
+          },
+          {
+            "name": "system.frame.filtered50.scaleAnim",
+            "value": 101.617,
+            "unit": "us"
+          },
+          {
+            "name": "system.frame.filtered50.rotAnim",
+            "value": 87.1908,
             "unit": "us"
           }
         ]
