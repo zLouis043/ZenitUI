@@ -79,7 +79,12 @@ endif()
 
 find_package(OpenGL REQUIRED)
 
-add_library(ZenitSDL3Backend STATIC SDL3Backend.cpp)
+add_library(ZenitSDL3Backend STATIC
+    SDL3Platform.cpp
+    SDL3Renderer.cpp
+    SDL3AssetProvider.cpp
+    SDL3Backend.cpp
+)
 add_library(ZenitUI::SDL3Backend ALIAS ZenitSDL3Backend)
 
 target_compile_features(ZenitSDL3Backend PUBLIC cxx_std_20)

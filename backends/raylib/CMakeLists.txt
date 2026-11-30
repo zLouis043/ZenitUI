@@ -29,7 +29,12 @@ if(NOT TARGET raylib)
     endif()
 endif()
 
-add_library(ZenitRaylibBackend STATIC RaylibBackend.cpp)
+add_library(ZenitRaylibBackend STATIC
+    RaylibPlatform.cpp
+    RaylibRenderer.cpp
+    RaylibAssetProvider.cpp
+    RaylibBackend.cpp
+)
 add_library(ZenitUI::RaylibBackend ALIAS ZenitRaylibBackend)
 
 target_compile_features(ZenitRaylibBackend PUBLIC cxx_std_20)

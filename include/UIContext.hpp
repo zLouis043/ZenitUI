@@ -312,6 +312,25 @@ namespace ZenitUI
 
 		/// @}
 
+		/// \name Shader Effects
+		/// @{
+
+		/**
+		 * \brief Compile and allocate a shader effect from GLSL/backend source strings.
+		 *
+		 * When \p vsSource is empty, backends supply their default 2D vertex shader.
+		 */
+		virtual EffectHandle createEffect(std::string_view /*fsSource*/,
+										  std::string_view /*vsSource*/ = {})
+		{
+			return {};
+		}
+
+		/** \brief Release a shader effect previously created by `createEffect`. */
+		virtual void destroyEffect(EffectHandle /*e*/) {}
+
+		/// @}
+
 		/// \name Shader Uniforms
 		/// @{
 
@@ -443,6 +462,14 @@ namespace ZenitUI
 			return {};
 		}
 
+		/** \brief Optional runtime hook to load a 2D texture from encoded image bytes in memory. */
+		virtual TextureHandle loadTextureFromMemory(std::string_view /*name*/,
+													const void * /*data*/,
+													size_t /*size*/)
+		{
+			return {};
+		}
+
 		/** \brief Optional runtime hook to unload a texture by logical name. */
 		virtual void unloadTexture(std::string_view /*name*/) {}
 
@@ -450,6 +477,14 @@ namespace ZenitUI
 		virtual EffectHandle loadEffect(std::string_view /*name*/,
 										std::string_view /*fsPath*/,
 										std::string_view /*vsPath*/ = {})
+		{
+			return {};
+		}
+
+		/** \brief Optional runtime hook to load a shader effect from in-memory source strings. */
+		virtual EffectHandle loadEffectFromMemory(std::string_view /*name*/,
+												  std::string_view /*fsSource*/,
+												  std::string_view /*vsSource*/ = {})
 		{
 			return {};
 		}
@@ -745,6 +780,111 @@ namespace ZenitUI
 				*backendOwnerSlot_ = nullptr;
 				backendOwnerSlot_ = nullptr;
 			}
+		}
+
+		// ---- Unified Asset Management (Fonts, Textures, Shaders) ----
+
+		/** \brief Load a TTF/OTF font from disk under logical \p name. */
+		FontHandle loadFont(std::string_view name, std::string_view path)
+		{
+			return textEngine.loadFont(name, path);
+		}
+
+		/** \brief Load a TTF/OTF font from memory under logical \p name (copies bytes). */
+		FontHandle loadFontFromMemory(std::string_view name, const void *data, size_t size)
+		{
+			return textEngine.loadFontFromMemory(name, data, size);
+		}
+
+		/** \brief Unload a font by logical \p name. */
+		void unloadFont(std::string_view name)
+		{
+			textEngine.unloadFont(name);
+		}
+
+		/** \brief Look up a loaded font by logical \p name (`{0}` if not found). */
+		FontHandle getFont(std::string_view name) const
+		{
+			return textEngine.getFont(name);
+		}
+
+		/** \brief Set the fallback font used when a node specifies no font or an unknown font name. */
+		void setDefaultFont(FontHandle h)
+		{
+			textEngine.setDefaultFont(h);
+		}
+
+		/** \brief Return the current default font handle (`{0}` if none). */
+		FontHandle defaultFont() const
+		{
+			return textEngine.defaultFont();
+		}
+
+		/** \brief Load a 2D texture from disk under logical \p name. */
+		TextureHandle loadTexture(std::string_view name, std::string_view path)
+		{
+			return assets ? assets->loadTexture(name, path) : TextureHandle{};
+		}
+
+		/** \brief Load a 2D texture from encoded image bytes (PNG/JPG/BMP/...) under logical \p name. */
+		TextureHandle loadTextureFromMemory(std::string_view name, const void *data, size_t size)
+		{
+			return assets ? assets->loadTextureFromMemory(name, data, size) : TextureHandle{};
+		}
+
+		/** \brief Unload a 2D texture by logical \p name. */
+		void unloadTexture(std::string_view name)
+		{
+			if (assets)
+				assets->unloadTexture(name);
+		}
+
+		/** \brief Look up a loaded 2D texture by logical \p name (`{0}` if not found). */
+		TextureHandle getTexture(std::string_view name) const
+		{
+			return assets ? assets->getTexture(name) : TextureHandle{};
+		}
+
+		/** \brief Load a fragment (and optional vertex) shader from disk under logical \p name. */
+		EffectHandle loadEffect(std::string_view name,
+								std::string_view fsPath,
+								std::string_view vsPath = {})
+		{
+			return assets ? assets->loadEffect(name, fsPath, vsPath) : EffectHandle{};
+		}
+
+		/** \brief Load a shader effect from in-memory source strings under logical \p name. */
+		EffectHandle loadEffectFromMemory(std::string_view name,
+										  std::string_view fsSource,
+										  std::string_view vsSource = {})
+		{
+			return assets ? assets->loadEffectFromMemory(name, fsSource, vsSource) : EffectHandle{};
+		}
+
+		/**
+		 * \brief Load a shader effect by stem \p fileStem under \p baseDir, automatically
+		 *        resolving the file extension for the active renderer's `ShaderLanguage`.
+		 */
+		EffectHandle loadEffectAsset(std::string_view name,
+									 std::string_view baseDir,
+									 std::string_view fileStem)
+		{
+			if (!assets || !renderer)
+				return {};
+			return assets->loadEffectAsset(name, baseDir, fileStem, renderer->shaderLanguage());
+		}
+
+		/** \brief Unload a shader effect by logical \p name. */
+		void unloadEffect(std::string_view name)
+		{
+			if (assets)
+				assets->unloadEffect(name);
+		}
+
+		/** \brief Look up a loaded shader effect by logical \p name (`{0}` if not found). */
+		EffectHandle getEffect(std::string_view name) const
+		{
+			return assets ? assets->getEffect(name) : EffectHandle{};
 		}
 
 		// ---- Per-frame state ----
