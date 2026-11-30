@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1796061142867,
+  "lastUpdate": 1796062306911,
   "repoUrl": "https://github.com/zLouis043/ZenitUI",
   "entries": {
     "ZenitUI backend benchmarks (Raylib & SDL3)": [
@@ -2811,6 +2811,80 @@ window.BENCHMARK_DATA = {
           {
             "name": "sdl3.frame.filters_10",
             "value": 3360.54,
+            "unit": "us"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "louis.003.lt@gmail.com",
+            "name": "zLouis043",
+            "username": "zLouis043"
+          },
+          "committer": {
+            "email": "louis.003.lt@gmail.com",
+            "name": "zLouis043",
+            "username": "zLouis043"
+          },
+          "distinct": true,
+          "id": "3e8a21f8da8d015884af8e4db14e9379997140a4",
+          "message": "chore(style,build)!: remove deprecated items-h/items-v aliases, fix offline SheenBidi CI, and bump version to 1.0.0\n\n- Style/StyleAttr/Diagnostics: remove deprecated items-h and items-v aliases (use align-items)\n- StyleResolver: simplify ThemeCache and replace deriveAlignAliases with applyStackAlignDefault\n- Build: bump project version to 1.0.0 and allow FETCHCONTENT_SOURCE_DIR_SHEENBIDI when ZENITUI_ALLOW_FETCH=OFF\n- Tests/Examples: migrate remaining items-h/items-v usages to align-items",
+          "timestamp": "2026-11-30T19:04:16+01:00",
+          "tree_id": "4dce23b0d513bfc28e7a169e4fc80f84938bb703",
+          "url": "https://github.com/zLouis043/ZenitUI/commit/3e8a21f8da8d015884af8e4db14e9379997140a4"
+        },
+        "date": 1796062304792,
+        "tool": "customSmallerIsBetter",
+        "benches": [
+          {
+            "name": "raylib.frame.static_dashboard",
+            "value": 7065.78,
+            "unit": "us"
+          },
+          {
+            "name": "raylib.render.static_dashboard",
+            "value": 6988.92,
+            "unit": "us"
+          },
+          {
+            "name": "raylib.frame.rounded_cards_200",
+            "value": 14650,
+            "unit": "us"
+          },
+          {
+            "name": "raylib.frame.virtual_scroll_10k",
+            "value": 7026.42,
+            "unit": "us"
+          },
+          {
+            "name": "raylib.frame.filters_10",
+            "value": 3596.48,
+            "unit": "us"
+          },
+          {
+            "name": "sdl3.frame.static_dashboard",
+            "value": 7462.96,
+            "unit": "us"
+          },
+          {
+            "name": "sdl3.render.static_dashboard",
+            "value": 7210.93,
+            "unit": "us"
+          },
+          {
+            "name": "sdl3.frame.rounded_cards_200",
+            "value": 13531.4,
+            "unit": "us"
+          },
+          {
+            "name": "sdl3.frame.virtual_scroll_10k",
+            "value": 6594.52,
+            "unit": "us"
+          },
+          {
+            "name": "sdl3.frame.filters_10",
+            "value": 3302.51,
             "unit": "us"
           }
         ]
