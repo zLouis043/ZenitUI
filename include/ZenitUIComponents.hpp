@@ -11,6 +11,7 @@
 #include "components/ImageContainer.hpp"
 
 #include "components/VirtualView.hpp"
+#include "components/VirtualList.hpp"
 
 #include "components/Toggle.hpp"
 #include "components/Checkbox.hpp"

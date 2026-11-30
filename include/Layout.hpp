@@ -939,6 +939,19 @@ namespace ZenitUI
 			}
 		}
 
+		/**
+		 * \brief Reset transient interaction state (`hovered`, `pressed`, `focused`,
+		 *        capture, and current `UIState`) across this subtree, firing
+		 *        `onHoverExit` if currently hovered. Used when recycling rows in `VirtualList`.
+		 */
+		void resetInteractionState();
+
+		/**
+		 * \brief Immediately resolve style rules and clear pending transitions across
+		 *        this subtree so recycled nodes position and style on the same frame.
+		 */
+		void snapStyleImmediate();
+
 	protected:
 		/// \cond INTERNAL
 		// ---- Internal state ----

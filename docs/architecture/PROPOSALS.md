@@ -55,6 +55,9 @@ implementation.
   shipped as roadmap §5.46. See `include/Style.hpp`, `include/Theme.hpp`,
   `include/Layout.hpp`, `src/StyleParser.cpp`, `tests/test_selectors.cpp`,
   and the change log at the end of this file.
+- ✅ **Proposal 6 — `VirtualList`**: shipped as roadmap §5.23. See
+  `include/components/VirtualList.hpp`, `src/components/VirtualList.cpp`,
+  `tests/test_virtual_list.cpp`, and the change log at the end of this file.
 
 ---
 
@@ -1265,7 +1268,7 @@ requested feature after UIPrefab.
 
 **Depends on:** §5.18 (UIPrefab), §5.19 (Slot), §4.10 (lean `Layout`), §5.43 (per-context `ZMarkup::Registry`), `ScrollController`.
 
-**Status:** 🟡 proposed.
+**Status:** ✅ shipped as roadmap §5.23.
 
 **Roadmap mapping:** ships as §5.23.
 
@@ -3074,10 +3077,10 @@ re-discussing them.
 13. Proposal 14 — Per-context `ZMarkup::Registry` → §5.43
 14. Proposal 15 — System cursors → §5.44
 15. Proposal 16 — Extended ZStyle selectors (`>`, `+`, `~`, `*`, `:not()`) → §5.46
+16. Proposal 6 — VirtualList → §5.23
 
 **Proposed** (next, ordered by dependency):
 
-16. Proposal 6 — VirtualList → §5.23 (depends on §4.10, §5.18, §5.19, §5.43).
 17. Proposal 7 — Drag & Drop → §5.22 (split into a/b/c; benefits from §5.44 and §5.23).
 
 **Post-1.0:**
@@ -3561,3 +3564,44 @@ VirtualList ships.
   reverse-dependency tracking.
 - `tests/test_selectors.cpp` — 8 test cases for combinators, backtracking,
   dynamic sibling invalidation, `:not()`, `*`, specificity, and diagnostics.
+
+### Proposal 6 — `VirtualList`
+
+**Shipped:** roadmap §5.23.
+
+**Changes from the proposal:**
+
+- **Split header/source (§4.11) and `ScrollView` inheritance.** Follows the
+  §4.11 layout (`include/components/VirtualList.hpp` +
+  `src/components/VirtualList.cpp`) and inherits `TLayout<VirtualList, ScrollView>`
+  directly (matching §6.3), reusing `ScrollView`'s clipping, wheel, inertia,
+  and scrollbar pipeline.
+- **In-place FIFO recycling + parked `freePool_`.** During steady-state
+  scrolling, outgoing rows are rebound directly to incoming indices without
+  detaching/re-attaching `children`; excess rows when shrinking `itemCount`
+  are parked in a FIFO `freePool_` and reused when the list grows again.
+- **`UINode` callbacks & per-context `Registry`.** Alongside `onBindRow` /
+  `onRowCreated` (`Layout*`), added `onBindRowNode` / `onRowNodeCreated`
+  (`ZMarkup::UINode&`) so prefab `@ref` helpers work directly. Prefabs are
+  resolved from `explicitRegistry_` (via `setRegistry`), then
+  `UIContext::markupRegistryPtr()` (§5.43), then the global registry.
+- **Clean interaction/style reset on recycle and `double` index math.**
+  Added `Layout::resetInteractionState()` and `Layout::snapStyleImmediate()`
+  to fire `onHoverExit`/`onHoverEnter` on recycled rows and prevent stale
+  transitions. `getFirstVisibleRow()` / `getLastVisibleRow()` compute in
+  `double` to avoid 32-bit `float` ULP rounding errors at large scroll offsets
+  (10k+ rows).
+- **Additional helpers.** Added `setPrefab()`, `setBufferRows()`, `refresh()`,
+  `activeRowCount()`, and `pooledRowCount()`.
+
+**What landed:**
+
+- `include/Layout.hpp`, `src/layout/Layout.cpp` — `resetInteractionState()`
+  and `snapStyleImmediate()`.
+- `include/components/VirtualList.hpp`, `src/components/VirtualList.cpp`,
+  `include/ZenitUIComponents.hpp` — `VirtualList` implementation.
+- `include/StyleAttr.hpp`, `src/zMarkup.cpp` — `VirtualList` tag registration
+  (`prefab`, `items`, `row-height`).
+- `tests/test_virtual_list.cpp` — 12 unit tests covering recycling bounds,
+  hover/click rebinding, FIFO pooling, ZMarkup parsing, nesting, and idle
+  dirty-flag behavior.

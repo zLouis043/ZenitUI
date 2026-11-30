@@ -1058,7 +1058,8 @@ namespace ZenitUI
         else if (key == "checked" || key == "value" ||
                  key == "options" || key == "passthrough" ||
                  key == "placeholder" || key == "placeholder-wrap" ||
-                 key == "rows" || key == "selected")
+                 key == "rows" || key == "selected" ||
+                 key == "prefab" || key == "items" || key == "row-height")
         {
             return true;
         }

@@ -666,6 +666,52 @@ namespace ZenitUI
 				c->clearSubtreeInteractionOnHide();
 	}
 
+	void Layout::resetInteractionState()
+	{
+		const bool wasHovered = (style_.currentState == UIState::Hover ||
+								 style_.currentState == UIState::Pressed);
+
+		state.hovered = 0;
+		state.pressed = 0;
+		state.focused = 0;
+		style_.currentState = UIState::Idle;
+		internal_.pendingTransition = 1;
+
+		if (auto *ctx = context())
+		{
+			if (ctx->focusedNode.lock().get() == this)
+				ctx->focusedNode.reset();
+			if (ctx->pointerCapture.lock().get() == this)
+				ctx->pointerCapture.reset();
+			if (ctx->pressTarget == this)
+				ctx->pressTarget = nullptr;
+			if (ctx->releaseTarget == this)
+				ctx->releaseTarget = nullptr;
+			if (ctx->topmostConsumer == this)
+				ctx->topmostConsumer = nullptr;
+			if (ctx->hoverTarget == this)
+				ctx->hoverTarget = nullptr;
+		}
+
+		if (wasHovered && onHoverExit)
+			onHoverExit();
+
+		for (auto &c : children)
+			if (c)
+				c->resetInteractionState();
+	}
+
+	void Layout::snapStyleImmediate()
+	{
+		internal_.styleInitialized = 1;
+		style_.initImmediate(*this);
+		internal_.pendingTransition = 0;
+		anim_.syncCss(*this);
+		for (auto &c : children)
+			if (c)
+				c->snapStyleImmediate();
+	}
+
 	void Layout::invalidateIfRelevant(SimpleSelector::Kind kind, std::string_view name)
 	{
 		if (relevantThemeVersion_ != theme().version)

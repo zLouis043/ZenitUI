@@ -12,8 +12,8 @@ items (bugs, missing API, critical test gaps) are prioritized. The
 Last updated: after §7.7a (conditional `find_dependency` in `ZenitUIConfig`),
 §4.10 (lean `Layout` & lazy `StyleResolver`), §4.11 (`src/components/*.cpp`
 split), §5.45 (widget API & overlay consistency pass), §5.43 (per-context
-`ZMarkup::Registry`), §5.44 (system cursors), and §5.46 (extended ZStyle
-selectors).
+`ZMarkup::Registry`), §5.44 (system cursors), §5.46 (extended ZStyle
+selectors), and §5.23 (`VirtualList` with node recycling).
 
 ---
 
@@ -45,8 +45,8 @@ breaking the API.
 4. ~~**§5.45** — Widget API & overlay consistency pass~~ ✅
 5. ~~**§5.43** — Per-context `ZMarkup::Registry` (Proposal 14)~~ ✅
 6. ~~**§5.44** — System cursors (`IPlatform::setCursor` & ZStyle `cursor:`, Proposal 15)~~ ✅
-7. ~~**§5.46** — Extended ZStyle selectors (`>`, `+`, `:not()`, Proposal 16)~~ ✅
-8. **§5.23** — `VirtualList` with node recycling (Proposal 6)
+7. ~~**§5.46** — Extended ZStyle selectors (`>`, `+`, `~`, `*`, `:not()`, Proposal 16)~~ ✅
+8. ~~**§5.23** — `VirtualList` with node recycling (Proposal 6)~~ ✅
 9. **§5.22** — Drag & Drop (Proposal 7)
 10. **§6.3** — IME & keyboard composition support
 
@@ -1879,24 +1879,47 @@ into 3 PRs:
 - [ ] `5.22c` — visual feedback and drop callbacks
 - [x] Proposal written in `PROPOSALS.md`
 
-### 5.23 VirtualList
+### 5.23 `VirtualList` with node recycling
 
-**Status:** 🟡 planned — depends on §5.18 (UIPrefab) and §5.19 (Slot).
+**Status:** 🟢 done — design in
+[PROPOSALS.md, Proposal 6](architecture/PROPOSALS.md#proposal-6--virtuallist).
 
-**Related:** §5.24 (VirtualView) ships a simpler, non-recycling
-variant of the same idea. If VirtualList is deferred, VirtualView is
-the supported path for large lists today.
+**Problem:** `VirtualView` (§5.24) bounds materialized nodes to the visible
+window, but destroys and re-creates row subtrees as items scroll in and out.
+Long scrolling sessions over uniform 10k+ item lists still incur continuous
+heap allocation and style-initialization churn.
 
-A list widget that materializes only the visible rows and recycles
-the off-screen ones. Common for lists with 10k+ items. Depends on
-UIPrefab so each row can be defined once and instantiated N times.
+**What landed:**
 
-- [ ] Row template registration (via UIPrefab)
-- [ ] Visible-range computation from scroll offset + item height
-- [ ] Node recycling (reuse `Layout` instances across rows)
-- [ ] Callback `onRowBound(index, Layout*)` for data binding
-- [ ] Tests with 10k synthetic rows
-- [ ] Update `user/03-widgets.md`
+- Added `VirtualList` (`include/components/VirtualList.hpp`,
+  `src/components/VirtualList.cpp`, included in `ZenitUIComponents.hpp`),
+  extending `TLayout<VirtualList, ScrollView>` with fixed `rowHeight`,
+  configurable overscan buffer (default: 2 rows per side), and FIFO node
+  recycling (in-place reuse of outgoing rows + `freePool_` parking when
+  shrinking).
+- Added `Layout::resetInteractionState()` and `Layout::snapStyleImmediate()`
+  in `include/Layout.hpp` / `src/layout/Layout.cpp` so recycled rows fire
+  `onHoverExit` / `onHoverEnter` cleanly under the pointer, drop stale
+  focus/capture, and snap styles immediately without 1-frame transition flashes.
+- Registered the `VirtualList` tag in `src/zMarkup.cpp` and `StyleAttr.hpp`
+  (`prefab`, `items`, `row-height`), resolving prefabs from an optional
+  explicit `Registry`, then `UIContext::markupRegistryPtr()` (§5.43), then
+  the global registry.
+- Exposed both `onBindRow` / `onRowCreated` (`Layout*`) and `onBindRowNode` /
+  `onRowNodeCreated` (`ZMarkup::UINode&`) plus `setPrefab`, `setBufferRows`,
+  `setRegistry`, `refresh`, `scrollToRow`, `getFirstVisibleRow`,
+  `getLastVisibleRow` (`double`-precision math to avoid float ULP drift on
+  10k+ row offsets), `activeRowCount`, and `pooledRowCount`.
+- Added 12 unit tests in `tests/test_virtual_list.cpp` covering 0/1 items,
+  bounded creations across 10k scroll jumps, rebinding on re-entry, hover
+  exit/enter during recycling, rebound click closures, `onBindRowNode` +
+  `refresh`, ZMarkup registration, shrink/grow FIFO pooling, nested
+  `ScrollView` independence, and idle `subtreeDirty == 0`.
+
+- [x] Implement `VirtualList` with FIFO row recycling pool (`VirtualList.hpp` / `VirtualList.cpp`)
+- [x] Add `Layout::resetInteractionState()` and `Layout::snapStyleImmediate()` for clean recycled-row interaction and styling
+- [x] Register `VirtualList` in ZMarkup (`prefab`, `items`, `row-height`) with per-context `Registry` resolution
+- [x] Add `tests/test_virtual_list.cpp` covering recycling bounds, hover/click rebinding, pooling, and ZMarkup integration
 
 ### 5.24 VirtualView ✅ — Done
 

@@ -790,6 +790,13 @@ namespace ZenitUI::ZMarkup
               { return Toggle::create(e.attrBool("checked", false)); });
         r.reg("ScrollView", [](const Element &)
               { return ScrollView::create(); });
+        r.reg("VirtualList", [](const Element &e)
+              {
+               auto vl = VirtualList::create(
+                   e.attr("prefab", ""),
+                   std::max(0, static_cast<int>(e.attrFloat("items", 0.0f))),
+                   e.attrFloat("row-height", 32.0f));
+               return vl; });
         r.reg("Canvas", [](const Element &)
               { return CanvasLayout::create(); });
         r.reg("Modal", [](const Element &)
