@@ -39,7 +39,13 @@ namespace ZenitUI::UI
             setFocusable(true);
             setKeyboardActivates(true);
             setStyleTag("Toggle");
-            getInlineDefaults().cursor = CursorShape::Pointer;
+
+            auto &defs = getInlineDefaults();
+            defs.width = Px(44.0f);
+            defs.height = Px(24.0f);
+            defs.radius = Px(12.0f);
+            defs.background = state ? Color{37, 99, 235, 255} : Color{55, 62, 78, 255};
+            defs.cursor = CursorShape::Pointer;
 
             setChecked(state);
 
@@ -67,6 +73,9 @@ namespace ZenitUI::UI
         void onCheckedChanged(bool nowChecked) override
         {
             isChecked = nowChecked;
+            getInlineDefaults().background = nowChecked ? Color{37, 99, 235, 255} : Color{55, 62, 78, 255};
+            if (knob)
+                knob->getInlineDefaults().left = nowChecked ? Px(23.0f) : Px(3.0f);
         }
 
         void onBuild() override
@@ -75,6 +84,14 @@ namespace ZenitUI::UI
             knob->cls("toggle-knob");
             knob->setInteractive(false);
             knob->setBlocksRaycast(false);
+            auto &kdefs = knob->getInlineDefaults();
+            kdefs.position = Position::Absolute;
+            kdefs.width = Px(18.0f);
+            kdefs.height = Px(18.0f);
+            kdefs.radius = Px(9.0f);
+            kdefs.top = Px(3.0f);
+            kdefs.left = getChecked() ? Px(23.0f) : Px(3.0f);
+            kdefs.background = Colors::White;
             addChild(knob);
         }
 

@@ -133,6 +133,7 @@ namespace ZenitUI
     struct FontHandle
     {
         uint32_t id{0};
+        bool valid() const noexcept { return id != 0; }
     };
 
     /** \brief Opaque handle to a shader/effect owned by the asset provider. */

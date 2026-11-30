@@ -248,6 +248,13 @@ list(REMOVE_DUPLICATES _zenit_active_backends)
 # Shadow cache variable locally for subdirectories without making it sticky in CMakeCache.txt.
 set(ZENITUI_BACKENDS "${_zenit_active_backends}")
 
+function(zenitui_register_backend)
+    cmake_parse_arguments(ARG "" "NAME;TARGET;HEADER;CLASS" "" ${ARGN})
+    set_property(GLOBAL PROPERTY ZENITUI_BACKEND_${ARG_NAME}_TARGET "${ARG_TARGET}")
+    set_property(GLOBAL PROPERTY ZENITUI_BACKEND_${ARG_NAME}_HEADER "${ARG_HEADER}")
+    set_property(GLOBAL PROPERTY ZENITUI_BACKEND_${ARG_NAME}_CLASS  "${ARG_CLASS}")
+endfunction()
+
 foreach(_backend IN LISTS ZENITUI_BACKENDS)
     if(NOT EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/backends/${_backend}")
         message(FATAL_ERROR

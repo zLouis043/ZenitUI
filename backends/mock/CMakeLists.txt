@@ -25,3 +25,10 @@ if(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
 elseif(MSVC)
     target_compile_options(ZenitMockBackend PRIVATE /W4)
 endif()
+
+zenitui_register_backend(
+    NAME   mock
+    TARGET ZenitUI::MockBackend
+    HEADER MockBackend.hpp
+    CLASS  ZenitUI::Test::MockBackend
+)

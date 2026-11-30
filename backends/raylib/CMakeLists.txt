@@ -50,3 +50,10 @@ if(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
 elseif(MSVC)
     target_compile_options(ZenitRaylibBackend PRIVATE /W4)
 endif()
+
+zenitui_register_backend(
+    NAME   raylib
+    TARGET ZenitUI::RaylibBackend
+    HEADER RaylibBackend.hpp
+    CLASS  ZenitUI::RaylibBackend
+)

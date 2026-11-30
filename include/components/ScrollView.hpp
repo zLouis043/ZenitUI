@@ -44,8 +44,8 @@ namespace ZenitUI::UI
             setInteractive(true);
             setBlocksRaycast(true);
             setStyleTag("ScrollView");
-            getInlineDefaults().overflowX = Overflow::Scroll;
-            getInlineDefaults().overflowY = Overflow::Scroll;
+            getInlineDefaults().overflowX = Overflow::Auto;
+            getInlineDefaults().overflowY = Overflow::Auto;
         }
     };
     /** @} */

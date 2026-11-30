@@ -110,3 +110,10 @@ if(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
 elseif(MSVC)
     target_compile_options(ZenitSDL3Backend PRIVATE /W4)
 endif()
+
+zenitui_register_backend(
+    NAME   sdl3
+    TARGET ZenitUI::SDL3Backend
+    HEADER SDL3Backend.hpp
+    CLASS  ZenitUI::SDL3Backend
+)

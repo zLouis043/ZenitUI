@@ -12,14 +12,14 @@ namespace
     std::string findInterFontPath()
     {
         for (const char *candidate : {
-                 "assets/fonts/Inter_18pt-Regular.ttf",
-                 "../assets/fonts/Inter_18pt-Regular.ttf",
-                 "../../assets/fonts/Inter_18pt-Regular.ttf"})
+                 "assets/fonts/Inter/Inter_18pt-Regular.ttf",
+                 "../assets/fonts/Inter/Inter_18pt-Regular.ttf",
+                 "../../assets/fonts/Inter/Inter_18pt-Regular.ttf"})
         {
             if (std::filesystem::exists(candidate))
                 return candidate;
         }
-        return "assets/fonts/Inter_18pt-Regular.ttf";
+        return "assets/font/Inter/Inter_18pt-Regular.ttf";
     }
 } // namespace
 

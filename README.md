@@ -104,7 +104,7 @@ int main() {
     UIContext ctx;
     ctx.attachBackend(&renderer, &platform, &assets);
 
-    ctx.textEngine.loadFont("default", "assets/fonts/Inter_18pt-Regular.ttf");
+    ctx.textEngine.loadFont("default", "assets/font/Inter/Inter_18pt-Regular.ttf");
 
     auto root = std::make_shared<Layout>(LayoutType::Stack);
     root->size(Percent(100), Percent(100));

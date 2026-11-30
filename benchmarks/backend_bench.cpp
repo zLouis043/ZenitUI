@@ -267,7 +267,7 @@ int main(int argc, char **argv)
     }
 
     // Load shared real assets (same paths as 00_demo, run from repo root).
-    ctx.textEngine.loadFont("inter", "assets/fonts/Inter_18pt-Regular.ttf");
+    ctx.textEngine.loadFont("inter", "assets/fonts/Inter/Inter_18pt-Regular.ttf");
 
     auto &assets = backend->assets();
     assets.loadEffect("blur", "assets/shaders/blur.fs");

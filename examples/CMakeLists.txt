@@ -1,21 +1,20 @@
 set(ZENITUI_EXAMPLES_BACKEND "raylib" CACHE STRING
     "Backend used by tutorial examples (must be listed in ZENITUI_BACKENDS).")
 
-function(zenitui_resolve_backend_target backend_name out_target out_define)
-    if(backend_name STREQUAL "raylib")
-        set(${out_target} ZenitUI::RaylibBackend PARENT_SCOPE)
-        set(${out_define} ZENITUI_DEMO_BACKEND_RAYLIB PARENT_SCOPE)
-    elseif(backend_name STREQUAL "sdl3")
-        set(${out_target} ZenitUI::SDL3Backend PARENT_SCOPE)
-        set(${out_define} ZENITUI_DEMO_BACKEND_SDL3 PARENT_SCOPE)
-    elseif(backend_name STREQUAL "mock")
-        set(${out_target} ZenitUI::MockBackend PARENT_SCOPE)
-        set(${out_define} ZENITUI_DEMO_BACKEND_MOCK PARENT_SCOPE)
-    else()
+function(zenitui_resolve_backend backend_name out_target out_header out_class out_legacy_define)
+    get_property(_t GLOBAL PROPERTY ZENITUI_BACKEND_${backend_name}_TARGET)
+    get_property(_h GLOBAL PROPERTY ZENITUI_BACKEND_${backend_name}_HEADER)
+    get_property(_c GLOBAL PROPERTY ZENITUI_BACKEND_${backend_name}_CLASS)
+    if(NOT _t OR NOT _h OR NOT _c)
         message(FATAL_ERROR
-            "No target mapping for backend '${backend_name}'. "
-            "Edit examples/CMakeLists.txt to add one.")
+            "Backend '${backend_name}' is not registered. "
+            "Call zenitui_register_backend() in backends/${backend_name}/CMakeLists.txt.")
     endif()
+    string(TOUPPER "${backend_name}" _upper)
+    set(${out_target}        "${_t}"                        PARENT_SCOPE)
+    set(${out_header}        "${_h}"                        PARENT_SCOPE)
+    set(${out_class}         "${_c}"                        PARENT_SCOPE)
+    set(${out_legacy_define} "ZENITUI_DEMO_BACKEND_${_upper}" PARENT_SCOPE)
 endfunction()
 
 if(NOT ZENITUI_EXAMPLES_BACKEND IN_LIST ZENITUI_BACKENDS)
@@ -29,8 +28,8 @@ if(NOT ZENITUI_DEMO_BACKEND IN_LIST ZENITUI_BACKENDS)
         "but ZENITUI_BACKENDS = '${ZENITUI_BACKENDS}'.")
 endif()
 
-zenitui_resolve_backend_target("${ZENITUI_EXAMPLES_BACKEND}" _examples_backend_target _examples_backend_define)
-zenitui_resolve_backend_target("${ZENITUI_DEMO_BACKEND}"     _demo_backend_target     _demo_backend_define)
+zenitui_resolve_backend("${ZENITUI_EXAMPLES_BACKEND}" _ex_target   _ex_header   _ex_class   _ex_define)
+zenitui_resolve_backend("${ZENITUI_DEMO_BACKEND}"     _demo_target _demo_header _demo_class _demo_define)
 
 file(GLOB EXAMPLE_MAINS CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/*/main.cpp")
 
@@ -40,15 +39,25 @@ foreach(MAIN_SRC IN LISTS EXAMPLE_MAINS)
     file(GLOB EXAMPLE_SOURCES CONFIGURE_DEPENDS "${EXAMPLE_DIR}/*.cpp")
 
     add_executable(${EXAMPLE_NAME} ${EXAMPLE_SOURCES})
+    target_include_directories(${EXAMPLE_NAME}
+        PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/common")
 
     if(EXAMPLE_NAME STREQUAL "00_demo")
         target_link_libraries(${EXAMPLE_NAME}
-            PRIVATE ZenitUI::ZenitUI ${_demo_backend_target})
+            PRIVATE ZenitUI::ZenitUI ${_demo_target})
         target_compile_definitions(${EXAMPLE_NAME}
-            PRIVATE ${_demo_backend_define})
+            PRIVATE
+                ${_demo_define}
+                ZENITUI_EXAMPLE_BACKEND_HEADER=${_demo_header}
+                ZENITUI_EXAMPLE_BACKEND_CLASS=${_demo_class})
     else()
         target_link_libraries(${EXAMPLE_NAME}
-            PRIVATE ZenitUI::ZenitUI ${_examples_backend_target})
+            PRIVATE ZenitUI::ZenitUI ${_ex_target})
+        target_compile_definitions(${EXAMPLE_NAME}
+            PRIVATE
+                ${_ex_define}
+                ZENITUI_EXAMPLE_BACKEND_HEADER=${_ex_header}
+                ZENITUI_EXAMPLE_BACKEND_CLASS=${_ex_class})
     endif()
 
     set_target_properties(${EXAMPLE_NAME} PROPERTIES

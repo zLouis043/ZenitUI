@@ -14,6 +14,24 @@ namespace ZenitUI
         return false;
     }
 
+    static Vec2 totalScrollContentSize(const Layout &node, Rect space, Vec2 contentSize)
+    {
+        const auto &st = node.getStyle();
+        const Vec2 vp = node.viewportSize();
+
+        float pl = st.padding.left.resolveH(space.width, space.height, vp);
+        float pr = st.padding.right.resolveH(space.width, space.height, vp);
+        float pt = st.padding.top.resolveV(space.width, space.height, vp);
+        float pb = st.padding.bottom.resolveV(space.width, space.height, vp);
+        float bwl = st.borderWidth.left.resolveH(space.width, space.height, vp);
+        float bwr = st.borderWidth.right.resolveH(space.width, space.height, vp);
+        float bwt = st.borderWidth.top.resolveV(space.width, space.height, vp);
+        float bwb = st.borderWidth.bottom.resolveV(space.width, space.height, vp);
+
+        return {contentSize.x + pl + pr + bwl + bwr,
+                contentSize.y + pt + pb + bwt + bwb};
+    }
+
     bool ScrollController::acceptsAnyInput(const ComputedStyle &style) const
     {
         return acceptsInput(style.overflowX) || acceptsInput(style.overflowY);
@@ -36,26 +54,13 @@ namespace ZenitUI
     Rect ScrollController::computeArrangeSpace(const Layout &node, Rect space) const
     {
         const auto &st = node.style_.currentStyle;
-        const Vec2 vp = node.viewportSize();
-
-        float pl = st.padding.left.resolveH(space.width, space.height, vp);
-        float pr = st.padding.right.resolveH(space.width, space.height, vp);
-        float pt = st.padding.top.resolveV(space.width, space.height, vp);
-        float pb = st.padding.bottom.resolveV(space.width, space.height, vp);
+        const Vec2 total = totalScrollContentSize(node, space, contentSize);
 
         Rect arranged = space;
-
         if (st.overflowY != Overflow::Visible)
-        {
-            float contentH = contentSize.y + pt + pb;
-            arranged.height = std::max(space.height, contentH);
-        }
+            arranged.height = std::max(space.height, total.y);
         if (st.overflowX != Overflow::Visible)
-        {
-            float contentW = contentSize.x + pl + pr;
-            arranged.width = std::max(space.width, contentW);
-        }
-
+            arranged.width = std::max(space.width, total.x);
         return arranged;
     }
 
@@ -73,18 +78,11 @@ namespace ZenitUI
 
     void ScrollController::updateMaxScroll(const Layout &node, Rect space)
     {
-        const auto &st = node.style_.currentStyle;
-        const Vec2 vp = node.viewportSize();
-
-        float pl = st.padding.left.resolveH(space.width, space.height, vp);
-        float pr = st.padding.right.resolveH(space.width, space.height, vp);
-        float pt = st.padding.top.resolveV(space.width, space.height, vp);
-        float pb = st.padding.bottom.resolveV(space.width, space.height, vp);
-
-        float contentW = contentSize.x + pl + pr;
-        float contentH = contentSize.y + pt + pb;
-        state.maxScroll.x = std::max(0.0f, contentW - node.rect.width);
-        state.maxScroll.y = std::max(0.0f, contentH - node.rect.height);
+        const Vec2 total = totalScrollContentSize(node, space, contentSize);
+        const float rawX = total.x - node.rect.width;
+        const float rawY = total.y - node.rect.height;
+        state.maxScroll.x = (rawX > 0.5f) ? rawX : 0.0f;
+        state.maxScroll.y = (rawY > 0.5f) ? rawY : 0.0f;
         state.clamp();
     }
 
@@ -292,7 +290,7 @@ namespace ZenitUI
         const float reservedH = wantH ? (TRACK_W + MARGIN) : 0.0f;
 
         float trackH = std::max(0.0f, rect.height - MARGIN * 2.0f - reservedH);
-        float contentH = contentSize.y;
+        float contentH = totalScrollContentSize(node, rect, contentSize).y;
         float viewportRatio = (contentH > 0.0f) ? (rect.height / contentH) : 1.0f;
         float thumbH = std::min(trackH, std::max(30.0f, trackH * viewportRatio));
         float scrollRatio = (state.maxScroll.y > 0.0f)
@@ -316,7 +314,7 @@ namespace ZenitUI
         const float reservedV = wantV ? (TRACK_H + MARGIN) : 0.0f;
 
         float trackW = std::max(0.0f, rect.width - MARGIN * 2.0f - reservedV);
-        float contentW = contentSize.x;
+        float contentW = totalScrollContentSize(node, rect, contentSize).x;
         float viewportRatio = (contentW > 0.0f) ? (rect.width / contentW) : 1.0f;
         float thumbW = std::min(trackW, std::max(30.0f, trackW * viewportRatio));
         float scrollRatio = (state.maxScroll.x > 0.0f)

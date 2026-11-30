@@ -198,7 +198,10 @@ namespace ZenitUI
 				float mr = cst.margin.right.resolveH(innerW, innerH, vp);
 				float mt = cst.margin.top.resolveV(innerW, innerH, vp);
 				float mb = cst.margin.bottom.resolveV(innerW, innerH, vp);
-				float baseW = cst.flexBasis.isAuto() ? cs.x : cst.flexBasis.resolveH(innerW, innerH, vp);
+				float rawBaseW = cst.flexBasis.isAuto() ? cs.x : cst.flexBasis.resolveH(innerW, innerH, vp);
+				float minW = cst.minWidth.isAuto() ? 0.0f : cst.minWidth.resolveH(innerW, innerH, vp);
+				float maxW = cst.maxWidth.isAuto() ? 1e9f : cst.maxWidth.resolveH(innerW, innerH, vp);
+				float baseW = clampSafe(rawBaseW, minW, maxW);
 				float childW = baseW + ml + mr;
 				float childH = cs.y + mt + mb;
 				float spaceNeeded = childW + (visibleInLine > 0 ? gapX : 0.0f);
@@ -1206,7 +1209,10 @@ namespace ZenitUI
 			float mt = cst.margin.top.resolveV(inner.width, inner.height, vp);
 			float mb = cst.margin.bottom.resolveV(inner.width, inner.height, vp);
 
-			float baseW = cst.flexBasis.isAuto() ? c->measuredSize.x : cst.flexBasis.resolveH(inner.width, inner.height, vp);
+			float rawBaseW = cst.flexBasis.isAuto() ? c->measuredSize.x : cst.flexBasis.resolveH(inner.width, inner.height, vp);
+			float minW = cst.minWidth.isAuto() ? 0.0f : cst.minWidth.resolveH(inner.width, inner.height, vp);
+			float maxW = cst.maxWidth.isAuto() ? 1e9f : cst.maxWidth.resolveH(inner.width, inner.height, vp);
+			float baseW = clampSafe(rawBaseW, minW, maxW);
 			float childW = baseW + ml + mr;
 			float childH = c->measuredSize.y + mt + mb;
 
@@ -1231,7 +1237,31 @@ namespace ZenitUI
 		float curY = inner.y;
 		for (auto &line : lines)
 		{
-			float freeSpace = inner.width - line.width;
+			std::vector<FlexItem> lineFlex;
+			lineFlex.reserve(line.items.size());
+			float lineMarginsX = 0.0f;
+
+			for (auto *c : line.items)
+			{
+				const auto &cst = c->getStyle();
+				float ml = cst.margin.left.resolveH(inner.width, inner.height, vp);
+				float mr = cst.margin.right.resolveH(inner.width, inner.height, vp);
+				float rawBaseW = cst.flexBasis.isAuto() ? c->measuredSize.x : cst.flexBasis.resolveH(inner.width, inner.height, vp);
+				float minW = cst.minWidth.isAuto() ? 0.0f : cst.minWidth.resolveH(inner.width, inner.height, vp);
+				float maxW = cst.maxWidth.isAuto() ? 1e9f : cst.maxWidth.resolveH(inner.width, inner.height, vp);
+				lineFlex.push_back({rawBaseW, minW, maxW, cst.grow, 0.0f});
+				lineMarginsX += ml + mr;
+			}
+
+			float lineGaps = (line.items.size() > 1) ? gapX * (line.items.size() - 1) : 0.0f;
+			float availLineMain = inner.width - lineMarginsX - lineGaps;
+			std::vector<float> finalWidths = resolveFlexSizes(lineFlex, availLineMain);
+
+			float actualLineW = lineMarginsX + lineGaps;
+			for (float w : finalWidths)
+				actualLineW += w;
+
+			float freeSpace = inner.width - actualLineW;
 			float startX = rtl ? (inner.x + inner.width) : inner.x;
 			float extraGap = 0.0f;
 
@@ -1255,23 +1285,16 @@ namespace ZenitUI
 			}
 
 			float curX = startX;
-			for (auto *c : line.items)
+			for (size_t idx = 0; idx < line.items.size(); ++idx)
 			{
+				Layout *c = line.items[idx];
 				const auto &cst = c->getStyle();
 				float ml = cst.margin.left.resolveH(inner.width, inner.height, vp);
 				float mr = cst.margin.right.resolveH(inner.width, inner.height, vp);
 				float mt = cst.margin.top.resolveV(inner.width, inner.height, vp);
 				float mb = cst.margin.bottom.resolveV(inner.width, inner.height, vp);
 
-				float cw = cst.flexBasis.isAuto() ? c->measuredSize.x : cst.flexBasis.resolveH(inner.width, inner.height, vp);
-				if (freeSpace > 0.0f && line.totalGrow > 0.0f && cst.grow > 0.0f)
-				{
-					cw += freeSpace * (cst.grow / line.totalGrow);
-				}
-				float minW = cst.minWidth.isAuto() ? 0.0f : cst.minWidth.resolveH(inner.width, inner.height, vp);
-				float maxW = cst.maxWidth.isAuto() ? 1e9f : cst.maxWidth.resolveH(inner.width, inner.height, vp);
-				cw = clampSafe(cw, minW, maxW);
-
+				float cw = finalWidths[idx];
 				float ch = c->measuredSize.y;
 				float minH = cst.minHeight.isAuto() ? 0.0f : cst.minHeight.resolveV(inner.width, inner.height, vp);
 				float maxH = cst.maxHeight.isAuto() ? 1e9f : cst.maxHeight.resolveV(inner.width, inner.height, vp);

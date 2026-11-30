@@ -51,9 +51,9 @@ int main()
     }
 
     // 1. Load SIL OFL Inter font weights into the context's FreeType/HarfBuzz TextEngine.
-    ctx.textEngine.loadFont("inter", "assets/fonts/Inter_18pt-Regular.ttf");
-    ctx.textEngine.loadFont("inter-semibold", "assets/fonts/Inter_18pt-SemiBold.ttf");
-    ctx.textEngine.loadFont("inter-bold", "assets/fonts/Inter_18pt-Bold.ttf");
+    ctx.textEngine.loadFont("inter", "assets/fonts/Inter/Inter_18pt-Regular.ttf");
+    ctx.textEngine.loadFont("inter-semibold", "assets/fonts/Inter/Inter_18pt-SemiBold.ttf");
+    ctx.textEngine.loadFont("inter-bold", "assets/fonts/Inter/Inter_18pt-Bold.ttf");
 
     auto &assets = backend->assets();
 
