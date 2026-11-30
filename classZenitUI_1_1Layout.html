@@ -278,6 +278,12 @@ bool&#160;</td><td class="memItemRight" valign="bottom"><b>isDraggable</b> () co
 void&#160;</td><td class="memItemRight" valign="bottom"><b>setDroppable</b> (bool d)</td></tr>
 <tr class="memitem:aeecca46634ec276496311228903d3108" id="r_aeecca46634ec276496311228903d3108"><td class="memItemLeft" align="right" valign="top"><a id="aeecca46634ec276496311228903d3108" name="aeecca46634ec276496311228903d3108"></a>
 bool&#160;</td><td class="memItemRight" valign="bottom"><b>isDroppable</b> () const</td></tr>
+<tr class="memitem:ad71b4f1f8839eb1e9796b02cdfb3ebc4" id="r_ad71b4f1f8839eb1e9796b02cdfb3ebc4"><td class="memItemLeft" align="right" valign="top"><a id="ad71b4f1f8839eb1e9796b02cdfb3ebc4" name="ad71b4f1f8839eb1e9796b02cdfb3ebc4"></a>
+<a class="el" href="structZenitUI_1_1DragHandlers.html">DragHandlers</a> &amp;&#160;</td><td class="memItemRight" valign="bottom"><b>drag</b> ()</td></tr>
+<tr class="memdesc:ad71b4f1f8839eb1e9796b02cdfb3ebc4"><td class="mdescLeft">&#160;</td><td class="mdescRight">Access Drag &amp; Drop callbacks for this node, allocating storage lazily on first call. <br /></td></tr>
+<tr class="memitem:a23a94f0a410a37b90f03f082629397b4" id="r_a23a94f0a410a37b90f03f082629397b4"><td class="memItemLeft" align="right" valign="top"><a id="a23a94f0a410a37b90f03f082629397b4" name="a23a94f0a410a37b90f03f082629397b4"></a>
+const <a class="el" href="structZenitUI_1_1DragHandlers.html">DragHandlers</a> *&#160;</td><td class="memItemRight" valign="bottom"><b>dragHandlers</b> () const noexcept</td></tr>
+<tr class="memdesc:a23a94f0a410a37b90f03f082629397b4"><td class="mdescLeft">&#160;</td><td class="mdescRight">Non-allocating read access to Drag &amp; Drop callbacks, or <span class="tt">nullptr</span> if none were set. <br /></td></tr>
 <tr class="memitem:a53125eed0196f1c6d86f4ebc4db523c9" id="r_a53125eed0196f1c6d86f4ebc4db523c9"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a53125eed0196f1c6d86f4ebc4db523c9">capturePointer</a> ()</td></tr>
 <tr class="memdesc:a53125eed0196f1c6d86f4ebc4db523c9"><td class="mdescLeft">&#160;</td><td class="mdescRight">Capture the pointer: all subsequent input events go to this node.  <br /></td></tr>
 <tr class="memitem:ad9a5cd8a14e7224fb071c08ea74e1b1a" id="r_ad9a5cd8a14e7224fb071c08ea74e1b1a"><td class="memItemLeft" align="right" valign="top"><a id="ad9a5cd8a14e7224fb071c08ea74e1b1a" name="ad9a5cd8a14e7224fb071c08ea74e1b1a"></a>
@@ -328,6 +334,8 @@ void&#160;</td><td class="memItemRight" valign="bottom"><b>stopCssAnimation</b> 
 <tr class="memdesc:a88571f053d662594f49e1a3d8014dec2"><td class="mdescLeft">&#160;</td><td class="mdescRight">Draw the node and its children.  <br /></td></tr>
 <tr class="memitem:a9acdbf51a8b976f4f46ff9b9d6ad709f" id="r_a9acdbf51a8b976f4f46ff9b9d6ad709f"><td class="memItemLeft" align="right" valign="top"><a class="el" href="#a2ffb4c7702a0b391634b8fea3bfead1e">Layout</a> *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a9acdbf51a8b976f4f46ff9b9d6ad709f">hitTest</a> (<a class="el" href="structZenitUI_1_1Vec2.html">Vec2</a> p, bool ancestorBlocked=false, const <a class="el" href="structZenitUI_1_1Rect.html">Rect</a> *clipLocal=nullptr)</td></tr>
 <tr class="memdesc:a9acdbf51a8b976f4f46ff9b9d6ad709f"><td class="mdescLeft">&#160;</td><td class="mdescRight">Hit-test a point against this subtree.  <br /></td></tr>
+<tr class="memitem:a62e1a75c59eff1f206eed893904207ea" id="r_a62e1a75c59eff1f206eed893904207ea"><td class="memItemLeft" align="right" valign="top"><a class="el" href="#a2ffb4c7702a0b391634b8fea3bfead1e">Layout</a> *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a62e1a75c59eff1f206eed893904207ea">hitTestDroppable</a> (<a class="el" href="structZenitUI_1_1Vec2.html">Vec2</a> p, const <a class="el" href="structZenitUI_1_1DragPayload.html">DragPayload</a> &amp;payload, const <a class="el" href="#a2ffb4c7702a0b391634b8fea3bfead1e">Layout</a> *excludeSource, const <a class="el" href="#a2ffb4c7702a0b391634b8fea3bfead1e">Layout</a> *excludeGhost, const <a class="el" href="structZenitUI_1_1Rect.html">Rect</a> *clipLocal=nullptr)</td></tr>
+<tr class="memdesc:a62e1a75c59eff1f206eed893904207ea"><td class="mdescLeft">&#160;</td><td class="mdescRight">Hit-test a point against droppable nodes during an active drag (§5.22b).  <br /></td></tr>
 <tr class="memitem:abbc59a92125d89a5b1600c8d2a4e156e" id="r_abbc59a92125d89a5b1600c8d2a4e156e"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#abbc59a92125d89a5b1600c8d2a4e156e">updateTree</a> (float dt)</td></tr>
 <tr class="memdesc:abbc59a92125d89a5b1600c8d2a4e156e"><td class="mdescLeft">&#160;</td><td class="mdescRight">Root-of-tree update: refresh pointer state and recurse.  <br /></td></tr>
 <tr class="memitem:a79b315b1be72aab5b323df07cff4732d" id="r_a79b315b1be72aab5b323df07cff4732d"><td class="memItemLeft" align="right" valign="top"><a id="a79b315b1be72aab5b323df07cff4732d" name="a79b315b1be72aab5b323df07cff4732d"></a>
@@ -396,13 +404,6 @@ std::function&lt; void(<a class="el" href="group__grp__core.html#ga83c77986199d7
 std::function&lt; void(<a class="el" href="group__grp__core.html#ga83c77986199d7a5f4201d6a3d1482b75">MouseButton</a>)&gt;&#160;</td><td class="memItemRight" valign="bottom"><b>onButtonRelease</b></td></tr>
 <tr class="memitem:a5c9d9972f44d3ca296d045f77b607cd5" id="r_a5c9d9972f44d3ca296d045f77b607cd5"><td class="memItemLeft" align="right" valign="top"><a id="a5c9d9972f44d3ca296d045f77b607cd5" name="a5c9d9972f44d3ca296d045f77b607cd5"></a>
 std::function&lt; void(<a class="el" href="group__grp__core.html#ga83c77986199d7a5f4201d6a3d1482b75">MouseButton</a>)&gt;&#160;</td><td class="memItemRight" valign="bottom"><b>onButtonClick</b></td></tr>
-<tr class="memitem:a8cf7a17e4a7cfd39e40ddd52308e0325" id="r_a8cf7a17e4a7cfd39e40ddd52308e0325"><td class="memItemLeft" align="right" valign="top"><a id="a8cf7a17e4a7cfd39e40ddd52308e0325" name="a8cf7a17e4a7cfd39e40ddd52308e0325"></a>
-std::function&lt; void(<a class="el" href="structZenitUI_1_1DragPayload.html">DragPayload</a> &amp;)&gt;&#160;</td><td class="memItemRight" valign="bottom"><b>onDragStart</b></td></tr>
-<tr class="memdesc:a8cf7a17e4a7cfd39e40ddd52308e0325"><td class="mdescLeft">&#160;</td><td class="mdescRight">Drag &amp; Drop source lifecycle hooks (§5.22a). <br /></td></tr>
-<tr class="memitem:a8fbd01444eeb76449d5a8d12ddacaf82" id="r_a8fbd01444eeb76449d5a8d12ddacaf82"><td class="memItemLeft" align="right" valign="top"><a id="a8fbd01444eeb76449d5a8d12ddacaf82" name="a8fbd01444eeb76449d5a8d12ddacaf82"></a>
-std::function&lt; void()&gt;&#160;</td><td class="memItemRight" valign="bottom"><b>onDragEnd</b></td></tr>
-<tr class="memitem:a4bae0307b63124844334707e0fbb3d0c" id="r_a4bae0307b63124844334707e0fbb3d0c"><td class="memItemLeft" align="right" valign="top"><a id="a4bae0307b63124844334707e0fbb3d0c" name="a4bae0307b63124844334707e0fbb3d0c"></a>
-std::function&lt; void()&gt;&#160;</td><td class="memItemRight" valign="bottom"><b>onDragCancel</b></td></tr>
 <tr class="memitem:a3c56e7f18365d215f731174013fa30e6" id="r_a3c56e7f18365d215f731174013fa30e6"><td class="memItemLeft" align="right" valign="top">std::function&lt; void()&gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a3c56e7f18365d215f731174013fa30e6">onAnimationsFinished</a></td></tr>
 <tr class="memdesc:a3c56e7f18365d215f731174013fa30e6"><td class="mdescLeft">&#160;</td><td class="mdescRight">Called when the node had active local animations and now has none.  <br /></td></tr>
 <tr class="memitem:a688b24f754064e75c00763f2a623c598" id="r_a688b24f754064e75c00763f2a623c598"><td class="memItemLeft" align="right" valign="top">std::vector&lt; std::shared_ptr&lt; <a class="el" href="#a2ffb4c7702a0b391634b8fea3bfead1e">Layout</a> &gt; &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a688b24f754064e75c00763f2a623c598">children</a></td></tr>
@@ -996,6 +997,45 @@ template&lt;typename T = Layout&gt; </div>
   </dd>
 </dl>
 <dl class="section return"><dt>Returns</dt><dd>The frontmost interactive (or <span class="tt">blocksRaycast</span>) node under <code class="param">p</code>, or <span class="tt">nullptr</span>. </dd></dl>
+
+</div>
+</div>
+<a id="a62e1a75c59eff1f206eed893904207ea" name="a62e1a75c59eff1f206eed893904207ea"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a62e1a75c59eff1f206eed893904207ea">&#9670;&#160;</a></span>hitTestDroppable()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="#a2ffb4c7702a0b391634b8fea3bfead1e">Layout</a> * ZenitUI::Layout::hitTestDroppable </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="structZenitUI_1_1Vec2.html">Vec2</a></td>          <td class="paramname"><span class="paramname"><em>p</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const <a class="el" href="structZenitUI_1_1DragPayload.html">DragPayload</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>payload</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const <a class="el" href="#a2ffb4c7702a0b391634b8fea3bfead1e">Layout</a> *</td>          <td class="paramname"><span class="paramname"><em>excludeSource</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const <a class="el" href="#a2ffb4c7702a0b391634b8fea3bfead1e">Layout</a> *</td>          <td class="paramname"><span class="paramname"><em>excludeGhost</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const <a class="el" href="structZenitUI_1_1Rect.html">Rect</a> *</td>          <td class="paramname"><span class="paramname"><em>clipLocal</em></span><span class="paramdefsep"> = </span><span class="paramdefval">nullptr</span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Hit-test a point against droppable nodes during an active drag (§5.22b). </p>
+<p>Traverses in reverse paint order (portals, positive Z, normal flow, negative Z), skipping <code class="param">excludeSource</code>, <code class="param">excludeGhost</code>, and their subtrees. Non-droppable nodes and droppables whose <span class="tt">canAcceptDrop</span> returns <span class="tt">false</span> do not block matching siblings behind them or droppable ancestors. </p>
 
 </div>
 </div>

@@ -70,6 +70,7 @@ var group__grp__core =
       [ "subtreeDirty", "structZenitUI_1_1NodeInternal.html#ae0ac64a2cd20c10b5a008e954dfa7dbe", null ],
       [ "wantsRemoval", "structZenitUI_1_1NodeInternal.html#a216495f5cde210ceb0e6d9f53d28ff3c", null ]
     ] ],
+    [ "ZenitUI::DragHandlers", "structZenitUI_1_1DragHandlers.html", null ],
     [ "ZenitUI::Layout", "classZenitUI_1_1Layout.html", [
       [ "ResolvedBgTexture", "structZenitUI_1_1Layout_1_1ResolvedBgTexture.html", null ],
       [ "Layout", "classZenitUI_1_1Layout.html#a2ffb4c7702a0b391634b8fea3bfead1e", null ],
@@ -92,6 +93,8 @@ var group__grp__core =
       [ "contextPtr", "classZenitUI_1_1Layout.html#a2286b575ab1db585426d0a661ef9c1fa", null ],
       [ "currentTransform", "classZenitUI_1_1Layout.html#a4b1c60a74a96ccb800f9d55c1fd2f1c3", null ],
       [ "detachContext", "classZenitUI_1_1Layout.html#a60be9459cdbf6ef6b3752c2c4460baff", null ],
+      [ "drag", "classZenitUI_1_1Layout.html#ad71b4f1f8839eb1e9796b02cdfb3ebc4", null ],
+      [ "dragHandlers", "classZenitUI_1_1Layout.html#a23a94f0a410a37b90f03f082629397b4", null ],
       [ "draw", "classZenitUI_1_1Layout.html#a88571f053d662594f49e1a3d8014dec2", null ],
       [ "getInlineBase", "classZenitUI_1_1Layout.html#a047cb7ecfd33214da9a2ad4566f3a184", null ],
       [ "getInlineDefaults", "classZenitUI_1_1Layout.html#a5a2dab9e1ba418bbbbdf6433036e5931", null ],
@@ -102,6 +105,7 @@ var group__grp__core =
       [ "hasId", "classZenitUI_1_1Layout.html#a25db8be3dd83fdda0d10bc54aeb2f90a", null ],
       [ "hasPointerCapture", "classZenitUI_1_1Layout.html#a2cf44eb9626aa9e2005d4873c9cd8890", null ],
       [ "hitTest", "classZenitUI_1_1Layout.html#a9acdbf51a8b976f4f46ff9b9d6ad709f", null ],
+      [ "hitTestDroppable", "classZenitUI_1_1Layout.html#a62e1a75c59eff1f206eed893904207ea", null ],
       [ "id", "classZenitUI_1_1Layout.html#a27eae4bcca4eaf6b02afabbc3e99ac11", null ],
       [ "insertChildBefore", "classZenitUI_1_1Layout.html#a949f58d45333bc3e93e2392cb2671d73", null ],
       [ "invalidateIfRelevant", "classZenitUI_1_1Layout.html#a5782ee0432840cdebbea4cd893bdbde1", null ],
@@ -161,7 +165,6 @@ var group__grp__core =
       [ "children", "classZenitUI_1_1Layout.html#a688b24f754064e75c00763f2a623c598", null ],
       [ "nodeId", "classZenitUI_1_1Layout.html#a4aa89657fd5cc6063d01533a539a56ff", null ],
       [ "onAnimationsFinished", "classZenitUI_1_1Layout.html#a3c56e7f18365d215f731174013fa30e6", null ],
-      [ "onDragStart", "classZenitUI_1_1Layout.html#a8cf7a17e4a7cfd39e40ddd52308e0325", null ],
       [ "onRightClick", "classZenitUI_1_1Layout.html#a32d175420a843fe81cbb6adaa373c80c", null ],
       [ "ref", "classZenitUI_1_1Layout.html#a1cc11f339765c715799f3fad120d8510", null ]
     ] ],

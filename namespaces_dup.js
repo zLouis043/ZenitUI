@@ -51,6 +51,7 @@ var namespaces_dup =
       [ "NodeState", "structZenitUI_1_1NodeState.html", "structZenitUI_1_1NodeState" ],
       [ "NodeConfig", "structZenitUI_1_1NodeConfig.html", "structZenitUI_1_1NodeConfig" ],
       [ "NodeInternal", "structZenitUI_1_1NodeInternal.html", "structZenitUI_1_1NodeInternal" ],
+      [ "DragHandlers", "structZenitUI_1_1DragHandlers.html", null ],
       [ "Layout", "classZenitUI_1_1Layout.html", "classZenitUI_1_1Layout" ],
       [ "TLayout", "classZenitUI_1_1TLayout.html", "classZenitUI_1_1TLayout" ],
       [ "LogMessage", "structZenitUI_1_1LogMessage.html", "structZenitUI_1_1LogMessage" ],

@@ -11,10 +11,10 @@
 <!-- Node0 -->
 <g id="Node000000" class="node">
 <title>Node0</title>
-<g id="a_Node000000"><a xlink:href="structZenitUI_1_1Test_1_1MockRenderer_1_1DynamicTexture.html" target="_top" xlink:title=" ">
+<g id="a_Node000000"><a xlink:href="structZenitUI_1_1Test_1_1MockRenderer_1_1CapturedUniform.html" target="_top" xlink:title="Recorded shader uniform assignment captured by setEffect*.">
 <polygon fill="white" stroke="#666666" points="154,-33.5 0,-33.5 0,0 154,0 154,-33.5"/>
 <text xml:space="preserve" text-anchor="start" x="8" y="-20" font-family="Helvetica,sans-Serif" font-size="10.00">ZenitUI::Test::MockRenderer</text>
-<text xml:space="preserve" text-anchor="middle" x="77" y="-7.25" font-family="Helvetica,sans-Serif" font-size="10.00">::DynamicTexture</text>
+<text xml:space="preserve" text-anchor="middle" x="77" y="-7.25" font-family="Helvetica,sans-Serif" font-size="10.00">::CapturedUniform&lt; T &gt;</text>
 </a>
 </g>
 </g>

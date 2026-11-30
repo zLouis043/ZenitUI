@@ -57,10 +57,10 @@ var NAVTREEINDEX =
 [
 "00_demo_2main_8cpp-example.html",
 "classZenitUI_1_1Layout.html#a07dd7bec58ecfc2d4789468329831673",
-"classZenitUI_1_1TLayout.html#ab3bf0250bf5a974c4ba752ad95bc7ba0",
-"classZenitUI_1_1UI_1_1VirtualList.html#ac3afc6fc40cb1ab6a9702db6b6859d1b",
-"group__grp__zstyle.html#ga5c79d7fb621baadf6022f21f2d37df11",
-"structZenitUI_1_1TextLine.html#a5aefa6e246417ce2a648ec88437f7425"
+"classZenitUI_1_1TLayout.html#a472c4fbd714c621910c723fb6b8310ad",
+"classZenitUI_1_1UI_1_1VirtualList.html#aa9b3501c64153f65ffbdaec97f010094",
+"group__grp__zstyle.html#ga4a4e4c4428a9d695815f5a9343e5f64f",
+"structZenitUI_1_1TextLayoutOptions.html#aad0a5abb98724ce0317a68562c3e7eb1"
 ];
 
 var SYNCONMSG = 'click to disable panel synchronization';
