@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1796060899770,
+  "lastUpdate": 1796062053078,
   "repoUrl": "https://github.com/zLouis043/ZenitUI",
   "entries": {
     "ZenitUI benchmarks": [
@@ -22128,6 +22128,170 @@ window.BENCHMARK_DATA = {
           {
             "name": "system.frame.filtered50.rotAnim",
             "value": 63.4749,
+            "unit": "us"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "louis.003.lt@gmail.com",
+            "name": "zLouis043",
+            "username": "zLouis043"
+          },
+          "committer": {
+            "email": "louis.003.lt@gmail.com",
+            "name": "zLouis043",
+            "username": "zLouis043"
+          },
+          "distinct": true,
+          "id": "3e8a21f8da8d015884af8e4db14e9379997140a4",
+          "message": "chore(style,build)!: remove deprecated items-h/items-v aliases, fix offline SheenBidi CI, and bump version to 1.0.0\n\n- Style/StyleAttr/Diagnostics: remove deprecated items-h and items-v aliases (use align-items)\n- StyleResolver: simplify ThemeCache and replace deriveAlignAliases with applyStackAlignDefault\n- Build: bump project version to 1.0.0 and allow FETCHCONTENT_SOURCE_DIR_SHEENBIDI when ZENITUI_ALLOW_FETCH=OFF\n- Tests/Examples: migrate remaining items-h/items-v usages to align-items",
+          "timestamp": "2026-11-30T19:04:16+01:00",
+          "tree_id": "4dce23b0d513bfc28e7a169e4fc80f84938bb703",
+          "url": "https://github.com/zLouis043/ZenitUI/commit/3e8a21f8da8d015884af8e4db14e9379997140a4"
+        },
+        "date": 1796062051699,
+        "tool": "customSmallerIsBetter",
+        "benches": [
+          {
+            "name": "parse.zstyle.200rules",
+            "value": 250.719,
+            "unit": "us"
+          },
+          {
+            "name": "parse.zmarkup.100elements",
+            "value": 0.984135,
+            "unit": "us"
+          },
+          {
+            "name": "micro.Value.construct_1term",
+            "value": 0.00364666,
+            "unit": "us"
+          },
+          {
+            "name": "micro.Value.construct_2term",
+            "value": 0.0198163,
+            "unit": "us"
+          },
+          {
+            "name": "micro.Value.lerp",
+            "value": 0.0196574,
+            "unit": "us"
+          },
+          {
+            "name": "micro.ComputedStyle.from",
+            "value": 0.543071,
+            "unit": "us"
+          },
+          {
+            "name": "micro.ComputedStyle.copy",
+            "value": 0.7164,
+            "unit": "us"
+          },
+          {
+            "name": "micro.ComputedStyle.from_with_parent",
+            "value": 0.627682,
+            "unit": "us"
+          },
+          {
+            "name": "micro.evaluateKeyframes",
+            "value": 0.337634,
+            "unit": "us"
+          },
+          {
+            "name": "micro.tickCss.100",
+            "value": 0.823811,
+            "unit": "us"
+          },
+          {
+            "name": "micro.tickCssAndOverlay.100",
+            "value": 35.8187,
+            "unit": "us"
+          },
+          {
+            "name": "micro.tickImperative.100",
+            "value": 30.3697,
+            "unit": "us"
+          },
+          {
+            "name": "micro.tree.addChild.1000",
+            "value": 9.12305,
+            "unit": "us"
+          },
+          {
+            "name": "micro.tree.removeAllChildren.1000",
+            "value": 0.991695,
+            "unit": "us"
+          },
+          {
+            "name": "micro.tree.drawChildren.500",
+            "value": 28.1047,
+            "unit": "us"
+          },
+          {
+            "name": "micro.SmallVector.push_back_inline",
+            "value": 0.00209831,
+            "unit": "us"
+          },
+          {
+            "name": "system.frame.static100",
+            "value": 40.2888,
+            "unit": "us"
+          },
+          {
+            "name": "system.frame.200rules",
+            "value": 93.2195,
+            "unit": "us"
+          },
+          {
+            "name": "system.frame.transitions100",
+            "value": 47.0628,
+            "unit": "us"
+          },
+          {
+            "name": "system.frame.animated100",
+            "value": 96.8193,
+            "unit": "us"
+          },
+          {
+            "name": "system.frame.wide200",
+            "value": 77.3762,
+            "unit": "us"
+          },
+          {
+            "name": "system.frame.layout_stress",
+            "value": 63.367,
+            "unit": "us"
+          },
+          {
+            "name": "system.frame.mixed200",
+            "value": 87.5977,
+            "unit": "us"
+          },
+          {
+            "name": "system.frame.large1000",
+            "value": 507.187,
+            "unit": "us"
+          },
+          {
+            "name": "system.frame.classChange.1000",
+            "value": 513.582,
+            "unit": "us"
+          },
+          {
+            "name": "system.frame.filtered50.static",
+            "value": 38.0058,
+            "unit": "us"
+          },
+          {
+            "name": "system.frame.filtered50.scaleAnim",
+            "value": 68.0112,
+            "unit": "us"
+          },
+          {
+            "name": "system.frame.filtered50.rotAnim",
+            "value": 59.0853,
             "unit": "us"
           }
         ]
