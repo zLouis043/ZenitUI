@@ -417,6 +417,9 @@ namespace ZenitUI::Test
 		std::string clipboardData;
 		CursorShape currentCursor{CursorShape::Default};
 		int setCursorCount{0};
+		Rect textInputRect{0.0f, 0.0f, 0.0f, 0.0f};
+		float textInputCursorOffset{0.0f};
+		int setTextInputRectCount{0};
 
 		/** \brief Restore viewport, clock, and queued input events to defaults. */
 		void reset()
@@ -429,6 +432,9 @@ namespace ZenitUI::Test
 			safe = {};
 			currentCursor = CursorShape::Default;
 			setCursorCount = 0;
+			textInputRect = {0.0f, 0.0f, 0.0f, 0.0f};
+			textInputCursorOffset = 0.0f;
+			setTextInputRectCount = 0;
 		}
 
 		/// \name IPlatform Overrides
@@ -467,6 +473,46 @@ namespace ZenitUI::Test
 
 		void setClipboardText(const std::string &text) override { clipboardData = text; }
 		std::string getClipboardText() override { return clipboardData; }
+
+		void setTextInputRect(Rect r, float cursorXOffset = 0.0f) override
+		{
+			textInputRect = r;
+			textInputCursorOffset = cursorXOffset;
+			++setTextInputRectCount;
+		}
+
+		void setComposition(std::string text, int cursor = -1, int selectionLen = 0)
+		{
+			nextEvents.hasCompositionUpdate = true;
+			nextEvents.compositionText = std::move(text);
+			nextEvents.compositionCursor = cursor;
+			nextEvents.compositionSelectionLen = std::max(0, selectionLen);
+		}
+
+		void commitComposition(std::string_view utf8)
+		{
+			nextEvents.hasCompositionUpdate = true;
+			nextEvents.compositionText.clear();
+			nextEvents.compositionCursor = 0;
+			nextEvents.compositionSelectionLen = 0;
+			nextEvents.compositionCommitted = true;
+			size_t pos = 0;
+			while (pos < utf8.size())
+			{
+				const uint32_t cp = Utf8::next(utf8, pos);
+				if (cp > 0)
+					nextEvents.chars.push_back(static_cast<int>(cp));
+			}
+		}
+
+		void cancelComposition()
+		{
+			nextEvents.hasCompositionUpdate = true;
+			nextEvents.compositionText.clear();
+			nextEvents.compositionCursor = 0;
+			nextEvents.compositionSelectionLen = 0;
+		}
+
 		/// @}
 
 		/// \name Test Input Injection Helpers
@@ -619,6 +665,7 @@ namespace ZenitUI::Test
 			ctx.focusedNode.reset();
 			ctx.pointerCapture.reset();
 			ctx.clearDragState();
+			ctx.resetImeRectState();
 			ctx.dragThreshold = 5.0f;
 			ctx.dragGhostFactory = nullptr;
 			ctx.topmostConsumer = nullptr;

@@ -98,6 +98,15 @@ namespace ZenitUI
 			if (utf8.empty())
 				return;
 			std::lock_guard<std::mutex> lock(mtx_);
+			if (composing_ || pendingCompositionUpdate_)
+			{
+				composing_ = false;
+				pendingCompositionUpdate_ = true;
+				pendingCompositionText_.clear();
+				pendingCompositionCursor_ = 0;
+				pendingCompositionSelLen_ = 0;
+				pendingCompositionCommitted_ = true;
+			}
 			size_t pos = 0;
 			while (pos < utf8.size())
 			{
@@ -105,6 +114,28 @@ namespace ZenitUI
 				if (cp > 0)
 					pendingChars_.push_back(static_cast<int>(cp));
 			}
+		}
+
+		/** \brief Record an IME pre-edit (composition) update. Empty \p utf8 ends composition. */
+		void pushComposition(std::string_view utf8, int cursor = -1, int selectionLen = 0)
+		{
+			std::lock_guard<std::mutex> lock(mtx_);
+			composing_ = !utf8.empty();
+			pendingCompositionUpdate_ = true;
+			pendingCompositionText_.assign(utf8.data(), utf8.size());
+			pendingCompositionCursor_ = cursor;
+			pendingCompositionSelLen_ = std::max(0, selectionLen);
+		}
+
+		/** \brief Cancel any active IME composition. */
+		void cancelComposition()
+		{
+			std::lock_guard<std::mutex> lock(mtx_);
+			composing_ = false;
+			pendingCompositionUpdate_ = true;
+			pendingCompositionText_.clear();
+			pendingCompositionCursor_ = 0;
+			pendingCompositionSelLen_ = 0;
 		}
 
 		/** \brief Drain queued edge-triggered mouse states using the internally tracked position and down flags. */
@@ -123,7 +154,7 @@ namespace ZenitUI
 			return drainPointerLocked(livePos, liveDown);
 		}
 
-		/** \brief Drain queued key presses and typed chars, using the internally tracked held-key list. */
+		/** \brief Drain queued key presses, typed chars, and IME composition updates. */
 		InputEvents drainEvents()
 		{
 			std::lock_guard<std::mutex> lock(mtx_);
@@ -131,12 +162,13 @@ namespace ZenitUI
 			ev.keys = std::move(pendingKeys_);
 			ev.chars = std::move(pendingChars_);
 			ev.held = heldKeys_;
+			drainCompositionLocked(ev);
 			pendingKeys_.clear();
 			pendingChars_.clear();
 			return ev;
 		}
 
-		/** \brief Drain queued key presses and typed chars, attaching a live OS held-key snapshot. */
+		/** \brief Drain queued key presses, typed chars, and IME updates with live held keys. */
 		InputEvents drainEvents(std::vector<int> liveHeldKeys)
 		{
 			std::lock_guard<std::mutex> lock(mtx_);
@@ -144,6 +176,7 @@ namespace ZenitUI
 			ev.keys = std::move(pendingKeys_);
 			ev.chars = std::move(pendingChars_);
 			ev.held = std::move(liveHeldKeys);
+			drainCompositionLocked(ev);
 			pendingKeys_.clear();
 			pendingChars_.clear();
 			return ev;
@@ -160,6 +193,12 @@ namespace ZenitUI
 			pendingKeys_.clear();
 			pendingChars_.clear();
 			heldKeys_.clear();
+			composing_ = false;
+			pendingCompositionUpdate_ = false;
+			pendingCompositionCommitted_ = false;
+			pendingCompositionText_.clear();
+			pendingCompositionCursor_ = 0;
+			pendingCompositionSelLen_ = 0;
 		}
 
 	private:
@@ -181,6 +220,21 @@ namespace ZenitUI
 			return state;
 		}
 
+		void drainCompositionLocked(InputEvents &ev)
+		{
+			ev.hasCompositionUpdate = pendingCompositionUpdate_;
+			ev.compositionCommitted = pendingCompositionCommitted_;
+			if (pendingCompositionUpdate_)
+			{
+				ev.compositionText = std::move(pendingCompositionText_);
+				ev.compositionCursor = pendingCompositionCursor_;
+				ev.compositionSelectionLen = pendingCompositionSelLen_;
+				pendingCompositionText_.clear();
+				pendingCompositionUpdate_ = false;
+			}
+			pendingCompositionCommitted_ = false;
+		}
+
 		std::mutex mtx_;
 		Vec2 mousePos_{0.0f, 0.0f};
 		float pendingWheelY_{0.0f};
@@ -190,6 +244,12 @@ namespace ZenitUI
 		std::vector<int> pendingKeys_;
 		std::vector<int> pendingChars_;
 		std::vector<int> heldKeys_;
+		bool composing_{false};
+		bool pendingCompositionUpdate_{false};
+		bool pendingCompositionCommitted_{false};
+		std::string pendingCompositionText_;
+		int pendingCompositionCursor_{0};
+		int pendingCompositionSelLen_{0};
 	};
 
 	/** @} */

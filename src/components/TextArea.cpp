@@ -6,6 +6,23 @@
 
 namespace ZenitUI::UI
 {
+    namespace
+    {
+        size_t utf8ByteOffsetForCodepoints(std::string_view s, int cpOffset)
+        {
+            if (cpOffset <= 0)
+                return 0;
+            size_t pos = 0;
+            int count = 0;
+            while (pos < s.size() && count < cpOffset)
+            {
+                (void)Utf8::next(s, pos);
+                ++count;
+            }
+            return pos;
+        }
+    } // namespace
+
     TextArea::TextArea(std::string initial, int rows)
         : TLayout<TextArea>(LayoutType::Stack),
           text(std::move(initial)),
@@ -37,6 +54,11 @@ namespace ZenitUI::UI
         scrollY = 0.0f;
         text_dirty = true;
         internal_.pendingTransition = 1;
+        compositionText_.clear();
+        displayText_.clear();
+        compositionCursor_ = 0;
+        compositionSelLen_ = 0;
+        text_dirty = true;
         invalidateLayerCache();
         saveHistory();
     }
@@ -106,6 +128,11 @@ namespace ZenitUI::UI
             repeatStates.clear();
             cursorBlink = 0.0f;
             selectionStart = -1;
+            compositionText_.clear();
+            displayText_.clear();
+            compositionCursor_ = 0;
+            compositionSelLen_ = 0;
+            text_dirty = true;
             invalidateLayerCache();
         }
     }
@@ -121,6 +148,9 @@ namespace ZenitUI::UI
         const float scroll0 = scrollY;
         const bool focus0 = hasFocusCache;
         const bool blink0 = (cursorBlink < 0.5f);
+        const std::string comp0 = compositionText_;
+        const int compCur0 = compositionCursor_;
+        const int compSel0 = compositionSelLen_;
         bool changed = false;
 
         struct CacheGuard
@@ -131,6 +161,9 @@ namespace ZenitUI::UI
             float scroll0;
             bool focus0;
             bool blink0;
+            const std::string &comp0;
+            int compCur0;
+            int compSel0;
             bool &textChanged;
 
             ~CacheGuard()
@@ -141,12 +174,15 @@ namespace ZenitUI::UI
                     self.selectionStart != sel0 ||
                     std::abs(self.scrollY - scroll0) > 0.01f ||
                     self.hasFocusCache != focus0 ||
+                    self.compositionText_ != comp0 ||
+                    self.compositionCursor_ != compCur0 ||
+                    self.compositionSelLen_ != compSel0 ||
                     (self.hasFocusCache && self.config.enabled && blinkNow != blink0))
                 {
                     self.invalidateLayerCache();
                 }
             }
-        } cacheGuard{*this, cursor0, sel0, scroll0, focus0, blink0, changed};
+        } cacheGuard{*this, cursor0, sel0, scroll0, focus0, blink0, comp0, compCur0, compSel0, changed};
 
         hasFocusCache = ctx->hasFocus(this);
         cursorBlink += dt;
@@ -172,6 +208,16 @@ namespace ZenitUI::UI
         const float fs = style_.currentStyle.fontSize.resolveV(vp.x, vp.y, vp);
         const float lineH = fs * 1.4f;
 
+        auto clearComposition = [&]()
+        {
+            if (!compositionText_.empty() || !displayText_.empty())
+                text_dirty = true;
+            compositionText_.clear();
+            displayText_.clear();
+            compositionCursor_ = 0;
+            compositionSelLen_ = 0;
+        };
+
         ensureLines(innerW, style_.currentStyle);
 
         const float totalH = textLayout_ ? textLayout_->size.y : lineH;
@@ -192,6 +238,11 @@ namespace ZenitUI::UI
 
         if (state.pressed && !hasPointerCapture())
         {
+            if (!compositionText_.empty())
+            {
+                clearComposition();
+                ensureLines(innerW, style_.currentStyle);
+            }
             capturePointer();
             ctx->requestFocus(shared_from_this());
 
@@ -231,6 +282,7 @@ namespace ZenitUI::UI
         {
             repeatStates.clear();
             selectionStart = -1;
+            clearComposition();
             return;
         }
 
@@ -252,6 +304,106 @@ namespace ZenitUI::UI
         };
 
         bool keepCursorInView = false;
+        const bool wasComposing = !compositionText_.empty();
+
+        // 1. Apply IME pre-edit update (if any arrived this frame).
+        if (ev.hasCompositionUpdate)
+        {
+            if (!ev.compositionText.empty())
+            {
+                deleteSelection();
+                compositionText_ = ev.compositionText;
+                compositionCursor_ = ev.compositionCursor;
+                compositionSelLen_ = std::max(0, ev.compositionSelectionLen);
+                text_dirty = true;
+                cursorBlink = 0.0f;
+                internal_.pendingTransition = 1;
+                keepCursorInView = true;
+            }
+            else
+            {
+                clearComposition();
+                internal_.pendingTransition = 1;
+            }
+        }
+
+        // 2. Insert committed chars (typing or IME commit).
+        if (!(ctx->modifiers.ctrl || ctx->modifiers.super))
+        {
+            bool inserted = false;
+            for (int c : ev.chars)
+            {
+                uint32_t cp = static_cast<uint32_t>(c);
+                if (!Utf8::isPrintable(cp))
+                    continue;
+                if (!compositionText_.empty())
+                    clearComposition();
+                deleteSelection();
+                std::string encoded = Utf8::encode(cp);
+                text.insert(static_cast<size_t>(cursorPos), encoded);
+                cursorPos += static_cast<int>(encoded.size());
+                text_dirty = true;
+                changed = true;
+                inserted = true;
+                keepCursorInView = true;
+            }
+            if (inserted)
+                saveHistory();
+        }
+
+        const bool composingNow = !compositionText_.empty();
+        const bool suppressNavKeys = composingNow || (wasComposing && (ev.hasCompositionUpdate || ev.compositionCommitted || !ev.chars.empty()));
+
+        auto syncViewAndImeRect = [&](bool scrollToCaret)
+        {
+            ensureLines(innerW, style_.currentStyle);
+            if (!textLayout_ || textLayout_->lines.empty())
+                return;
+
+            const size_t activeCaretByte = !compositionText_.empty()
+                                               ? (static_cast<size_t>(cursorPos) +
+                                                  (compositionCursor_ >= 0
+                                                       ? utf8ByteOffsetForCodepoints(compositionText_, compositionCursor_)
+                                                       : compositionText_.size()))
+                                               : static_cast<size_t>(cursorPos);
+
+            if (scrollToCaret)
+            {
+                const size_t curLine = TextEngine::lineIndexForByte(*textLayout_, activeCaretByte);
+                const float curTop = textLayout_->lines[curLine].yOffset;
+                const float curBot = curTop + textLayout_->lines[curLine].height;
+                if (curTop < scrollY)
+                    scrollY = curTop;
+                if (curBot > scrollY + innerH)
+                    scrollY = curBot - innerH;
+                const float newMax = std::max(0.0f, textLayout_->size.y - innerH);
+                scrollY = std::clamp(scrollY, 0.0f, newMax);
+            }
+
+            if (hasFocusCache && config.enabled)
+            {
+                const Rect cr = TextEngine::caretRect(*textLayout_, activeCaretByte, 2.0f);
+                const float caretScreenY = rect.y + pt + cr.y - scrollY;
+                const float clampedY = std::clamp(
+                    caretScreenY, rect.y + pt, rect.y + pt + std::max(0.0f, innerH - lineH));
+                ctx->setTextInputRect(
+                    {rect.x + pl, clampedY, innerW, lineH},
+                    std::clamp(cr.x, 0.0f, innerW));
+            }
+        };
+
+        if (suppressNavKeys)
+        {
+            repeatStates.clear();
+            if (changed)
+            {
+                internal_.pendingTransition = 1;
+                if (onTextChanged)
+                    onTextChanged(text);
+            }
+            syncViewAndImeRect(keepCursorInView);
+            return;
+        }
 
         if (ctx->modifiers.ctrl || ctx->modifiers.super)
         {
@@ -312,26 +464,6 @@ namespace ZenitUI::UI
                     keepCursorInView = true;
                 }
             }
-        }
-        else
-        {
-            bool inserted = false;
-            for (int c : ev.chars)
-            {
-                uint32_t cp = static_cast<uint32_t>(c);
-                if (!Utf8::isPrintable(cp))
-                    continue;
-                deleteSelection();
-                std::string encoded = Utf8::encode(cp);
-                text.insert(static_cast<size_t>(cursorPos), encoded);
-                cursorPos += static_cast<int>(encoded.size());
-                text_dirty = true;
-                changed = true;
-                inserted = true;
-                keepCursorInView = true;
-            }
-            if (inserted)
-                saveHistory();
         }
 
         auto moveVertical = [&](int dir)
@@ -565,22 +697,7 @@ namespace ZenitUI::UI
                 onTextChanged(text);
         }
 
-        if (keepCursorInView)
-        {
-            ensureLines(innerW, style_.currentStyle);
-            if (textLayout_ && !textLayout_->lines.empty())
-            {
-                const size_t curLine = TextEngine::lineIndexForByte(*textLayout_, static_cast<size_t>(cursorPos));
-                const float curTop = textLayout_->lines[curLine].yOffset;
-                const float curBot = curTop + textLayout_->lines[curLine].height;
-                if (curTop < scrollY)
-                    scrollY = curTop;
-                if (curBot > scrollY + innerH)
-                    scrollY = curBot - innerH;
-                const float newMax = std::max(0.0f, textLayout_->size.y - innerH);
-                scrollY = std::clamp(scrollY, 0.0f, newMax);
-            }
-        }
+        syncViewAndImeRect(keepCursorInView);
     }
 
     void TextArea::renderContent(float op, const ComputedStyle &style)
@@ -612,9 +729,11 @@ namespace ZenitUI::UI
         const Rect clipRect = {rect.x + pl, rect.y + pt, std::max(0.0f, rect.width - pl - pr), innerH};
         r->pushClip(clipRect);
 
+        const bool composing = hasFocusCache && !compositionText_.empty();
+        const std::string &renderStr = composing ? displayText_ : text;
         const Color textColor = config.enabled ? style.color : Color{120, 120, 125, 255};
 
-        if (text.empty() && !placeholder.empty())
+        if (renderStr.empty() && !placeholder.empty())
         {
             Style phStyle = partStyle("placeholder");
             const Color phColor = phStyle.color.is_set ? phStyle.color.value : Color{115, 115, 125, 255};
@@ -629,7 +748,7 @@ namespace ZenitUI::UI
         }
         else if (textLayout_)
         {
-            const bool hasSel = hasFocusCache && selectionStart != -1 && selectionStart != cursorPos;
+            const bool hasSel = hasFocusCache && !composing && selectionStart != -1 && selectionStart != cursorPos;
             if (hasSel)
             {
                 Style selStyle = partStyle("selection");
@@ -647,25 +766,64 @@ namespace ZenitUI::UI
                 }
             }
 
-            if (!text.empty())
+            if (!renderStr.empty())
             {
                 ctx->textEngine.draw(*r, *textLayout_,
                                      {rect.x + pl, rect.y + pt - scrollY, innerW, textLayout_->size.y},
                                      textColor.withAlpha(op),
-                                     spec, Align::Start, text, &clipRect);
+                                     spec, Align::Start, renderStr, &clipRect);
+
+                if (composing)
+                {
+                    const size_t compStart = static_cast<size_t>(cursorPos);
+                    const size_t compEnd = compStart + compositionText_.size();
+                    auto compRects = TextEngine::selectionRects(*textLayout_, compStart, compEnd);
+                    for (const auto &sr : compRects)
+                    {
+                        const float ulY = rect.y + pt + sr.y + fs - scrollY;
+                        if (ulY + 2.0f < rect.y + pt || ulY > rect.y + pt + innerH)
+                            continue;
+                        r->fillRect({rect.x + pl + sr.x, ulY, sr.width, 1.5f},
+                                    textColor.withAlpha(op * 0.85f));
+                    }
+
+                    if (compositionSelLen_ > 0)
+                    {
+                        const int startCp = std::max(0, compositionCursor_);
+                        const size_t clStart = compStart + utf8ByteOffsetForCodepoints(compositionText_, startCp);
+                        const size_t clEnd = compStart + utf8ByteOffsetForCodepoints(compositionText_, startCp + compositionSelLen_);
+                        if (clEnd > clStart)
+                        {
+                            auto clRects = TextEngine::selectionRects(*textLayout_, clStart, clEnd);
+                            for (const auto &sr : clRects)
+                            {
+                                const float ulY = rect.y + pt + sr.y + fs - 0.5f - scrollY;
+                                if (ulY + 3.0f < rect.y + pt || ulY > rect.y + pt + innerH)
+                                    continue;
+                                r->fillRect({rect.x + pl + sr.x, ulY, sr.width, 2.5f},
+                                            textColor.withAlpha(op));
+                            }
+                        }
+                    }
+                }
             }
         }
 
         if (hasFocusCache && config.enabled && cursorBlink < 0.5f &&
-            (selectionStart == -1 || selectionStart == cursorPos) && textLayout_)
+            (composing || selectionStart == -1 || selectionStart == cursorPos) && textLayout_)
         {
             Style cursorStyle = partStyle("cursor");
             const Color cursorColor = cursorStyle.color.is_set ? cursorStyle.color.value : textColor;
             const float cursorW = cursorStyle.borderWidth.is_set
                                       ? cursorStyle.borderWidth.value.left.resolveH(fs, fs, vp)
                                       : 2.0f;
-
-            const Rect cr = TextEngine::caretRect(*textLayout_, static_cast<size_t>(cursorPos), cursorW);
+            const size_t caretByte = composing
+                                         ? (static_cast<size_t>(cursorPos) +
+                                            (compositionCursor_ >= 0
+                                                 ? utf8ByteOffsetForCodepoints(compositionText_, compositionCursor_)
+                                                 : compositionText_.size()))
+                                         : static_cast<size_t>(cursorPos);
+            const Rect cr = TextEngine::caretRect(*textLayout_, caretByte, cursorW);
             r->fillRect({rect.x + pl + cr.x, rect.y + pt + cr.y - scrollY, cr.width, fs},
                         cursorColor.withAlpha(op));
         }
@@ -721,11 +879,26 @@ namespace ZenitUI::UI
         lastFontId = spec.font.id;
         lastFontStack = spec.fontStack;
 
+        if (!compositionText_.empty())
+        {
+            const size_t pos = std::min<size_t>(static_cast<size_t>(std::max(0, cursorPos)), text.size());
+            displayText_.clear();
+            displayText_.reserve(text.size() + compositionText_.size());
+            displayText_.append(text, 0, pos);
+            displayText_.append(compositionText_);
+            displayText_.append(text, pos, text.size() - pos);
+        }
+        else
+        {
+            displayText_.clear();
+        }
+
+        const std::string &src = compositionText_.empty() ? text : displayText_;
         TextLayoutOptions opts;
         opts.maxWidth = availW;
         opts.wrap = (availW > 1.0f);
         opts.preserveSpaces = true;
-        textLayout_ = ctx->textEngine.layoutCached(text, spec, opts);
+        textLayout_ = ctx->textEngine.layoutCached(src, spec, opts);
     }
 
     void TextArea::ensurePlaceholderLines(float availW, const ComputedStyle &style)

@@ -100,6 +100,7 @@ namespace ZenitUI
 		void setClipboardText(const std::string &text) override;
 		std::string getClipboardText() override;
 		void setCursor(CursorShape cursor) override;
+		void setTextInputRect(Rect inputRect, float cursorXOffset = 0.0f) override;
 		/// @}
 
 	private:

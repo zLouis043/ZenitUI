@@ -53,6 +53,10 @@ namespace ZenitUI::UI
         /** \brief Move the cursor (clamped and snapped to a valid UTF-8 boundary); clears selection. */
         void setCursorPos(int pos);
 
+        const std::string &getCompositionText() const noexcept { return compositionText_; }
+        int getCompositionCursor() const noexcept { return compositionCursor_; }
+        bool isComposing() const noexcept { return !compositionText_.empty(); }
+
         /** \brief Override the font used for measurement and rendering. */
         void setFont(FontHandle f);
 
@@ -89,6 +93,9 @@ namespace ZenitUI::UI
         bool placeholderWrap{false};
         int cursorPos{0};
         int selectionStart{-1};
+        std::string compositionText_;
+        int compositionCursor_{0};
+        int compositionSelLen_{0};
         bool hasFocusCache{false};
         float cursorBlink{0.0f};
         float scrollX{0.0f};

@@ -478,6 +478,7 @@ namespace ZenitUI
 			}
 		}
 
+		ctx->imeRectUpdatedThisFrame_ = false;
 		update(dt, false);
 
 		if (ctx->isDragging() && ctx->dragGhost_)
@@ -491,6 +492,9 @@ namespace ZenitUI
 			const float gy = ctx->activeDrag.currentPos.y - ctx->activeDrag.grabOffset.y;
 			ghost->arrange({gx, gy, sz.x, sz.y});
 		}
+
+		if (!ctx->imeRectUpdatedThisFrame_)
+			ctx->setTextInputRect({});
 
 		if (anyReleased)
 			ctx->pressTarget = nullptr;

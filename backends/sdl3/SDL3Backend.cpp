@@ -325,6 +325,12 @@ void main() {
 				if (ev->text.text)
 					self->input.pushTextUtf8(ev->text.text);
 				break;
+			case SDL_EVENT_TEXT_EDITING:
+				self->input.pushComposition(
+					ev->edit.text ? ev->edit.text : "",
+					ev->edit.start,
+					ev->edit.length);
+				break;
 			default:
 				break;
 			}
@@ -495,6 +501,25 @@ void main() {
 			impl_->cursors[idx] = SDL_CreateSystemCursor(sys);
 		if (impl_->cursors[idx])
 			SDL_SetCursor(impl_->cursors[idx]);
+	}
+
+	void SDL3Platform::setTextInputRect(Rect inputRect, float cursorXOffset)
+	{
+		if (!impl_ || !impl_->window)
+			return;
+		if (inputRect.width <= 0.0f || inputRect.height <= 0.0f)
+		{
+			SDL_SetTextInputArea(impl_->window, nullptr, 0);
+			return;
+		}
+		SDL_Rect r{};
+		r.x = static_cast<int>(std::lround(inputRect.x));
+		r.y = static_cast<int>(std::lround(inputRect.y));
+		r.w = static_cast<int>(std::lround(inputRect.width));
+		r.h = static_cast<int>(std::lround(inputRect.height));
+		const int cursor = std::clamp(
+			static_cast<int>(std::lround(cursorXOffset)), 0, std::max(0, r.w));
+		SDL_SetTextInputArea(impl_->window, &r, cursor);
 	}
 
 	// =========================================================================

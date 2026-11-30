@@ -36,6 +36,10 @@ namespace ZenitUI::UI
         int getCursorPos() const { return cursorPos; }
         void setCursorPos(int pos);
 
+        const std::string &getCompositionText() const noexcept { return compositionText_; }
+        int getCompositionCursor() const noexcept { return compositionCursor_; }
+        bool isComposing() const noexcept { return !compositionText_.empty(); }
+
         void setPlaceholder(std::string p);
         const std::string &getPlaceholder() const { return placeholder; }
 
@@ -88,6 +92,10 @@ namespace ZenitUI::UI
         int rows_{3};
         int cursorPos{0};
         int selectionStart{-1};
+        std::string compositionText_;
+        std::string displayText_;
+        int compositionCursor_{0};
+        int compositionSelLen_{0};
         bool text_dirty{true};
         bool hasFocusCache{false};
         float cursorBlink{0.0f};

@@ -405,6 +405,14 @@ namespace ZenitUI
 
 		/** \brief Request the OS/windowing system to display the given cursor shape. */
 		virtual void setCursor(CursorShape /*cursor*/) {}
+
+		/**
+		 * \brief Inform the OS IME of the active text-input rect and caret offset
+		 *        (in logical window coordinates) so candidate windows appear at the caret.
+		 *
+		 * Pass an empty rect (`width <= 0 || height <= 0`) when no text widget is focused.
+		 */
+		virtual void setTextInputRect(Rect /*inputRect*/, float /*cursorXOffset*/ = 0.0f) {}
 	};
 
 	/**
@@ -711,6 +719,7 @@ namespace ZenitUI
 			backendOwnerSlot_ = ownerSlot;
 			activeCursor = CursorShape::Default;
 			cursorInitialized_ = false;
+			resetImeRectState();
 			if (backendOwnerSlot_)
 				*backendOwnerSlot_ = this;
 		}
@@ -730,6 +739,7 @@ namespace ZenitUI
 			assets = nullptr;
 			activeCursor = CursorShape::Default;
 			cursorInitialized_ = false;
+			resetImeRectState();
 			if (backendOwnerSlot_)
 			{
 				*backendOwnerSlot_ = nullptr;
@@ -818,6 +828,45 @@ namespace ZenitUI
 			cursorInitialized_ = true;
 			if (platform)
 				platform->setCursor(resolved);
+		}
+
+		/** \brief Forward the active text-input IME rect to the platform, deduplicating unchanged rects. */
+		void setTextInputRect(Rect inputRect, float cursorXOffset = 0.0f)
+		{
+			const bool valid = (inputRect.width > 0.0f && inputRect.height > 0.0f);
+			if (!valid && !imeRectInitialized_)
+			{
+				imeRectInitialized_ = true;
+				return;
+			}
+			if (valid)
+				imeRectUpdatedThisFrame_ = true;
+
+			const Rect norm = valid ? inputRect : Rect{0.0f, 0.0f, 0.0f, 0.0f};
+			const float normCursor = valid ? cursorXOffset : 0.0f;
+			if (imeRectInitialized_ &&
+				std::abs(activeImeRect_.x - norm.x) < 0.5f &&
+				std::abs(activeImeRect_.y - norm.y) < 0.5f &&
+				std::abs(activeImeRect_.width - norm.width) < 0.5f &&
+				std::abs(activeImeRect_.height - norm.height) < 0.5f &&
+				std::abs(activeImeCursorOffset_ - normCursor) < 0.5f)
+			{
+				return;
+			}
+			activeImeRect_ = norm;
+			activeImeCursorOffset_ = normCursor;
+			imeRectInitialized_ = true;
+			if (platform)
+				platform->setTextInputRect(norm, normCursor);
+		}
+
+		/** \brief Clear cached IME rect state (e.g. on backend switch or test reset). */
+		void resetImeRectState()
+		{
+			activeImeRect_ = {0.0f, 0.0f, 0.0f, 0.0f};
+			activeImeCursorOffset_ = 0.0f;
+			imeRectInitialized_ = false;
+			imeRectUpdatedThisFrame_ = false;
 		}
 
 		// ---- Portals ----
@@ -988,6 +1037,10 @@ namespace ZenitUI
 		UIContext **backendOwnerSlot_{nullptr};
 		std::shared_ptr<ZMarkup::Registry> markupRegistry_;
 		bool cursorInitialized_{false};
+		Rect activeImeRect_{0.0f, 0.0f, 0.0f, 0.0f};
+		float activeImeCursorOffset_{0.0f};
+		bool imeRectInitialized_{false};
+		bool imeRectUpdatedThisFrame_{false};
 		std::shared_ptr<Layout> dragGhost_;
 	};
 

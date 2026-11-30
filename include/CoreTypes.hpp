@@ -277,9 +277,16 @@ namespace ZenitUI
     /** \brief One frame's worth of keyboard input. */
     struct InputEvents
     {
-        std::vector<int> chars; ///< Printable characters typed this frame.
-        std::vector<int> keys;  ///< Keys pressed this frame (edge-triggered).
-        std::vector<int> held;  ///< Keys currently held (level-triggered).
+        std::vector<int> chars;
+        std::vector<int> keys;
+        std::vector<int> held;
+
+        /// IME pre-edit (composition) state update for this frame (§6.3).
+        bool hasCompositionUpdate{false};  ///< `true` if IME pre-edit state changed this frame.
+        std::string compositionText;       ///< UTF-8 pre-edit text (empty when cancelled/ended).
+        int compositionCursor{0};          ///< Caret offset in codepoints inside `compositionText` (or -1).
+        int compositionSelectionLen{0};    ///< Highlighted clause length in codepoints inside `compositionText`.
+        bool compositionCommitted{false};  ///< `true` when active composition was committed into `chars`.
     };
 
     /** \brief Cross-axis alignment for flex items and content. */

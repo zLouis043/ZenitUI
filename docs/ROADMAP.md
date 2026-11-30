@@ -13,7 +13,8 @@ Last updated: after §7.7a (conditional `find_dependency` in `ZenitUIConfig`),
 §4.10 (lean `Layout` & lazy `StyleResolver`), §4.11 (`src/components/*.cpp`
 split), §5.45 (widget API & overlay consistency pass), §5.43 (per-context
 `ZMarkup::Registry`), §5.44 (system cursors), §5.46 (extended ZStyle
-selectors), §5.23 (`VirtualList` with node recycling), and §5.22 (Drag & Drop).
+selectors), §5.23 (`VirtualList` with node recycling), §5.22 (Drag & Drop),
+and §6.3 (IME & keyboard composition support).
 
 ---
 
@@ -48,7 +49,7 @@ breaking the API.
 7. ~~**§5.46** — Extended ZStyle selectors (`>`, `+`, `~`, `*`, `:not()`, Proposal 16)~~ ✅
 8. ~~**§5.23** — `VirtualList` with node recycling (Proposal 6)~~ ✅
 9. ~~**§5.22** — Drag & Drop (Proposal 7)~~ ✅
-10. **§6.3** — IME & keyboard composition support
+10. ~~**§6.3** — IME & keyboard composition support~~ ✅
 
 ---
 
@@ -2817,9 +2818,31 @@ Needed for non-English UIs.
 
 ### 6.3 IME support
 
-- [ ] `IPlatform` extension for IME composition events (`compositionText`, `compositionCursor`, commit/cancel) and cursor-rect hint (`setTextInputRect`)
-- [ ] `TextInput` and `TextArea` rendering the active composition string with an underline
-- [ ] Backend integration (`SDL_EVENT_TEXT_EDITING` + `SDL_SetTextInputArea` in `SDL3Platform`; graceful no-op in `RaylibPlatform` / `MockPlatform`)
+**Status:** 🟢 done.
+
+**What landed:**
+
+- Extended `InputEvents` (`include/CoreTypes.hpp`) with IME pre-edit fields
+  (`hasCompositionUpdate`, `compositionText`, `compositionCursor`,
+  `compositionSelectionLen`, `compositionCommitted`) and `InputAccumulator`
+  (`pushComposition`, `cancelComposition`, commit detection in `pushTextUtf8`).
+- Added virtual `IPlatform::setTextInputRect(Rect, float)` (default no-op)
+  and deduplicating `UIContext::setTextInputRect()` / `resetImeRectState()`,
+  automatically cleared by `Layout::updateTree()` when no text widget is focused.
+- Updated `TextInput` and `TextArea` to render active IME pre-edit text inline
+  with underline + thickened active-clause underline, suppress navigation/Enter/
+  Escape/Backspace interference during active composition and on commit/cancel
+  frames, keep the composition caret scrolled into view, and report cursor rects
+  for OS candidate window placement.
+- Wired `SDL_EVENT_TEXT_EDITING` and `SDL_SetTextInputArea` in `SDL3Platform`,
+  kept `RaylibPlatform` as a clean no-op, and added inspection/injection helpers
+  in `MockPlatform` (`setComposition`, `commitComposition`, `cancelComposition`).
+- Added 8 unit tests in `tests/test_ime.cpp` covering `TextInput`, `TextArea`,
+  IME rect deduplication/clearing, and `InputAccumulator` ordering.
+
+- [x] `IPlatform` extension for IME composition events (`compositionText`, `compositionCursor`, commit/cancel) and cursor-rect hint (`setTextInputRect`)
+- [x] `TextInput` and `TextArea` rendering the active composition string with an underline
+- [x] Backend integration (`SDL_EVENT_TEXT_EDITING` + `SDL_SetTextInputArea` in `SDL3Platform`; graceful no-op in `RaylibPlatform` / `MockPlatform`)
 
 ---
 
