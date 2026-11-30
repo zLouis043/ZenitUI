@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1796036504398,
+  "lastUpdate": 1796037553141,
   "repoUrl": "https://github.com/zLouis043/ZenitUI",
   "entries": {
     "ZenitUI benchmarks": [
@@ -20816,6 +20816,170 @@ window.BENCHMARK_DATA = {
           {
             "name": "system.frame.filtered50.rotAnim",
             "value": 60.6663,
+            "unit": "us"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "louis.003.lt@gmail.com",
+            "name": "zLouis043",
+            "username": "zLouis043"
+          },
+          "committer": {
+            "email": "louis.003.lt@gmail.com",
+            "name": "zLouis043",
+            "username": "zLouis043"
+          },
+          "distinct": true,
+          "id": "b73f0f07c543e93c06be71753f485e6db500744c",
+          "message": "feat(components): add VirtualList with FIFO prefab node recycling (§5.23)\n\n- Layout: add resetInteractionState() and snapStyleImmediate() to cleanly reset hover/focus/capture and style transitions when recycling rows\n- VirtualList: add fixed-height virtualized scrolling list with in-place FIFO recycling, parked freePool_, double-precision row math, per-context ZMarkup::Registry resolution, and Layout*/UINode binding callbacks\n- ZMarkup: register VirtualList tag with prefab, items, and row-height attributes\n- Tests/Docs: add 12 tests in tests/test_virtual_list.cpp; mark §5.23 / Proposal 6 shipped in ROADMAP.md and PROPOSALS.md",
+          "timestamp": "2026-11-30T12:16:43+01:00",
+          "tree_id": "2a0786be029e495c13d2941202eea6adf2acb5bc",
+          "url": "https://github.com/zLouis043/ZenitUI/commit/b73f0f07c543e93c06be71753f485e6db500744c"
+        },
+        "date": 1796037551309,
+        "tool": "customSmallerIsBetter",
+        "benches": [
+          {
+            "name": "parse.zstyle.200rules",
+            "value": 167.896,
+            "unit": "us"
+          },
+          {
+            "name": "parse.zmarkup.100elements",
+            "value": 0.80916,
+            "unit": "us"
+          },
+          {
+            "name": "micro.Value.construct_1term",
+            "value": 0.0030054,
+            "unit": "us"
+          },
+          {
+            "name": "micro.Value.construct_2term",
+            "value": 0.0169965,
+            "unit": "us"
+          },
+          {
+            "name": "micro.Value.lerp",
+            "value": 0.0139892,
+            "unit": "us"
+          },
+          {
+            "name": "micro.ComputedStyle.from",
+            "value": 0.416638,
+            "unit": "us"
+          },
+          {
+            "name": "micro.ComputedStyle.copy",
+            "value": 0.525267,
+            "unit": "us"
+          },
+          {
+            "name": "micro.ComputedStyle.from_with_parent",
+            "value": 0.484117,
+            "unit": "us"
+          },
+          {
+            "name": "micro.evaluateKeyframes",
+            "value": 0.251006,
+            "unit": "us"
+          },
+          {
+            "name": "micro.tickCss.100",
+            "value": 0.684503,
+            "unit": "us"
+          },
+          {
+            "name": "micro.tickCssAndOverlay.100",
+            "value": 25.4275,
+            "unit": "us"
+          },
+          {
+            "name": "micro.tickImperative.100",
+            "value": 20.0478,
+            "unit": "us"
+          },
+          {
+            "name": "micro.tree.addChild.1000",
+            "value": 6.73037,
+            "unit": "us"
+          },
+          {
+            "name": "micro.tree.removeAllChildren.1000",
+            "value": 0.84546,
+            "unit": "us"
+          },
+          {
+            "name": "micro.tree.drawChildren.500",
+            "value": 18.317,
+            "unit": "us"
+          },
+          {
+            "name": "micro.SmallVector.push_back_inline",
+            "value": 0.00265321,
+            "unit": "us"
+          },
+          {
+            "name": "system.frame.static100",
+            "value": 26.0542,
+            "unit": "us"
+          },
+          {
+            "name": "system.frame.200rules",
+            "value": 58.9977,
+            "unit": "us"
+          },
+          {
+            "name": "system.frame.transitions100",
+            "value": 30.8569,
+            "unit": "us"
+          },
+          {
+            "name": "system.frame.animated100",
+            "value": 66.3355,
+            "unit": "us"
+          },
+          {
+            "name": "system.frame.wide200",
+            "value": 53.1112,
+            "unit": "us"
+          },
+          {
+            "name": "system.frame.layout_stress",
+            "value": 39.7694,
+            "unit": "us"
+          },
+          {
+            "name": "system.frame.mixed200",
+            "value": 60.1207,
+            "unit": "us"
+          },
+          {
+            "name": "system.frame.large1000",
+            "value": 288.044,
+            "unit": "us"
+          },
+          {
+            "name": "system.frame.classChange.1000",
+            "value": 294.426,
+            "unit": "us"
+          },
+          {
+            "name": "system.frame.filtered50.static",
+            "value": 27.587,
+            "unit": "us"
+          },
+          {
+            "name": "system.frame.filtered50.scaleAnim",
+            "value": 44.4288,
+            "unit": "us"
+          },
+          {
+            "name": "system.frame.filtered50.rotAnim",
+            "value": 38.2089,
             "unit": "us"
           }
         ]
