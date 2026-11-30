@@ -90,6 +90,7 @@ var classZenitUI_1_1Layout =
     [ "children", "classZenitUI_1_1Layout.html#a688b24f754064e75c00763f2a623c598", null ],
     [ "nodeId", "classZenitUI_1_1Layout.html#a4aa89657fd5cc6063d01533a539a56ff", null ],
     [ "onAnimationsFinished", "classZenitUI_1_1Layout.html#a3c56e7f18365d215f731174013fa30e6", null ],
+    [ "onDragStart", "classZenitUI_1_1Layout.html#a8cf7a17e4a7cfd39e40ddd52308e0325", null ],
     [ "onRightClick", "classZenitUI_1_1Layout.html#a32d175420a843fe81cbb6adaa373c80c", null ],
     [ "ref", "classZenitUI_1_1Layout.html#a1cc11f339765c715799f3fad120d8510", null ]
 ];

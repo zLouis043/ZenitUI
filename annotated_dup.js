@@ -129,6 +129,8 @@ var annotated_dup =
       [ "IAssetProvider", "classZenitUI_1_1IAssetProvider.html", "classZenitUI_1_1IAssetProvider" ],
       [ "RenderStats", "structZenitUI_1_1RenderStats.html", null ],
       [ "TargetPool", "classZenitUI_1_1TargetPool.html", "classZenitUI_1_1TargetPool" ],
+      [ "DragPayload", "structZenitUI_1_1DragPayload.html", "structZenitUI_1_1DragPayload" ],
+      [ "ActiveDrag", "structZenitUI_1_1ActiveDrag.html", null ],
       [ "UIContext", "structZenitUI_1_1UIContext.html", "structZenitUI_1_1UIContext" ],
       [ "Value", "structZenitUI_1_1Value.html", "structZenitUI_1_1Value" ],
       [ "CodepointSet", "classZenitUI_1_1CodepointSet.html", "classZenitUI_1_1CodepointSet" ],

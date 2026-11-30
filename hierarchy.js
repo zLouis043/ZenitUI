@@ -1,6 +1,7 @@
 var hierarchy =
 [
     [ "ZenitUI::ActiveCssAnimation", "structZenitUI_1_1ActiveCssAnimation.html", null ],
+    [ "ZenitUI::ActiveDrag", "structZenitUI_1_1ActiveDrag.html", null ],
     [ "ZenitUI::AnimationPlayer", "structZenitUI_1_1AnimationPlayer.html", null ],
     [ "ZenitUI::AnimationRef", "structZenitUI_1_1AnimationRef.html", null ],
     [ "ZenitUI::AnimState", "structZenitUI_1_1AnimState.html", null ],
@@ -18,6 +19,7 @@ var hierarchy =
       [ "ZenitUI::CollectingDiagnosticSink", "classZenitUI_1_1CollectingDiagnosticSink.html", null ],
       [ "ZenitUI::NullDiagnosticSink", "classZenitUI_1_1NullDiagnosticSink.html", null ]
     ] ],
+    [ "ZenitUI::DragPayload", "structZenitUI_1_1DragPayload.html", null ],
     [ "ZenitUI::Test::MockRenderer::DynamicTexture", "structZenitUI_1_1Test_1_1MockRenderer_1_1DynamicTexture.html", null ],
     [ "ZenitUI::ZMarkup::EachBinding", "structZenitUI_1_1ZMarkup_1_1EachBinding.html", null ],
     [ "ZenitUI::EdgeInsets", "structZenitUI_1_1EdgeInsets.html", null ],

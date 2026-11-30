@@ -79,5 +79,6 @@ var searchData=
   ['transitionstate_76',['TransitionState',['../structZenitUI_1_1StyleResolver_1_1TransitionState.html',1,'ZenitUI::StyleResolver']]],
   ['translatesubtree_77',['translateSubtree',['../classZenitUI_1_1UI_1_1Dropdown.html#afa638f14816b42df0471cfa77f7aa02f',1,'ZenitUI::UI::Dropdown::translateSubtree()'],['../classZenitUI_1_1Layout.html#a7e36c2d73ad2298c4cf330a86715c2e7',1,'ZenitUI::Layout::translateSubtree()']]],
   ['trim_78',['trim',['../group__grp__zstyle.html#gaefe5d21f5a53c4bee62772282c260974',1,'ZenitUI::ZMarkup']]],
-  ['typography_79',['typography',['../classZenitUI_1_1CodepointSet.html#a7650c656823aefdcad9d7f1a3a4aae9b',1,'ZenitUI::CodepointSet']]]
+  ['typetag_79',['typeTag',['../structZenitUI_1_1DragPayload.html#a6ac151f1beb31810613d876d61b5efe3',1,'ZenitUI::DragPayload']]],
+  ['typography_80',['typography',['../classZenitUI_1_1CodepointSet.html#a7650c656823aefdcad9d7f1a3a4aae9b',1,'ZenitUI::CodepointSet']]]
 ];

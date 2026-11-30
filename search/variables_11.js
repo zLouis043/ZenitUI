@@ -6,5 +6,6 @@ var searchData=
   ['text_3',['text',['../structZenitUI_1_1LogMessage.html#ae2e41a57bff391be1b421e948aea73a9',1,'ZenitUI::LogMessage']]],
   ['textengine_4',['textEngine',['../structZenitUI_1_1UIContext.html#a84dfc8a8611c7997a07c3400f7d144bf',1,'ZenitUI::UIContext']]],
   ['theme_5',['theme',['../structZenitUI_1_1UIContext.html#aa8fe195f9f296c28bf9e728b1a8a0e4d',1,'ZenitUI::UIContext']]],
-  ['timer_6',['timer',['../structZenitUI_1_1StyleResolver_1_1TransitionState.html#a4474fde6eca24db8337368487474a255',1,'ZenitUI::StyleResolver::TransitionState']]]
+  ['timer_6',['timer',['../structZenitUI_1_1StyleResolver_1_1TransitionState.html#a4474fde6eca24db8337368487474a255',1,'ZenitUI::StyleResolver::TransitionState']]],
+  ['typetag_7',['typeTag',['../structZenitUI_1_1DragPayload.html#a6ac151f1beb31810613d876d61b5efe3',1,'ZenitUI::DragPayload']]]
 ];

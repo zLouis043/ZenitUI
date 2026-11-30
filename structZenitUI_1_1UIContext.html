@@ -136,6 +136,15 @@ bool&#160;</td><td class="memItemRight" valign="bottom"><b>isPressTarget</b> (co
 <tr class="memitem:a6d48c76abbdb32a5566711ee5ab9f318" id="r_a6d48c76abbdb32a5566711ee5ab9f318"><td class="memItemLeft" align="right" valign="top"><a id="a6d48c76abbdb32a5566711ee5ab9f318" name="a6d48c76abbdb32a5566711ee5ab9f318"></a>
 bool&#160;</td><td class="memItemRight" valign="bottom"><b>isValidClick</b> () const</td></tr>
 <tr class="memdesc:a6d48c76abbdb32a5566711ee5ab9f318"><td class="mdescLeft">&#160;</td><td class="mdescRight"><span class="tt">true</span> if press and release targets agree (a valid click). <br /></td></tr>
+<tr class="memitem:ab453ecb3d0784b5f7f9178ff94f52ad2" id="r_ab453ecb3d0784b5f7f9178ff94f52ad2"><td class="memItemLeft" align="right" valign="top"><a id="ab453ecb3d0784b5f7f9178ff94f52ad2" name="ab453ecb3d0784b5f7f9178ff94f52ad2"></a>
+bool&#160;</td><td class="memItemRight" valign="bottom"><b>isDragging</b> () const noexcept</td></tr>
+<tr class="memdesc:ab453ecb3d0784b5f7f9178ff94f52ad2"><td class="mdescLeft">&#160;</td><td class="mdescRight"><span class="tt">true</span> while a drag gesture has crossed <span class="tt">dragThreshold</span> and is active. <br /></td></tr>
+<tr class="memitem:a3152cf5f869ecef7f889cba03d2bbe7b" id="r_a3152cf5f869ecef7f889cba03d2bbe7b"><td class="memItemLeft" align="right" valign="top"><a id="a3152cf5f869ecef7f889cba03d2bbe7b" name="a3152cf5f869ecef7f889cba03d2bbe7b"></a>
+bool&#160;</td><td class="memItemRight" valign="bottom"><b>hasPendingDrag</b> () const noexcept</td></tr>
+<tr class="memdesc:a3152cf5f869ecef7f889cba03d2bbe7b"><td class="mdescLeft">&#160;</td><td class="mdescRight"><span class="tt">true</span> while a press on a draggable node is waiting to cross <span class="tt">dragThreshold</span>. <br /></td></tr>
+<tr class="memitem:a570c12c73f7449404f7a99e4274dea5e" id="r_a570c12c73f7449404f7a99e4274dea5e"><td class="memItemLeft" align="right" valign="top"><a id="a570c12c73f7449404f7a99e4274dea5e" name="a570c12c73f7449404f7a99e4274dea5e"></a>
+void&#160;</td><td class="memItemRight" valign="bottom"><b>clearDragState</b> ()</td></tr>
+<tr class="memdesc:a570c12c73f7449404f7a99e4274dea5e"><td class="mdescLeft">&#160;</td><td class="mdescRight">Reset all pending/active drag state without invoking callbacks. <br /></td></tr>
 <tr class="memitem:a5f949811133736ee9826f83594d754d0" id="r_a5f949811133736ee9826f83594d754d0"><td class="memItemLeft" align="right" valign="top"><a id="a5f949811133736ee9826f83594d754d0" name="a5f949811133736ee9826f83594d754d0"></a>
 void&#160;</td><td class="memItemRight" valign="bottom"><b>applyCursor</b> (<a class="el" href="group__grp__core.html#gaf524a64f20c77d932214bfed383b3289">CursorShape</a> shape)</td></tr>
 <tr class="memdesc:a5f949811133736ee9826f83594d754d0"><td class="mdescLeft">&#160;</td><td class="mdescRight">Apply <code class="param">shape</code> to the active platform backend, deduplicating unchanged requests. <br /></td></tr>
@@ -248,6 +257,12 @@ Layout *&#160;</td><td class="memItemRight" valign="bottom"><b>pressTarget</b> {
 Layout *&#160;</td><td class="memItemRight" valign="bottom"><b>releaseTarget</b> {nullptr}</td></tr>
 <tr class="memitem:a021982deffb74500a4a3fd2673554c2f" id="r_a021982deffb74500a4a3fd2673554c2f"><td class="memItemLeft" align="right" valign="top"><a id="a021982deffb74500a4a3fd2673554c2f" name="a021982deffb74500a4a3fd2673554c2f"></a>
 <a class="el" href="group__grp__core.html#gaf524a64f20c77d932214bfed383b3289">CursorShape</a>&#160;</td><td class="memItemRight" valign="bottom"><b>activeCursor</b> {<a class="el" href="group__grp__core.html#ggaf524a64f20c77d932214bfed383b3289a7a1920d61156abc05a60135aefe8bc67">CursorShape::Default</a>}</td></tr>
+<tr class="memitem:acade79905b64e377e3efbc59f9390467" id="r_acade79905b64e377e3efbc59f9390467"><td class="memItemLeft" align="right" valign="top"><a id="acade79905b64e377e3efbc59f9390467" name="acade79905b64e377e3efbc59f9390467"></a>
+<a class="el" href="structZenitUI_1_1ActiveDrag.html">ActiveDrag</a>&#160;</td><td class="memItemRight" valign="bottom"><b>activeDrag</b></td></tr>
+<tr class="memitem:a58afc904fff4554dd7b18baa8999db7b" id="r_a58afc904fff4554dd7b18baa8999db7b"><td class="memItemLeft" align="right" valign="top"><a id="a58afc904fff4554dd7b18baa8999db7b" name="a58afc904fff4554dd7b18baa8999db7b"></a>
+float&#160;</td><td class="memItemRight" valign="bottom"><b>dragThreshold</b> {5.0f}</td></tr>
+<tr class="memitem:aa108bc71aa36ca38bed97f2dfcb0868d" id="r_aa108bc71aa36ca38bed97f2dfcb0868d"><td class="memItemLeft" align="right" valign="top"><a id="aa108bc71aa36ca38bed97f2dfcb0868d" name="aa108bc71aa36ca38bed97f2dfcb0868d"></a>
+std::function&lt; std::shared_ptr&lt; Layout &gt;(const <a class="el" href="structZenitUI_1_1DragPayload.html">DragPayload</a> &amp;)&gt;&#160;</td><td class="memItemRight" valign="bottom"><b>dragGhostFactory</b></td></tr>
 <tr class="memitem:acca44e6bb997a339c891108400732c0c" id="r_acca44e6bb997a339c891108400732c0c"><td class="memItemLeft" align="right" valign="top"><a id="acca44e6bb997a339c891108400732c0c" name="acca44e6bb997a339c891108400732c0c"></a>
 std::vector&lt; std::weak_ptr&lt; Layout &gt; &gt;&#160;</td><td class="memItemRight" valign="bottom"><b>activePortals</b></td></tr>
 <tr class="memitem:a5421f0369c7398161320a898cdb93793" id="r_a5421f0369c7398161320a898cdb93793"><td class="memItemLeft" align="right" valign="top"><a id="a5421f0369c7398161320a898cdb93793" name="a5421f0369c7398161320a898cdb93793"></a>

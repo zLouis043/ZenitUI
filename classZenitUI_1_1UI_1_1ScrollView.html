@@ -293,6 +293,14 @@ bool&#160;</td><td class="memItemRight" valign="bottom"><b>isPortal</b> () const
 void&#160;</td><td class="memItemRight" valign="bottom"><b>setPassThrough</b> (bool p)</td></tr>
 <tr class="memitem:ae8d59407b2aa0ce2f0f76f5ecb9bf815 inherit pub_methods_classZenitUI_1_1Layout" id="r_ae8d59407b2aa0ce2f0f76f5ecb9bf815"><td class="memItemLeft" align="right" valign="top">
 bool&#160;</td><td class="memItemRight" valign="bottom"><b>getPassThrough</b> () const</td></tr>
+<tr class="memitem:afc1cb8d50f0d1ef2d84704f247bff4af inherit pub_methods_classZenitUI_1_1Layout" id="r_afc1cb8d50f0d1ef2d84704f247bff4af"><td class="memItemLeft" align="right" valign="top">
+void&#160;</td><td class="memItemRight" valign="bottom"><b>setDraggable</b> (bool d)</td></tr>
+<tr class="memitem:a732eacb5966813e7a1e66e6c9a454f7b inherit pub_methods_classZenitUI_1_1Layout" id="r_a732eacb5966813e7a1e66e6c9a454f7b"><td class="memItemLeft" align="right" valign="top">
+bool&#160;</td><td class="memItemRight" valign="bottom"><b>isDraggable</b> () const</td></tr>
+<tr class="memitem:aae1d1f1cbf5e18fb2602c4c2667577fb inherit pub_methods_classZenitUI_1_1Layout" id="r_aae1d1f1cbf5e18fb2602c4c2667577fb"><td class="memItemLeft" align="right" valign="top">
+void&#160;</td><td class="memItemRight" valign="bottom"><b>setDroppable</b> (bool d)</td></tr>
+<tr class="memitem:aeecca46634ec276496311228903d3108 inherit pub_methods_classZenitUI_1_1Layout" id="r_aeecca46634ec276496311228903d3108"><td class="memItemLeft" align="right" valign="top">
+bool&#160;</td><td class="memItemRight" valign="bottom"><b>isDroppable</b> () const</td></tr>
 <tr class="memitem:a53125eed0196f1c6d86f4ebc4db523c9 inherit pub_methods_classZenitUI_1_1Layout" id="r_a53125eed0196f1c6d86f4ebc4db523c9"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classZenitUI_1_1Layout.html#a53125eed0196f1c6d86f4ebc4db523c9">capturePointer</a> ()</td></tr>
 <tr class="memdesc:a53125eed0196f1c6d86f4ebc4db523c9 inherit pub_methods_classZenitUI_1_1Layout"><td class="mdescLeft">&#160;</td><td class="mdescRight">Capture the pointer: all subsequent input events go to this node.  <br /></td></tr>
 <tr class="memitem:ad9a5cd8a14e7224fb071c08ea74e1b1a inherit pub_methods_classZenitUI_1_1Layout" id="r_ad9a5cd8a14e7224fb071c08ea74e1b1a"><td class="memItemLeft" align="right" valign="top">
@@ -415,6 +423,13 @@ std::function&lt; void(<a class="el" href="group__grp__core.html#ga83c77986199d7
 std::function&lt; void(<a class="el" href="group__grp__core.html#ga83c77986199d7a5f4201d6a3d1482b75">MouseButton</a>)&gt;&#160;</td><td class="memItemRight" valign="bottom"><b>onButtonRelease</b></td></tr>
 <tr class="memitem:a5c9d9972f44d3ca296d045f77b607cd5 inherit pub_attribs_classZenitUI_1_1Layout" id="r_a5c9d9972f44d3ca296d045f77b607cd5"><td class="memItemLeft" align="right" valign="top">
 std::function&lt; void(<a class="el" href="group__grp__core.html#ga83c77986199d7a5f4201d6a3d1482b75">MouseButton</a>)&gt;&#160;</td><td class="memItemRight" valign="bottom"><b>onButtonClick</b></td></tr>
+<tr class="memitem:a8cf7a17e4a7cfd39e40ddd52308e0325 inherit pub_attribs_classZenitUI_1_1Layout" id="r_a8cf7a17e4a7cfd39e40ddd52308e0325"><td class="memItemLeft" align="right" valign="top">
+std::function&lt; void(<a class="el" href="structZenitUI_1_1DragPayload.html">DragPayload</a> &amp;)&gt;&#160;</td><td class="memItemRight" valign="bottom"><b>onDragStart</b></td></tr>
+<tr class="memdesc:a8cf7a17e4a7cfd39e40ddd52308e0325 inherit pub_attribs_classZenitUI_1_1Layout"><td class="mdescLeft">&#160;</td><td class="mdescRight">Drag &amp; Drop source lifecycle hooks (§5.22a). <br /></td></tr>
+<tr class="memitem:a8fbd01444eeb76449d5a8d12ddacaf82 inherit pub_attribs_classZenitUI_1_1Layout" id="r_a8fbd01444eeb76449d5a8d12ddacaf82"><td class="memItemLeft" align="right" valign="top">
+std::function&lt; void()&gt;&#160;</td><td class="memItemRight" valign="bottom"><b>onDragEnd</b></td></tr>
+<tr class="memitem:a4bae0307b63124844334707e0fbb3d0c inherit pub_attribs_classZenitUI_1_1Layout" id="r_a4bae0307b63124844334707e0fbb3d0c"><td class="memItemLeft" align="right" valign="top">
+std::function&lt; void()&gt;&#160;</td><td class="memItemRight" valign="bottom"><b>onDragCancel</b></td></tr>
 <tr class="memitem:a3c56e7f18365d215f731174013fa30e6 inherit pub_attribs_classZenitUI_1_1Layout" id="r_a3c56e7f18365d215f731174013fa30e6"><td class="memItemLeft" align="right" valign="top">std::function&lt; void()&gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classZenitUI_1_1Layout.html#a3c56e7f18365d215f731174013fa30e6">onAnimationsFinished</a></td></tr>
 <tr class="memdesc:a3c56e7f18365d215f731174013fa30e6 inherit pub_attribs_classZenitUI_1_1Layout"><td class="mdescLeft">&#160;</td><td class="mdescRight">Called when the node had active local animations and now has none.  <br /></td></tr>
 <tr class="memitem:a688b24f754064e75c00763f2a623c598 inherit pub_attribs_classZenitUI_1_1Layout" id="r_a688b24f754064e75c00763f2a623c598"><td class="memItemLeft" align="right" valign="top">std::vector&lt; std::shared_ptr&lt; <a class="el" href="classZenitUI_1_1Layout.html#a2ffb4c7702a0b391634b8fea3bfead1e">Layout</a> &gt; &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classZenitUI_1_1Layout.html#a688b24f754064e75c00763f2a623c598">children</a></td></tr>

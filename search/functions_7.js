@@ -10,13 +10,14 @@ var searchData=
   ['hasclass_7',['hasClass',['../classZenitUI_1_1Layout.html#a23f2a818edca26021d7c7822140c710b',1,'ZenitUI::Layout']]],
   ['hasfocus_8',['hasFocus',['../structZenitUI_1_1UIContext.html#ad6a585461c24f02be608e55513feeec8',1,'ZenitUI::UIContext']]],
   ['hasid_9',['hasId',['../classZenitUI_1_1Layout.html#a25db8be3dd83fdda0d10bc54aeb2f90a',1,'ZenitUI::Layout']]],
-  ['haspointercapture_10',['hasPointerCapture',['../classZenitUI_1_1Layout.html#a2cf44eb9626aa9e2005d4873c9cd8890',1,'ZenitUI::Layout']]],
-  ['hasprefab_11',['hasPrefab',['../classZenitUI_1_1ZMarkup_1_1Registry.html#a4dda9c70f7cff1d6ad70976676fdac21',1,'ZenitUI::ZMarkup::Registry::hasPrefab()'],['../group__grp__zmarkup.html#ga5d1cd7275f006b0029f76144de5e6a4c',1,'ZenitUI::ZMarkup::hasPrefab()']]],
-  ['hastag_12',['hasTag',['../classZenitUI_1_1ZMarkup_1_1Registry.html#ad1110f198a0309ebe32c57a15cc28af7',1,'ZenitUI::ZMarkup::Registry']]],
-  ['hide_13',['hide',['../classZenitUI_1_1UI_1_1Modal.html#a508b9522d9aff9be7bc4ad8ff78e9d70',1,'ZenitUI::UI::Modal::hide()'],['../classZenitUI_1_1UI_1_1Tooltip.html#a3b26e0609ec2354a361c3602db96b211',1,'ZenitUI::UI::Tooltip::hide()']]],
-  ['hittest_14',['hitTest',['../classZenitUI_1_1Layout.html#a9acdbf51a8b976f4f46ff9b9d6ad709f',1,'ZenitUI::Layout']]],
-  ['hittestline_15',['hitTestLine',['../classZenitUI_1_1TextEngine.html#a7169372696e43ffd9f313f3715eb7fc1',1,'ZenitUI::TextEngine']]],
-  ['hittestpoint_16',['hitTestPoint',['../classZenitUI_1_1TextEngine.html#a8a206acf0608ae05076b6d85fb0f21f7',1,'ZenitUI::TextEngine']]],
-  ['horizontalthumb_17',['horizontalThumb',['../structZenitUI_1_1ScrollController.html#a91adcacaa7e90116c259f17873c0a0df',1,'ZenitUI::ScrollController']]],
-  ['hstack_18',['HStack',['../group__grp__widgets.html#gab7c2e63fd323f4eaa177e7066f415db8',1,'ZenitUI::UI']]]
+  ['haspendingdrag_10',['hasPendingDrag',['../structZenitUI_1_1UIContext.html#a3152cf5f869ecef7f889cba03d2bbe7b',1,'ZenitUI::UIContext']]],
+  ['haspointercapture_11',['hasPointerCapture',['../classZenitUI_1_1Layout.html#a2cf44eb9626aa9e2005d4873c9cd8890',1,'ZenitUI::Layout']]],
+  ['hasprefab_12',['hasPrefab',['../classZenitUI_1_1ZMarkup_1_1Registry.html#a4dda9c70f7cff1d6ad70976676fdac21',1,'ZenitUI::ZMarkup::Registry::hasPrefab()'],['../group__grp__zmarkup.html#ga5d1cd7275f006b0029f76144de5e6a4c',1,'ZenitUI::ZMarkup::hasPrefab()']]],
+  ['hastag_13',['hasTag',['../classZenitUI_1_1ZMarkup_1_1Registry.html#ad1110f198a0309ebe32c57a15cc28af7',1,'ZenitUI::ZMarkup::Registry']]],
+  ['hide_14',['hide',['../classZenitUI_1_1UI_1_1Modal.html#a508b9522d9aff9be7bc4ad8ff78e9d70',1,'ZenitUI::UI::Modal::hide()'],['../classZenitUI_1_1UI_1_1Tooltip.html#a3b26e0609ec2354a361c3602db96b211',1,'ZenitUI::UI::Tooltip::hide()']]],
+  ['hittest_15',['hitTest',['../classZenitUI_1_1Layout.html#a9acdbf51a8b976f4f46ff9b9d6ad709f',1,'ZenitUI::Layout']]],
+  ['hittestline_16',['hitTestLine',['../classZenitUI_1_1TextEngine.html#a7169372696e43ffd9f313f3715eb7fc1',1,'ZenitUI::TextEngine']]],
+  ['hittestpoint_17',['hitTestPoint',['../classZenitUI_1_1TextEngine.html#a8a206acf0608ae05076b6d85fb0f21f7',1,'ZenitUI::TextEngine']]],
+  ['horizontalthumb_18',['horizontalThumb',['../structZenitUI_1_1ScrollController.html#a91adcacaa7e90116c259f17873c0a0df',1,'ZenitUI::ScrollController']]],
+  ['hstack_19',['HStack',['../group__grp__widgets.html#gab7c2e63fd323f4eaa177e7066f415db8',1,'ZenitUI::UI']]]
 ];

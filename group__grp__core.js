@@ -48,6 +48,8 @@ var group__grp__core =
     ] ],
     [ "ZenitUI::NodeConfig", "structZenitUI_1_1NodeConfig.html", [
       [ "blocksRaycast", "structZenitUI_1_1NodeConfig.html#a0b7a4dda34b4c66e3db96f2a2f1e25d5", null ],
+      [ "draggable", "structZenitUI_1_1NodeConfig.html#a36514ce8055131d52d9603f652226d4e", null ],
+      [ "droppable", "structZenitUI_1_1NodeConfig.html#a6e77e6eb8b5b1ef493adabaa39e8085e", null ],
       [ "enabled", "structZenitUI_1_1NodeConfig.html#aaac3414f82138fe9ce5661e90d0a5afb", null ],
       [ "focusable", "structZenitUI_1_1NodeConfig.html#a3be90b4e8d1ff6a5a04a444777d9e924", null ],
       [ "focusScope", "structZenitUI_1_1NodeConfig.html#a9fd2ed37ee4bcda325df82fb782c6781", null ],
@@ -159,6 +161,7 @@ var group__grp__core =
       [ "children", "classZenitUI_1_1Layout.html#a688b24f754064e75c00763f2a623c598", null ],
       [ "nodeId", "classZenitUI_1_1Layout.html#a4aa89657fd5cc6063d01533a539a56ff", null ],
       [ "onAnimationsFinished", "classZenitUI_1_1Layout.html#a3c56e7f18365d215f731174013fa30e6", null ],
+      [ "onDragStart", "classZenitUI_1_1Layout.html#a8cf7a17e4a7cfd39e40ddd52308e0325", null ],
       [ "onRightClick", "classZenitUI_1_1Layout.html#a32d175420a843fe81cbb6adaa373c80c", null ],
       [ "ref", "classZenitUI_1_1Layout.html#a1cc11f339765c715799f3fad120d8510", null ]
     ] ],
@@ -338,17 +341,24 @@ var group__grp__core =
       [ "frameIndex", "classZenitUI_1_1TargetPool.html#ada1033d9539a4fdeac0f46b4fa5f1e01", null ],
       [ "generation", "classZenitUI_1_1TargetPool.html#a3564dea1979714f26eb6a0dda673ade3", null ]
     ] ],
+    [ "ZenitUI::DragPayload", "structZenitUI_1_1DragPayload.html", [
+      [ "typeTag", "structZenitUI_1_1DragPayload.html#a6ac151f1beb31810613d876d61b5efe3", null ]
+    ] ],
+    [ "ZenitUI::ActiveDrag", "structZenitUI_1_1ActiveDrag.html", null ],
     [ "ZenitUI::UIContext", "structZenitUI_1_1UIContext.html", [
       [ "applyCursor", "structZenitUI_1_1UIContext.html#a5f949811133736ee9826f83594d754d0", null ],
       [ "attachBackend", "structZenitUI_1_1UIContext.html#a74fa4dface75bab1e6a3e9c274939c7f", null ],
       [ "beginFrame", "structZenitUI_1_1UIContext.html#ac65b879662445e21ba0c08c1ff693422", null ],
+      [ "clearDragState", "structZenitUI_1_1UIContext.html#a570c12c73f7449404f7a99e4274dea5e", null ],
       [ "consumeClick", "structZenitUI_1_1UIContext.html#a214e0406e09b6432835da164d5032635", null ],
       [ "detachAllRoots", "structZenitUI_1_1UIContext.html#a89695a2fabc5b4cccdb883a604405800", null ],
       [ "detachBackend", "structZenitUI_1_1UIContext.html#a06a3a3e21c6249d6fd298c9a84b1dd81", null ],
       [ "endFrame", "structZenitUI_1_1UIContext.html#a6c789023ad9f0c5e9960e3d62050beec", null ],
       [ "getCullingClip", "structZenitUI_1_1UIContext.html#a510ee97a57a08b49054a057e7124b523", null ],
       [ "hasFocus", "structZenitUI_1_1UIContext.html#ad6a585461c24f02be608e55513feeec8", null ],
+      [ "hasPendingDrag", "structZenitUI_1_1UIContext.html#a3152cf5f869ecef7f889cba03d2bbe7b", null ],
       [ "invalidateStyles", "structZenitUI_1_1UIContext.html#a5de7e7bb4e67c89f789afec6350bc8b4", null ],
+      [ "isDragging", "structZenitUI_1_1UIContext.html#ab453ecb3d0784b5f7f9178ff94f52ad2", null ],
       [ "isPressTarget", "structZenitUI_1_1UIContext.html#afeddbe732b94c595f2c3b917e97677ff", null ],
       [ "isValidClick", "structZenitUI_1_1UIContext.html#a6d48c76abbdb32a5566711ee5ab9f318", null ],
       [ "markupRegistry", "structZenitUI_1_1UIContext.html#aa5971b720238593647a2f0899bb46201", null ],
