@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1796062306911,
+  "lastUpdate": 1796066408320,
   "repoUrl": "https://github.com/zLouis043/ZenitUI",
   "entries": {
     "ZenitUI backend benchmarks (Raylib & SDL3)": [
@@ -2885,6 +2885,80 @@ window.BENCHMARK_DATA = {
           {
             "name": "sdl3.frame.filters_10",
             "value": 3302.51,
+            "unit": "us"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "louis.003.lt@gmail.com",
+            "name": "zLouis043",
+            "username": "zLouis043"
+          },
+          "committer": {
+            "email": "louis.003.lt@gmail.com",
+            "name": "zLouis043",
+            "username": "zLouis043"
+          },
+          "distinct": true,
+          "id": "ef68348c1a7de206e6afd69b70b2e1c43ff54e7d",
+          "message": "feat(examples,layout): add backend auto-registration, fix wrap/scroll/toggle defaults, and rewrite examples 01-04\n\n- Layout/Scroll/Widgets: clamp flex-basis against min/max-width during wrap line breaking in Measure.cpp, include border/padding consistently in ScrollController, default ScrollView overflow to Auto, and provide overridable visual inlineDefaults on Toggle\n- Build/Makefile: add zenitui_register_backend() auto-discovery for backend-agnostic examples and forward BACKEND to ZENITUI_EXAMPLES_BACKEND in Makefile\n- Assets: trim assets/fonts to Inter, NotoSansArabic, and NotoSansHebrew (Regular/Bold + OFL)\n- Examples: add shared ExampleHost.hpp and rewrite examples 01_hello_markup through 04_widget_forms with responsive CSS and full Doxygen documentation",
+          "timestamp": "2026-11-30T20:14:17+01:00",
+          "tree_id": "d76d9fbb12e32c5a7b67293df14d21d79c52325d",
+          "url": "https://github.com/zLouis043/ZenitUI/commit/ef68348c1a7de206e6afd69b70b2e1c43ff54e7d"
+        },
+        "date": 1796066406579,
+        "tool": "customSmallerIsBetter",
+        "benches": [
+          {
+            "name": "raylib.frame.static_dashboard",
+            "value": 3595.4,
+            "unit": "us"
+          },
+          {
+            "name": "raylib.render.static_dashboard",
+            "value": 3539.58,
+            "unit": "us"
+          },
+          {
+            "name": "raylib.frame.rounded_cards_200",
+            "value": 7289.08,
+            "unit": "us"
+          },
+          {
+            "name": "raylib.frame.virtual_scroll_10k",
+            "value": 3680.59,
+            "unit": "us"
+          },
+          {
+            "name": "raylib.frame.filters_10",
+            "value": 1777.74,
+            "unit": "us"
+          },
+          {
+            "name": "sdl3.frame.static_dashboard",
+            "value": 4140.12,
+            "unit": "us"
+          },
+          {
+            "name": "sdl3.render.static_dashboard",
+            "value": 4253.59,
+            "unit": "us"
+          },
+          {
+            "name": "sdl3.frame.rounded_cards_200",
+            "value": 8060.74,
+            "unit": "us"
+          },
+          {
+            "name": "sdl3.frame.virtual_scroll_10k",
+            "value": 3717.03,
+            "unit": "us"
+          },
+          {
+            "name": "sdl3.frame.filters_10",
+            "value": 1783.58,
             "unit": "us"
           }
         ]
