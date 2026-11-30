@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1796046451488,
+  "lastUpdate": 1796048094576,
   "repoUrl": "https://github.com/zLouis043/ZenitUI",
   "entries": {
     "ZenitUI backend benchmarks (Raylib & SDL3)": [
@@ -2663,6 +2663,80 @@ window.BENCHMARK_DATA = {
           {
             "name": "sdl3.frame.filters_10",
             "value": 2504.1,
+            "unit": "us"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "louis.003.lt@gmail.com",
+            "name": "zLouis043",
+            "username": "zLouis043"
+          },
+          "committer": {
+            "email": "louis.003.lt@gmail.com",
+            "name": "zLouis043",
+            "username": "zLouis043"
+          },
+          "distinct": true,
+          "id": "401f129aec164b2814ae22c141c7027ec9282381",
+          "message": "feat(layout,style): add inherited dir property, RTL layout mirroring, and widget Bidi integration (§6.2b)\n\n- Style/StyleResolver: add inherited dir property (\u0007uto | ltr | rtl) across Style, StyleAttr, InheritedSnapshot, and Debug formatting\n- Layout/Measure: mirror HStack and wrapped HStack flow, margins, and justify in RTL; honor logical Start/End alignment in VStack and Stack\n- Widgets: propagate style.dir to Text, TextInput, and TextArea with RTL-aware hit-testing, caret/IME offsets, and split Bidi selection rects\n- Build/CI: add SheenBidi support to ZenitUIConfig.cmake.in, offline FETCHCONTENT_SOURCE_DIR fallback, and CI cache paths\n- Tests/Docs: add 6 layout/widget RTL tests in tests/test_bidi.cpp and mark §6.2 done in ROADMAP.md",
+          "timestamp": "2026-11-30T15:09:06+01:00",
+          "tree_id": "3f685897efbf9cdba6ce22301641b317a8743a39",
+          "url": "https://github.com/zLouis043/ZenitUI/commit/401f129aec164b2814ae22c141c7027ec9282381"
+        },
+        "date": 1796048092562,
+        "tool": "customSmallerIsBetter",
+        "benches": [
+          {
+            "name": "raylib.frame.static_dashboard",
+            "value": 3538.2,
+            "unit": "us"
+          },
+          {
+            "name": "raylib.render.static_dashboard",
+            "value": 3541.82,
+            "unit": "us"
+          },
+          {
+            "name": "raylib.frame.rounded_cards_200",
+            "value": 7182.63,
+            "unit": "us"
+          },
+          {
+            "name": "raylib.frame.virtual_scroll_10k",
+            "value": 3652.38,
+            "unit": "us"
+          },
+          {
+            "name": "raylib.frame.filters_10",
+            "value": 1755.68,
+            "unit": "us"
+          },
+          {
+            "name": "sdl3.frame.static_dashboard",
+            "value": 4199.6,
+            "unit": "us"
+          },
+          {
+            "name": "sdl3.render.static_dashboard",
+            "value": 4071.99,
+            "unit": "us"
+          },
+          {
+            "name": "sdl3.frame.rounded_cards_200",
+            "value": 7544.05,
+            "unit": "us"
+          },
+          {
+            "name": "sdl3.frame.virtual_scroll_10k",
+            "value": 3633.07,
+            "unit": "us"
+          },
+          {
+            "name": "sdl3.frame.filters_10",
+            "value": 1737.37,
             "unit": "us"
           }
         ]
