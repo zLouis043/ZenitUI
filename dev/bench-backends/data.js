@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1796037740119,
+  "lastUpdate": 1796039367376,
   "repoUrl": "https://github.com/zLouis043/ZenitUI",
   "entries": {
     "ZenitUI backend benchmarks (Raylib & SDL3)": [
@@ -2293,6 +2293,80 @@ window.BENCHMARK_DATA = {
           {
             "name": "sdl3.frame.filters_10",
             "value": 2614.5,
+            "unit": "us"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "louis.003.lt@gmail.com",
+            "name": "zLouis043",
+            "username": "zLouis043"
+          },
+          "committer": {
+            "email": "louis.003.lt@gmail.com",
+            "name": "zLouis043",
+            "username": "zLouis043"
+          },
+          "distinct": true,
+          "id": "ac98e796d144c7ec0141fb1ac0a5ca8966bbc294",
+          "message": "feat(input): add drag-and-drop state machine, flags, and source lifecycle (§5.22a)\n\n- UIContext: add DragPayload, ActiveDrag, dragThreshold, dragGhostFactory, and drag state helpers\n- Layout: add draggable/droppable NodeConfig flags, setters/getters, and onDragStart/onDragEnd/onDragCancel callbacks\n- Layout/Input: implement threshold-gated drag activation, pointer capture, Escape/source-loss cancellation, Grabbing cursor feedback, and click suppression during active drag\n- ZMarkup/StyleAttr: support draggable and droppable markup attributes\n- Tests: add 8 drag state tests in tests/test_drag.cpp",
+          "timestamp": "2026-11-30T12:43:31+01:00",
+          "tree_id": "9ed402d8e1e584950ccd28f7686d745d83a46a22",
+          "url": "https://github.com/zLouis043/ZenitUI/commit/ac98e796d144c7ec0141fb1ac0a5ca8966bbc294"
+        },
+        "date": 1796039365561,
+        "tool": "customSmallerIsBetter",
+        "benches": [
+          {
+            "name": "raylib.frame.static_dashboard",
+            "value": 3783.8,
+            "unit": "us"
+          },
+          {
+            "name": "raylib.render.static_dashboard",
+            "value": 3794.81,
+            "unit": "us"
+          },
+          {
+            "name": "raylib.frame.rounded_cards_200",
+            "value": 7801.05,
+            "unit": "us"
+          },
+          {
+            "name": "raylib.frame.virtual_scroll_10k",
+            "value": 3791.84,
+            "unit": "us"
+          },
+          {
+            "name": "raylib.frame.filters_10",
+            "value": 1857.58,
+            "unit": "us"
+          },
+          {
+            "name": "sdl3.frame.static_dashboard",
+            "value": 4014.67,
+            "unit": "us"
+          },
+          {
+            "name": "sdl3.render.static_dashboard",
+            "value": 4037.39,
+            "unit": "us"
+          },
+          {
+            "name": "sdl3.frame.rounded_cards_200",
+            "value": 7609.97,
+            "unit": "us"
+          },
+          {
+            "name": "sdl3.frame.virtual_scroll_10k",
+            "value": 3617.47,
+            "unit": "us"
+          },
+          {
+            "name": "sdl3.frame.filters_10",
+            "value": 1928.79,
             "unit": "us"
           }
         ]
