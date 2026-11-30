@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1796045237657,
+  "lastUpdate": 1796046451488,
   "repoUrl": "https://github.com/zLouis043/ZenitUI",
   "entries": {
     "ZenitUI backend benchmarks (Raylib & SDL3)": [
@@ -2589,6 +2589,80 @@ window.BENCHMARK_DATA = {
           {
             "name": "sdl3.frame.filters_10",
             "value": 3276.02,
+            "unit": "us"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "louis.003.lt@gmail.com",
+            "name": "zLouis043",
+            "username": "zLouis043"
+          },
+          "committer": {
+            "email": "louis.003.lt@gmail.com",
+            "name": "zLouis043",
+            "username": "zLouis043"
+          },
+          "distinct": true,
+          "id": "3b3246e1d06c9c4e545ea2673feb89c2cc2aab9a",
+          "message": "feat(text): integrate SheenBidi (UAX #9) and RTL/Bidi shaping in TextEngine (§6.2a)\n\n- Build: fetch/link SheenBidi v2.7 in CMakeLists.txt alongside FreeType and HarfBuzz\n- Core: add TextDirection enum (Auto, LTR, RTL) in UIEnums.hpp\n- TextEngine: analyze paragraphs with SheenBidi, reorder wrapped lines visually, shape RTL runs with HB_DIRECTION_RTL, and make caretXOnLine, hitTestLine, selectionRects, and Align::Start/End Bidi-aware\n- Tests: add 4 Bidi/RTL text tests in tests/test_bidi.cpp",
+          "timestamp": "2026-11-30T14:41:31+01:00",
+          "tree_id": "9ec4747910d196725c0cec234831bde8ac70bba4",
+          "url": "https://github.com/zLouis043/ZenitUI/commit/3b3246e1d06c9c4e545ea2673feb89c2cc2aab9a"
+        },
+        "date": 1796046450082,
+        "tool": "customSmallerIsBetter",
+        "benches": [
+          {
+            "name": "raylib.frame.static_dashboard",
+            "value": 5272.56,
+            "unit": "us"
+          },
+          {
+            "name": "raylib.render.static_dashboard",
+            "value": 5220.09,
+            "unit": "us"
+          },
+          {
+            "name": "raylib.frame.rounded_cards_200",
+            "value": 10560.6,
+            "unit": "us"
+          },
+          {
+            "name": "raylib.frame.virtual_scroll_10k",
+            "value": 5313.23,
+            "unit": "us"
+          },
+          {
+            "name": "raylib.frame.filters_10",
+            "value": 2655.98,
+            "unit": "us"
+          },
+          {
+            "name": "sdl3.frame.static_dashboard",
+            "value": 5748,
+            "unit": "us"
+          },
+          {
+            "name": "sdl3.render.static_dashboard",
+            "value": 5668.21,
+            "unit": "us"
+          },
+          {
+            "name": "sdl3.frame.rounded_cards_200",
+            "value": 10663,
+            "unit": "us"
+          },
+          {
+            "name": "sdl3.frame.virtual_scroll_10k",
+            "value": 4955.07,
+            "unit": "us"
+          },
+          {
+            "name": "sdl3.frame.filters_10",
+            "value": 2504.1,
             "unit": "us"
           }
         ]
