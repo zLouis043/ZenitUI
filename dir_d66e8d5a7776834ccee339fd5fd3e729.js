@@ -16,5 +16,6 @@ var dir_d66e8d5a7776834ccee339fd5fd3e729 =
     [ "TextInput.hpp", "TextInput_8hpp.html", null ],
     [ "Toggle.hpp", "Toggle_8hpp.html", null ],
     [ "Tooltip.hpp", "Tooltip_8hpp.html", null ],
+    [ "VirtualList.hpp", "VirtualList_8hpp.html", null ],
     [ "VirtualView.hpp", "VirtualView_8hpp.html", null ]
 ];

@@ -5,5 +5,6 @@ var searchData=
   ['vec3_2',['Vec3',['../structZenitUI_1_1Vec3.html',1,'ZenitUI']]],
   ['vec4_3',['Vec4',['../structZenitUI_1_1Vec4.html',1,'ZenitUI']]],
   ['vertex2d_4',['Vertex2D',['../structZenitUI_1_1Vertex2D.html',1,'ZenitUI']]],
-  ['virtualview_5',['VirtualView',['../classZenitUI_1_1UI_1_1VirtualView.html',1,'ZenitUI::UI']]]
+  ['virtuallist_5',['VirtualList',['../classZenitUI_1_1UI_1_1VirtualList.html',1,'ZenitUI::UI']]],
+  ['virtualview_6',['VirtualView',['../classZenitUI_1_1UI_1_1VirtualView.html',1,'ZenitUI::UI']]]
 ];

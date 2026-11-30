@@ -112,8 +112,10 @@ var NAVTREEINDEX0 =
 "Unit_8hpp_source.html":[4,0,1,28],
 "Utf8_8hpp.html":[4,0,1,29],
 "Utf8_8hpp_source.html":[4,0,1,29],
-"VirtualView_8hpp.html":[4,0,1,0,16],
-"VirtualView_8hpp_source.html":[4,0,1,0,16],
+"VirtualList_8hpp.html":[4,0,1,0,16],
+"VirtualList_8hpp_source.html":[4,0,1,0,16],
+"VirtualView_8hpp.html":[4,0,1,0,17],
+"VirtualView_8hpp_source.html":[4,0,1,0,17],
 "ZMarkup_8hpp.html":[4,0,1,32],
 "ZMarkup_8hpp_source.html":[4,0,1,32],
 "ZenitUIComponents_8hpp.html":[4,0,1,31],
@@ -247,7 +249,5 @@ var NAVTREEINDEX0 =
 "classZenitUI_1_1Layout.html":[1,0,24],
 "classZenitUI_1_1Layout.html#a01ab125b033e17669efc48de5d581176":[1,0,24,57],
 "classZenitUI_1_1Layout.html#a047cb7ecfd33214da9a2ad4566f3a184":[1,0,24,22],
-"classZenitUI_1_1Layout.html#a07a63785ef109234f1db33077f91e305":[1,0,24,81],
-"classZenitUI_1_1Layout.html#a07dd7bec58ecfc2d4789468329831673":[1,0,24,40],
-"classZenitUI_1_1Layout.html#a0a5bb61b3fe46dae02fbff430f5e6487":[1,0,24,34]
+"classZenitUI_1_1Layout.html#a07a63785ef109234f1db33077f91e305":[1,0,24,83]
 };

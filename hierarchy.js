@@ -147,6 +147,9 @@ var hierarchy =
     [ "ZenitUI::ScrollController", "structZenitUI_1_1ScrollController.html", null ],
     [ "ZenitUI::ScrollState", "structZenitUI_1_1ScrollState.html", null ],
     [ "ScrollView", null, [
+      [ "ZenitUI::TLayout< VirtualList, ScrollView >", "classZenitUI_1_1TLayout.html", [
+        [ "ZenitUI::UI::VirtualList", "classZenitUI_1_1UI_1_1VirtualList.html", null ]
+      ] ],
       [ "ZenitUI::TLayout< VirtualView, ScrollView >", "classZenitUI_1_1TLayout.html", [
         [ "ZenitUI::UI::VirtualView", "classZenitUI_1_1UI_1_1VirtualView.html", null ]
       ] ]

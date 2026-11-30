@@ -361,6 +361,11 @@ const <a class="el" href="classZenitUI_1_1Theme.html">Theme</a> &amp;&#160;</td>
 <tr class="memdesc:a261e980f72acd0d48be79414e309c1e9"><td class="mdescLeft">&#160;</td><td class="mdescRight">Set a custom shader effect applied to the node's content.  <br /></td></tr>
 <tr class="memitem:a0a5bb61b3fe46dae02fbff430f5e6487" id="r_a0a5bb61b3fe46dae02fbff430f5e6487"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a0a5bb61b3fe46dae02fbff430f5e6487">invalidateLayerCache</a> ()</td></tr>
 <tr class="memdesc:a0a5bb61b3fe46dae02fbff430f5e6487"><td class="mdescLeft">&#160;</td><td class="mdescRight">Mark any cached off-screen filter layer on this node and its ancestors as dirty so it is re-baked on the next draw pass.  <br /></td></tr>
+<tr class="memitem:ae17cb39c967fdc35bba08abef1180024" id="r_ae17cb39c967fdc35bba08abef1180024"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ae17cb39c967fdc35bba08abef1180024">resetInteractionState</a> ()</td></tr>
+<tr class="memdesc:ae17cb39c967fdc35bba08abef1180024"><td class="mdescLeft">&#160;</td><td class="mdescRight">Reset transient interaction state (<span class="tt">hovered</span>, <span class="tt">pressed</span>, <span class="tt">focused</span>, capture, and current <span class="tt"><a class="el" href="group__grp__core.html#ga84d5f553430837fc0d9c2c026ee04665" title="Interaction state computed per node and consumed by the style resolver to select pseudo-class overlay...">UIState</a></span>) across this subtree, firing <span class="tt">onHoverExit</span> if currently hovered.  <br /></td></tr>
+<tr class="memitem:a3c3c9ac82b3918bd162f3918f306c0fd" id="r_a3c3c9ac82b3918bd162f3918f306c0fd"><td class="memItemLeft" align="right" valign="top"><a id="a3c3c9ac82b3918bd162f3918f306c0fd" name="a3c3c9ac82b3918bd162f3918f306c0fd"></a>
+void&#160;</td><td class="memItemRight" valign="bottom"><b>snapStyleImmediate</b> ()</td></tr>
+<tr class="memdesc:a3c3c9ac82b3918bd162f3918f306c0fd"><td class="mdescLeft">&#160;</td><td class="mdescRight">Immediately resolve style rules and clear pending transitions across this subtree so recycled nodes position and style on the same frame. <br /></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pub-attribs" class="groupheader"><a id="pub-attribs" name="pub-attribs"></a>
 Public Attributes</h2></td></tr>
@@ -1501,6 +1506,26 @@ template&lt;typename T = Layout&gt; </div>
 <p>Called after <span class="tt"><a class="el" href="#a521a1fadcadc81270eb004db6127c445" title="Draw the node&#39;s background, border, and shadow.">renderChrome</a></span> (background, border, shadow) and before children are drawn. The clip rect is already pushed if overflow requires it. </p>
 
 <p>Reimplemented in <a class="el" href="classZenitUI_1_1UI_1_1Checkbox.html#a63c9c96e4e97a5a904f79eccb7d7168d">ZenitUI::UI::Checkbox</a>, <a class="el" href="classZenitUI_1_1UI_1_1ImageContainer.html#acea21c9f51f4aa83e753ea378a4803bb">ZenitUI::UI::ImageContainer</a>, <a class="el" href="classZenitUI_1_1UI_1_1ProgressBar.html#a94cddb98f1b16f59672034bd7581817c">ZenitUI::UI::ProgressBar</a>, <a class="el" href="classZenitUI_1_1UI_1_1Slider.html#accd60777251fee92034abd44bb23151c">ZenitUI::UI::Slider</a>, <a class="el" href="classZenitUI_1_1UI_1_1Text.html#ad6d49d75f683d06ef320aed7fffadc74">ZenitUI::UI::Text</a>, <a class="el" href="classZenitUI_1_1UI_1_1TextArea.html#af7fb8adeb0a15a86ff91991f19573796">ZenitUI::UI::TextArea</a>, and <a class="el" href="classZenitUI_1_1UI_1_1TextInput.html#a345367408a05564aec1ef6284629c597">ZenitUI::UI::TextInput</a>.</p>
+
+</div>
+</div>
+<a id="ae17cb39c967fdc35bba08abef1180024" name="ae17cb39c967fdc35bba08abef1180024"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ae17cb39c967fdc35bba08abef1180024">&#9670;&#160;</a></span>resetInteractionState()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">void ZenitUI::Layout::resetInteractionState </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Reset transient interaction state (<span class="tt">hovered</span>, <span class="tt">pressed</span>, <span class="tt">focused</span>, capture, and current <span class="tt"><a class="el" href="group__grp__core.html#ga84d5f553430837fc0d9c2c026ee04665" title="Interaction state computed per node and consumed by the style resolver to select pseudo-class overlay...">UIState</a></span>) across this subtree, firing <span class="tt">onHoverExit</span> if currently hovered. </p>
+<p>Used when recycling rows in <span class="tt">VirtualList</span>. </p>
 
 </div>
 </div>

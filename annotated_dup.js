@@ -18,11 +18,8 @@ var annotated_dup =
         [ "TextInput", "classZenitUI_1_1UI_1_1TextInput.html", "classZenitUI_1_1UI_1_1TextInput" ],
         [ "Toggle", "classZenitUI_1_1UI_1_1Toggle.html", "classZenitUI_1_1UI_1_1Toggle" ],
         [ "Tooltip", "classZenitUI_1_1UI_1_1Tooltip.html", "classZenitUI_1_1UI_1_1Tooltip" ],
+        [ "VirtualList", "classZenitUI_1_1UI_1_1VirtualList.html", "classZenitUI_1_1UI_1_1VirtualList" ],
         [ "VirtualView", "classZenitUI_1_1UI_1_1VirtualView.html", "classZenitUI_1_1UI_1_1VirtualView" ]
-      ] ],
-      [ "Geometry2D", null, [
-        [ "StaticMesh", "structZenitUI_1_1Geometry2D_1_1StaticMesh.html", null ],
-        [ "RoundedBorderRing", "structZenitUI_1_1Geometry2D_1_1RoundedBorderRing.html", null ]
       ] ],
       [ "ZMarkup", null, [
         [ "Declaration", "structZenitUI_1_1ZMarkup_1_1Declaration.html", null ],
@@ -39,6 +36,10 @@ var annotated_dup =
         [ "Registry", "classZenitUI_1_1ZMarkup_1_1Registry.html", "classZenitUI_1_1ZMarkup_1_1Registry" ],
         [ "UINode", "classZenitUI_1_1ZMarkup_1_1UINode.html", "classZenitUI_1_1ZMarkup_1_1UINode" ],
         [ "WeakUINode", "classZenitUI_1_1ZMarkup_1_1WeakUINode.html", null ]
+      ] ],
+      [ "Geometry2D", null, [
+        [ "StaticMesh", "structZenitUI_1_1Geometry2D_1_1StaticMesh.html", null ],
+        [ "RoundedBorderRing", "structZenitUI_1_1Geometry2D_1_1RoundedBorderRing.html", null ]
       ] ],
       [ "Test", null, [
         [ "MockRenderer", "classZenitUI_1_1Test_1_1MockRenderer.html", "classZenitUI_1_1Test_1_1MockRenderer" ],

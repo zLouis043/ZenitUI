@@ -1,61 +1,61 @@
 <map id="Graphical Class Hierarchy" name="Graphical Class Hierarchy">
 <area shape="rect" id="Node000000" title=" " alt="" coords="5,395,150,439"/>
 <area shape="rect" id="Node000001" href="$classZenitUI_1_1Layout.html" title="The base node type: tree, style, layout, input, scroll, render." alt="" coords="235,376,356,404"/>
-<area shape="poly" id="edge9_Node000000_Node000001" title=" " alt="" coords="164,404,237,396,233,400,166,409"/>
+<area shape="poly" id="edge11_Node000000_Node000001" title=" " alt="" coords="164,404,237,396,233,400,166,409"/>
 <area shape="rect" id="Node000029" href="$classZenitUI_1_1ZMarkup_1_1Registry.html" title="Tag → factory map plus the prefab table (either per&#45;UIContext or standalone/global)." alt="" coords="198,428,394,456"/>
-<area shape="poly" id="edge37_Node000000_Node000029" title=" " alt="" coords="164,425,199,430,195,432,166,430"/>
+<area shape="poly" id="edge39_Node000000_Node000029" title=" " alt="" coords="164,425,199,430,195,432,166,430"/>
 <area shape="rect" id="Node000002" href="$classZenitUI_1_1TLayout.html" title=" " alt="" coords="478,5,670,50"/>
-<area shape="poly" id="edge10_Node000001_Node000002" title=" " alt="" coords="299,360,312,298,338,217,357,174,380,133,407,94,440,60,479,40,475,44,444,64,411,97,384,135,361,176,343,219,317,299,304,362"/>
+<area shape="poly" id="edge12_Node000001_Node000002" title=" " alt="" coords="299,360,312,298,338,217,357,174,380,133,407,94,440,60,479,40,475,44,444,64,411,97,384,135,361,176,343,219,317,299,304,362"/>
 <area shape="rect" id="Node000004" href="$classZenitUI_1_1TLayout.html" title=" " alt="" coords="462,74,685,102"/>
-<area shape="poly" id="edge12_Node000001_Node000004" title=" " alt="" coords="301,360,317,307,344,239,385,170,411,139,440,112,465,100,461,104,444,116,414,143,389,173,349,241,322,309,306,362"/>
+<area shape="poly" id="edge14_Node000001_Node000004" title=" " alt="" coords="301,360,317,307,344,239,385,170,411,139,440,112,465,100,461,104,444,116,414,143,389,173,349,241,322,309,306,362"/>
 <area shape="rect" id="Node000006" href="$classZenitUI_1_1TLayout.html" title=" " alt="" coords="461,126,686,154"/>
-<area shape="poly" id="edge14_Node000001_Node000006" title=" " alt="" coords="305,361,323,317,352,263,391,209,414,185,441,164,468,152,464,156,443,169,418,189,395,213,357,266,328,319,309,363"/>
+<area shape="poly" id="edge16_Node000001_Node000006" title=" " alt="" coords="305,361,323,317,352,263,391,209,414,185,441,164,468,152,464,156,443,169,418,189,395,213,357,266,328,319,309,363"/>
 <area shape="rect" id="Node000008" href="$classZenitUI_1_1TLayout.html" title=" " alt="" coords="442,178,705,206"/>
-<area shape="poly" id="edge16_Node000001_Node000008" title=" " alt="" coords="310,361,331,327,361,288,398,249,441,216,471,204,466,208,443,221,401,253,365,291,336,330,314,364"/>
+<area shape="poly" id="edge18_Node000001_Node000008" title=" " alt="" coords="310,361,331,327,361,288,398,249,441,216,471,204,466,208,443,221,401,253,365,291,336,330,314,364"/>
 <area shape="rect" id="Node000010" href="$classZenitUI_1_1TLayout.html" title=" " alt="" coords="474,230,673,258"/>
-<area shape="poly" id="edge18_Node000001_Node000010" title=" " alt="" coords="318,363,371,314,405,289,441,268,477,257,473,260,443,273,408,293,375,318,322,367"/>
+<area shape="poly" id="edge20_Node000001_Node000010" title=" " alt="" coords="318,363,371,314,405,289,441,268,477,257,473,260,443,273,408,293,375,318,322,367"/>
 <area shape="rect" id="Node000012" href="$classZenitUI_1_1TLayout.html" title=" " alt="" coords="476,282,671,310"/>
-<area shape="poly" id="edge20_Node000001_Node000012" title=" " alt="" coords="334,367,384,341,441,318,484,309,480,312,443,324,386,346,337,371"/>
+<area shape="poly" id="edge22_Node000001_Node000012" title=" " alt="" coords="334,367,384,341,441,318,484,309,480,312,443,324,386,346,337,371"/>
 <area shape="rect" id="Node000014" href="$classZenitUI_1_1TLayout.html" title=" " alt="" coords="474,333,674,378"/>
-<area shape="poly" id="edge22_Node000001_Node000014" title=" " alt="" coords="371,378,476,367,471,370,373,383"/>
+<area shape="poly" id="edge24_Node000001_Node000014" title=" " alt="" coords="371,378,476,367,471,370,373,383"/>
 <area shape="rect" id="Node000016" href="$classZenitUI_1_1TLayout.html" title=" " alt="" coords="484,403,664,447"/>
-<area shape="poly" id="edge24_Node000001_Node000016" title=" " alt="" coords="372,397,485,413,481,415,373,402"/>
+<area shape="poly" id="edge26_Node000001_Node000016" title=" " alt="" coords="372,397,485,413,481,415,373,402"/>
 <area shape="rect" id="Node000018" href="$classZenitUI_1_1TLayout.html" title=" " alt="" coords="476,471,672,499"/>
-<area shape="poly" id="edge26_Node000001_Node000018" title=" " alt="" coords="371,404,395,415,410,426,420,437,429,448,443,457,478,472,472,473,441,462,425,452,416,440,407,430,393,419,371,409"/>
+<area shape="poly" id="edge28_Node000001_Node000018" title=" " alt="" coords="371,404,395,415,410,426,420,437,429,448,443,457,478,472,472,473,441,462,425,452,416,440,407,430,393,419,371,409"/>
 <area shape="rect" id="Node000020" href="$classZenitUI_1_1TLayout.html" title=" " alt="" coords="480,523,667,551"/>
-<area shape="poly" id="edge28_Node000001_Node000020" title=" " alt="" coords="371,401,396,415,407,427,414,439,420,463,426,487,433,498,444,508,461,519,483,529,477,529,459,524,440,512,429,501,421,489,415,465,409,441,403,430,392,419,371,406"/>
+<area shape="poly" id="edge30_Node000001_Node000020" title=" " alt="" coords="371,401,396,415,407,427,414,439,420,463,426,487,433,498,444,508,461,519,483,529,477,529,459,524,440,512,429,501,421,489,415,465,409,441,403,430,392,419,371,406"/>
 <area shape="rect" id="Node000022" href="$classZenitUI_1_1TLayout.html" title=" " alt="" coords="466,575,682,603"/>
-<area shape="poly" id="edge30_Node000001_Node000022" title=" " alt="" coords="370,399,396,415,410,434,418,453,420,490,423,527,430,544,444,560,468,577,463,577,440,564,425,546,417,528,415,490,413,454,406,436,392,419,371,405"/>
+<area shape="poly" id="edge32_Node000001_Node000022" title=" " alt="" coords="370,399,396,415,410,434,418,453,420,490,423,527,430,544,444,560,468,577,463,577,440,564,425,546,417,528,415,490,413,454,406,436,392,419,371,405"/>
 <area shape="rect" id="Node000024" href="$classZenitUI_1_1TLayout.html" title=" " alt="" coords="464,627,683,655"/>
-<area shape="poly" id="edge32_Node000001_Node000024" title=" " alt="" coords="371,399,396,415,414,440,422,466,422,491,420,517,417,542,419,566,426,589,444,612,466,629,461,629,440,616,421,592,413,567,412,541,415,516,417,491,416,467,409,443,392,419,371,404"/>
+<area shape="poly" id="edge34_Node000001_Node000024" title=" " alt="" coords="371,399,396,415,414,440,422,466,422,491,420,517,417,542,419,566,426,589,444,612,466,629,461,629,440,616,421,592,413,567,412,541,415,516,417,491,416,467,409,443,392,419,371,404"/>
 <area shape="rect" id="Node000026" href="$classZenitUI_1_1TLayout.html" title=" " alt="" coords="473,679,674,707"/>
-<area shape="poly" id="edge34_Node000001_Node000026" title=" " alt="" coords="371,398,396,415,417,447,425,479,425,511,420,543,415,574,414,605,423,635,444,664,458,675,475,686,470,685,455,680,440,668,418,637,409,606,409,574,414,542,419,511,420,480,412,449,392,419,371,404"/>
+<area shape="poly" id="edge36_Node000001_Node000026" title=" " alt="" coords="371,398,396,415,417,447,425,479,425,511,420,543,415,574,414,605,423,635,444,664,458,675,475,686,470,685,455,680,440,668,418,637,409,606,409,574,414,542,419,511,420,480,412,449,392,419,371,404"/>
 <area shape="rect" id="Node000028" href="$classZenitUI_1_1TLayout.html" title="CRTP base for components that want fluent builders and a static create() factory." alt="" coords="474,731,673,775"/>
-<area shape="poly" id="edge36_Node000001_Node000028" title=" " alt="" coords="371,398,396,415,411,435,421,454,430,492,428,531,420,568,413,606,412,643,420,680,430,698,444,717,458,729,476,741,471,740,455,733,440,720,425,701,415,682,406,643,408,605,415,567,422,530,424,493,416,456,406,437,392,419,371,403"/>
+<area shape="poly" id="edge38_Node000001_Node000028" title=" " alt="" coords="371,398,396,415,411,435,421,454,430,492,428,531,420,568,413,606,412,643,420,680,430,698,444,717,458,729,476,741,471,740,455,733,440,720,425,701,415,682,406,643,408,605,415,567,422,530,424,493,416,456,406,437,392,419,371,403"/>
 <area shape="rect" id="Node000003" href="$classZenitUI_1_1UI_1_1CanvasLayout.html" title="A subtree rendered into an off&#45;screen target." alt="" coords="759,14,951,42"/>
-<area shape="poly" id="edge11_Node000002_Node000003" title=" " alt="" coords="684,25,761,27,757,29,686,30"/>
+<area shape="poly" id="edge13_Node000002_Node000003" title=" " alt="" coords="684,25,761,27,757,29,686,30"/>
 <area shape="rect" id="Node000005" href="$classZenitUI_1_1UI_1_1Checkbox.html" title="A checkbox with a custom&#45;painted check mark." alt="" coords="773,74,937,102"/>
-<area shape="poly" id="edge13_Node000004_Node000005" title=" " alt="" coords="700,85,775,87,770,89,702,90"/>
+<area shape="poly" id="edge15_Node000004_Node000005" title=" " alt="" coords="700,85,775,87,770,89,702,90"/>
 <area shape="rect" id="Node000007" href="$classZenitUI_1_1UI_1_1Dropdown.html" title="A single&#45;select dropdown." alt="" coords="772,126,938,154"/>
-<area shape="poly" id="edge15_Node000006_Node000007" title=" " alt="" coords="701,137,774,139,769,141,703,142"/>
+<area shape="poly" id="edge17_Node000006_Node000007" title=" " alt="" coords="701,137,774,139,769,141,703,142"/>
 <area shape="rect" id="Node000009" href="$classZenitUI_1_1UI_1_1ImageContainer.html" title="A single&#45;texture node." alt="" coords="753,178,957,206"/>
-<area shape="poly" id="edge17_Node000008_Node000009" title=" " alt="" coords="720,189,755,191,750,193,722,194"/>
+<area shape="poly" id="edge19_Node000008_Node000009" title=" " alt="" coords="720,189,755,191,750,193,722,194"/>
 <area shape="rect" id="Node000011" href="$classZenitUI_1_1UI_1_1Modal.html" title="A backdrop + content overlay." alt="" coords="785,230,925,258"/>
-<area shape="poly" id="edge19_Node000010_Node000011" title=" " alt="" coords="688,241,787,243,782,245,690,246"/>
+<area shape="poly" id="edge21_Node000010_Node000011" title=" " alt="" coords="688,241,787,243,782,245,690,246"/>
 <area shape="rect" id="Node000013" href="$classZenitUI_1_1UI_1_1Panel.html" title="A generic Stack container that blocks raycasts." alt="" coords="788,282,922,310"/>
-<area shape="poly" id="edge21_Node000012_Node000013" title=" " alt="" coords="686,293,790,295,785,297,687,298"/>
+<area shape="poly" id="edge23_Node000012_Node000013" title=" " alt="" coords="686,293,790,295,785,297,687,298"/>
 <area shape="rect" id="Node000015" href="$classZenitUI_1_1UI_1_1ProgressBar.html" title="A value&#45;in&#45;[0, 1] progress indicator." alt="" coords="766,342,944,370"/>
-<area shape="poly" id="edge23_Node000014_Node000015" title=" " alt="" coords="689,353,768,355,763,356,690,358"/>
+<area shape="poly" id="edge25_Node000014_Node000015" title=" " alt="" coords="689,353,768,355,763,356,690,358"/>
 <area shape="rect" id="Node000017" href="$classZenitUI_1_1UI_1_1ScrollView.html" title="A Layout with overflow: scroll on both axes by default." alt="" coords="771,411,939,439"/>
-<area shape="poly" id="edge25_Node000016_Node000017" title=" " alt="" coords="679,422,774,424,768,426,680,428"/>
+<area shape="poly" id="edge27_Node000016_Node000017" title=" " alt="" coords="679,422,774,424,768,426,680,428"/>
 <area shape="rect" id="Node000019" href="$classZenitUI_1_1UI_1_1Slider.html" title="A [0, 1] slider with keyboard and pointer control." alt="" coords="787,471,923,499"/>
-<area shape="poly" id="edge27_Node000018_Node000019" title=" " alt="" coords="687,482,789,484,784,486,688,488"/>
+<area shape="poly" id="edge29_Node000018_Node000019" title=" " alt="" coords="687,482,789,484,784,486,688,488"/>
 <area shape="rect" id="Node000021" href="$classZenitUI_1_1UI_1_1Text.html" title="A read&#45;only text node." alt="" coords="792,523,918,551"/>
-<area shape="poly" id="edge29_Node000020_Node000021" title=" " alt="" coords="682,534,794,536,789,538,683,540"/>
+<area shape="poly" id="edge31_Node000020_Node000021" title=" " alt="" coords="682,534,794,536,789,538,683,540"/>
 <area shape="rect" id="Node000023" href="$classZenitUI_1_1UI_1_1TextArea.html" title="A multi&#45;line UTF&#45;8 text editor." alt="" coords="777,575,933,603"/>
-<area shape="poly" id="edge31_Node000022_Node000023" title=" " alt="" coords="697,586,779,589,774,589,698,592"/>
+<area shape="poly" id="edge33_Node000022_Node000023" title=" " alt="" coords="697,586,779,589,774,589,698,592"/>
 <area shape="rect" id="Node000025" href="$classZenitUI_1_1UI_1_1TextInput.html" title="A single&#45;line text editor." alt="" coords="775,627,935,655"/>
-<area shape="poly" id="edge33_Node000024_Node000025" title=" " alt="" coords="699,638,778,641,772,641,699,644"/>
+<area shape="poly" id="edge35_Node000024_Node000025" title=" " alt="" coords="699,638,778,641,772,641,699,644"/>
 <area shape="rect" id="Node000027" href="$classZenitUI_1_1UI_1_1Toggle.html" title="A toggle switch." alt="" coords="784,679,926,707"/>
-<area shape="poly" id="edge35_Node000026_Node000027" title=" " alt="" coords="690,690,786,693,781,693,690,696"/>
+<area shape="poly" id="edge37_Node000026_Node000027" title=" " alt="" coords="690,690,786,693,781,693,690,696"/>
 </map>
