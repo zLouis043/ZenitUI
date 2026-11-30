@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1795992225583,
+  "lastUpdate": 1796036504398,
   "repoUrl": "https://github.com/zLouis043/ZenitUI",
   "entries": {
     "ZenitUI benchmarks": [
@@ -20652,6 +20652,170 @@ window.BENCHMARK_DATA = {
           {
             "name": "system.frame.filtered50.rotAnim",
             "value": 90.877,
+            "unit": "us"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "louis.003.lt@gmail.com",
+            "name": "zLouis043",
+            "username": "zLouis043"
+          },
+          "committer": {
+            "email": "louis.003.lt@gmail.com",
+            "name": "zLouis043",
+            "username": "zLouis043"
+          },
+          "distinct": true,
+          "id": "e07e24ff934706671a385cbdf5983289a3586195",
+          "message": "feat(style): support >, +, ~, *, and :not() selectors in ZStyle (§5.46)\n\n- Style/Theme: add SelectorCombinator, Kind::Any, CSS4 :not() negation lists, updated computeSpecificity(), and Theme::hasSiblingCombinators fast-path flag\n- StyleParser: parse >, +, ~, *, and :not(...) with parenthesis-aware comma splitting and diagnostics for malformed combinators or :not() arguments\n- Layout/StyleResolver: implement recursive backtracking ruleMatches(), EachAnchor-skipping previousStyleSibling(), guarded sibling cache keys/invalidation, and :not()/Any reverse-dependency tracking\n- Tests/Docs: add 8 selector tests in tests/test_selectors.cpp; mark §5.46 / Proposal 16 shipped in ROADMAP.md and PROPOSALS.md",
+          "timestamp": "2026-11-30T11:58:49+01:00",
+          "tree_id": "6c2408eeef5f4f0ac61bebaba986325223e069e5",
+          "url": "https://github.com/zLouis043/ZenitUI/commit/e07e24ff934706671a385cbdf5983289a3586195"
+        },
+        "date": 1796036502144,
+        "tool": "customSmallerIsBetter",
+        "benches": [
+          {
+            "name": "parse.zstyle.200rules",
+            "value": 267.673,
+            "unit": "us"
+          },
+          {
+            "name": "parse.zmarkup.100elements",
+            "value": 1.13448,
+            "unit": "us"
+          },
+          {
+            "name": "micro.Value.construct_1term",
+            "value": 0.0051787,
+            "unit": "us"
+          },
+          {
+            "name": "micro.Value.construct_2term",
+            "value": 0.0346308,
+            "unit": "us"
+          },
+          {
+            "name": "micro.Value.lerp",
+            "value": 0.0258202,
+            "unit": "us"
+          },
+          {
+            "name": "micro.ComputedStyle.from",
+            "value": 0.587046,
+            "unit": "us"
+          },
+          {
+            "name": "micro.ComputedStyle.copy",
+            "value": 0.741411,
+            "unit": "us"
+          },
+          {
+            "name": "micro.ComputedStyle.from_with_parent",
+            "value": 0.655348,
+            "unit": "us"
+          },
+          {
+            "name": "micro.evaluateKeyframes",
+            "value": 0.358332,
+            "unit": "us"
+          },
+          {
+            "name": "micro.tickCss.100",
+            "value": 0.98348,
+            "unit": "us"
+          },
+          {
+            "name": "micro.tickCssAndOverlay.100",
+            "value": 37.1193,
+            "unit": "us"
+          },
+          {
+            "name": "micro.tickImperative.100",
+            "value": 31.9656,
+            "unit": "us"
+          },
+          {
+            "name": "micro.tree.addChild.1000",
+            "value": 10.0663,
+            "unit": "us"
+          },
+          {
+            "name": "micro.tree.removeAllChildren.1000",
+            "value": 0.9429,
+            "unit": "us"
+          },
+          {
+            "name": "micro.tree.drawChildren.500",
+            "value": 31.3236,
+            "unit": "us"
+          },
+          {
+            "name": "micro.SmallVector.push_back_inline",
+            "value": 0.00327095,
+            "unit": "us"
+          },
+          {
+            "name": "system.frame.static100",
+            "value": 39.4746,
+            "unit": "us"
+          },
+          {
+            "name": "system.frame.200rules",
+            "value": 97.3843,
+            "unit": "us"
+          },
+          {
+            "name": "system.frame.transitions100",
+            "value": 48.4724,
+            "unit": "us"
+          },
+          {
+            "name": "system.frame.animated100",
+            "value": 101.641,
+            "unit": "us"
+          },
+          {
+            "name": "system.frame.wide200",
+            "value": 80.777,
+            "unit": "us"
+          },
+          {
+            "name": "system.frame.layout_stress",
+            "value": 62.1239,
+            "unit": "us"
+          },
+          {
+            "name": "system.frame.mixed200",
+            "value": 92.5404,
+            "unit": "us"
+          },
+          {
+            "name": "system.frame.large1000",
+            "value": 439.199,
+            "unit": "us"
+          },
+          {
+            "name": "system.frame.classChange.1000",
+            "value": 451.729,
+            "unit": "us"
+          },
+          {
+            "name": "system.frame.filtered50.static",
+            "value": 38.8831,
+            "unit": "us"
+          },
+          {
+            "name": "system.frame.filtered50.scaleAnim",
+            "value": 70.437,
+            "unit": "us"
+          },
+          {
+            "name": "system.frame.filtered50.rotAnim",
+            "value": 60.6663,
             "unit": "us"
           }
         ]
