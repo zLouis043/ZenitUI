@@ -9,6 +9,7 @@ var classZenitUI_1_1SDL3Platform =
     [ "safeArea", "classZenitUI_1_1SDL3Platform.html#aee1b3b08fb6be1932c4f526a32f0157f", null ],
     [ "setClipboardText", "classZenitUI_1_1SDL3Platform.html#a755a669fa86f8210aa013792072a53d1", null ],
     [ "setCursor", "classZenitUI_1_1SDL3Platform.html#afc2a666da64df22a273aefcfb672f9c0", null ],
+    [ "setTextInputRect", "classZenitUI_1_1SDL3Platform.html#a57a8b6dd3c357ba14f324b6db2433a9c", null ],
     [ "time", "classZenitUI_1_1SDL3Platform.html#a57416f2b1010a28999cdcdddeba3ef09", null ],
     [ "viewportSize", "classZenitUI_1_1SDL3Platform.html#a71cec4fa5357432ca2e608b1f75b6804", null ]
 ];

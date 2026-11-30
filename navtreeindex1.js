@@ -1,5 +1,8 @@
 var NAVTREEINDEX1 =
 {
+"classZenitUI_1_1Layout.html#a01ab125b033e17669efc48de5d581176":[1,0,25,60],
+"classZenitUI_1_1Layout.html#a047cb7ecfd33214da9a2ad4566f3a184":[1,0,25,24],
+"classZenitUI_1_1Layout.html#a07a63785ef109234f1db33077f91e305":[1,0,25,86],
 "classZenitUI_1_1Layout.html#a07dd7bec58ecfc2d4789468329831673":[1,0,25,43],
 "classZenitUI_1_1Layout.html#a0a5bb61b3fe46dae02fbff430f5e6487":[1,0,25,37],
 "classZenitUI_1_1Layout.html#a10d1aa92b372d3414760aab602df3e0e":[1,0,25,8],
@@ -191,10 +194,11 @@ var NAVTREEINDEX1 =
 "classZenitUI_1_1SDL3Backend.html#ae1ad2a0794df05d544db65f47d318f23":[1,5,22,8],
 "classZenitUI_1_1SDL3Platform.html":[1,5,19],
 "classZenitUI_1_1SDL3Platform.html#a2fbde03e4f0cc317fc67fa7d77b0b9a2":[1,5,19,4],
-"classZenitUI_1_1SDL3Platform.html#a57416f2b1010a28999cdcdddeba3ef09":[1,5,19,9],
+"classZenitUI_1_1SDL3Platform.html#a57416f2b1010a28999cdcdddeba3ef09":[1,5,19,10],
+"classZenitUI_1_1SDL3Platform.html#a57a8b6dd3c357ba14f324b6db2433a9c":[1,5,19,9],
 "classZenitUI_1_1SDL3Platform.html#a585b43cd7f0cf8d488a54c65f650bd20":[1,5,19,1],
 "classZenitUI_1_1SDL3Platform.html#a65cbe815fcf4a8fb47c56e538c8da8a9":[1,5,19,2],
-"classZenitUI_1_1SDL3Platform.html#a71cec4fa5357432ca2e608b1f75b6804":[1,5,19,10],
+"classZenitUI_1_1SDL3Platform.html#a71cec4fa5357432ca2e608b1f75b6804":[1,5,19,11],
 "classZenitUI_1_1SDL3Platform.html#a755a669fa86f8210aa013792072a53d1":[1,5,19,7],
 "classZenitUI_1_1SDL3Platform.html#a775eb4b6b70bcbdeab096046e252177a":[1,5,19,5],
 "classZenitUI_1_1SDL3Platform.html#a945bb201a386604bcea4f137deb451bc":[1,5,19,0],
@@ -245,9 +249,5 @@ var NAVTREEINDEX1 =
 "classZenitUI_1_1SmallVector.html#acdf99d5c506d47fc9c74d7ed8c42c0e8":[1,0,29,7],
 "classZenitUI_1_1TLayout.html":[1,0,26],
 "classZenitUI_1_1TLayout.html#a1239e1317f23df8d06cb3cb814a10a7a":[1,0,26,6],
-"classZenitUI_1_1TLayout.html#a28669d2339e792209576303c9cf3d0e3":[1,0,26,3],
-"classZenitUI_1_1TLayout.html#a2c2d04d1bcdf383f75e355dc2b3f2730":[1,0,26,4],
-"classZenitUI_1_1TLayout.html#a3eee4e557450f8c80bfdb8009ee3f334":[1,0,26,7],
-"classZenitUI_1_1TLayout.html#a4225e5714ee6a1e6f804daae8d0fa319":[1,0,26,0],
-"classZenitUI_1_1TLayout.html#a42e869aa691c66abc74a2ff8e6b7978c":[1,0,26,5]
+"classZenitUI_1_1TLayout.html#a28669d2339e792209576303c9cf3d0e3":[1,0,26,3]
 };

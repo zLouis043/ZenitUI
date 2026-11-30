@@ -30,9 +30,11 @@ var group__grp__core =
     [ "ZenitUI::PointerState", "structZenitUI_1_1PointerState.html", null ],
     [ "ZenitUI::ModifierState", "structZenitUI_1_1ModifierState.html", null ],
     [ "ZenitUI::InputEvents", "structZenitUI_1_1InputEvents.html", [
-      [ "chars", "structZenitUI_1_1InputEvents.html#a28c419560be2d41d95e7b5cc1d2df4fa", null ],
-      [ "held", "structZenitUI_1_1InputEvents.html#a9daefc371fab631fc45231c4a2a37f70", null ],
-      [ "keys", "structZenitUI_1_1InputEvents.html#a16968299a5c32e56b1a5199d1e4563af", null ]
+      [ "compositionCommitted", "structZenitUI_1_1InputEvents.html#abe4af10805a8831fb35cf477450deea7", null ],
+      [ "compositionCursor", "structZenitUI_1_1InputEvents.html#ae8736999c94c5e4e4331fd6385eba1f9", null ],
+      [ "compositionSelectionLen", "structZenitUI_1_1InputEvents.html#a5a7ea33c6fe5de8a05a6fc5505a89250", null ],
+      [ "compositionText", "structZenitUI_1_1InputEvents.html#a94dc0c39df38c6c13d491e75f4a14c32", null ],
+      [ "hasCompositionUpdate", "structZenitUI_1_1InputEvents.html#aa8a1f3d0d6f682927632845e489c23b5", null ]
     ] ],
     [ "ZenitUI::InputController", "structZenitUI_1_1InputController.html", [
       [ "computeNextState", "structZenitUI_1_1InputController.html#ab9c6365369ea9b7c51fb84d01f2e039f", null ],
@@ -327,6 +329,7 @@ var group__grp__core =
       [ "safeArea", "classZenitUI_1_1IPlatform.html#a17419a963cbe4d5de9a85a5153bcfd09", null ],
       [ "setClipboardText", "classZenitUI_1_1IPlatform.html#a531c1e8b33d017f33fbd6470f0f6c449", null ],
       [ "setCursor", "classZenitUI_1_1IPlatform.html#a16a6b6496fd150f223b59471d457491d", null ],
+      [ "setTextInputRect", "classZenitUI_1_1IPlatform.html#ab7a7864b5c8dcd97d9ec257a5ea3989a", null ],
       [ "time", "classZenitUI_1_1IPlatform.html#aaf9c903d4b0b70e742c06bfc8095339d", null ],
       [ "viewportSize", "classZenitUI_1_1IPlatform.html#af37fc1ef2e86c6907164d7402ae0f0ba", null ]
     ] ],
@@ -375,8 +378,10 @@ var group__grp__core =
       [ "renderFrame", "structZenitUI_1_1UIContext.html#a3272b6b8d1ecb3ca8953b474567ccc73", null ],
       [ "renderFrame", "structZenitUI_1_1UIContext.html#ab18c777821167f1d49bf2788e22dd76f", null ],
       [ "requestFocus", "structZenitUI_1_1UIContext.html#a1d74768d6e555ac06c84c3025acb364a", null ],
+      [ "resetImeRectState", "structZenitUI_1_1UIContext.html#a87479c813c8b5b72cb0b0362559f41a6", null ],
       [ "runFrame", "structZenitUI_1_1UIContext.html#a44015b5a106a074212fedb6d5394a764", null ],
       [ "runFrame", "structZenitUI_1_1UIContext.html#aa8db3965f90fa983ed6d7f23fb343343", null ],
+      [ "setTextInputRect", "structZenitUI_1_1UIContext.html#ab4ea681d14cda51043f246389bf80f68", null ],
       [ "unmount", "structZenitUI_1_1UIContext.html#a1efe51bf941e4d8b5ad7566ab288bc78", null ],
       [ "unmount", "structZenitUI_1_1UIContext.html#a35d7e7331aa90603d52036941bb75446", null ],
       [ "wasConsumed", "structZenitUI_1_1UIContext.html#a03704ff1e8843dc3b4ee0f7c13030d09", null ],

@@ -128,6 +128,8 @@ Public Member Functions</h2></td></tr>
 <tr class="memdesc:a6780ffc6f400eb052db184399b802876"><td class="mdescLeft">&#160;</td><td class="mdescRight">Read UTF-8 text from the operating system clipboard (empty string if unavailable).  <br /></td></tr>
 <tr class="memitem:a16a6b6496fd150f223b59471d457491d" id="r_a16a6b6496fd150f223b59471d457491d"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a16a6b6496fd150f223b59471d457491d">setCursor</a> (<a class="el" href="group__grp__core.html#gaf524a64f20c77d932214bfed383b3289">CursorShape</a>)</td></tr>
 <tr class="memdesc:a16a6b6496fd150f223b59471d457491d"><td class="mdescLeft">&#160;</td><td class="mdescRight">Request the OS/windowing system to display the given cursor shape.  <br /></td></tr>
+<tr class="memitem:ab7a7864b5c8dcd97d9ec257a5ea3989a" id="r_ab7a7864b5c8dcd97d9ec257a5ea3989a"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ab7a7864b5c8dcd97d9ec257a5ea3989a">setTextInputRect</a> (<a class="el" href="structZenitUI_1_1Rect.html">Rect</a>, float=0.0f)</td></tr>
+<tr class="memdesc:ab7a7864b5c8dcd97d9ec257a5ea3989a"><td class="mdescLeft">&#160;</td><td class="mdescRight">Inform the OS IME of the active text-input rect and caret offset (in logical window coordinates) so candidate windows appear at the caret.  <br /></td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
 <div class="textblock"><p>Abstract windowing, timing, input, and clipboard backend. </p>
@@ -275,7 +277,7 @@ Public Member Functions</h2></td></tr>
 </div><div class="memdoc">
 
 <p>Drain and return keyboard events queued since the previous frame. </p>
-<p><span class="tt"><a class="el" href="structZenitUI_1_1InputEvents.html#a28c419560be2d41d95e7b5cc1d2df4fa" title="Printable characters typed this frame.">InputEvents::chars</a></span> and <span class="tt"><a class="el" href="structZenitUI_1_1InputEvents.html#a16968299a5c32e56b1a5199d1e4563af" title="Keys pressed this frame (edge-triggered).">InputEvents::keys</a></span> are edge-triggered (one frame); <span class="tt"><a class="el" href="structZenitUI_1_1InputEvents.html#a9daefc371fab631fc45231c4a2a37f70" title="Keys currently held (level-triggered).">InputEvents::held</a></span> lists keys currently held down for repeat handling. </p>
+<p><span class="tt">InputEvents::chars</span> and <span class="tt">InputEvents::keys</span> are edge-triggered (one frame); <span class="tt">InputEvents::held</span> lists keys currently held down for repeat handling. </p>
 
 <p>Implemented in <a class="el" href="classZenitUI_1_1RaylibPlatform.html#a0ed9f3a35646a75390ba1df05f3bf37f">ZenitUI::RaylibPlatform</a>, <a class="el" href="classZenitUI_1_1SDL3Platform.html#a775eb4b6b70bcbdeab096046e252177a">ZenitUI::SDL3Platform</a>, and <a class="el" href="classZenitUI_1_1Test_1_1MockPlatform.html#ae830ecbcb3186d1cb63e284372725446">ZenitUI::Test::MockPlatform</a>.</p>
 
@@ -365,6 +367,40 @@ Public Member Functions</h2></td></tr>
 <p>Request the OS/windowing system to display the given cursor shape. </p>
 
 <p>Reimplemented in <a class="el" href="classZenitUI_1_1RaylibPlatform.html#a3374a949b62e56837125dc2274acb153">ZenitUI::RaylibPlatform</a>, <a class="el" href="classZenitUI_1_1SDL3Platform.html#afc2a666da64df22a273aefcfb672f9c0">ZenitUI::SDL3Platform</a>, and <a class="el" href="classZenitUI_1_1Test_1_1MockPlatform.html#aeaf6356207535aee28d60a8955e6fd4e">ZenitUI::Test::MockPlatform</a>.</p>
+
+</div>
+</div>
+<a id="ab7a7864b5c8dcd97d9ec257a5ea3989a" name="ab7a7864b5c8dcd97d9ec257a5ea3989a"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ab7a7864b5c8dcd97d9ec257a5ea3989a">&#9670;&#160;</a></span>setTextInputRect()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">virtual void ZenitUI::IPlatform::setTextInputRect </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="structZenitUI_1_1Rect.html">Rect</a></td>          <td class="paramname"><span class="paramname"><em></em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">float</td>          <td class="paramname"><span class="paramname"><em></em></span><span class="paramdefsep"> = </span><span class="paramdefval">0.0f</span>&#160;)</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel virtual">virtual</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Inform the OS IME of the active text-input rect and caret offset (in logical window coordinates) so candidate windows appear at the caret. </p>
+<p>Pass an empty rect (<span class="tt">width &lt;= 0 || height &lt;= 0</span>) when no text widget is focused. </p>
+
+<p>Reimplemented in <a class="el" href="classZenitUI_1_1SDL3Platform.html#a57a8b6dd3c357ba14f324b6db2433a9c">ZenitUI::SDL3Platform</a>, and <a class="el" href="classZenitUI_1_1Test_1_1MockPlatform.html#abda54b28993127c6356390b5f635ef19">ZenitUI::Test::MockPlatform</a>.</p>
 
 </div>
 </div>

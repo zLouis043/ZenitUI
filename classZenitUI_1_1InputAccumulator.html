@@ -126,6 +126,11 @@ void&#160;</td><td class="memItemRight" valign="bottom"><b>pushChar</b> (uint32_
 <tr class="memitem:a05739a4cc5c5ea0f702fa27b9f54ec43" id="r_a05739a4cc5c5ea0f702fa27b9f54ec43"><td class="memItemLeft" align="right" valign="top"><a id="a05739a4cc5c5ea0f702fa27b9f54ec43" name="a05739a4cc5c5ea0f702fa27b9f54ec43"></a>
 void&#160;</td><td class="memItemRight" valign="bottom"><b>pushTextUtf8</b> (std::string_view utf8)</td></tr>
 <tr class="memdesc:a05739a4cc5c5ea0f702fa27b9f54ec43"><td class="mdescLeft">&#160;</td><td class="mdescRight">Decode a UTF-8 text input string into typed codepoints. <br /></td></tr>
+<tr class="memitem:a3b1d1eea6c3c2a88661ba8aea005e125" id="r_a3b1d1eea6c3c2a88661ba8aea005e125"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a3b1d1eea6c3c2a88661ba8aea005e125">pushComposition</a> (std::string_view utf8, int cursor=-1, int selectionLen=0)</td></tr>
+<tr class="memdesc:a3b1d1eea6c3c2a88661ba8aea005e125"><td class="mdescLeft">&#160;</td><td class="mdescRight">Record an IME pre-edit (composition) update.  <br /></td></tr>
+<tr class="memitem:a17f58a1848136fd5af15120d654440fa" id="r_a17f58a1848136fd5af15120d654440fa"><td class="memItemLeft" align="right" valign="top"><a id="a17f58a1848136fd5af15120d654440fa" name="a17f58a1848136fd5af15120d654440fa"></a>
+void&#160;</td><td class="memItemRight" valign="bottom"><b>cancelComposition</b> ()</td></tr>
+<tr class="memdesc:a17f58a1848136fd5af15120d654440fa"><td class="mdescLeft">&#160;</td><td class="mdescRight">Cancel any active IME composition. <br /></td></tr>
 <tr class="memitem:a0f0da9c711157ad97f71650c2916674a" id="r_a0f0da9c711157ad97f71650c2916674a"><td class="memItemLeft" align="right" valign="top"><a id="a0f0da9c711157ad97f71650c2916674a" name="a0f0da9c711157ad97f71650c2916674a"></a>
 <a class="el" href="structZenitUI_1_1PointerState.html">PointerState</a>&#160;</td><td class="memItemRight" valign="bottom"><b>drainPointer</b> ()</td></tr>
 <tr class="memdesc:a0f0da9c711157ad97f71650c2916674a"><td class="mdescLeft">&#160;</td><td class="mdescRight">Drain queued edge-triggered mouse states using the internally tracked position and down flags. <br /></td></tr>
@@ -134,10 +139,10 @@ void&#160;</td><td class="memItemRight" valign="bottom"><b>pushTextUtf8</b> (std
 <tr class="memdesc:a6b7a2fd4180929e0fd65dfc9915c1b45"><td class="mdescLeft">&#160;</td><td class="mdescRight">Drain queued edge-triggered mouse states while supplying live OS position and button-down flags. <br /></td></tr>
 <tr class="memitem:a1f9405852e1d134986616446fc026a74" id="r_a1f9405852e1d134986616446fc026a74"><td class="memItemLeft" align="right" valign="top"><a id="a1f9405852e1d134986616446fc026a74" name="a1f9405852e1d134986616446fc026a74"></a>
 <a class="el" href="structZenitUI_1_1InputEvents.html">InputEvents</a>&#160;</td><td class="memItemRight" valign="bottom"><b>drainEvents</b> ()</td></tr>
-<tr class="memdesc:a1f9405852e1d134986616446fc026a74"><td class="mdescLeft">&#160;</td><td class="mdescRight">Drain queued key presses and typed chars, using the internally tracked held-key list. <br /></td></tr>
+<tr class="memdesc:a1f9405852e1d134986616446fc026a74"><td class="mdescLeft">&#160;</td><td class="mdescRight">Drain queued key presses, typed chars, and IME composition updates. <br /></td></tr>
 <tr class="memitem:ac91def571e29dfcbee36f5e3fc89b836" id="r_ac91def571e29dfcbee36f5e3fc89b836"><td class="memItemLeft" align="right" valign="top"><a id="ac91def571e29dfcbee36f5e3fc89b836" name="ac91def571e29dfcbee36f5e3fc89b836"></a>
 <a class="el" href="structZenitUI_1_1InputEvents.html">InputEvents</a>&#160;</td><td class="memItemRight" valign="bottom"><b>drainEvents</b> (std::vector&lt; int &gt; liveHeldKeys)</td></tr>
-<tr class="memdesc:ac91def571e29dfcbee36f5e3fc89b836"><td class="mdescLeft">&#160;</td><td class="mdescRight">Drain queued key presses and typed chars, attaching a live OS held-key snapshot. <br /></td></tr>
+<tr class="memdesc:ac91def571e29dfcbee36f5e3fc89b836"><td class="mdescLeft">&#160;</td><td class="mdescRight">Drain queued key presses, typed chars, and IME updates with live held keys. <br /></td></tr>
 <tr class="memitem:a2df2f12eb234f0973cc1de88c8b65660" id="r_a2df2f12eb234f0973cc1de88c8b65660"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a2df2f12eb234f0973cc1de88c8b65660">clear</a> ()</td></tr>
 <tr class="memdesc:a2df2f12eb234f0973cc1de88c8b65660"><td class="mdescLeft">&#160;</td><td class="mdescRight">Clear all pending and held state (e.g.  <br /></td></tr>
 </table>
@@ -169,6 +174,43 @@ void&#160;</td><td class="memItemRight" valign="bottom"><b>pushTextUtf8</b> (std
 
 <p>Clear all pending and held state (e.g. </p>
 <p>on window focus loss). </p>
+
+</div>
+</div>
+<a id="a3b1d1eea6c3c2a88661ba8aea005e125" name="a3b1d1eea6c3c2a88661ba8aea005e125"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a3b1d1eea6c3c2a88661ba8aea005e125">&#9670;&#160;</a></span>pushComposition()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">void ZenitUI::InputAccumulator::pushComposition </td>
+          <td>(</td>
+          <td class="paramtype">std::string_view</td>          <td class="paramname"><span class="paramname"><em>utf8</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">int</td>          <td class="paramname"><span class="paramname"><em>cursor</em></span><span class="paramdefsep"> = </span><span class="paramdefval">-1</span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">int</td>          <td class="paramname"><span class="paramname"><em>selectionLen</em></span><span class="paramdefsep"> = </span><span class="paramdefval">0</span>&#160;)</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Record an IME pre-edit (composition) update. </p>
+<p>Empty <code class="param">utf8</code> ends composition. </p>
 
 </div>
 </div>

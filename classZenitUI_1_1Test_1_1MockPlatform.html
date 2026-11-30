@@ -132,6 +132,14 @@ void&#160;</td><td class="memItemRight" valign="bottom"><b>reset</b> ()</td></tr
 <tr class="memdesc:abc0f22408c408972797a8d7bcad2e0ec"><td class="mdescLeft">&#160;</td><td class="mdescRight">Copy UTF-8 <span class="tt">text</span> to the operating system clipboard.  <br /></td></tr>
 <tr class="memitem:ada2549d7121e4217290dd15caf6d230e" id="r_ada2549d7121e4217290dd15caf6d230e"><td class="memItemLeft" align="right" valign="top">std::string&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ada2549d7121e4217290dd15caf6d230e">getClipboardText</a> () override</td></tr>
 <tr class="memdesc:ada2549d7121e4217290dd15caf6d230e"><td class="mdescLeft">&#160;</td><td class="mdescRight">Read UTF-8 text from the operating system clipboard (empty string if unavailable).  <br /></td></tr>
+<tr class="memitem:abda54b28993127c6356390b5f635ef19" id="r_abda54b28993127c6356390b5f635ef19"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#abda54b28993127c6356390b5f635ef19">setTextInputRect</a> (<a class="el" href="structZenitUI_1_1Rect.html">Rect</a> r, float cursorXOffset=0.0f) override</td></tr>
+<tr class="memdesc:abda54b28993127c6356390b5f635ef19"><td class="mdescLeft">&#160;</td><td class="mdescRight">Inform the OS IME of the active text-input rect and caret offset (in logical window coordinates) so candidate windows appear at the caret.  <br /></td></tr>
+<tr class="memitem:a097b2b807db2566f6f8fbdd9618d1434" id="r_a097b2b807db2566f6f8fbdd9618d1434"><td class="memItemLeft" align="right" valign="top"><a id="a097b2b807db2566f6f8fbdd9618d1434" name="a097b2b807db2566f6f8fbdd9618d1434"></a>
+void&#160;</td><td class="memItemRight" valign="bottom"><b>setComposition</b> (std::string text, int cursor=-1, int selectionLen=0)</td></tr>
+<tr class="memitem:a7427621664cd59a73af185c1c51964af" id="r_a7427621664cd59a73af185c1c51964af"><td class="memItemLeft" align="right" valign="top"><a id="a7427621664cd59a73af185c1c51964af" name="a7427621664cd59a73af185c1c51964af"></a>
+void&#160;</td><td class="memItemRight" valign="bottom"><b>commitComposition</b> (std::string_view utf8)</td></tr>
+<tr class="memitem:a6bb9662d1604e8fa19ec9e2596bb679e" id="r_a6bb9662d1604e8fa19ec9e2596bb679e"><td class="memItemLeft" align="right" valign="top"><a id="a6bb9662d1604e8fa19ec9e2596bb679e" name="a6bb9662d1604e8fa19ec9e2596bb679e"></a>
+void&#160;</td><td class="memItemRight" valign="bottom"><b>cancelComposition</b> ()</td></tr>
 <tr id="pub-methods-1" class="groupHeader"><td colspan="2"><div class="groupHeader">Test Input Injection Helpers</div></td></tr>
 <tr class="memitem:a04ea141c8918073998a97ec71744cfa0" id="r_a04ea141c8918073998a97ec71744cfa0"><td class="memItemLeft" align="right" valign="top"><a id="a04ea141c8918073998a97ec71744cfa0" name="a04ea141c8918073998a97ec71744cfa0"></a>
 void&#160;</td><td class="memItemRight" valign="bottom"><b>moveMouse</b> (<a class="el" href="structZenitUI_1_1Vec2.html">Vec2</a> pos)</td></tr>
@@ -180,6 +188,12 @@ std::string&#160;</td><td class="memItemRight" valign="bottom"><b>clipboardData<
 <a class="el" href="group__grp__core.html#gaf524a64f20c77d932214bfed383b3289">CursorShape</a>&#160;</td><td class="memItemRight" valign="bottom"><b>currentCursor</b> {<a class="el" href="group__grp__core.html#ggaf524a64f20c77d932214bfed383b3289a7a1920d61156abc05a60135aefe8bc67">CursorShape::Default</a>}</td></tr>
 <tr class="memitem:af5e21322e449c6170792301a4d6c435b" id="r_af5e21322e449c6170792301a4d6c435b"><td class="memItemLeft" align="right" valign="top"><a id="af5e21322e449c6170792301a4d6c435b" name="af5e21322e449c6170792301a4d6c435b"></a>
 int&#160;</td><td class="memItemRight" valign="bottom"><b>setCursorCount</b> {0}</td></tr>
+<tr class="memitem:a766ed534cd8ac71de5b65bc0c5a7d2e4" id="r_a766ed534cd8ac71de5b65bc0c5a7d2e4"><td class="memItemLeft" align="right" valign="top"><a id="a766ed534cd8ac71de5b65bc0c5a7d2e4" name="a766ed534cd8ac71de5b65bc0c5a7d2e4"></a>
+<a class="el" href="structZenitUI_1_1Rect.html">Rect</a>&#160;</td><td class="memItemRight" valign="bottom"><b>textInputRect</b> {0.0f, 0.0f, 0.0f, 0.0f}</td></tr>
+<tr class="memitem:a0fd1bf125bc1277ac4e56564bb2d70cf" id="r_a0fd1bf125bc1277ac4e56564bb2d70cf"><td class="memItemLeft" align="right" valign="top"><a id="a0fd1bf125bc1277ac4e56564bb2d70cf" name="a0fd1bf125bc1277ac4e56564bb2d70cf"></a>
+float&#160;</td><td class="memItemRight" valign="bottom"><b>textInputCursorOffset</b> {0.0f}</td></tr>
+<tr class="memitem:abdd60e3756d2dbe0cd4fdb95a7a15eff" id="r_abdd60e3756d2dbe0cd4fdb95a7a15eff"><td class="memItemLeft" align="right" valign="top"><a id="abdd60e3756d2dbe0cd4fdb95a7a15eff" name="abdd60e3756d2dbe0cd4fdb95a7a15eff"></a>
+int&#160;</td><td class="memItemRight" valign="bottom"><b>setTextInputRectCount</b> {0}</td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
 <div class="textblock"><p>Programmable <span class="tt"><a class="el" href="classZenitUI_1_1IPlatform.html" title="Abstract windowing, timing, input, and clipboard backend.">IPlatform</a></span> for injecting deterministic pointer, keyboard, viewport, and clipboard state in tests. </p>
@@ -326,7 +340,7 @@ int&#160;</td><td class="memItemRight" valign="bottom"><b>setCursorCount</b> {0}
 </div><div class="memdoc">
 
 <p>Drain and return keyboard events queued since the previous frame. </p>
-<p><span class="tt"><a class="el" href="structZenitUI_1_1InputEvents.html#a28c419560be2d41d95e7b5cc1d2df4fa" title="Printable characters typed this frame.">InputEvents::chars</a></span> and <span class="tt"><a class="el" href="structZenitUI_1_1InputEvents.html#a16968299a5c32e56b1a5199d1e4563af" title="Keys pressed this frame (edge-triggered).">InputEvents::keys</a></span> are edge-triggered (one frame); <span class="tt"><a class="el" href="structZenitUI_1_1InputEvents.html#a9daefc371fab631fc45231c4a2a37f70" title="Keys currently held (level-triggered).">InputEvents::held</a></span> lists keys currently held down for repeat handling. </p>
+<p><span class="tt">InputEvents::chars</span> and <span class="tt">InputEvents::keys</span> are edge-triggered (one frame); <span class="tt">InputEvents::held</span> lists keys currently held down for repeat handling. </p>
 
 <p>Implements <a class="el" href="classZenitUI_1_1IPlatform.html#ab48407bd3932d669980e4c3693d5b317">ZenitUI::IPlatform</a>.</p>
 
@@ -416,6 +430,40 @@ int&#160;</td><td class="memItemRight" valign="bottom"><b>setCursorCount</b> {0}
 <p>Request the OS/windowing system to display the given cursor shape. </p>
 
 <p>Reimplemented from <a class="el" href="classZenitUI_1_1IPlatform.html#a16a6b6496fd150f223b59471d457491d">ZenitUI::IPlatform</a>.</p>
+
+</div>
+</div>
+<a id="abda54b28993127c6356390b5f635ef19" name="abda54b28993127c6356390b5f635ef19"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#abda54b28993127c6356390b5f635ef19">&#9670;&#160;</a></span>setTextInputRect()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">void ZenitUI::Test::MockPlatform::setTextInputRect </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="structZenitUI_1_1Rect.html">Rect</a></td>          <td class="paramname"><span class="paramname"><em></em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">float</td>          <td class="paramname"><span class="paramname"><em></em></span><span class="paramdefsep"> = </span><span class="paramdefval">0.0f</span>&#160;)</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel override">override</span><span class="mlabel virtual">virtual</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Inform the OS IME of the active text-input rect and caret offset (in logical window coordinates) so candidate windows appear at the caret. </p>
+<p>Pass an empty rect (<span class="tt">width &lt;= 0 || height &lt;= 0</span>) when no text widget is focused. </p>
+
+<p>Reimplemented from <a class="el" href="classZenitUI_1_1IPlatform.html#ab7a7864b5c8dcd97d9ec257a5ea3989a">ZenitUI::IPlatform</a>.</p>
 
 </div>
 </div>

@@ -151,6 +151,11 @@ std::shared_ptr&lt; Layout &gt;&#160;</td><td class="memItemRight" valign="botto
 <tr class="memitem:a5f949811133736ee9826f83594d754d0" id="r_a5f949811133736ee9826f83594d754d0"><td class="memItemLeft" align="right" valign="top"><a id="a5f949811133736ee9826f83594d754d0" name="a5f949811133736ee9826f83594d754d0"></a>
 void&#160;</td><td class="memItemRight" valign="bottom"><b>applyCursor</b> (<a class="el" href="group__grp__core.html#gaf524a64f20c77d932214bfed383b3289">CursorShape</a> shape)</td></tr>
 <tr class="memdesc:a5f949811133736ee9826f83594d754d0"><td class="mdescLeft">&#160;</td><td class="mdescRight">Apply <code class="param">shape</code> to the active platform backend, deduplicating unchanged requests. <br /></td></tr>
+<tr class="memitem:ab4ea681d14cda51043f246389bf80f68" id="r_ab4ea681d14cda51043f246389bf80f68"><td class="memItemLeft" align="right" valign="top"><a id="ab4ea681d14cda51043f246389bf80f68" name="ab4ea681d14cda51043f246389bf80f68"></a>
+void&#160;</td><td class="memItemRight" valign="bottom"><b>setTextInputRect</b> (<a class="el" href="structZenitUI_1_1Rect.html">Rect</a> inputRect, float cursorXOffset=0.0f)</td></tr>
+<tr class="memdesc:ab4ea681d14cda51043f246389bf80f68"><td class="mdescLeft">&#160;</td><td class="mdescRight">Forward the active text-input IME rect to the platform, deduplicating unchanged rects. <br /></td></tr>
+<tr class="memitem:a87479c813c8b5b72cb0b0362559f41a6" id="r_a87479c813c8b5b72cb0b0362559f41a6"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a87479c813c8b5b72cb0b0362559f41a6">resetImeRectState</a> ()</td></tr>
+<tr class="memdesc:a87479c813c8b5b72cb0b0362559f41a6"><td class="mdescLeft">&#160;</td><td class="mdescRight">Clear cached IME rect state (e.g.  <br /></td></tr>
 <tr class="memitem:a510ee97a57a08b49054a057e7124b523" id="r_a510ee97a57a08b49054a057e7124b523"><td class="memItemLeft" align="right" valign="top"><a id="a510ee97a57a08b49054a057e7124b523" name="a510ee97a57a08b49054a057e7124b523"></a>
 <a class="el" href="structZenitUI_1_1Rect.html">Rect</a>&#160;</td><td class="memItemRight" valign="bottom"><b>getCullingClip</b> () const</td></tr>
 <tr class="memdesc:a510ee97a57a08b49054a057e7124b523"><td class="mdescLeft">&#160;</td><td class="mdescRight">Active screen-space clip rect used by <span class="tt"><a class="el" href="classZenitUI_1_1Layout.html#a88571f053d662594f49e1a3d8014dec2" title="Draw the node and its children.">Layout::draw()</a></span> for off-screen culling. <br /></td></tr>
@@ -392,6 +397,34 @@ class&#160;</td><td class="memItemRight" valign="bottom"><b>Layout</b></td></tr>
 
 <p>Return this context's isolated <span class="tt"><a class="el" href="classZenitUI_1_1ZMarkup_1_1Registry.html" title="Tag → factory map plus the prefab table (either per-UIContext or standalone/global).">ZMarkup::Registry</a></span>, lazily initialized with built-in widgets. </p>
 <p>Prefabs and custom tags registered here are scoped strictly to this <span class="tt"><a class="el" href="structZenitUI_1_1UIContext.html" title="Per-instance UI context: backends, theme, text engine, frame state, and routing.">UIContext</a></span> and never leak to other contexts or the global registry. </p>
+
+</div>
+</div>
+<a id="a87479c813c8b5b72cb0b0362559f41a6" name="a87479c813c8b5b72cb0b0362559f41a6"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a87479c813c8b5b72cb0b0362559f41a6">&#9670;&#160;</a></span>resetImeRectState()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">void ZenitUI::UIContext::resetImeRectState </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Clear cached IME rect state (e.g. </p>
+<p>on backend switch or test reset). </p>
 
 </div>
 </div>
