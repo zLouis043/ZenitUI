@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1796062053078,
+  "lastUpdate": 1796066233151,
   "repoUrl": "https://github.com/zLouis043/ZenitUI",
   "entries": {
     "ZenitUI benchmarks": [
@@ -22292,6 +22292,170 @@ window.BENCHMARK_DATA = {
           {
             "name": "system.frame.filtered50.rotAnim",
             "value": 59.0853,
+            "unit": "us"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "louis.003.lt@gmail.com",
+            "name": "zLouis043",
+            "username": "zLouis043"
+          },
+          "committer": {
+            "email": "louis.003.lt@gmail.com",
+            "name": "zLouis043",
+            "username": "zLouis043"
+          },
+          "distinct": true,
+          "id": "ef68348c1a7de206e6afd69b70b2e1c43ff54e7d",
+          "message": "feat(examples,layout): add backend auto-registration, fix wrap/scroll/toggle defaults, and rewrite examples 01-04\n\n- Layout/Scroll/Widgets: clamp flex-basis against min/max-width during wrap line breaking in Measure.cpp, include border/padding consistently in ScrollController, default ScrollView overflow to Auto, and provide overridable visual inlineDefaults on Toggle\n- Build/Makefile: add zenitui_register_backend() auto-discovery for backend-agnostic examples and forward BACKEND to ZENITUI_EXAMPLES_BACKEND in Makefile\n- Assets: trim assets/fonts to Inter, NotoSansArabic, and NotoSansHebrew (Regular/Bold + OFL)\n- Examples: add shared ExampleHost.hpp and rewrite examples 01_hello_markup through 04_widget_forms with responsive CSS and full Doxygen documentation",
+          "timestamp": "2026-11-30T20:14:17+01:00",
+          "tree_id": "d76d9fbb12e32c5a7b67293df14d21d79c52325d",
+          "url": "https://github.com/zLouis043/ZenitUI/commit/ef68348c1a7de206e6afd69b70b2e1c43ff54e7d"
+        },
+        "date": 1796066231271,
+        "tool": "customSmallerIsBetter",
+        "benches": [
+          {
+            "name": "parse.zstyle.200rules",
+            "value": 270.166,
+            "unit": "us"
+          },
+          {
+            "name": "parse.zmarkup.100elements",
+            "value": 1.1142,
+            "unit": "us"
+          },
+          {
+            "name": "micro.Value.construct_1term",
+            "value": 0.00466028,
+            "unit": "us"
+          },
+          {
+            "name": "micro.Value.construct_2term",
+            "value": 0.0348095,
+            "unit": "us"
+          },
+          {
+            "name": "micro.Value.lerp",
+            "value": 0.0261948,
+            "unit": "us"
+          },
+          {
+            "name": "micro.ComputedStyle.from",
+            "value": 0.582869,
+            "unit": "us"
+          },
+          {
+            "name": "micro.ComputedStyle.copy",
+            "value": 0.73332,
+            "unit": "us"
+          },
+          {
+            "name": "micro.ComputedStyle.from_with_parent",
+            "value": 0.679794,
+            "unit": "us"
+          },
+          {
+            "name": "micro.evaluateKeyframes",
+            "value": 0.364097,
+            "unit": "us"
+          },
+          {
+            "name": "micro.tickCss.100",
+            "value": 0.986737,
+            "unit": "us"
+          },
+          {
+            "name": "micro.tickCssAndOverlay.100",
+            "value": 37.3585,
+            "unit": "us"
+          },
+          {
+            "name": "micro.tickImperative.100",
+            "value": 33.823,
+            "unit": "us"
+          },
+          {
+            "name": "micro.tree.addChild.1000",
+            "value": 10.418,
+            "unit": "us"
+          },
+          {
+            "name": "micro.tree.removeAllChildren.1000",
+            "value": 0.98936,
+            "unit": "us"
+          },
+          {
+            "name": "micro.tree.drawChildren.500",
+            "value": 31.6434,
+            "unit": "us"
+          },
+          {
+            "name": "micro.SmallVector.push_back_inline",
+            "value": 0.00327417,
+            "unit": "us"
+          },
+          {
+            "name": "system.frame.static100",
+            "value": 42.0222,
+            "unit": "us"
+          },
+          {
+            "name": "system.frame.200rules",
+            "value": 100.731,
+            "unit": "us"
+          },
+          {
+            "name": "system.frame.transitions100",
+            "value": 51.1022,
+            "unit": "us"
+          },
+          {
+            "name": "system.frame.animated100",
+            "value": 106.906,
+            "unit": "us"
+          },
+          {
+            "name": "system.frame.wide200",
+            "value": 86.8686,
+            "unit": "us"
+          },
+          {
+            "name": "system.frame.layout_stress",
+            "value": 67.8021,
+            "unit": "us"
+          },
+          {
+            "name": "system.frame.mixed200",
+            "value": 98.2668,
+            "unit": "us"
+          },
+          {
+            "name": "system.frame.large1000",
+            "value": 463.745,
+            "unit": "us"
+          },
+          {
+            "name": "system.frame.classChange.1000",
+            "value": 474.091,
+            "unit": "us"
+          },
+          {
+            "name": "system.frame.filtered50.static",
+            "value": 39.3102,
+            "unit": "us"
+          },
+          {
+            "name": "system.frame.filtered50.scaleAnim",
+            "value": 71.2317,
+            "unit": "us"
+          },
+          {
+            "name": "system.frame.filtered50.rotAnim",
+            "value": 61.4262,
             "unit": "us"
           }
         ]
