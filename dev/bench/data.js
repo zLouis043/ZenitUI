@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1796043438611,
+  "lastUpdate": 1796045005743,
   "repoUrl": "https://github.com/zLouis043/ZenitUI",
   "entries": {
     "ZenitUI benchmarks": [
@@ -21472,6 +21472,170 @@ window.BENCHMARK_DATA = {
           {
             "name": "system.frame.filtered50.rotAnim",
             "value": 52.8498,
+            "unit": "us"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "louis.003.lt@gmail.com",
+            "name": "zLouis043",
+            "username": "zLouis043"
+          },
+          "committer": {
+            "email": "louis.003.lt@gmail.com",
+            "name": "zLouis043",
+            "username": "zLouis043"
+          },
+          "distinct": true,
+          "id": "aec82f140ce59a27f5f0d0723686628116ffc4fc",
+          "message": "feat(input,text): add IME composition and candidate-rect support (§6.3)\n\n- CoreTypes/InputAccumulator: add IME pre-edit fields to InputEvents and pushComposition/cancelComposition/commit tracking\n- Platform/Context: add IPlatform::setTextInputRect() and deduplicating UIContext::setTextInputRect() with automatic blur clear in Layout::updateTree()\n- Widgets: render underlined pre-edit text and active clauses in TextInput and TextArea, suppress Enter/Escape/navigation keys during composition, and report caret rects\n- Backends: wire SDL_EVENT_TEXT_EDITING and SDL_SetTextInputArea in SDL3Platform and add IME helpers/probes in MockPlatform\n- Tests/Docs: add 8 IME tests in tests/test_ime.cpp and mark §6.3 shipped in ROADMAP.md",
+          "timestamp": "2026-11-30T14:20:44+01:00",
+          "tree_id": "dec5b30a2ef9c396b76394c00da22a46c1d57566",
+          "url": "https://github.com/zLouis043/ZenitUI/commit/aec82f140ce59a27f5f0d0723686628116ffc4fc"
+        },
+        "date": 1796045004320,
+        "tool": "customSmallerIsBetter",
+        "benches": [
+          {
+            "name": "parse.zstyle.200rules",
+            "value": 266.348,
+            "unit": "us"
+          },
+          {
+            "name": "parse.zmarkup.100elements",
+            "value": 1.06088,
+            "unit": "us"
+          },
+          {
+            "name": "micro.Value.construct_1term",
+            "value": 0.00470049,
+            "unit": "us"
+          },
+          {
+            "name": "micro.Value.construct_2term",
+            "value": 0.0346953,
+            "unit": "us"
+          },
+          {
+            "name": "micro.Value.lerp",
+            "value": 0.0261772,
+            "unit": "us"
+          },
+          {
+            "name": "micro.ComputedStyle.from",
+            "value": 0.591647,
+            "unit": "us"
+          },
+          {
+            "name": "micro.ComputedStyle.copy",
+            "value": 0.762507,
+            "unit": "us"
+          },
+          {
+            "name": "micro.ComputedStyle.from_with_parent",
+            "value": 0.684708,
+            "unit": "us"
+          },
+          {
+            "name": "micro.evaluateKeyframes",
+            "value": 0.362433,
+            "unit": "us"
+          },
+          {
+            "name": "micro.tickCss.100",
+            "value": 0.985695,
+            "unit": "us"
+          },
+          {
+            "name": "micro.tickCssAndOverlay.100",
+            "value": 36.6165,
+            "unit": "us"
+          },
+          {
+            "name": "micro.tickImperative.100",
+            "value": 32.7129,
+            "unit": "us"
+          },
+          {
+            "name": "micro.tree.addChild.1000",
+            "value": 10.082,
+            "unit": "us"
+          },
+          {
+            "name": "micro.tree.removeAllChildren.1000",
+            "value": 1.00565,
+            "unit": "us"
+          },
+          {
+            "name": "micro.tree.drawChildren.500",
+            "value": 31.1306,
+            "unit": "us"
+          },
+          {
+            "name": "micro.SmallVector.push_back_inline",
+            "value": 0.00326908,
+            "unit": "us"
+          },
+          {
+            "name": "system.frame.static100",
+            "value": 41.0181,
+            "unit": "us"
+          },
+          {
+            "name": "system.frame.200rules",
+            "value": 99.5536,
+            "unit": "us"
+          },
+          {
+            "name": "system.frame.transitions100",
+            "value": 49.9149,
+            "unit": "us"
+          },
+          {
+            "name": "system.frame.animated100",
+            "value": 106.347,
+            "unit": "us"
+          },
+          {
+            "name": "system.frame.wide200",
+            "value": 84.9672,
+            "unit": "us"
+          },
+          {
+            "name": "system.frame.layout_stress",
+            "value": 66.1616,
+            "unit": "us"
+          },
+          {
+            "name": "system.frame.mixed200",
+            "value": 96.2851,
+            "unit": "us"
+          },
+          {
+            "name": "system.frame.large1000",
+            "value": 451.395,
+            "unit": "us"
+          },
+          {
+            "name": "system.frame.classChange.1000",
+            "value": 461.758,
+            "unit": "us"
+          },
+          {
+            "name": "system.frame.filtered50.static",
+            "value": 39.2818,
+            "unit": "us"
+          },
+          {
+            "name": "system.frame.filtered50.scaleAnim",
+            "value": 91.89,
+            "unit": "us"
+          },
+          {
+            "name": "system.frame.filtered50.rotAnim",
+            "value": 63.3448,
             "unit": "us"
           }
         ]
