@@ -595,3 +595,237 @@ TEST(Drag_drop, escape_cancels_without_drop_and_fires_drag_leave)
     CHECK(cancels == 1);
     CHECK(drops == 0);
 }
+
+TEST(Drag_ghost, ghost_created_follows_pointer_and_destroyed_on_drop)
+{
+    Env env;
+    int factoryCalls = 0;
+
+    auto root = UI::HStack();
+    root->size(Percent(100), Percent(100));
+
+    auto src = makeDraggableBox(80, 40);
+    src->drag().onDragStart = [](DragPayload &p) { p.typeTag = "badge"; };
+    src->drag().onGhostFactory = [&](const DragPayload &p) -> std::shared_ptr<Layout>
+    {
+        ++factoryCalls;
+        CHECK(p.typeTag == "badge");
+        auto g = std::make_shared<Layout>(LayoutType::Stack);
+        g->size(Px(80), Px(40));
+        g->getInlineBase().background = Colors::Blue;
+        return g;
+    };
+
+    auto dst = std::make_shared<Layout>(LayoutType::Stack);
+    dst->size(Px(120), Px(120));
+    dst->setDroppable(true);
+
+    root->addChild(src);
+    root->addChild(dst);
+    env.frame(root);
+
+    // Press at (20, 10) inside src (rect: 0,0,80,40 -> grabOffset = 20,10).
+    env.platform.pressLeft({20, 10});
+    env.frame(root);
+    CHECK(factoryCalls == 0);
+    CHECK(env.ctx.dragGhost() == nullptr);
+
+    // Move to (140, 60) -> ghost positioned at (120, 50).
+    env.platform.holdLeft({140, 60});
+    env.frame(root);
+    CHECK(factoryCalls == 1);
+    std::weak_ptr<Layout> weakGhost = env.ctx.activeDrag.ghost;
+    auto ghost = weakGhost.lock();
+    CHECK(ghost != nullptr);
+    CHECK_NEAR(ghost->getRect().x, 120.0f, 0.5f);
+    CHECK_NEAR(ghost->getRect().y, 50.0f, 0.5f);
+    CHECK_NEAR(ghost->getRect().width, 80.0f, 0.5f);
+    CHECK_NEAR(ghost->getRect().height, 40.0f, 0.5f);
+
+    // Move further to (200, 110) -> ghost tracks to (180, 100).
+    env.platform.holdLeft({200, 110});
+    env.frame(root);
+    CHECK_NEAR(ghost->getRect().x, 180.0f, 0.5f);
+    CHECK_NEAR(ghost->getRect().y, 100.0f, 0.5f);
+    ghost.reset();
+
+    // Release -> ghost destroyed.
+    env.platform.releaseLeft({200, 110});
+    env.frame(root);
+    CHECK(env.ctx.dragGhost() == nullptr);
+    CHECK(weakGhost.expired());
+}
+
+TEST(Drag_ghost, context_factory_fallback_and_source_override)
+{
+    Env env;
+    int globalCalls = 0;
+    int localCalls = 0;
+
+    env.ctx.dragGhostFactory = [&](const DragPayload &) -> std::shared_ptr<Layout>
+    {
+        ++globalCalls;
+        return std::make_shared<Layout>(LayoutType::Stack)->size(Px(40), Px(40));
+    };
+
+    auto root = UI::HStack();
+    root->size(Percent(100), Percent(100));
+
+    auto srcGlobal = makeDraggableBox(80, 40);
+    auto srcLocal = makeDraggableBox(80, 40);
+    srcLocal->drag().onGhostFactory = [&](const DragPayload &) -> std::shared_ptr<Layout>
+    {
+        ++localCalls;
+        return std::make_shared<Layout>(LayoutType::Stack)->size(Px(60), Px(30));
+    };
+
+    root->addChild(srcGlobal);
+    root->addChild(srcLocal);
+    env.frame(root);
+
+    // Drag srcGlobal -> uses UIContext::dragGhostFactory.
+    env.platform.pressLeft({20, 20});
+    env.frame(root);
+    env.platform.holdLeft({50, 20});
+    env.frame(root);
+    CHECK(globalCalls == 1);
+    CHECK(localCalls == 0);
+    CHECK(env.ctx.dragGhost() != nullptr);
+    env.platform.releaseLeft({50, 20});
+    env.frame(root);
+
+    // Drag srcLocal (x: 80..160) -> per-source factory takes precedence.
+    env.platform.pressLeft({100, 20});
+    env.frame(root);
+    env.platform.holdLeft({130, 20});
+    env.frame(root);
+    CHECK(globalCalls == 1);
+    CHECK(localCalls == 1);
+    CHECK(env.ctx.dragGhost() != nullptr);
+    CHECK_NEAR(env.ctx.dragGhost()->getRect().width, 60.0f, 0.5f);
+    env.platform.releaseLeft({130, 20});
+    env.frame(root);
+}
+
+TEST(Drag_ghost, ghost_destroyed_on_escape_cancel)
+{
+    Env env;
+    env.ctx.dragGhostFactory = [](const DragPayload &)
+    {
+        return std::make_shared<Layout>(LayoutType::Stack)->size(Px(50), Px(50));
+    };
+
+    auto root = std::make_shared<Layout>(LayoutType::Stack);
+    root->size(Percent(100), Percent(100));
+    auto src = makeDraggableBox(80, 40);
+    root->addChild(src);
+    env.frame(root);
+
+    env.platform.pressLeft({20, 20});
+    env.frame(root);
+    env.platform.holdLeft({60, 20});
+    env.frame(root);
+
+    std::weak_ptr<Layout> weakGhost = env.ctx.activeDrag.ghost;
+    CHECK(!weakGhost.expired());
+
+    env.platform.pressKey(Key::Escape);
+    env.platform.holdLeft({60, 20});
+    env.frame(root);
+
+    CHECK(env.ctx.dragGhost() == nullptr);
+    CHECK(weakGhost.expired());
+}
+
+TEST(Drag_ghost, ghost_not_clipped_by_source_overflow_hidden_ancestor)
+{
+    struct ClipProbeGhost : public TLayout<ClipProbeGhost>
+    {
+        ClipProbeGhost() : TLayout<ClipProbeGhost>(LayoutType::Stack) {}
+        int drawCalls{0};
+        Rect seenClip{0, 0, 0, 0};
+
+    protected:
+        void renderContent(float, const ComputedStyle &) override
+        {
+            ++drawCalls;
+            if (auto *ctx = context(); ctx && ctx->renderer)
+                seenClip = ctx->renderer->getClipRect();
+        }
+    };
+
+    Env env;
+    auto root = std::make_shared<Layout>(LayoutType::Stack);
+    root->size(Percent(100), Percent(100));
+
+    auto clipBox = std::make_shared<Layout>(LayoutType::Stack);
+    clipBox->size(Px(100), Px(60));
+    clipBox->getInlineBase().overflowX = Overflow::Hidden;
+    clipBox->getInlineBase().overflowY = Overflow::Hidden;
+
+    auto src = makeDraggableBox(80, 40);
+    std::shared_ptr<ClipProbeGhost> probe;
+    src->drag().onGhostFactory = [&](const DragPayload &) -> std::shared_ptr<Layout>
+    {
+        probe = ClipProbeGhost::create();
+        probe->size(Px(80), Px(40));
+        return probe;
+    };
+
+    clipBox->addChild(src);
+    root->addChild(clipBox);
+    env.frame(root);
+
+    // Drag well outside clipBox (100x60) to (350, 250).
+    env.platform.pressLeft({20, 20});
+    env.frame(root);
+    env.platform.holdLeft({350, 250});
+    env.frame(root);
+
+    CHECK(probe != nullptr);
+    CHECK(probe->drawCalls >= 1);
+    CHECK_NEAR(probe->getRect().x, 330.0f, 0.5f);
+    CHECK_NEAR(probe->getRect().y, 230.0f, 0.5f);
+    // Clip rect during ghost draw must NOT be clamped to clipBox (100x60).
+    CHECK(probe->seenClip.width > 100.0f);
+    CHECK(probe->seenClip.height > 60.0f);
+
+    env.platform.releaseLeft({350, 250});
+    env.frame(root);
+}
+
+TEST(Drag_ghost, ghost_does_not_block_drop_target_under_pointer)
+{
+    Env env;
+    int drops = 0;
+
+    auto root = UI::HStack();
+    root->size(Percent(100), Percent(100));
+
+    auto src = makeDraggableBox(80, 40);
+    src->drag().onGhostFactory = [](const DragPayload &)
+    {
+        auto g = std::make_shared<Layout>(LayoutType::Stack);
+        g->size(Px(100), Px(100));
+        g->setDroppable(true); // Even if marked droppable, ghost is excluded by hitTestDroppable.
+        return g;
+    };
+
+    auto dst = std::make_shared<Layout>(LayoutType::Stack);
+    dst->size(Px(120), Px(120));
+    dst->setDroppable(true);
+    dst->drag().onDrop = [&](const DragPayload &) { ++drops; };
+
+    root->addChild(src);
+    root->addChild(dst);
+    env.frame(root);
+
+    env.platform.pressLeft({20, 20});
+    env.frame(root);
+    env.platform.holdLeft({140, 40});
+    env.frame(root);
+    env.platform.releaseLeft({140, 40});
+    env.frame(root);
+
+    CHECK(drops == 1);
+}

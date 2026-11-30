@@ -802,8 +802,11 @@ namespace ZenitUI
 		bool isDragging() const noexcept { return activeDrag.active; }
 		/** \brief `true` while a press on a draggable node is waiting to cross `dragThreshold`. */
 		bool hasPendingDrag() const noexcept { return activeDrag.pending; }
-		/** \brief Reset all pending/active drag state without invoking callbacks. */
-		void clearDragState() { activeDrag = ActiveDrag{}; }
+		/** \brief Reset all pending/active drag state and destroy any active drag ghost without invoking callbacks. */
+		void clearDragState();
+
+		/** \brief Return the currently active drag ghost node, or `nullptr` if none. */
+		std::shared_ptr<Layout> dragGhost() const { return dragGhost_; }
 
 		/** \brief Apply \p shape to the active platform backend, deduplicating unchanged requests. */
 		void applyCursor(CursorShape shape)
@@ -985,6 +988,7 @@ namespace ZenitUI
 		UIContext **backendOwnerSlot_{nullptr};
 		std::shared_ptr<ZMarkup::Registry> markupRegistry_;
 		bool cursorInitialized_{false};
+		std::shared_ptr<Layout> dragGhost_;
 	};
 
 	/** @} */

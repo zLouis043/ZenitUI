@@ -349,7 +349,7 @@ namespace ZenitUI
 			drawWithStyle(renderStyle, parentOpacity);
 		}
 
-		if (!hasParent())
+		if (!hasParent() && ctx->dragGhost_.get() != this)
 		{
 			auto portals = ctx->framePortals;
 			for (auto &wp : portals)
@@ -361,6 +361,12 @@ namespace ZenitUI
 				sp->setPortal(false);
 				sp->draw(1.0f);
 				sp->setPortal(wasPortal);
+			}
+
+			if (ctx->isDragging() && ctx->dragGhost_)
+			{
+				auto ghost = ctx->dragGhost_;
+				ghost->draw(1.0f);
 			}
 		}
 	}

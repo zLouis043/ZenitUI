@@ -58,6 +58,10 @@ implementation.
 - ✅ **Proposal 6 — `VirtualList`**: shipped as roadmap §5.23. See
   `include/components/VirtualList.hpp`, `src/components/VirtualList.cpp`,
   `tests/test_virtual_list.cpp`, and the change log at the end of this file.
+  - ✅ **Proposal 7 — Drag & Drop**: shipped as roadmap §5.22 (a/b/c). See
+  `include/UIContext.hpp`, `include/Layout.hpp`, `src/layout/Measure.cpp`,
+  `src/layout/Render.cpp`, `tests/test_drag.cpp`, and the change log at the
+  end of this file.
 
 ---
 
@@ -1496,7 +1500,7 @@ palette-based UIs.
 
 **Depends on:** nothing strictly; benefits from §5.44 (system cursors) and §5.23 (`VirtualList`).
 
-**Status:** 🟡 proposed.
+**Status:** ✅ shipped as roadmap §5.22 (a/b/c).
 
 **Roadmap mapping:** ships as §5.22 (a/b/c).
 
@@ -3078,10 +3082,7 @@ re-discussing them.
 14. Proposal 15 — System cursors → §5.44
 15. Proposal 16 — Extended ZStyle selectors (`>`, `+`, `~`, `*`, `:not()`) → §5.46
 16. Proposal 6 — VirtualList → §5.23
-
-**Proposed** (next, ordered by dependency):
-
-17. Proposal 7 — Drag & Drop → §5.22 (split into a/b/c; benefits from §5.44 and §5.23).
+17. Proposal 7 — Drag & Drop → §5.22 (a/b/c)
 
 **Post-1.0:**
 
@@ -3605,3 +3606,45 @@ VirtualList ships.
 - `tests/test_virtual_list.cpp` — 12 unit tests covering recycling bounds,
   hover/click rebinding, FIFO pooling, ZMarkup parsing, nesting, and idle
   dirty-flag behavior.
+
+### Proposal 7 — Drag & Drop
+
+**Shipped:** roadmap §5.22 (split across commits a/b/c).
+
+**Changes from the proposal:**
+
+- **Lazy `DragHandlers` allocation (`Layout::drag()`).** Storing 8
+  `std::function` callbacks inline on `Layout` regressed `sizeof(Layout)`
+  significantly on MSVC (64 B per `std::function`), triggering the §4.10
+  footprint guardrail. All Drag & Drop callbacks (`onDragStart`, `onDragEnd`,
+  `onDragCancel`, `canAcceptDrop`, `onDrop`, `onDragEnter`, `onDragLeave`,
+  `onGhostFactory`) live in a lazily allocated `std::unique_ptr<DragHandlers>`
+  accessed via `node->drag()` (and read without allocating via
+  `node->dragHandlers()`).
+- **Ghost ownership & rendering.** `UIContext::dragGhost_` owns the live
+  ghost `std::shared_ptr<Layout>` (destroyed in `clearDragState()` /
+  `detachAllRoots()`), while `ActiveDrag::ghost` remains a `std::weak_ptr` so
+  observers see immediate expiration on drop/cancel. The ghost is measured,
+  arranged at `currentPos - grabOffset`, and drawn from root `Layout::draw()`
+  right after `framePortals`, escaping ancestor `overflow: hidden` clips.
+- **System cursor integration (§5.44).** While `UIContext::isDragging()` is
+  true, `Layout::updateTree()` automatically requests `CursorShape::Grabbing`.
+- **ZMarkup attributes instead of ZStyle properties.** `draggable="true"` and
+  `droppable="true"` are parsed directly in ZMarkup (`src/zMarkup.cpp`,
+  `StyleAttr.hpp`) onto `NodeConfig` rather than adding two non-visual fields
+  to `Style` / `ComputedStyle`.
+
+**What landed:**
+
+- `include/UIContext.hpp` — `DragPayload`, `ActiveDrag`, `dragThreshold`,
+  `dragGhostFactory`, `dragGhost_`, `dragGhost()`, `isDragging()`,
+  `hasPendingDrag()`, `clearDragState()`.
+- `include/Layout.hpp`, `src/layout/Layout.cpp`, `src/layout/Measure.cpp`,
+  `src/layout/Render.cpp`, `src/layout/Input.cpp` — `DragHandlers`,
+  `draggable`/`droppable` flags, threshold state machine, `hitTestDroppable()`,
+  unclipped ghost update/render, and click suppression during active drag.
+- `include/StyleAttr.hpp`, `src/zMarkup.cpp` — `draggable` / `droppable`
+  markup attributes.
+- `backends/mock/MockBackend.hpp` — drag state reset in `Env::reset()`.
+- `tests/test_drag.cpp` — 21 unit tests covering state machine, drop
+  hit-testing, and unclipped ghost overlay.

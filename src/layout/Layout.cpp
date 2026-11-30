@@ -343,6 +343,26 @@ namespace ZenitUI
 						ctx->pointerCapture = src;
 						if (const auto *dh = src->dragHandlers(); dh && dh->onDragStart)
 							dh->onDragStart(ctx->activeDrag.payload);
+
+						std::function<std::shared_ptr<Layout>(const DragPayload &)> ghostFactory;
+						if (const auto *dh = src->dragHandlers(); dh && dh->onGhostFactory)
+							ghostFactory = dh->onGhostFactory;
+						else if (ctx->dragGhostFactory)
+							ghostFactory = ctx->dragGhostFactory;
+
+						if (ghostFactory)
+						{
+							if (auto ghost = ghostFactory(ctx->activeDrag.payload))
+							{
+								ghost->setInteractive(false);
+								ghost->setBlocksRaycast(false);
+								if (ghost->isPortal())
+									ghost->setPortal(false);
+								ghost->attachContext(ctx);
+								ctx->dragGhost_ = ghost;
+								ctx->activeDrag.ghost = ghost;
+							}
+						}
 					}
 				}
 			}
@@ -459,6 +479,18 @@ namespace ZenitUI
 		}
 
 		update(dt, false);
+
+		if (ctx->isDragging() && ctx->dragGhost_)
+		{
+			auto ghost = ctx->dragGhost_;
+			if (ghost->context() != ctx)
+				ghost->attachContext(ctx);
+			ghost->update(dt, /*ancestorBlocked=*/true, /*scrolling=*/false);
+			const Vec2 sz = ghost->measure(ctx->viewport.x, ctx->viewport.y);
+			const float gx = ctx->activeDrag.currentPos.x - ctx->activeDrag.grabOffset.x;
+			const float gy = ctx->activeDrag.currentPos.y - ctx->activeDrag.grabOffset.y;
+			ghost->arrange({gx, gy, sz.x, sz.y});
+		}
 
 		if (anyReleased)
 			ctx->pressTarget = nullptr;
@@ -1086,8 +1118,19 @@ namespace ZenitUI
 		detachBackend();
 	}
 
+	void UIContext::clearDragState()
+	{
+		if (dragGhost_)
+		{
+			auto g = std::move(dragGhost_);
+			g->detachContext();
+		}
+		activeDrag = ActiveDrag{};
+	}
+
 	void UIContext::detachAllRoots()
 	{
+		clearDragState();
 		while (!attachedRoots_.empty())
 			attachedRoots_.back()->detachContext();
 		primaryRoot_ = nullptr;

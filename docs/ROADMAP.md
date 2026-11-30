@@ -13,7 +13,7 @@ Last updated: after §7.7a (conditional `find_dependency` in `ZenitUIConfig`),
 §4.10 (lean `Layout` & lazy `StyleResolver`), §4.11 (`src/components/*.cpp`
 split), §5.45 (widget API & overlay consistency pass), §5.43 (per-context
 `ZMarkup::Registry`), §5.44 (system cursors), §5.46 (extended ZStyle
-selectors), and §5.23 (`VirtualList` with node recycling).
+selectors), §5.23 (`VirtualList` with node recycling), and §5.22 (Drag & Drop).
 
 ---
 
@@ -47,7 +47,7 @@ breaking the API.
 6. ~~**§5.44** — System cursors (`IPlatform::setCursor` & ZStyle `cursor:`, Proposal 15)~~ ✅
 7. ~~**§5.46** — Extended ZStyle selectors (`>`, `+`, `~`, `*`, `:not()`, Proposal 16)~~ ✅
 8. ~~**§5.23** — `VirtualList` with node recycling (Proposal 6)~~ ✅
-9. **§5.22** — Drag & Drop (Proposal 7)
+9. ~~**§5.22** — Drag & Drop (Proposal 7)~~ ✅
 10. **§6.3** — IME & keyboard composition support
 
 ---
@@ -1859,25 +1859,41 @@ applies, but UI use is fine.
 
 ### 5.22 Drag & Drop
 
-**Status:** 🟡 planned — depends on §5.18 (UIPrefab), §5.19 (Slot), §4.10 (lean nodes), and §5.43 (per-context `ZMarkup::Registry`).
+**Status:** 🟢 done — design in
 [PROPOSALS.md, Proposal 7](architecture/PROPOSALS.md#proposal-7--drag--drop).
 
-**Dependencies:** benefits from §5.44 (`CursorShape::Grab` / `Grabbing` / `NotAllowed`) and §5.23 (`VirtualList`).
+**Problem:** reordering items or dragging elements between zones required
+ad-hoc pointer capture, custom hit-testing, and manual unclipped overlay
+rendering in every widget.
 
-Design not yet formalized. Tracked here so it doesn't fall off the
-radar. Expected to touch 6 files (`UIContext`, `InputController`,
-`Layout`, `StyleResolver`, `StyleParser`, `hitTest`) and to be split
-into 3 PRs:
+**What landed (a/b/c):**
 
-- `5.22a` — input capture and drag state in `UIContext`
-- `5.22b` — `draggable` / `droppable` style properties and hit-test
-  integration
-- `5.22c` — visual feedback (drag ghost) and drop callbacks
+- **§5.22a (State & source lifecycle):** added `DragPayload`, `ActiveDrag`,
+  `dragThreshold`, `dragGhostFactory`, and drag-state helpers on `UIContext`;
+  added `draggable` / `droppable` bits to `NodeConfig` (plus ZMarkup
+  `draggable` / `droppable` attributes); implemented threshold-gated drag
+  activation, pointer capture, `Escape` / source-loss cancellation,
+  `CursorShape::Grabbing` cursor feedback, and click suppression during active
+  drags.
+- **§5.22b (Drop protocol & lazy storage):** moved all 8 Drag & Drop
+  callbacks into a lazily allocated `DragHandlers` struct (`Layout::drag()` /
+  `dragHandlers()`) to keep `sizeof(Layout)` lean (§4.10); implemented
+  `Layout::hitTestDroppable()` in `src/layout/Measure.cpp` (reverse paint
+  order, skipping source/ghost, non-droppables, and rejected `canAcceptDrop`
+  targets while respecting scroll clips and portals) and dispatched
+  `onDragEnter` / `onDragLeave` / `onDrop` in `Layout::updateTree()`.
+- **§5.22c (Unclipped ghost overlay):** wired per-source `onGhostFactory`
+  (falling back to `UIContext::dragGhostFactory`), `UIContext::dragGhost_`
+  lifetime ownership with `ActiveDrag::ghost` weak observation, per-frame
+  pointer tracking (`currentPos - grabOffset`), and post-portal root rendering
+  in `src/layout/Render.cpp` free from ancestor `overflow: hidden` clips.
+- Added 21 unit tests in `tests/test_drag.cpp` (8 state/lifecycle, 8
+  drop/hit-test, 5 ghost overlay).
 
-- [ ] `5.22a` — input capture and drag state
-- [ ] `5.22b` — `draggable` / `droppable` style properties
-- [ ] `5.22c` — visual feedback and drop callbacks
-- [x] Proposal written in `PROPOSALS.md`
+- [x] **5.22a** — Input capture, threshold state machine, flags, and source lifecycle (`onDragStart`, `onDragEnd`, `onDragCancel`)
+- [x] **5.22b** — Droppable hit-test (`hitTestDroppable`), `canAcceptDrop` / `onDrop` / `onDragEnter` / `onDragLeave`, and lazy `DragHandlers`
+- [x] **5.22c** — Unclipped drag ghost overlay (`onGhostFactory` / `dragGhostFactory`) rendered above portals
+- [x] Add comprehensive Drag & Drop regression suite in `tests/test_drag.cpp`
 
 ### 5.23 `VirtualList` with node recycling
 
