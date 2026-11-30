@@ -1,6 +1,6 @@
 var searchData=
 [
-  ['main_20cpp_0',['main cpp',['..//home/runner/work/ZenitUI/ZenitUI/build/docs/generated_examples.dox#autotoc_md6',1,'main.cpp'],['..//home/runner/work/ZenitUI/ZenitUI/build/docs/generated_examples.dox#autotoc_md8',1,'main.cpp'],['..//home/runner/work/ZenitUI/ZenitUI/build/docs/generated_examples.dox#autotoc_md10',1,'main.cpp'],['..//home/runner/work/ZenitUI/ZenitUI/build/docs/generated_examples.dox#autotoc_md12',1,'main.cpp'],['..//home/runner/work/ZenitUI/ZenitUI/build/docs/generated_examples.dox#autotoc_md14',1,'main.cpp'],['..//home/runner/work/ZenitUI/ZenitUI/build/docs/generated_examples.dox#autotoc_md17',1,'main.cpp'],['..//home/runner/work/ZenitUI/ZenitUI/build/docs/generated_examples.dox#autotoc_md19',1,'main.cpp']]],
+  ['main_20cpp_0',['main.cpp',['..//home/runner/work/ZenitUI/ZenitUI/build/docs/generated_examples.dox#autotoc_md6',1,'']]],
   ['makediagnostic_1',['makeDiagnostic',['../group__grp__zstyle.html#gac36fae417b5e1911cd3e1b3a6f4af72a',1,'ZenitUI']]],
   ['markupregistry_2',['markupRegistry',['../structZenitUI_1_1UIContext.html#aa5971b720238593647a2f0899bb46201',1,'ZenitUI::UIContext']]],
   ['markupregistryptr_3',['markupRegistryPtr',['../structZenitUI_1_1UIContext.html#aa94bfb6b51ac6813206b083cdb1ecf72',1,'ZenitUI::UIContext']]],

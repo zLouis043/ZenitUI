@@ -222,241 +222,242 @@ $(function(){initNavTree('CoreTypes_8hpp_source.html','',''); });
 <div class="line"><a id="l00133" name="l00133"></a><span class="lineno"><a class="line" href="structZenitUI_1_1FontHandle.html">  133</a></span>    <span class="keyword">struct </span><a class="code hl_struct" href="structZenitUI_1_1FontHandle.html">FontHandle</a></div>
 <div class="line"><a id="l00134" name="l00134"></a><span class="lineno">  134</span>    {</div>
 <div class="line"><a id="l00135" name="l00135"></a><span class="lineno">  135</span>        uint32_t <span class="keywordtype">id</span>{0};</div>
-<div class="line"><a id="l00136" name="l00136"></a><span class="lineno">  136</span>    };</div>
+<div class="line"><a id="l00136" name="l00136"></a><span class="lineno">  136</span>        <span class="keywordtype">bool</span> valid() <span class="keyword">const</span> <span class="keyword">noexcept</span> { <span class="keywordflow">return</span> <span class="keywordtype">id</span> != 0; }</div>
+<div class="line"><a id="l00137" name="l00137"></a><span class="lineno">  137</span>    };</div>
 </div>
-<div class="line"><a id="l00137" name="l00137"></a><span class="lineno">  137</span></div>
-<div class="foldopen" id="foldopen00139" data-start="{" data-end="};">
-<div class="line"><a id="l00139" name="l00139"></a><span class="lineno"><a class="line" href="structZenitUI_1_1EffectHandle.html">  139</a></span>    <span class="keyword">struct </span><a class="code hl_struct" href="structZenitUI_1_1EffectHandle.html">EffectHandle</a></div>
-<div class="line"><a id="l00140" name="l00140"></a><span class="lineno">  140</span>    {</div>
-<div class="line"><a id="l00141" name="l00141"></a><span class="lineno">  141</span>        uint32_t <span class="keywordtype">id</span>{0};</div>
-<div class="line"><a id="l00142" name="l00142"></a><span class="lineno">  142</span>        <span class="keywordtype">bool</span> valid()<span class="keyword"> const </span>{ <span class="keywordflow">return</span> <span class="keywordtype">id</span> != 0; }</div>
-<div class="line"><a id="l00143" name="l00143"></a><span class="lineno">  143</span>    };</div>
+<div class="line"><a id="l00138" name="l00138"></a><span class="lineno">  138</span></div>
+<div class="foldopen" id="foldopen00140" data-start="{" data-end="};">
+<div class="line"><a id="l00140" name="l00140"></a><span class="lineno"><a class="line" href="structZenitUI_1_1EffectHandle.html">  140</a></span>    <span class="keyword">struct </span><a class="code hl_struct" href="structZenitUI_1_1EffectHandle.html">EffectHandle</a></div>
+<div class="line"><a id="l00141" name="l00141"></a><span class="lineno">  141</span>    {</div>
+<div class="line"><a id="l00142" name="l00142"></a><span class="lineno">  142</span>        uint32_t <span class="keywordtype">id</span>{0};</div>
+<div class="line"><a id="l00143" name="l00143"></a><span class="lineno">  143</span>        <span class="keywordtype">bool</span> valid()<span class="keyword"> const </span>{ <span class="keywordflow">return</span> <span class="keywordtype">id</span> != 0; }</div>
+<div class="line"><a id="l00144" name="l00144"></a><span class="lineno">  144</span>    };</div>
 </div>
-<div class="line"><a id="l00144" name="l00144"></a><span class="lineno">  144</span></div>
-<div class="foldopen" id="foldopen00152" data-start="{" data-end="};">
-<div class="line"><a id="l00152" name="l00152"></a><span class="lineno"><a class="line" href="structZenitUI_1_1TargetHandle.html">  152</a></span>    <span class="keyword">struct </span><a class="code hl_struct" href="structZenitUI_1_1TargetHandle.html">TargetHandle</a></div>
-<div class="line"><a id="l00153" name="l00153"></a><span class="lineno">  153</span>    {</div>
-<div class="line"><a id="l00154" name="l00154"></a><span class="lineno">  154</span>        uint32_t <span class="keywordtype">id</span>{0};</div>
-<div class="line"><a id="l00155" name="l00155"></a><span class="lineno">  155</span>        <span class="keywordtype">int</span> width{0}, height{0};</div>
-<div class="line"><a id="l00156" name="l00156"></a><span class="lineno">  156</span>        <span class="keywordtype">bool</span> valid()<span class="keyword"> const </span>{ <span class="keywordflow">return</span> <span class="keywordtype">id</span> != 0; }</div>
-<div class="line"><a id="l00157" name="l00157"></a><span class="lineno">  157</span>    };</div>
+<div class="line"><a id="l00145" name="l00145"></a><span class="lineno">  145</span></div>
+<div class="foldopen" id="foldopen00153" data-start="{" data-end="};">
+<div class="line"><a id="l00153" name="l00153"></a><span class="lineno"><a class="line" href="structZenitUI_1_1TargetHandle.html">  153</a></span>    <span class="keyword">struct </span><a class="code hl_struct" href="structZenitUI_1_1TargetHandle.html">TargetHandle</a></div>
+<div class="line"><a id="l00154" name="l00154"></a><span class="lineno">  154</span>    {</div>
+<div class="line"><a id="l00155" name="l00155"></a><span class="lineno">  155</span>        uint32_t <span class="keywordtype">id</span>{0};</div>
+<div class="line"><a id="l00156" name="l00156"></a><span class="lineno">  156</span>        <span class="keywordtype">int</span> width{0}, height{0};</div>
+<div class="line"><a id="l00157" name="l00157"></a><span class="lineno">  157</span>        <span class="keywordtype">bool</span> valid()<span class="keyword"> const </span>{ <span class="keywordflow">return</span> <span class="keywordtype">id</span> != 0; }</div>
+<div class="line"><a id="l00158" name="l00158"></a><span class="lineno">  158</span>    };</div>
 </div>
-<div class="line"><a id="l00158" name="l00158"></a><span class="lineno">  158</span></div>
-<div class="foldopen" id="foldopen00160" data-start="{" data-end="};">
-<div class="line"><a id="l00160" name="l00160"></a><span class="lineno"><a class="line" href="structZenitUI_1_1NineSlice.html">  160</a></span>    <span class="keyword">struct </span><a class="code hl_struct" href="structZenitUI_1_1NineSlice.html">NineSlice</a></div>
-<div class="line"><a id="l00161" name="l00161"></a><span class="lineno">  161</span>    {</div>
-<div class="line"><a id="l00162" name="l00162"></a><span class="lineno">  162</span>        <span class="keywordtype">int</span> left{0}, top{0}, right{0}, bottom{0};</div>
-<div class="line"><a id="l00163" name="l00163"></a><span class="lineno">  163</span>    };</div>
+<div class="line"><a id="l00159" name="l00159"></a><span class="lineno">  159</span></div>
+<div class="foldopen" id="foldopen00161" data-start="{" data-end="};">
+<div class="line"><a id="l00161" name="l00161"></a><span class="lineno"><a class="line" href="structZenitUI_1_1NineSlice.html">  161</a></span>    <span class="keyword">struct </span><a class="code hl_struct" href="structZenitUI_1_1NineSlice.html">NineSlice</a></div>
+<div class="line"><a id="l00162" name="l00162"></a><span class="lineno">  162</span>    {</div>
+<div class="line"><a id="l00163" name="l00163"></a><span class="lineno">  163</span>        <span class="keywordtype">int</span> left{0}, top{0}, right{0}, bottom{0};</div>
+<div class="line"><a id="l00164" name="l00164"></a><span class="lineno">  164</span>    };</div>
 </div>
-<div class="line"><a id="l00164" name="l00164"></a><span class="lineno">  164</span></div>
-<div class="foldopen" id="foldopen00175" data-start="{" data-end="};">
-<div class="line"><a id="l00175" name="l00175"></a><span class="lineno"><a class="line" href="structZenitUI_1_1Transform2D.html">  175</a></span>    <span class="keyword">struct </span><a class="code hl_struct" href="structZenitUI_1_1Transform2D.html">Transform2D</a></div>
-<div class="line"><a id="l00176" name="l00176"></a><span class="lineno">  176</span>    {</div>
-<div class="line"><a id="l00177" name="l00177"></a><span class="lineno">  177</span>        <a class="code hl_struct" href="structZenitUI_1_1Vec2.html">Vec2</a> pivot;</div>
-<div class="line"><a id="l00178" name="l00178"></a><span class="lineno">  178</span>        <a class="code hl_struct" href="structZenitUI_1_1Vec2.html">Vec2</a> translate;</div>
-<div class="line"><a id="l00179" name="l00179"></a><span class="lineno">  179</span>        <span class="keywordtype">float</span> rotationDeg{0.0f};</div>
-<div class="line"><a id="l00180" name="l00180"></a><span class="lineno">  180</span>        <span class="keywordtype">float</span> scale{1.0f};</div>
-<div class="line"><a id="l00181" name="l00181"></a><span class="lineno">  181</span>    };</div>
+<div class="line"><a id="l00165" name="l00165"></a><span class="lineno">  165</span></div>
+<div class="foldopen" id="foldopen00176" data-start="{" data-end="};">
+<div class="line"><a id="l00176" name="l00176"></a><span class="lineno"><a class="line" href="structZenitUI_1_1Transform2D.html">  176</a></span>    <span class="keyword">struct </span><a class="code hl_struct" href="structZenitUI_1_1Transform2D.html">Transform2D</a></div>
+<div class="line"><a id="l00177" name="l00177"></a><span class="lineno">  177</span>    {</div>
+<div class="line"><a id="l00178" name="l00178"></a><span class="lineno">  178</span>        <a class="code hl_struct" href="structZenitUI_1_1Vec2.html">Vec2</a> pivot;</div>
+<div class="line"><a id="l00179" name="l00179"></a><span class="lineno">  179</span>        <a class="code hl_struct" href="structZenitUI_1_1Vec2.html">Vec2</a> translate;</div>
+<div class="line"><a id="l00180" name="l00180"></a><span class="lineno">  180</span>        <span class="keywordtype">float</span> rotationDeg{0.0f};</div>
+<div class="line"><a id="l00181" name="l00181"></a><span class="lineno">  181</span>        <span class="keywordtype">float</span> scale{1.0f};</div>
+<div class="line"><a id="l00182" name="l00182"></a><span class="lineno">  182</span>    };</div>
 </div>
-<div class="line"><a id="l00182" name="l00182"></a><span class="lineno">  182</span></div>
-<div class="foldopen" id="foldopen00188" data-start="{" data-end="};">
-<div class="line"><a id="l00188" name="l00188"></a><span class="lineno"><a class="line" href="structZenitUI_1_1FontStack.html">  188</a></span>    <span class="keyword">struct </span>FontStack : SmallVector&lt;std::string, 3&gt;</div>
-<div class="line"><a id="l00189" name="l00189"></a><span class="lineno">  189</span>    {</div>
-<div class="line"><a id="l00190" name="l00190"></a><span class="lineno">  190</span>        FontStack() = <span class="keywordflow">default</span>;</div>
-<div class="line"><a id="l00191" name="l00191"></a><span class="lineno">  191</span>        <span class="keyword">using </span>SmallVector&lt;std::string, 3&gt;::SmallVector;</div>
-<div class="line"><a id="l00192" name="l00192"></a><span class="lineno">  192</span> </div>
-<div class="line"><a id="l00193" name="l00193"></a><span class="lineno">  193</span>        FontStack(<span class="keyword">const</span> <span class="keywordtype">char</span> *s)</div>
-<div class="line"><a id="l00194" name="l00194"></a><span class="lineno">  194</span>            : SmallVector&lt;std::string, 3&gt;{std::string(s)} {}</div>
-<div class="line"><a id="l00195" name="l00195"></a><span class="lineno">  195</span>        FontStack(std::string s)</div>
-<div class="line"><a id="l00196" name="l00196"></a><span class="lineno">  196</span>            : SmallVector&lt;std::string, 3&gt;{std::move(s)} {}</div>
-<div class="line"><a id="l00197" name="l00197"></a><span class="lineno">  197</span>        FontStack(std::string_view s)</div>
-<div class="line"><a id="l00198" name="l00198"></a><span class="lineno">  198</span>            : SmallVector&lt;std::string, 3&gt;{std::string(s)} {}</div>
-<div class="line"><a id="l00199" name="l00199"></a><span class="lineno">  199</span>    };</div>
+<div class="line"><a id="l00183" name="l00183"></a><span class="lineno">  183</span></div>
+<div class="foldopen" id="foldopen00189" data-start="{" data-end="};">
+<div class="line"><a id="l00189" name="l00189"></a><span class="lineno"><a class="line" href="structZenitUI_1_1FontStack.html">  189</a></span>    <span class="keyword">struct </span>FontStack : SmallVector&lt;std::string, 3&gt;</div>
+<div class="line"><a id="l00190" name="l00190"></a><span class="lineno">  190</span>    {</div>
+<div class="line"><a id="l00191" name="l00191"></a><span class="lineno">  191</span>        FontStack() = <span class="keywordflow">default</span>;</div>
+<div class="line"><a id="l00192" name="l00192"></a><span class="lineno">  192</span>        <span class="keyword">using </span>SmallVector&lt;std::string, 3&gt;::SmallVector;</div>
+<div class="line"><a id="l00193" name="l00193"></a><span class="lineno">  193</span> </div>
+<div class="line"><a id="l00194" name="l00194"></a><span class="lineno">  194</span>        FontStack(<span class="keyword">const</span> <span class="keywordtype">char</span> *s)</div>
+<div class="line"><a id="l00195" name="l00195"></a><span class="lineno">  195</span>            : SmallVector&lt;std::string, 3&gt;{std::string(s)} {}</div>
+<div class="line"><a id="l00196" name="l00196"></a><span class="lineno">  196</span>        FontStack(std::string s)</div>
+<div class="line"><a id="l00197" name="l00197"></a><span class="lineno">  197</span>            : SmallVector&lt;std::string, 3&gt;{std::move(s)} {}</div>
+<div class="line"><a id="l00198" name="l00198"></a><span class="lineno">  198</span>        FontStack(std::string_view s)</div>
+<div class="line"><a id="l00199" name="l00199"></a><span class="lineno">  199</span>            : SmallVector&lt;std::string, 3&gt;{std::string(s)} {}</div>
+<div class="line"><a id="l00200" name="l00200"></a><span class="lineno">  200</span>    };</div>
 </div>
-<div class="line"><a id="l00200" name="l00200"></a><span class="lineno">  200</span></div>
-<div class="foldopen" id="foldopen00202" data-start="{" data-end="};">
-<div class="line"><a id="l00202" name="l00202"></a><span class="lineno"><a class="line" href="group__grp__core.html#ga83c77986199d7a5f4201d6a3d1482b75">  202</a></span>    <span class="keyword">enum class</span> <a class="code hl_enumeration" href="group__grp__core.html#ga83c77986199d7a5f4201d6a3d1482b75">MouseButton</a> : uint8_t</div>
-<div class="line"><a id="l00203" name="l00203"></a><span class="lineno">  203</span>    {</div>
-<div class="line"><a id="l00204" name="l00204"></a><span class="lineno">  204</span>        Left,</div>
-<div class="line"><a id="l00205" name="l00205"></a><span class="lineno">  205</span>        Right,</div>
-<div class="line"><a id="l00206" name="l00206"></a><span class="lineno">  206</span>        Middle,</div>
-<div class="line"><a id="l00207" name="l00207"></a><span class="lineno">  207</span>        Count</div>
-<div class="line"><a id="l00208" name="l00208"></a><span class="lineno">  208</span>    };</div>
+<div class="line"><a id="l00201" name="l00201"></a><span class="lineno">  201</span></div>
+<div class="foldopen" id="foldopen00203" data-start="{" data-end="};">
+<div class="line"><a id="l00203" name="l00203"></a><span class="lineno"><a class="line" href="group__grp__core.html#ga83c77986199d7a5f4201d6a3d1482b75">  203</a></span>    <span class="keyword">enum class</span> <a class="code hl_enumeration" href="group__grp__core.html#ga83c77986199d7a5f4201d6a3d1482b75">MouseButton</a> : uint8_t</div>
+<div class="line"><a id="l00204" name="l00204"></a><span class="lineno">  204</span>    {</div>
+<div class="line"><a id="l00205" name="l00205"></a><span class="lineno">  205</span>        Left,</div>
+<div class="line"><a id="l00206" name="l00206"></a><span class="lineno">  206</span>        Right,</div>
+<div class="line"><a id="l00207" name="l00207"></a><span class="lineno">  207</span>        Middle,</div>
+<div class="line"><a id="l00208" name="l00208"></a><span class="lineno">  208</span>        Count</div>
+<div class="line"><a id="l00209" name="l00209"></a><span class="lineno">  209</span>    };</div>
 </div>
-<div class="line"><a id="l00209" name="l00209"></a><span class="lineno">  209</span></div>
-<div class="foldopen" id="foldopen00211" data-start="{" data-end="};">
-<div class="line"><a id="l00211" name="l00211"></a><span class="lineno"><a class="line" href="structZenitUI_1_1ButtonState.html">  211</a></span>    <span class="keyword">struct </span><a class="code hl_struct" href="structZenitUI_1_1ButtonState.html">ButtonState</a></div>
-<div class="line"><a id="l00212" name="l00212"></a><span class="lineno">  212</span>    {</div>
-<div class="line"><a id="l00213" name="l00213"></a><span class="lineno"><a class="line" href="structZenitUI_1_1ButtonState.html#a1a0338234a9b14cb58ec78af31eeb341">  213</a></span>        <span class="keywordtype">bool</span> <a class="code hl_variable" href="structZenitUI_1_1ButtonState.html#a1a0338234a9b14cb58ec78af31eeb341">down</a>{<span class="keyword">false</span>};     </div>
-<div class="line"><a id="l00214" name="l00214"></a><span class="lineno"><a class="line" href="structZenitUI_1_1ButtonState.html#acd77bb542f265c9b91e02eb9f318153a">  214</a></span>        <span class="keywordtype">bool</span> <a class="code hl_variable" href="structZenitUI_1_1ButtonState.html#acd77bb542f265c9b91e02eb9f318153a">pressed</a>{<span class="keyword">false</span>};  </div>
-<div class="line"><a id="l00215" name="l00215"></a><span class="lineno"><a class="line" href="structZenitUI_1_1ButtonState.html#aba063f55356a7eae2bd833dd3e7bf665">  215</a></span>        <span class="keywordtype">bool</span> <a class="code hl_variable" href="structZenitUI_1_1ButtonState.html#aba063f55356a7eae2bd833dd3e7bf665">released</a>{<span class="keyword">false</span>}; </div>
-<div class="line"><a id="l00216" name="l00216"></a><span class="lineno">  216</span>    };</div>
+<div class="line"><a id="l00210" name="l00210"></a><span class="lineno">  210</span></div>
+<div class="foldopen" id="foldopen00212" data-start="{" data-end="};">
+<div class="line"><a id="l00212" name="l00212"></a><span class="lineno"><a class="line" href="structZenitUI_1_1ButtonState.html">  212</a></span>    <span class="keyword">struct </span><a class="code hl_struct" href="structZenitUI_1_1ButtonState.html">ButtonState</a></div>
+<div class="line"><a id="l00213" name="l00213"></a><span class="lineno">  213</span>    {</div>
+<div class="line"><a id="l00214" name="l00214"></a><span class="lineno"><a class="line" href="structZenitUI_1_1ButtonState.html#a1a0338234a9b14cb58ec78af31eeb341">  214</a></span>        <span class="keywordtype">bool</span> <a class="code hl_variable" href="structZenitUI_1_1ButtonState.html#a1a0338234a9b14cb58ec78af31eeb341">down</a>{<span class="keyword">false</span>};     </div>
+<div class="line"><a id="l00215" name="l00215"></a><span class="lineno"><a class="line" href="structZenitUI_1_1ButtonState.html#acd77bb542f265c9b91e02eb9f318153a">  215</a></span>        <span class="keywordtype">bool</span> <a class="code hl_variable" href="structZenitUI_1_1ButtonState.html#acd77bb542f265c9b91e02eb9f318153a">pressed</a>{<span class="keyword">false</span>};  </div>
+<div class="line"><a id="l00216" name="l00216"></a><span class="lineno"><a class="line" href="structZenitUI_1_1ButtonState.html#aba063f55356a7eae2bd833dd3e7bf665">  216</a></span>        <span class="keywordtype">bool</span> <a class="code hl_variable" href="structZenitUI_1_1ButtonState.html#aba063f55356a7eae2bd833dd3e7bf665">released</a>{<span class="keyword">false</span>}; </div>
+<div class="line"><a id="l00217" name="l00217"></a><span class="lineno">  217</span>    };</div>
 </div>
-<div class="line"><a id="l00217" name="l00217"></a><span class="lineno">  217</span></div>
-<div class="foldopen" id="foldopen00219" data-start="{" data-end="};">
-<div class="line"><a id="l00219" name="l00219"></a><span class="lineno"><a class="line" href="structZenitUI_1_1PointerState.html">  219</a></span>    <span class="keyword">struct </span><a class="code hl_struct" href="structZenitUI_1_1PointerState.html">PointerState</a></div>
-<div class="line"><a id="l00220" name="l00220"></a><span class="lineno">  220</span>    {</div>
-<div class="line"><a id="l00221" name="l00221"></a><span class="lineno">  221</span>        <a class="code hl_struct" href="structZenitUI_1_1Vec2.html">Vec2</a> pos;</div>
-<div class="line"><a id="l00222" name="l00222"></a><span class="lineno">  222</span>        <span class="keywordtype">float</span> wheelY{0.0f};</div>
-<div class="line"><a id="l00223" name="l00223"></a><span class="lineno">  223</span> </div>
-<div class="line"><a id="l00224" name="l00224"></a><span class="lineno">  224</span>        std::array&lt;<a class="code hl_struct" href="structZenitUI_1_1ButtonState.html">ButtonState</a>, (size_t)MouseButton::Count&gt; buttons{};</div>
-<div class="line"><a id="l00225" name="l00225"></a><span class="lineno">  225</span> </div>
-<div class="line"><a id="l00226" name="l00226"></a><span class="lineno">  226</span>        <a class="code hl_struct" href="structZenitUI_1_1ButtonState.html">ButtonState</a> &amp;operator[](<a class="code hl_enumeration" href="group__grp__core.html#ga83c77986199d7a5f4201d6a3d1482b75">MouseButton</a> b) { <span class="keywordflow">return</span> buttons[(size_t)b]; }</div>
-<div class="line"><a id="l00227" name="l00227"></a><span class="lineno">  227</span>        <span class="keyword">const</span> <a class="code hl_struct" href="structZenitUI_1_1ButtonState.html">ButtonState</a> &amp;operator[](<a class="code hl_enumeration" href="group__grp__core.html#ga83c77986199d7a5f4201d6a3d1482b75">MouseButton</a> b)<span class="keyword"> const </span>{ <span class="keywordflow">return</span> buttons[(size_t)b]; }</div>
-<div class="line"><a id="l00228" name="l00228"></a><span class="lineno">  228</span>    };</div>
+<div class="line"><a id="l00218" name="l00218"></a><span class="lineno">  218</span></div>
+<div class="foldopen" id="foldopen00220" data-start="{" data-end="};">
+<div class="line"><a id="l00220" name="l00220"></a><span class="lineno"><a class="line" href="structZenitUI_1_1PointerState.html">  220</a></span>    <span class="keyword">struct </span><a class="code hl_struct" href="structZenitUI_1_1PointerState.html">PointerState</a></div>
+<div class="line"><a id="l00221" name="l00221"></a><span class="lineno">  221</span>    {</div>
+<div class="line"><a id="l00222" name="l00222"></a><span class="lineno">  222</span>        <a class="code hl_struct" href="structZenitUI_1_1Vec2.html">Vec2</a> pos;</div>
+<div class="line"><a id="l00223" name="l00223"></a><span class="lineno">  223</span>        <span class="keywordtype">float</span> wheelY{0.0f};</div>
+<div class="line"><a id="l00224" name="l00224"></a><span class="lineno">  224</span> </div>
+<div class="line"><a id="l00225" name="l00225"></a><span class="lineno">  225</span>        std::array&lt;<a class="code hl_struct" href="structZenitUI_1_1ButtonState.html">ButtonState</a>, (size_t)MouseButton::Count&gt; buttons{};</div>
+<div class="line"><a id="l00226" name="l00226"></a><span class="lineno">  226</span> </div>
+<div class="line"><a id="l00227" name="l00227"></a><span class="lineno">  227</span>        <a class="code hl_struct" href="structZenitUI_1_1ButtonState.html">ButtonState</a> &amp;operator[](<a class="code hl_enumeration" href="group__grp__core.html#ga83c77986199d7a5f4201d6a3d1482b75">MouseButton</a> b) { <span class="keywordflow">return</span> buttons[(size_t)b]; }</div>
+<div class="line"><a id="l00228" name="l00228"></a><span class="lineno">  228</span>        <span class="keyword">const</span> <a class="code hl_struct" href="structZenitUI_1_1ButtonState.html">ButtonState</a> &amp;operator[](<a class="code hl_enumeration" href="group__grp__core.html#ga83c77986199d7a5f4201d6a3d1482b75">MouseButton</a> b)<span class="keyword"> const </span>{ <span class="keywordflow">return</span> buttons[(size_t)b]; }</div>
+<div class="line"><a id="l00229" name="l00229"></a><span class="lineno">  229</span>    };</div>
 </div>
-<div class="line"><a id="l00229" name="l00229"></a><span class="lineno">  229</span></div>
-<div class="foldopen" id="foldopen00231" data-start="{" data-end="};">
-<div class="line"><a id="l00231" name="l00231"></a><span class="lineno"><a class="line" href="structZenitUI_1_1ModifierState.html">  231</a></span>    <span class="keyword">struct </span><a class="code hl_struct" href="structZenitUI_1_1ModifierState.html">ModifierState</a></div>
-<div class="line"><a id="l00232" name="l00232"></a><span class="lineno">  232</span>    {</div>
-<div class="line"><a id="l00233" name="l00233"></a><span class="lineno">  233</span>        <span class="keywordtype">bool</span> shift{<span class="keyword">false</span>};</div>
-<div class="line"><a id="l00234" name="l00234"></a><span class="lineno">  234</span>        <span class="keywordtype">bool</span> ctrl{<span class="keyword">false</span>};</div>
-<div class="line"><a id="l00235" name="l00235"></a><span class="lineno">  235</span>        <span class="keywordtype">bool</span> alt{<span class="keyword">false</span>};</div>
-<div class="line"><a id="l00236" name="l00236"></a><span class="lineno">  236</span>        <span class="keywordtype">bool</span> super{<span class="keyword">false</span>};</div>
-<div class="line"><a id="l00237" name="l00237"></a><span class="lineno">  237</span>    };</div>
+<div class="line"><a id="l00230" name="l00230"></a><span class="lineno">  230</span></div>
+<div class="foldopen" id="foldopen00232" data-start="{" data-end="};">
+<div class="line"><a id="l00232" name="l00232"></a><span class="lineno"><a class="line" href="structZenitUI_1_1ModifierState.html">  232</a></span>    <span class="keyword">struct </span><a class="code hl_struct" href="structZenitUI_1_1ModifierState.html">ModifierState</a></div>
+<div class="line"><a id="l00233" name="l00233"></a><span class="lineno">  233</span>    {</div>
+<div class="line"><a id="l00234" name="l00234"></a><span class="lineno">  234</span>        <span class="keywordtype">bool</span> shift{<span class="keyword">false</span>};</div>
+<div class="line"><a id="l00235" name="l00235"></a><span class="lineno">  235</span>        <span class="keywordtype">bool</span> ctrl{<span class="keyword">false</span>};</div>
+<div class="line"><a id="l00236" name="l00236"></a><span class="lineno">  236</span>        <span class="keywordtype">bool</span> alt{<span class="keyword">false</span>};</div>
+<div class="line"><a id="l00237" name="l00237"></a><span class="lineno">  237</span>        <span class="keywordtype">bool</span> super{<span class="keyword">false</span>};</div>
+<div class="line"><a id="l00238" name="l00238"></a><span class="lineno">  238</span>    };</div>
 </div>
-<div class="line"><a id="l00238" name="l00238"></a><span class="lineno">  238</span></div>
-<div class="line"><a id="l00240" name="l00240"></a><span class="lineno">  240</span>    <span class="comment">/*struct Metrics</span></div>
-<div class="line"><a id="l00241" name="l00241"></a><span class="lineno">  241</span><span class="comment">    {</span></div>
-<div class="line"><a id="l00242" name="l00242"></a><span class="lineno">  242</span><span class="comment">        static inline Vec2 viewport{1280.0f, 720.0f};</span></div>
-<div class="line"><a id="l00243" name="l00243"></a><span class="lineno">  243</span><span class="comment">    };*/</span></div>
-<div class="line"><a id="l00244" name="l00244"></a><span class="lineno">  244</span></div>
-<div class="foldopen" id="foldopen00252" data-start="{" data-end="}">
-<div class="line"><a id="l00252" name="l00252"></a><span class="lineno"><a class="line" href="namespaceZenitUI_1_1Key.html">  252</a></span>    <span class="keyword">namespace </span><a class="code hl_namespace" href="namespaceZenitUI_1_1Key.html">Key</a></div>
-<div class="line"><a id="l00253" name="l00253"></a><span class="lineno">  253</span>    {</div>
-<div class="line"><a id="l00254" name="l00254"></a><span class="lineno">  254</span>        <span class="keyword">constexpr</span> <span class="keywordtype">int</span> Backspace = 1;</div>
-<div class="line"><a id="l00255" name="l00255"></a><span class="lineno">  255</span>        <span class="keyword">constexpr</span> <span class="keywordtype">int</span> Delete = 2;</div>
-<div class="line"><a id="l00256" name="l00256"></a><span class="lineno">  256</span>        <span class="keyword">constexpr</span> <span class="keywordtype">int</span> Enter = 3;</div>
-<div class="line"><a id="l00257" name="l00257"></a><span class="lineno">  257</span>        <span class="keyword">constexpr</span> <span class="keywordtype">int</span> Escape = 4;</div>
-<div class="line"><a id="l00258" name="l00258"></a><span class="lineno">  258</span>        <span class="keyword">constexpr</span> <span class="keywordtype">int</span> Left = 5;</div>
-<div class="line"><a id="l00259" name="l00259"></a><span class="lineno">  259</span>        <span class="keyword">constexpr</span> <span class="keywordtype">int</span> Right = 6;</div>
-<div class="line"><a id="l00260" name="l00260"></a><span class="lineno">  260</span>        <span class="keyword">constexpr</span> <span class="keywordtype">int</span> Home = 7;</div>
-<div class="line"><a id="l00261" name="l00261"></a><span class="lineno">  261</span>        <span class="keyword">constexpr</span> <span class="keywordtype">int</span> End = 8;</div>
-<div class="line"><a id="l00262" name="l00262"></a><span class="lineno">  262</span>        <span class="keyword">constexpr</span> <span class="keywordtype">int</span> Tab = 9;</div>
-<div class="line"><a id="l00263" name="l00263"></a><span class="lineno">  263</span>        <span class="keyword">constexpr</span> <span class="keywordtype">int</span> Space = 10;</div>
-<div class="line"><a id="l00264" name="l00264"></a><span class="lineno">  264</span> </div>
-<div class="line"><a id="l00265" name="l00265"></a><span class="lineno">  265</span>        <span class="keyword">constexpr</span> <span class="keywordtype">int</span> Up = 11;</div>
-<div class="line"><a id="l00266" name="l00266"></a><span class="lineno">  266</span>        <span class="keyword">constexpr</span> <span class="keywordtype">int</span> Down = 12;</div>
-<div class="line"><a id="l00267" name="l00267"></a><span class="lineno">  267</span> </div>
-<div class="line"><a id="l00268" name="l00268"></a><span class="lineno">  268</span>        <span class="keyword">constexpr</span> <span class="keywordtype">int</span> A = 65;</div>
-<div class="line"><a id="l00269" name="l00269"></a><span class="lineno">  269</span>        <span class="keyword">constexpr</span> <span class="keywordtype">int</span> C = 67;</div>
-<div class="line"><a id="l00270" name="l00270"></a><span class="lineno">  270</span>        <span class="keyword">constexpr</span> <span class="keywordtype">int</span> V = 86;</div>
-<div class="line"><a id="l00271" name="l00271"></a><span class="lineno">  271</span>        <span class="keyword">constexpr</span> <span class="keywordtype">int</span> X = 88;</div>
-<div class="line"><a id="l00272" name="l00272"></a><span class="lineno">  272</span> </div>
-<div class="line"><a id="l00273" name="l00273"></a><span class="lineno">  273</span>        <span class="keyword">constexpr</span> <span class="keywordtype">int</span> Y = 89;</div>
-<div class="line"><a id="l00274" name="l00274"></a><span class="lineno">  274</span>        <span class="keyword">constexpr</span> <span class="keywordtype">int</span> Z = 90;</div>
-<div class="line"><a id="l00275" name="l00275"></a><span class="lineno">  275</span>    }</div>
+<div class="line"><a id="l00239" name="l00239"></a><span class="lineno">  239</span></div>
+<div class="line"><a id="l00241" name="l00241"></a><span class="lineno">  241</span>    <span class="comment">/*struct Metrics</span></div>
+<div class="line"><a id="l00242" name="l00242"></a><span class="lineno">  242</span><span class="comment">    {</span></div>
+<div class="line"><a id="l00243" name="l00243"></a><span class="lineno">  243</span><span class="comment">        static inline Vec2 viewport{1280.0f, 720.0f};</span></div>
+<div class="line"><a id="l00244" name="l00244"></a><span class="lineno">  244</span><span class="comment">    };*/</span></div>
+<div class="line"><a id="l00245" name="l00245"></a><span class="lineno">  245</span></div>
+<div class="foldopen" id="foldopen00253" data-start="{" data-end="}">
+<div class="line"><a id="l00253" name="l00253"></a><span class="lineno"><a class="line" href="namespaceZenitUI_1_1Key.html">  253</a></span>    <span class="keyword">namespace </span><a class="code hl_namespace" href="namespaceZenitUI_1_1Key.html">Key</a></div>
+<div class="line"><a id="l00254" name="l00254"></a><span class="lineno">  254</span>    {</div>
+<div class="line"><a id="l00255" name="l00255"></a><span class="lineno">  255</span>        <span class="keyword">constexpr</span> <span class="keywordtype">int</span> Backspace = 1;</div>
+<div class="line"><a id="l00256" name="l00256"></a><span class="lineno">  256</span>        <span class="keyword">constexpr</span> <span class="keywordtype">int</span> Delete = 2;</div>
+<div class="line"><a id="l00257" name="l00257"></a><span class="lineno">  257</span>        <span class="keyword">constexpr</span> <span class="keywordtype">int</span> Enter = 3;</div>
+<div class="line"><a id="l00258" name="l00258"></a><span class="lineno">  258</span>        <span class="keyword">constexpr</span> <span class="keywordtype">int</span> Escape = 4;</div>
+<div class="line"><a id="l00259" name="l00259"></a><span class="lineno">  259</span>        <span class="keyword">constexpr</span> <span class="keywordtype">int</span> Left = 5;</div>
+<div class="line"><a id="l00260" name="l00260"></a><span class="lineno">  260</span>        <span class="keyword">constexpr</span> <span class="keywordtype">int</span> Right = 6;</div>
+<div class="line"><a id="l00261" name="l00261"></a><span class="lineno">  261</span>        <span class="keyword">constexpr</span> <span class="keywordtype">int</span> Home = 7;</div>
+<div class="line"><a id="l00262" name="l00262"></a><span class="lineno">  262</span>        <span class="keyword">constexpr</span> <span class="keywordtype">int</span> End = 8;</div>
+<div class="line"><a id="l00263" name="l00263"></a><span class="lineno">  263</span>        <span class="keyword">constexpr</span> <span class="keywordtype">int</span> Tab = 9;</div>
+<div class="line"><a id="l00264" name="l00264"></a><span class="lineno">  264</span>        <span class="keyword">constexpr</span> <span class="keywordtype">int</span> Space = 10;</div>
+<div class="line"><a id="l00265" name="l00265"></a><span class="lineno">  265</span> </div>
+<div class="line"><a id="l00266" name="l00266"></a><span class="lineno">  266</span>        <span class="keyword">constexpr</span> <span class="keywordtype">int</span> Up = 11;</div>
+<div class="line"><a id="l00267" name="l00267"></a><span class="lineno">  267</span>        <span class="keyword">constexpr</span> <span class="keywordtype">int</span> Down = 12;</div>
+<div class="line"><a id="l00268" name="l00268"></a><span class="lineno">  268</span> </div>
+<div class="line"><a id="l00269" name="l00269"></a><span class="lineno">  269</span>        <span class="keyword">constexpr</span> <span class="keywordtype">int</span> A = 65;</div>
+<div class="line"><a id="l00270" name="l00270"></a><span class="lineno">  270</span>        <span class="keyword">constexpr</span> <span class="keywordtype">int</span> C = 67;</div>
+<div class="line"><a id="l00271" name="l00271"></a><span class="lineno">  271</span>        <span class="keyword">constexpr</span> <span class="keywordtype">int</span> V = 86;</div>
+<div class="line"><a id="l00272" name="l00272"></a><span class="lineno">  272</span>        <span class="keyword">constexpr</span> <span class="keywordtype">int</span> X = 88;</div>
+<div class="line"><a id="l00273" name="l00273"></a><span class="lineno">  273</span> </div>
+<div class="line"><a id="l00274" name="l00274"></a><span class="lineno">  274</span>        <span class="keyword">constexpr</span> <span class="keywordtype">int</span> Y = 89;</div>
+<div class="line"><a id="l00275" name="l00275"></a><span class="lineno">  275</span>        <span class="keyword">constexpr</span> <span class="keywordtype">int</span> Z = 90;</div>
+<div class="line"><a id="l00276" name="l00276"></a><span class="lineno">  276</span>    }</div>
 </div>
-<div class="line"><a id="l00276" name="l00276"></a><span class="lineno">  276</span></div>
-<div class="foldopen" id="foldopen00278" data-start="{" data-end="};">
-<div class="line"><a id="l00278" name="l00278"></a><span class="lineno"><a class="line" href="structZenitUI_1_1InputEvents.html">  278</a></span>    <span class="keyword">struct </span><a class="code hl_struct" href="structZenitUI_1_1InputEvents.html">InputEvents</a></div>
-<div class="line"><a id="l00279" name="l00279"></a><span class="lineno">  279</span>    {</div>
-<div class="line"><a id="l00280" name="l00280"></a><span class="lineno">  280</span>        std::vector&lt;int&gt; chars;</div>
-<div class="line"><a id="l00281" name="l00281"></a><span class="lineno">  281</span>        std::vector&lt;int&gt; keys;</div>
-<div class="line"><a id="l00282" name="l00282"></a><span class="lineno">  282</span>        std::vector&lt;int&gt; held;</div>
-<div class="line"><a id="l00283" name="l00283"></a><span class="lineno">  283</span></div>
-<div class="line"><a id="l00285" name="l00285"></a><span class="lineno"><a class="line" href="structZenitUI_1_1InputEvents.html#aa8a1f3d0d6f682927632845e489c23b5">  285</a></span>        <span class="keywordtype">bool</span> <a class="code hl_variable" href="structZenitUI_1_1InputEvents.html#aa8a1f3d0d6f682927632845e489c23b5">hasCompositionUpdate</a>{<span class="keyword">false</span>};  </div>
-<div class="line"><a id="l00286" name="l00286"></a><span class="lineno"><a class="line" href="structZenitUI_1_1InputEvents.html#a94dc0c39df38c6c13d491e75f4a14c32">  286</a></span>        std::string <a class="code hl_variable" href="structZenitUI_1_1InputEvents.html#a94dc0c39df38c6c13d491e75f4a14c32">compositionText</a>;       </div>
-<div class="line"><a id="l00287" name="l00287"></a><span class="lineno"><a class="line" href="structZenitUI_1_1InputEvents.html#ae8736999c94c5e4e4331fd6385eba1f9">  287</a></span>        <span class="keywordtype">int</span> <a class="code hl_variable" href="structZenitUI_1_1InputEvents.html#ae8736999c94c5e4e4331fd6385eba1f9">compositionCursor</a>{0};          </div>
-<div class="line"><a id="l00288" name="l00288"></a><span class="lineno"><a class="line" href="structZenitUI_1_1InputEvents.html#a5a7ea33c6fe5de8a05a6fc5505a89250">  288</a></span>        <span class="keywordtype">int</span> <a class="code hl_variable" href="structZenitUI_1_1InputEvents.html#a5a7ea33c6fe5de8a05a6fc5505a89250">compositionSelectionLen</a>{0};    </div>
-<div class="line"><a id="l00289" name="l00289"></a><span class="lineno"><a class="line" href="structZenitUI_1_1InputEvents.html#abe4af10805a8831fb35cf477450deea7">  289</a></span>        <span class="keywordtype">bool</span> <a class="code hl_variable" href="structZenitUI_1_1InputEvents.html#abe4af10805a8831fb35cf477450deea7">compositionCommitted</a>{<span class="keyword">false</span>};  </div>
-<div class="line"><a id="l00290" name="l00290"></a><span class="lineno">  290</span>    };</div>
+<div class="line"><a id="l00277" name="l00277"></a><span class="lineno">  277</span></div>
+<div class="foldopen" id="foldopen00279" data-start="{" data-end="};">
+<div class="line"><a id="l00279" name="l00279"></a><span class="lineno"><a class="line" href="structZenitUI_1_1InputEvents.html">  279</a></span>    <span class="keyword">struct </span><a class="code hl_struct" href="structZenitUI_1_1InputEvents.html">InputEvents</a></div>
+<div class="line"><a id="l00280" name="l00280"></a><span class="lineno">  280</span>    {</div>
+<div class="line"><a id="l00281" name="l00281"></a><span class="lineno">  281</span>        std::vector&lt;int&gt; chars;</div>
+<div class="line"><a id="l00282" name="l00282"></a><span class="lineno">  282</span>        std::vector&lt;int&gt; keys;</div>
+<div class="line"><a id="l00283" name="l00283"></a><span class="lineno">  283</span>        std::vector&lt;int&gt; held;</div>
+<div class="line"><a id="l00284" name="l00284"></a><span class="lineno">  284</span></div>
+<div class="line"><a id="l00286" name="l00286"></a><span class="lineno"><a class="line" href="structZenitUI_1_1InputEvents.html#aa8a1f3d0d6f682927632845e489c23b5">  286</a></span>        <span class="keywordtype">bool</span> <a class="code hl_variable" href="structZenitUI_1_1InputEvents.html#aa8a1f3d0d6f682927632845e489c23b5">hasCompositionUpdate</a>{<span class="keyword">false</span>};  </div>
+<div class="line"><a id="l00287" name="l00287"></a><span class="lineno"><a class="line" href="structZenitUI_1_1InputEvents.html#a94dc0c39df38c6c13d491e75f4a14c32">  287</a></span>        std::string <a class="code hl_variable" href="structZenitUI_1_1InputEvents.html#a94dc0c39df38c6c13d491e75f4a14c32">compositionText</a>;       </div>
+<div class="line"><a id="l00288" name="l00288"></a><span class="lineno"><a class="line" href="structZenitUI_1_1InputEvents.html#ae8736999c94c5e4e4331fd6385eba1f9">  288</a></span>        <span class="keywordtype">int</span> <a class="code hl_variable" href="structZenitUI_1_1InputEvents.html#ae8736999c94c5e4e4331fd6385eba1f9">compositionCursor</a>{0};          </div>
+<div class="line"><a id="l00289" name="l00289"></a><span class="lineno"><a class="line" href="structZenitUI_1_1InputEvents.html#a5a7ea33c6fe5de8a05a6fc5505a89250">  289</a></span>        <span class="keywordtype">int</span> <a class="code hl_variable" href="structZenitUI_1_1InputEvents.html#a5a7ea33c6fe5de8a05a6fc5505a89250">compositionSelectionLen</a>{0};    </div>
+<div class="line"><a id="l00290" name="l00290"></a><span class="lineno"><a class="line" href="structZenitUI_1_1InputEvents.html#abe4af10805a8831fb35cf477450deea7">  290</a></span>        <span class="keywordtype">bool</span> <a class="code hl_variable" href="structZenitUI_1_1InputEvents.html#abe4af10805a8831fb35cf477450deea7">compositionCommitted</a>{<span class="keyword">false</span>};  </div>
+<div class="line"><a id="l00291" name="l00291"></a><span class="lineno">  291</span>    };</div>
 </div>
-<div class="line"><a id="l00291" name="l00291"></a><span class="lineno">  291</span></div>
-<div class="foldopen" id="foldopen00293" data-start="{" data-end="};">
-<div class="line"><a id="l00293" name="l00293"></a><span class="lineno"><a class="line" href="group__grp__core.html#ga0f6a074d868a17d846a8e99282b084a5">  293</a></span>    <span class="keyword">enum class</span> <a class="code hl_enumeration" href="group__grp__core.html#ga0f6a074d868a17d846a8e99282b084a5">Align</a></div>
-<div class="line"><a id="l00294" name="l00294"></a><span class="lineno">  294</span>    {</div>
-<div class="line"><a id="l00295" name="l00295"></a><span class="lineno"><a class="line" href="group__grp__core.html#gga0f6a074d868a17d846a8e99282b084a5a06b9281e396db002010bde1de57262eb">  295</a></span>        Auto,   </div>
-<div class="line"><a id="l00296" name="l00296"></a><span class="lineno"><a class="line" href="group__grp__core.html#gga0f6a074d868a17d846a8e99282b084a5aa6122a65eaa676f700ae68d393054a37">  296</a></span>        <a class="code hl_enumvalue" href="group__grp__core.html#gga0f6a074d868a17d846a8e99282b084a5aa6122a65eaa676f700ae68d393054a37">Start</a>,  </div>
-<div class="line"><a id="l00297" name="l00297"></a><span class="lineno"><a class="line" href="group__grp__core.html#gga0f6a074d868a17d846a8e99282b084a5a4f1f6016fc9f3f2353c0cc7c67b292bd">  297</a></span>        <a class="code hl_enumvalue" href="group__grp__core.html#gga0f6a074d868a17d846a8e99282b084a5a4f1f6016fc9f3f2353c0cc7c67b292bd">Center</a>, </div>
-<div class="line"><a id="l00298" name="l00298"></a><span class="lineno"><a class="line" href="group__grp__core.html#gga0f6a074d868a17d846a8e99282b084a5a87557f11575c0ad78e4e28abedc13b6e">  298</a></span>        <a class="code hl_enumvalue" href="group__grp__core.html#gga0f6a074d868a17d846a8e99282b084a5a87557f11575c0ad78e4e28abedc13b6e">End</a>,    </div>
-<div class="line"><a id="l00299" name="l00299"></a><span class="lineno"><a class="line" href="group__grp__core.html#gga0f6a074d868a17d846a8e99282b084a5afbb09a82eafab60150d0996e8fe46560">  299</a></span>        <a class="code hl_enumvalue" href="group__grp__core.html#gga0f6a074d868a17d846a8e99282b084a5afbb09a82eafab60150d0996e8fe46560">Stretch</a> </div>
-<div class="line"><a id="l00300" name="l00300"></a><span class="lineno">  300</span>    };</div>
+<div class="line"><a id="l00292" name="l00292"></a><span class="lineno">  292</span></div>
+<div class="foldopen" id="foldopen00294" data-start="{" data-end="};">
+<div class="line"><a id="l00294" name="l00294"></a><span class="lineno"><a class="line" href="group__grp__core.html#ga0f6a074d868a17d846a8e99282b084a5">  294</a></span>    <span class="keyword">enum class</span> <a class="code hl_enumeration" href="group__grp__core.html#ga0f6a074d868a17d846a8e99282b084a5">Align</a></div>
+<div class="line"><a id="l00295" name="l00295"></a><span class="lineno">  295</span>    {</div>
+<div class="line"><a id="l00296" name="l00296"></a><span class="lineno"><a class="line" href="group__grp__core.html#gga0f6a074d868a17d846a8e99282b084a5a06b9281e396db002010bde1de57262eb">  296</a></span>        Auto,   </div>
+<div class="line"><a id="l00297" name="l00297"></a><span class="lineno"><a class="line" href="group__grp__core.html#gga0f6a074d868a17d846a8e99282b084a5aa6122a65eaa676f700ae68d393054a37">  297</a></span>        <a class="code hl_enumvalue" href="group__grp__core.html#gga0f6a074d868a17d846a8e99282b084a5aa6122a65eaa676f700ae68d393054a37">Start</a>,  </div>
+<div class="line"><a id="l00298" name="l00298"></a><span class="lineno"><a class="line" href="group__grp__core.html#gga0f6a074d868a17d846a8e99282b084a5a4f1f6016fc9f3f2353c0cc7c67b292bd">  298</a></span>        <a class="code hl_enumvalue" href="group__grp__core.html#gga0f6a074d868a17d846a8e99282b084a5a4f1f6016fc9f3f2353c0cc7c67b292bd">Center</a>, </div>
+<div class="line"><a id="l00299" name="l00299"></a><span class="lineno"><a class="line" href="group__grp__core.html#gga0f6a074d868a17d846a8e99282b084a5a87557f11575c0ad78e4e28abedc13b6e">  299</a></span>        <a class="code hl_enumvalue" href="group__grp__core.html#gga0f6a074d868a17d846a8e99282b084a5a87557f11575c0ad78e4e28abedc13b6e">End</a>,    </div>
+<div class="line"><a id="l00300" name="l00300"></a><span class="lineno"><a class="line" href="group__grp__core.html#gga0f6a074d868a17d846a8e99282b084a5afbb09a82eafab60150d0996e8fe46560">  300</a></span>        <a class="code hl_enumvalue" href="group__grp__core.html#gga0f6a074d868a17d846a8e99282b084a5afbb09a82eafab60150d0996e8fe46560">Stretch</a> </div>
+<div class="line"><a id="l00301" name="l00301"></a><span class="lineno">  301</span>    };</div>
 </div>
-<div class="line"><a id="l00301" name="l00301"></a><span class="lineno">  301</span></div>
-<div class="foldopen" id="foldopen00303" data-start="{" data-end="};">
-<div class="line"><a id="l00303" name="l00303"></a><span class="lineno"><a class="line" href="group__grp__core.html#ga89eb7866ba43696b07adaac980a2a5b0">  303</a></span>    <span class="keyword">enum class</span> <a class="code hl_enumeration" href="group__grp__core.html#ga89eb7866ba43696b07adaac980a2a5b0">Justify</a></div>
-<div class="line"><a id="l00304" name="l00304"></a><span class="lineno">  304</span>    {</div>
-<div class="line"><a id="l00305" name="l00305"></a><span class="lineno"><a class="line" href="group__grp__core.html#gga89eb7866ba43696b07adaac980a2a5b0aa6122a65eaa676f700ae68d393054a37">  305</a></span>        <a class="code hl_enumvalue" href="group__grp__core.html#gga0f6a074d868a17d846a8e99282b084a5aa6122a65eaa676f700ae68d393054a37">Start</a>,       </div>
-<div class="line"><a id="l00306" name="l00306"></a><span class="lineno"><a class="line" href="group__grp__core.html#gga89eb7866ba43696b07adaac980a2a5b0a4f1f6016fc9f3f2353c0cc7c67b292bd">  306</a></span>        <a class="code hl_enumvalue" href="group__grp__core.html#gga0f6a074d868a17d846a8e99282b084a5a4f1f6016fc9f3f2353c0cc7c67b292bd">Center</a>,      </div>
-<div class="line"><a id="l00307" name="l00307"></a><span class="lineno"><a class="line" href="group__grp__core.html#gga89eb7866ba43696b07adaac980a2a5b0a87557f11575c0ad78e4e28abedc13b6e">  307</a></span>        <a class="code hl_enumvalue" href="group__grp__core.html#gga0f6a074d868a17d846a8e99282b084a5a87557f11575c0ad78e4e28abedc13b6e">End</a>,         </div>
-<div class="line"><a id="l00308" name="l00308"></a><span class="lineno"><a class="line" href="group__grp__core.html#gga89eb7866ba43696b07adaac980a2a5b0afa2f3f8f296dcb6e5c287d69eae1c119">  308</a></span>        <a class="code hl_enumvalue" href="group__grp__core.html#gga89eb7866ba43696b07adaac980a2a5b0afa2f3f8f296dcb6e5c287d69eae1c119">SpaceBetween</a> </div>
-<div class="line"><a id="l00309" name="l00309"></a><span class="lineno">  309</span>    };</div>
+<div class="line"><a id="l00302" name="l00302"></a><span class="lineno">  302</span></div>
+<div class="foldopen" id="foldopen00304" data-start="{" data-end="};">
+<div class="line"><a id="l00304" name="l00304"></a><span class="lineno"><a class="line" href="group__grp__core.html#ga89eb7866ba43696b07adaac980a2a5b0">  304</a></span>    <span class="keyword">enum class</span> <a class="code hl_enumeration" href="group__grp__core.html#ga89eb7866ba43696b07adaac980a2a5b0">Justify</a></div>
+<div class="line"><a id="l00305" name="l00305"></a><span class="lineno">  305</span>    {</div>
+<div class="line"><a id="l00306" name="l00306"></a><span class="lineno"><a class="line" href="group__grp__core.html#gga89eb7866ba43696b07adaac980a2a5b0aa6122a65eaa676f700ae68d393054a37">  306</a></span>        <a class="code hl_enumvalue" href="group__grp__core.html#gga0f6a074d868a17d846a8e99282b084a5aa6122a65eaa676f700ae68d393054a37">Start</a>,       </div>
+<div class="line"><a id="l00307" name="l00307"></a><span class="lineno"><a class="line" href="group__grp__core.html#gga89eb7866ba43696b07adaac980a2a5b0a4f1f6016fc9f3f2353c0cc7c67b292bd">  307</a></span>        <a class="code hl_enumvalue" href="group__grp__core.html#gga0f6a074d868a17d846a8e99282b084a5a4f1f6016fc9f3f2353c0cc7c67b292bd">Center</a>,      </div>
+<div class="line"><a id="l00308" name="l00308"></a><span class="lineno"><a class="line" href="group__grp__core.html#gga89eb7866ba43696b07adaac980a2a5b0a87557f11575c0ad78e4e28abedc13b6e">  308</a></span>        <a class="code hl_enumvalue" href="group__grp__core.html#gga0f6a074d868a17d846a8e99282b084a5a87557f11575c0ad78e4e28abedc13b6e">End</a>,         </div>
+<div class="line"><a id="l00309" name="l00309"></a><span class="lineno"><a class="line" href="group__grp__core.html#gga89eb7866ba43696b07adaac980a2a5b0afa2f3f8f296dcb6e5c287d69eae1c119">  309</a></span>        <a class="code hl_enumvalue" href="group__grp__core.html#gga89eb7866ba43696b07adaac980a2a5b0afa2f3f8f296dcb6e5c287d69eae1c119">SpaceBetween</a> </div>
+<div class="line"><a id="l00310" name="l00310"></a><span class="lineno">  310</span>    };</div>
 </div>
-<div class="line"><a id="l00310" name="l00310"></a><span class="lineno">  310</span></div>
-<div class="foldopen" id="foldopen00317" data-start="{" data-end="}">
-<div class="line"><a id="l00317" name="l00317"></a><span class="lineno"><a class="line" href="group__grp__core.html#gaed05b39d9355d400bb04a40e87845ccf">  317</a></span>    <span class="keyword">inline</span> <a class="code hl_struct" href="structZenitUI_1_1Vec2.html">Vec2</a> <a class="code hl_function" href="group__grp__core.html#gaed05b39d9355d400bb04a40e87845ccf">applyTransform</a>(<span class="keyword">const</span> <a class="code hl_struct" href="structZenitUI_1_1Transform2D.html">Transform2D</a> &amp;t, <a class="code hl_struct" href="structZenitUI_1_1Vec2.html">Vec2</a> p)</div>
-<div class="line"><a id="l00318" name="l00318"></a><span class="lineno">  318</span>    {</div>
-<div class="line"><a id="l00319" name="l00319"></a><span class="lineno">  319</span>        <span class="keywordtype">float</span> dx = p.x - t.pivot.x;</div>
-<div class="line"><a id="l00320" name="l00320"></a><span class="lineno">  320</span>        <span class="keywordtype">float</span> dy = p.y - t.pivot.y;</div>
-<div class="line"><a id="l00321" name="l00321"></a><span class="lineno">  321</span>        dx *= t.scale;</div>
-<div class="line"><a id="l00322" name="l00322"></a><span class="lineno">  322</span>        dy *= t.scale;</div>
-<div class="line"><a id="l00323" name="l00323"></a><span class="lineno">  323</span> </div>
-<div class="line"><a id="l00324" name="l00324"></a><span class="lineno">  324</span>        <span class="keywordtype">float</span> rad = t.rotationDeg * 3.14159265358979323846f / 180.0f;</div>
-<div class="line"><a id="l00325" name="l00325"></a><span class="lineno">  325</span>        <span class="keywordtype">float</span> c = std::cos(rad), s = std::sin(rad);</div>
-<div class="line"><a id="l00326" name="l00326"></a><span class="lineno">  326</span>        <span class="keywordtype">float</span> rx = dx * c - dy * s;</div>
-<div class="line"><a id="l00327" name="l00327"></a><span class="lineno">  327</span>        <span class="keywordtype">float</span> ry = dx * s + dy * c;</div>
-<div class="line"><a id="l00328" name="l00328"></a><span class="lineno">  328</span> </div>
-<div class="line"><a id="l00329" name="l00329"></a><span class="lineno">  329</span>        <span class="keywordflow">return</span> {rx + t.pivot.x + t.translate.x, ry + t.pivot.y + t.translate.y};</div>
-<div class="line"><a id="l00330" name="l00330"></a><span class="lineno">  330</span>    }</div>
+<div class="line"><a id="l00311" name="l00311"></a><span class="lineno">  311</span></div>
+<div class="foldopen" id="foldopen00318" data-start="{" data-end="}">
+<div class="line"><a id="l00318" name="l00318"></a><span class="lineno"><a class="line" href="group__grp__core.html#gaed05b39d9355d400bb04a40e87845ccf">  318</a></span>    <span class="keyword">inline</span> <a class="code hl_struct" href="structZenitUI_1_1Vec2.html">Vec2</a> <a class="code hl_function" href="group__grp__core.html#gaed05b39d9355d400bb04a40e87845ccf">applyTransform</a>(<span class="keyword">const</span> <a class="code hl_struct" href="structZenitUI_1_1Transform2D.html">Transform2D</a> &amp;t, <a class="code hl_struct" href="structZenitUI_1_1Vec2.html">Vec2</a> p)</div>
+<div class="line"><a id="l00319" name="l00319"></a><span class="lineno">  319</span>    {</div>
+<div class="line"><a id="l00320" name="l00320"></a><span class="lineno">  320</span>        <span class="keywordtype">float</span> dx = p.x - t.pivot.x;</div>
+<div class="line"><a id="l00321" name="l00321"></a><span class="lineno">  321</span>        <span class="keywordtype">float</span> dy = p.y - t.pivot.y;</div>
+<div class="line"><a id="l00322" name="l00322"></a><span class="lineno">  322</span>        dx *= t.scale;</div>
+<div class="line"><a id="l00323" name="l00323"></a><span class="lineno">  323</span>        dy *= t.scale;</div>
+<div class="line"><a id="l00324" name="l00324"></a><span class="lineno">  324</span> </div>
+<div class="line"><a id="l00325" name="l00325"></a><span class="lineno">  325</span>        <span class="keywordtype">float</span> rad = t.rotationDeg * 3.14159265358979323846f / 180.0f;</div>
+<div class="line"><a id="l00326" name="l00326"></a><span class="lineno">  326</span>        <span class="keywordtype">float</span> c = std::cos(rad), s = std::sin(rad);</div>
+<div class="line"><a id="l00327" name="l00327"></a><span class="lineno">  327</span>        <span class="keywordtype">float</span> rx = dx * c - dy * s;</div>
+<div class="line"><a id="l00328" name="l00328"></a><span class="lineno">  328</span>        <span class="keywordtype">float</span> ry = dx * s + dy * c;</div>
+<div class="line"><a id="l00329" name="l00329"></a><span class="lineno">  329</span> </div>
+<div class="line"><a id="l00330" name="l00330"></a><span class="lineno">  330</span>        <span class="keywordflow">return</span> {rx + t.pivot.x + t.translate.x, ry + t.pivot.y + t.translate.y};</div>
+<div class="line"><a id="l00331" name="l00331"></a><span class="lineno">  331</span>    }</div>
 </div>
-<div class="line"><a id="l00331" name="l00331"></a><span class="lineno">  331</span></div>
-<div class="foldopen" id="foldopen00340" data-start="{" data-end="}">
-<div class="line"><a id="l00340" name="l00340"></a><span class="lineno"><a class="line" href="group__grp__core.html#gaa0a5aa40122e6e04d83da4ba6adadb31">  340</a></span>    <span class="keyword">inline</span> <a class="code hl_struct" href="structZenitUI_1_1Vec2.html">Vec2</a> <a class="code hl_function" href="group__grp__core.html#gaa0a5aa40122e6e04d83da4ba6adadb31">applyInverseTransform</a>(<span class="keyword">const</span> <a class="code hl_struct" href="structZenitUI_1_1Transform2D.html">Transform2D</a> &amp;t, <a class="code hl_struct" href="structZenitUI_1_1Vec2.html">Vec2</a> p)</div>
-<div class="line"><a id="l00341" name="l00341"></a><span class="lineno">  341</span>    {</div>
-<div class="line"><a id="l00342" name="l00342"></a><span class="lineno">  342</span>        p.x -= t.translate.x;</div>
-<div class="line"><a id="l00343" name="l00343"></a><span class="lineno">  343</span>        p.y -= t.translate.y;</div>
-<div class="line"><a id="l00344" name="l00344"></a><span class="lineno">  344</span>        <span class="keywordtype">float</span> dx = p.x - t.pivot.x, dy = p.y - t.pivot.y;</div>
-<div class="line"><a id="l00345" name="l00345"></a><span class="lineno">  345</span>        <span class="keywordtype">float</span> rad = -t.rotationDeg * 3.14159265358979323846f / 180.0f;</div>
-<div class="line"><a id="l00346" name="l00346"></a><span class="lineno">  346</span>        <span class="keywordtype">float</span> c = std::cos(rad), s = std::sin(rad);</div>
-<div class="line"><a id="l00347" name="l00347"></a><span class="lineno">  347</span>        <span class="keywordtype">float</span> rx = dx * c - dy * s;</div>
-<div class="line"><a id="l00348" name="l00348"></a><span class="lineno">  348</span>        <span class="keywordtype">float</span> ry = dx * s + dy * c;</div>
-<div class="line"><a id="l00349" name="l00349"></a><span class="lineno">  349</span>        rx /= t.scale;</div>
-<div class="line"><a id="l00350" name="l00350"></a><span class="lineno">  350</span>        ry /= t.scale;</div>
-<div class="line"><a id="l00351" name="l00351"></a><span class="lineno">  351</span>        <span class="keywordflow">return</span> {rx + t.pivot.x, ry + t.pivot.y};</div>
-<div class="line"><a id="l00352" name="l00352"></a><span class="lineno">  352</span>    }</div>
+<div class="line"><a id="l00332" name="l00332"></a><span class="lineno">  332</span></div>
+<div class="foldopen" id="foldopen00341" data-start="{" data-end="}">
+<div class="line"><a id="l00341" name="l00341"></a><span class="lineno"><a class="line" href="group__grp__core.html#gaa0a5aa40122e6e04d83da4ba6adadb31">  341</a></span>    <span class="keyword">inline</span> <a class="code hl_struct" href="structZenitUI_1_1Vec2.html">Vec2</a> <a class="code hl_function" href="group__grp__core.html#gaa0a5aa40122e6e04d83da4ba6adadb31">applyInverseTransform</a>(<span class="keyword">const</span> <a class="code hl_struct" href="structZenitUI_1_1Transform2D.html">Transform2D</a> &amp;t, <a class="code hl_struct" href="structZenitUI_1_1Vec2.html">Vec2</a> p)</div>
+<div class="line"><a id="l00342" name="l00342"></a><span class="lineno">  342</span>    {</div>
+<div class="line"><a id="l00343" name="l00343"></a><span class="lineno">  343</span>        p.x -= t.translate.x;</div>
+<div class="line"><a id="l00344" name="l00344"></a><span class="lineno">  344</span>        p.y -= t.translate.y;</div>
+<div class="line"><a id="l00345" name="l00345"></a><span class="lineno">  345</span>        <span class="keywordtype">float</span> dx = p.x - t.pivot.x, dy = p.y - t.pivot.y;</div>
+<div class="line"><a id="l00346" name="l00346"></a><span class="lineno">  346</span>        <span class="keywordtype">float</span> rad = -t.rotationDeg * 3.14159265358979323846f / 180.0f;</div>
+<div class="line"><a id="l00347" name="l00347"></a><span class="lineno">  347</span>        <span class="keywordtype">float</span> c = std::cos(rad), s = std::sin(rad);</div>
+<div class="line"><a id="l00348" name="l00348"></a><span class="lineno">  348</span>        <span class="keywordtype">float</span> rx = dx * c - dy * s;</div>
+<div class="line"><a id="l00349" name="l00349"></a><span class="lineno">  349</span>        <span class="keywordtype">float</span> ry = dx * s + dy * c;</div>
+<div class="line"><a id="l00350" name="l00350"></a><span class="lineno">  350</span>        rx /= t.scale;</div>
+<div class="line"><a id="l00351" name="l00351"></a><span class="lineno">  351</span>        ry /= t.scale;</div>
+<div class="line"><a id="l00352" name="l00352"></a><span class="lineno">  352</span>        <span class="keywordflow">return</span> {rx + t.pivot.x, ry + t.pivot.y};</div>
+<div class="line"><a id="l00353" name="l00353"></a><span class="lineno">  353</span>    }</div>
 </div>
-<div class="line"><a id="l00353" name="l00353"></a><span class="lineno">  353</span></div>
-<div class="line"><a id="l00355" name="l00355"></a><span class="lineno">  355</span>}</div>
+<div class="line"><a id="l00354" name="l00354"></a><span class="lineno">  354</span></div>
+<div class="line"><a id="l00356" name="l00356"></a><span class="lineno">  356</span>}</div>
 <div class="ttc" id="aCommon_8hpp_html"><div class="ttname"><a href="Common_8hpp.html">Common.hpp</a></div><div class="ttdoc">Centralized standard library includes used throughout ZenitUI.</div></div>
 <div class="ttc" id="aSmallVector_8hpp_html"><div class="ttname"><a href="SmallVector_8hpp.html">SmallVector.hpp</a></div><div class="ttdoc">Fixed-capacity inline-storage vector with heap fallback.</div></div>
-<div class="ttc" id="agroup__grp__core_html_ga0f6a074d868a17d846a8e99282b084a5"><div class="ttname"><a href="group__grp__core.html#ga0f6a074d868a17d846a8e99282b084a5">ZenitUI::Align</a></div><div class="ttdeci">Align</div><div class="ttdoc">Cross-axis alignment for flex items and content.</div><div class="ttdef"><b>Definition</b> CoreTypes.hpp:294</div></div>
-<div class="ttc" id="agroup__grp__core_html_ga83c77986199d7a5f4201d6a3d1482b75"><div class="ttname"><a href="group__grp__core.html#ga83c77986199d7a5f4201d6a3d1482b75">ZenitUI::MouseButton</a></div><div class="ttdeci">MouseButton</div><div class="ttdoc">Mouse buttons tracked by the input system.</div><div class="ttdef"><b>Definition</b> CoreTypes.hpp:203</div></div>
-<div class="ttc" id="agroup__grp__core_html_ga89eb7866ba43696b07adaac980a2a5b0"><div class="ttname"><a href="group__grp__core.html#ga89eb7866ba43696b07adaac980a2a5b0">ZenitUI::Justify</a></div><div class="ttdeci">Justify</div><div class="ttdoc">Main-axis distribution for flex containers.</div><div class="ttdef"><b>Definition</b> CoreTypes.hpp:304</div></div>
-<div class="ttc" id="agroup__grp__core_html_gaa0a5aa40122e6e04d83da4ba6adadb31"><div class="ttname"><a href="group__grp__core.html#gaa0a5aa40122e6e04d83da4ba6adadb31">ZenitUI::applyInverseTransform</a></div><div class="ttdeci">Vec2 applyInverseTransform(const Transform2D &amp;t, Vec2 p)</div><div class="ttdoc">Invert a Transform2D and apply it to a point.</div><div class="ttdef"><b>Definition</b> CoreTypes.hpp:340</div></div>
-<div class="ttc" id="agroup__grp__core_html_gaed05b39d9355d400bb04a40e87845ccf"><div class="ttname"><a href="group__grp__core.html#gaed05b39d9355d400bb04a40e87845ccf">ZenitUI::applyTransform</a></div><div class="ttdeci">Vec2 applyTransform(const Transform2D &amp;t, Vec2 p)</div><div class="ttdoc">Apply a Transform2D to a point.</div><div class="ttdef"><b>Definition</b> CoreTypes.hpp:317</div></div>
-<div class="ttc" id="agroup__grp__core_html_gga0f6a074d868a17d846a8e99282b084a5a4f1f6016fc9f3f2353c0cc7c67b292bd"><div class="ttname"><a href="group__grp__core.html#gga0f6a074d868a17d846a8e99282b084a5a4f1f6016fc9f3f2353c0cc7c67b292bd">ZenitUI::Align::Center</a></div><div class="ttdeci">@ Center</div><div class="ttdoc">Center within the available space.</div><div class="ttdef"><b>Definition</b> CoreTypes.hpp:297</div></div>
-<div class="ttc" id="agroup__grp__core_html_gga0f6a074d868a17d846a8e99282b084a5a87557f11575c0ad78e4e28abedc13b6e"><div class="ttname"><a href="group__grp__core.html#gga0f6a074d868a17d846a8e99282b084a5a87557f11575c0ad78e4e28abedc13b6e">ZenitUI::Align::End</a></div><div class="ttdeci">@ End</div><div class="ttdoc">Pack at the trailing edge.</div><div class="ttdef"><b>Definition</b> CoreTypes.hpp:298</div></div>
-<div class="ttc" id="agroup__grp__core_html_gga0f6a074d868a17d846a8e99282b084a5aa6122a65eaa676f700ae68d393054a37"><div class="ttname"><a href="group__grp__core.html#gga0f6a074d868a17d846a8e99282b084a5aa6122a65eaa676f700ae68d393054a37">ZenitUI::Align::Start</a></div><div class="ttdeci">@ Start</div><div class="ttdoc">Pack at the leading edge.</div><div class="ttdef"><b>Definition</b> CoreTypes.hpp:296</div></div>
-<div class="ttc" id="agroup__grp__core_html_gga0f6a074d868a17d846a8e99282b084a5afbb09a82eafab60150d0996e8fe46560"><div class="ttname"><a href="group__grp__core.html#gga0f6a074d868a17d846a8e99282b084a5afbb09a82eafab60150d0996e8fe46560">ZenitUI::Align::Stretch</a></div><div class="ttdeci">@ Stretch</div><div class="ttdoc">Stretch to fill the cross axis.</div><div class="ttdef"><b>Definition</b> CoreTypes.hpp:299</div></div>
-<div class="ttc" id="agroup__grp__core_html_gga89eb7866ba43696b07adaac980a2a5b0afa2f3f8f296dcb6e5c287d69eae1c119"><div class="ttname"><a href="group__grp__core.html#gga89eb7866ba43696b07adaac980a2a5b0afa2f3f8f296dcb6e5c287d69eae1c119">ZenitUI::Justify::SpaceBetween</a></div><div class="ttdeci">@ SpaceBetween</div><div class="ttdoc">Distribute leftover space between items.</div><div class="ttdef"><b>Definition</b> CoreTypes.hpp:308</div></div>
+<div class="ttc" id="agroup__grp__core_html_ga0f6a074d868a17d846a8e99282b084a5"><div class="ttname"><a href="group__grp__core.html#ga0f6a074d868a17d846a8e99282b084a5">ZenitUI::Align</a></div><div class="ttdeci">Align</div><div class="ttdoc">Cross-axis alignment for flex items and content.</div><div class="ttdef"><b>Definition</b> CoreTypes.hpp:295</div></div>
+<div class="ttc" id="agroup__grp__core_html_ga83c77986199d7a5f4201d6a3d1482b75"><div class="ttname"><a href="group__grp__core.html#ga83c77986199d7a5f4201d6a3d1482b75">ZenitUI::MouseButton</a></div><div class="ttdeci">MouseButton</div><div class="ttdoc">Mouse buttons tracked by the input system.</div><div class="ttdef"><b>Definition</b> CoreTypes.hpp:204</div></div>
+<div class="ttc" id="agroup__grp__core_html_ga89eb7866ba43696b07adaac980a2a5b0"><div class="ttname"><a href="group__grp__core.html#ga89eb7866ba43696b07adaac980a2a5b0">ZenitUI::Justify</a></div><div class="ttdeci">Justify</div><div class="ttdoc">Main-axis distribution for flex containers.</div><div class="ttdef"><b>Definition</b> CoreTypes.hpp:305</div></div>
+<div class="ttc" id="agroup__grp__core_html_gaa0a5aa40122e6e04d83da4ba6adadb31"><div class="ttname"><a href="group__grp__core.html#gaa0a5aa40122e6e04d83da4ba6adadb31">ZenitUI::applyInverseTransform</a></div><div class="ttdeci">Vec2 applyInverseTransform(const Transform2D &amp;t, Vec2 p)</div><div class="ttdoc">Invert a Transform2D and apply it to a point.</div><div class="ttdef"><b>Definition</b> CoreTypes.hpp:341</div></div>
+<div class="ttc" id="agroup__grp__core_html_gaed05b39d9355d400bb04a40e87845ccf"><div class="ttname"><a href="group__grp__core.html#gaed05b39d9355d400bb04a40e87845ccf">ZenitUI::applyTransform</a></div><div class="ttdeci">Vec2 applyTransform(const Transform2D &amp;t, Vec2 p)</div><div class="ttdoc">Apply a Transform2D to a point.</div><div class="ttdef"><b>Definition</b> CoreTypes.hpp:318</div></div>
+<div class="ttc" id="agroup__grp__core_html_gga0f6a074d868a17d846a8e99282b084a5a4f1f6016fc9f3f2353c0cc7c67b292bd"><div class="ttname"><a href="group__grp__core.html#gga0f6a074d868a17d846a8e99282b084a5a4f1f6016fc9f3f2353c0cc7c67b292bd">ZenitUI::Align::Center</a></div><div class="ttdeci">@ Center</div><div class="ttdoc">Center within the available space.</div><div class="ttdef"><b>Definition</b> CoreTypes.hpp:298</div></div>
+<div class="ttc" id="agroup__grp__core_html_gga0f6a074d868a17d846a8e99282b084a5a87557f11575c0ad78e4e28abedc13b6e"><div class="ttname"><a href="group__grp__core.html#gga0f6a074d868a17d846a8e99282b084a5a87557f11575c0ad78e4e28abedc13b6e">ZenitUI::Align::End</a></div><div class="ttdeci">@ End</div><div class="ttdoc">Pack at the trailing edge.</div><div class="ttdef"><b>Definition</b> CoreTypes.hpp:299</div></div>
+<div class="ttc" id="agroup__grp__core_html_gga0f6a074d868a17d846a8e99282b084a5aa6122a65eaa676f700ae68d393054a37"><div class="ttname"><a href="group__grp__core.html#gga0f6a074d868a17d846a8e99282b084a5aa6122a65eaa676f700ae68d393054a37">ZenitUI::Align::Start</a></div><div class="ttdeci">@ Start</div><div class="ttdoc">Pack at the leading edge.</div><div class="ttdef"><b>Definition</b> CoreTypes.hpp:297</div></div>
+<div class="ttc" id="agroup__grp__core_html_gga0f6a074d868a17d846a8e99282b084a5afbb09a82eafab60150d0996e8fe46560"><div class="ttname"><a href="group__grp__core.html#gga0f6a074d868a17d846a8e99282b084a5afbb09a82eafab60150d0996e8fe46560">ZenitUI::Align::Stretch</a></div><div class="ttdeci">@ Stretch</div><div class="ttdoc">Stretch to fill the cross axis.</div><div class="ttdef"><b>Definition</b> CoreTypes.hpp:300</div></div>
+<div class="ttc" id="agroup__grp__core_html_gga89eb7866ba43696b07adaac980a2a5b0afa2f3f8f296dcb6e5c287d69eae1c119"><div class="ttname"><a href="group__grp__core.html#gga89eb7866ba43696b07adaac980a2a5b0afa2f3f8f296dcb6e5c287d69eae1c119">ZenitUI::Justify::SpaceBetween</a></div><div class="ttdeci">@ SpaceBetween</div><div class="ttdoc">Distribute leftover space between items.</div><div class="ttdef"><b>Definition</b> CoreTypes.hpp:309</div></div>
 <div class="ttc" id="anamespaceZenitUI_1_1Colors_html"><div class="ttname"><a href="namespaceZenitUI_1_1Colors.html">ZenitUI::Colors</a></div><div class="ttdoc">Named color constants.</div><div class="ttdef"><b>Definition</b> CoreTypes.hpp:95</div></div>
-<div class="ttc" id="anamespaceZenitUI_1_1Key_html"><div class="ttname"><a href="namespaceZenitUI_1_1Key.html">ZenitUI::Key</a></div><div class="ttdoc">Global viewport metrics, updated once per frame from the platform.</div><div class="ttdef"><b>Definition</b> CoreTypes.hpp:253</div></div>
-<div class="ttc" id="astructZenitUI_1_1ButtonState_html"><div class="ttname"><a href="structZenitUI_1_1ButtonState.html">ZenitUI::ButtonState</a></div><div class="ttdoc">Per-button state snapshot for the current frame.</div><div class="ttdef"><b>Definition</b> CoreTypes.hpp:212</div></div>
-<div class="ttc" id="astructZenitUI_1_1ButtonState_html_a1a0338234a9b14cb58ec78af31eeb341"><div class="ttname"><a href="structZenitUI_1_1ButtonState.html#a1a0338234a9b14cb58ec78af31eeb341">ZenitUI::ButtonState::down</a></div><div class="ttdeci">bool down</div><div class="ttdoc">Button is currently held.</div><div class="ttdef"><b>Definition</b> CoreTypes.hpp:213</div></div>
-<div class="ttc" id="astructZenitUI_1_1ButtonState_html_aba063f55356a7eae2bd833dd3e7bf665"><div class="ttname"><a href="structZenitUI_1_1ButtonState.html#aba063f55356a7eae2bd833dd3e7bf665">ZenitUI::ButtonState::released</a></div><div class="ttdeci">bool released</div><div class="ttdoc">Button transitioned from down to up this frame.</div><div class="ttdef"><b>Definition</b> CoreTypes.hpp:215</div></div>
-<div class="ttc" id="astructZenitUI_1_1ButtonState_html_acd77bb542f265c9b91e02eb9f318153a"><div class="ttname"><a href="structZenitUI_1_1ButtonState.html#acd77bb542f265c9b91e02eb9f318153a">ZenitUI::ButtonState::pressed</a></div><div class="ttdeci">bool pressed</div><div class="ttdoc">Button transitioned from up to down this frame.</div><div class="ttdef"><b>Definition</b> CoreTypes.hpp:214</div></div>
+<div class="ttc" id="anamespaceZenitUI_1_1Key_html"><div class="ttname"><a href="namespaceZenitUI_1_1Key.html">ZenitUI::Key</a></div><div class="ttdoc">Global viewport metrics, updated once per frame from the platform.</div><div class="ttdef"><b>Definition</b> CoreTypes.hpp:254</div></div>
+<div class="ttc" id="astructZenitUI_1_1ButtonState_html"><div class="ttname"><a href="structZenitUI_1_1ButtonState.html">ZenitUI::ButtonState</a></div><div class="ttdoc">Per-button state snapshot for the current frame.</div><div class="ttdef"><b>Definition</b> CoreTypes.hpp:213</div></div>
+<div class="ttc" id="astructZenitUI_1_1ButtonState_html_a1a0338234a9b14cb58ec78af31eeb341"><div class="ttname"><a href="structZenitUI_1_1ButtonState.html#a1a0338234a9b14cb58ec78af31eeb341">ZenitUI::ButtonState::down</a></div><div class="ttdeci">bool down</div><div class="ttdoc">Button is currently held.</div><div class="ttdef"><b>Definition</b> CoreTypes.hpp:214</div></div>
+<div class="ttc" id="astructZenitUI_1_1ButtonState_html_aba063f55356a7eae2bd833dd3e7bf665"><div class="ttname"><a href="structZenitUI_1_1ButtonState.html#aba063f55356a7eae2bd833dd3e7bf665">ZenitUI::ButtonState::released</a></div><div class="ttdeci">bool released</div><div class="ttdoc">Button transitioned from down to up this frame.</div><div class="ttdef"><b>Definition</b> CoreTypes.hpp:216</div></div>
+<div class="ttc" id="astructZenitUI_1_1ButtonState_html_acd77bb542f265c9b91e02eb9f318153a"><div class="ttname"><a href="structZenitUI_1_1ButtonState.html#acd77bb542f265c9b91e02eb9f318153a">ZenitUI::ButtonState::pressed</a></div><div class="ttdeci">bool pressed</div><div class="ttdoc">Button transitioned from up to down this frame.</div><div class="ttdef"><b>Definition</b> CoreTypes.hpp:215</div></div>
 <div class="ttc" id="astructZenitUI_1_1Color_html"><div class="ttname"><a href="structZenitUI_1_1Color.html">ZenitUI::Color</a></div><div class="ttdoc">8-bit-per-channel RGBA color, non-premultiplied.</div><div class="ttdef"><b>Definition</b> CoreTypes.hpp:77</div></div>
 <div class="ttc" id="astructZenitUI_1_1Color_html_a123f6dae1f352d31f6c3923e9a5c8796"><div class="ttname"><a href="structZenitUI_1_1Color.html#a123f6dae1f352d31f6c3923e9a5c8796">ZenitUI::Color::withAlpha</a></div><div class="ttdeci">Color withAlpha(float k) const</div><div class="ttdoc">Return a copy with the alpha channel scaled by k.</div><div class="ttdef"><b>Definition</b> CoreTypes.hpp:84</div></div>
 <div class="ttc" id="astructZenitUI_1_1EdgeInsets_html"><div class="ttname"><a href="structZenitUI_1_1EdgeInsets.html">ZenitUI::EdgeInsets</a></div><div class="ttdoc">Four-sided edge inset (used for padding, margin, borders).</div><div class="ttdef"><b>Definition</b> CoreTypes.hpp:61</div></div>
-<div class="ttc" id="astructZenitUI_1_1EffectHandle_html"><div class="ttname"><a href="structZenitUI_1_1EffectHandle.html">ZenitUI::EffectHandle</a></div><div class="ttdoc">Opaque handle to a shader/effect owned by the asset provider.</div><div class="ttdef"><b>Definition</b> CoreTypes.hpp:140</div></div>
+<div class="ttc" id="astructZenitUI_1_1EffectHandle_html"><div class="ttname"><a href="structZenitUI_1_1EffectHandle.html">ZenitUI::EffectHandle</a></div><div class="ttdoc">Opaque handle to a shader/effect owned by the asset provider.</div><div class="ttdef"><b>Definition</b> CoreTypes.hpp:141</div></div>
 <div class="ttc" id="astructZenitUI_1_1FontHandle_html"><div class="ttname"><a href="structZenitUI_1_1FontHandle.html">ZenitUI::FontHandle</a></div><div class="ttdoc">Opaque handle to a font loaded by TextEngine.</div><div class="ttdef"><b>Definition</b> CoreTypes.hpp:134</div></div>
-<div class="ttc" id="astructZenitUI_1_1InputEvents_html"><div class="ttname"><a href="structZenitUI_1_1InputEvents.html">ZenitUI::InputEvents</a></div><div class="ttdoc">One frame&#39;s worth of keyboard input.</div><div class="ttdef"><b>Definition</b> CoreTypes.hpp:279</div></div>
-<div class="ttc" id="astructZenitUI_1_1InputEvents_html_a5a7ea33c6fe5de8a05a6fc5505a89250"><div class="ttname"><a href="structZenitUI_1_1InputEvents.html#a5a7ea33c6fe5de8a05a6fc5505a89250">ZenitUI::InputEvents::compositionSelectionLen</a></div><div class="ttdeci">int compositionSelectionLen</div><div class="ttdoc">Highlighted clause length in codepoints inside compositionText.</div><div class="ttdef"><b>Definition</b> CoreTypes.hpp:288</div></div>
-<div class="ttc" id="astructZenitUI_1_1InputEvents_html_a94dc0c39df38c6c13d491e75f4a14c32"><div class="ttname"><a href="structZenitUI_1_1InputEvents.html#a94dc0c39df38c6c13d491e75f4a14c32">ZenitUI::InputEvents::compositionText</a></div><div class="ttdeci">std::string compositionText</div><div class="ttdoc">UTF-8 pre-edit text (empty when cancelled/ended).</div><div class="ttdef"><b>Definition</b> CoreTypes.hpp:286</div></div>
-<div class="ttc" id="astructZenitUI_1_1InputEvents_html_aa8a1f3d0d6f682927632845e489c23b5"><div class="ttname"><a href="structZenitUI_1_1InputEvents.html#aa8a1f3d0d6f682927632845e489c23b5">ZenitUI::InputEvents::hasCompositionUpdate</a></div><div class="ttdeci">bool hasCompositionUpdate</div><div class="ttdoc">IME pre-edit (composition) state update for this frame (§6.3).</div><div class="ttdef"><b>Definition</b> CoreTypes.hpp:285</div></div>
-<div class="ttc" id="astructZenitUI_1_1InputEvents_html_abe4af10805a8831fb35cf477450deea7"><div class="ttname"><a href="structZenitUI_1_1InputEvents.html#abe4af10805a8831fb35cf477450deea7">ZenitUI::InputEvents::compositionCommitted</a></div><div class="ttdeci">bool compositionCommitted</div><div class="ttdoc">true when active composition was committed into chars.</div><div class="ttdef"><b>Definition</b> CoreTypes.hpp:289</div></div>
-<div class="ttc" id="astructZenitUI_1_1InputEvents_html_ae8736999c94c5e4e4331fd6385eba1f9"><div class="ttname"><a href="structZenitUI_1_1InputEvents.html#ae8736999c94c5e4e4331fd6385eba1f9">ZenitUI::InputEvents::compositionCursor</a></div><div class="ttdeci">int compositionCursor</div><div class="ttdoc">Caret offset in codepoints inside compositionText (or -1).</div><div class="ttdef"><b>Definition</b> CoreTypes.hpp:287</div></div>
-<div class="ttc" id="astructZenitUI_1_1ModifierState_html"><div class="ttname"><a href="structZenitUI_1_1ModifierState.html">ZenitUI::ModifierState</a></div><div class="ttdoc">Keyboard modifier snapshot.</div><div class="ttdef"><b>Definition</b> CoreTypes.hpp:232</div></div>
-<div class="ttc" id="astructZenitUI_1_1NineSlice_html"><div class="ttname"><a href="structZenitUI_1_1NineSlice.html">ZenitUI::NineSlice</a></div><div class="ttdoc">Nine-slice inset values for scalable textures.</div><div class="ttdef"><b>Definition</b> CoreTypes.hpp:161</div></div>
-<div class="ttc" id="astructZenitUI_1_1PointerState_html"><div class="ttname"><a href="structZenitUI_1_1PointerState.html">ZenitUI::PointerState</a></div><div class="ttdoc">Pointer position, wheel delta, and per-button state for one frame.</div><div class="ttdef"><b>Definition</b> CoreTypes.hpp:220</div></div>
+<div class="ttc" id="astructZenitUI_1_1InputEvents_html"><div class="ttname"><a href="structZenitUI_1_1InputEvents.html">ZenitUI::InputEvents</a></div><div class="ttdoc">One frame&#39;s worth of keyboard input.</div><div class="ttdef"><b>Definition</b> CoreTypes.hpp:280</div></div>
+<div class="ttc" id="astructZenitUI_1_1InputEvents_html_a5a7ea33c6fe5de8a05a6fc5505a89250"><div class="ttname"><a href="structZenitUI_1_1InputEvents.html#a5a7ea33c6fe5de8a05a6fc5505a89250">ZenitUI::InputEvents::compositionSelectionLen</a></div><div class="ttdeci">int compositionSelectionLen</div><div class="ttdoc">Highlighted clause length in codepoints inside compositionText.</div><div class="ttdef"><b>Definition</b> CoreTypes.hpp:289</div></div>
+<div class="ttc" id="astructZenitUI_1_1InputEvents_html_a94dc0c39df38c6c13d491e75f4a14c32"><div class="ttname"><a href="structZenitUI_1_1InputEvents.html#a94dc0c39df38c6c13d491e75f4a14c32">ZenitUI::InputEvents::compositionText</a></div><div class="ttdeci">std::string compositionText</div><div class="ttdoc">UTF-8 pre-edit text (empty when cancelled/ended).</div><div class="ttdef"><b>Definition</b> CoreTypes.hpp:287</div></div>
+<div class="ttc" id="astructZenitUI_1_1InputEvents_html_aa8a1f3d0d6f682927632845e489c23b5"><div class="ttname"><a href="structZenitUI_1_1InputEvents.html#aa8a1f3d0d6f682927632845e489c23b5">ZenitUI::InputEvents::hasCompositionUpdate</a></div><div class="ttdeci">bool hasCompositionUpdate</div><div class="ttdoc">IME pre-edit (composition) state update for this frame (§6.3).</div><div class="ttdef"><b>Definition</b> CoreTypes.hpp:286</div></div>
+<div class="ttc" id="astructZenitUI_1_1InputEvents_html_abe4af10805a8831fb35cf477450deea7"><div class="ttname"><a href="structZenitUI_1_1InputEvents.html#abe4af10805a8831fb35cf477450deea7">ZenitUI::InputEvents::compositionCommitted</a></div><div class="ttdeci">bool compositionCommitted</div><div class="ttdoc">true when active composition was committed into chars.</div><div class="ttdef"><b>Definition</b> CoreTypes.hpp:290</div></div>
+<div class="ttc" id="astructZenitUI_1_1InputEvents_html_ae8736999c94c5e4e4331fd6385eba1f9"><div class="ttname"><a href="structZenitUI_1_1InputEvents.html#ae8736999c94c5e4e4331fd6385eba1f9">ZenitUI::InputEvents::compositionCursor</a></div><div class="ttdeci">int compositionCursor</div><div class="ttdoc">Caret offset in codepoints inside compositionText (or -1).</div><div class="ttdef"><b>Definition</b> CoreTypes.hpp:288</div></div>
+<div class="ttc" id="astructZenitUI_1_1ModifierState_html"><div class="ttname"><a href="structZenitUI_1_1ModifierState.html">ZenitUI::ModifierState</a></div><div class="ttdoc">Keyboard modifier snapshot.</div><div class="ttdef"><b>Definition</b> CoreTypes.hpp:233</div></div>
+<div class="ttc" id="astructZenitUI_1_1NineSlice_html"><div class="ttname"><a href="structZenitUI_1_1NineSlice.html">ZenitUI::NineSlice</a></div><div class="ttdoc">Nine-slice inset values for scalable textures.</div><div class="ttdef"><b>Definition</b> CoreTypes.hpp:162</div></div>
+<div class="ttc" id="astructZenitUI_1_1PointerState_html"><div class="ttname"><a href="structZenitUI_1_1PointerState.html">ZenitUI::PointerState</a></div><div class="ttdoc">Pointer position, wheel delta, and per-button state for one frame.</div><div class="ttdef"><b>Definition</b> CoreTypes.hpp:221</div></div>
 <div class="ttc" id="astructZenitUI_1_1Rect_html"><div class="ttname"><a href="structZenitUI_1_1Rect.html">ZenitUI::Rect</a></div><div class="ttdoc">Axis-aligned rectangle in screen coordinates.</div><div class="ttdef"><b>Definition</b> CoreTypes.hpp:45</div></div>
 <div class="ttc" id="astructZenitUI_1_1Rect_html_a2b32951b74dfff574c86135c1da8e757"><div class="ttname"><a href="structZenitUI_1_1Rect.html#a2b32951b74dfff574c86135c1da8e757">ZenitUI::Rect::center</a></div><div class="ttdeci">Vec2 center() const</div><div class="ttdoc">Center point of the rectangle.</div><div class="ttdef"><b>Definition</b> CoreTypes.hpp:54</div></div>
 <div class="ttc" id="astructZenitUI_1_1Rect_html_a3a909e504ed52a817077018a68af2868"><div class="ttname"><a href="structZenitUI_1_1Rect.html#a3a909e504ed52a817077018a68af2868">ZenitUI::Rect::size</a></div><div class="ttdeci">Vec2 size() const</div><div class="ttdoc">Same data as a Vec2.</div><div class="ttdef"><b>Definition</b> CoreTypes.hpp:56</div></div>
 <div class="ttc" id="astructZenitUI_1_1Rect_html_ab500e50eacbf6e5f205522fb13eef1d3"><div class="ttname"><a href="structZenitUI_1_1Rect.html#ab500e50eacbf6e5f205522fb13eef1d3">ZenitUI::Rect::contains</a></div><div class="ttdeci">bool contains(Vec2 p) const</div><div class="ttdoc">Inclusive point-in-rect test.</div><div class="ttdef"><b>Definition</b> CoreTypes.hpp:49</div></div>
-<div class="ttc" id="astructZenitUI_1_1TargetHandle_html"><div class="ttname"><a href="structZenitUI_1_1TargetHandle.html">ZenitUI::TargetHandle</a></div><div class="ttdoc">Opaque handle to an off-screen render target.</div><div class="ttdef"><b>Definition</b> CoreTypes.hpp:153</div></div>
+<div class="ttc" id="astructZenitUI_1_1TargetHandle_html"><div class="ttname"><a href="structZenitUI_1_1TargetHandle.html">ZenitUI::TargetHandle</a></div><div class="ttdoc">Opaque handle to an off-screen render target.</div><div class="ttdef"><b>Definition</b> CoreTypes.hpp:154</div></div>
 <div class="ttc" id="astructZenitUI_1_1TextureHandle_html"><div class="ttname"><a href="structZenitUI_1_1TextureHandle.html">ZenitUI::TextureHandle</a></div><div class="ttdoc">Opaque handle to a GPU/software texture owned by the asset provider.</div><div class="ttdef"><b>Definition</b> CoreTypes.hpp:126</div></div>
-<div class="ttc" id="astructZenitUI_1_1Transform2D_html"><div class="ttname"><a href="structZenitUI_1_1Transform2D.html">ZenitUI::Transform2D</a></div><div class="ttdoc">2D affine transform stored as pivot + translate + rotation + scale.</div><div class="ttdef"><b>Definition</b> CoreTypes.hpp:176</div></div>
+<div class="ttc" id="astructZenitUI_1_1Transform2D_html"><div class="ttname"><a href="structZenitUI_1_1Transform2D.html">ZenitUI::Transform2D</a></div><div class="ttdoc">2D affine transform stored as pivot + translate + rotation + scale.</div><div class="ttdef"><b>Definition</b> CoreTypes.hpp:177</div></div>
 <div class="ttc" id="astructZenitUI_1_1Vec2_html"><div class="ttname"><a href="structZenitUI_1_1Vec2.html">ZenitUI::Vec2</a></div><div class="ttdoc">2D vector with component-wise arithmetic.</div><div class="ttdef"><b>Definition</b> CoreTypes.hpp:24</div></div>
 <div class="ttc" id="astructZenitUI_1_1Vec3_html"><div class="ttname"><a href="structZenitUI_1_1Vec3.html">ZenitUI::Vec3</a></div><div class="ttdoc">3D vector.</div><div class="ttdef"><b>Definition</b> CoreTypes.hpp:33</div></div>
 <div class="ttc" id="astructZenitUI_1_1Vec4_html"><div class="ttname"><a href="structZenitUI_1_1Vec4.html">ZenitUI::Vec4</a></div><div class="ttdoc">4D vector with an implicit w = 1 default.</div><div class="ttdef"><b>Definition</b> CoreTypes.hpp:39</div></div>

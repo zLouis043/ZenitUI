@@ -9,7 +9,7 @@ var searchData=
   ['zindex_6',['ZIndex',['../structZenitUI_1_1ZIndex.html',1,'ZenitUI']]],
   ['zmarkup_20prefabs_20data_20binding_7',['ZMarkup, Prefabs &amp;amp; Data Binding',['../group__grp__zmarkup.html',1,'']]],
   ['zmarkup_2ehpp_8',['ZMarkup.hpp',['../ZMarkup_8hpp.html',1,'']]],
-  ['zstyle_9',['zstyle',['..//home/runner/work/ZenitUI/ZenitUI/build/docs/generated_examples.dox#autotoc_md5',1,'theme.zstyle'],['..//home/runner/work/ZenitUI/ZenitUI/build/docs/generated_examples.dox#autotoc_md7',1,'theme.zstyle'],['..//home/runner/work/ZenitUI/ZenitUI/build/docs/generated_examples.dox#autotoc_md11',1,'theme.zstyle'],['..//home/runner/work/ZenitUI/ZenitUI/build/docs/generated_examples.dox#autotoc_md13',1,'theme.zstyle'],['..//home/runner/work/ZenitUI/ZenitUI/build/docs/generated_examples.dox#autotoc_md16',1,'theme.zstyle'],['..//home/runner/work/ZenitUI/ZenitUI/build/docs/generated_examples.dox#autotoc_md18',1,'theme.zstyle'],['..//home/runner/work/ZenitUI/ZenitUI/build/docs/generated_examples.dox#autotoc_md9',1,'ui.zstyle']]],
+  ['zstyle_9',['theme.zstyle',['..//home/runner/work/ZenitUI/ZenitUI/build/docs/generated_examples.dox#autotoc_md5',1,'']]],
   ['zstyle_20theme_20diagnostics_10',['ZStyle, Theme &amp;amp; Diagnostics',['../group__grp__zstyle.html',1,'']]],
   ['zstylediagnostic_11',['ZStyleDiagnostic',['../structZenitUI_1_1ZStyleDiagnostic.html',1,'ZenitUI']]]
 ];

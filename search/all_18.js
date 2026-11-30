@@ -30,7 +30,7 @@ var searchData=
   ['theme_27',['Theme',['../classZenitUI_1_1Theme.html',1,'ZenitUI']]],
   ['theme_28',['theme',['../structZenitUI_1_1UIContext.html#aa8fe195f9f296c28bf9e728b1a8a0e4d',1,'ZenitUI::UIContext::theme'],['../classZenitUI_1_1Layout.html#a2e2ca6777f50166ddaccb6d965fc0643',1,'ZenitUI::Layout::theme()']]],
   ['theme_20diagnostics_29',['ZStyle, Theme &amp;amp; Diagnostics',['../group__grp__zstyle.html',1,'']]],
-  ['theme_20zstyle_30',['theme zstyle',['..//home/runner/work/ZenitUI/ZenitUI/build/docs/generated_examples.dox#autotoc_md5',1,'theme.zstyle'],['..//home/runner/work/ZenitUI/ZenitUI/build/docs/generated_examples.dox#autotoc_md7',1,'theme.zstyle'],['..//home/runner/work/ZenitUI/ZenitUI/build/docs/generated_examples.dox#autotoc_md11',1,'theme.zstyle'],['..//home/runner/work/ZenitUI/ZenitUI/build/docs/generated_examples.dox#autotoc_md13',1,'theme.zstyle'],['..//home/runner/work/ZenitUI/ZenitUI/build/docs/generated_examples.dox#autotoc_md16',1,'theme.zstyle'],['..//home/runner/work/ZenitUI/ZenitUI/build/docs/generated_examples.dox#autotoc_md18',1,'theme.zstyle']]],
+  ['theme_20zstyle_30',['theme.zstyle',['..//home/runner/work/ZenitUI/ZenitUI/build/docs/generated_examples.dox#autotoc_md5',1,'']]],
   ['theme_2ehpp_31',['Theme.hpp',['../Theme_8hpp.html',1,'']]],
   ['themecache_32',['ThemeCache',['../structZenitUI_1_1StyleResolver_1_1ThemeCache.html',1,'ZenitUI::StyleResolver']]],
   ['themerule_33',['ThemeRule',['../structZenitUI_1_1ThemeRule.html',1,'ZenitUI']]],
