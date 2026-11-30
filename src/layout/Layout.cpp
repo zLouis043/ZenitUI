@@ -341,13 +341,13 @@ namespace ZenitUI
 						ctx->activeDrag.payload = DragPayload{};
 						ctx->pressTarget = nullptr;
 						ctx->pointerCapture = src;
-						if (src->onDragStart)
-							src->onDragStart(ctx->activeDrag.payload);
+						if (const auto *dh = src->dragHandlers(); dh && dh->onDragStart)
+							dh->onDragStart(ctx->activeDrag.payload);
 					}
 				}
 			}
 
-			// 3. Active drag: handle source loss, Escape cancel, or button release.
+			// 3. Active drag: handle source loss, Escape cancel, drop-target hover, or drop.
 			if (ctx->activeDrag.active)
 			{
 				ctx->activeDrag.currentPos = ctx->pointer.pos;
@@ -365,8 +365,21 @@ namespace ZenitUI
 
 				if (!sourceValid || escapePressed)
 				{
-					if (src && src->onDragCancel)
-						src->onDragCancel();
+					if (Layout *prevDrop = ctx->activeDrag.hoverTarget)
+					{
+						auto prevGuard = prevDrop->weak_from_this().lock();
+						ctx->activeDrag.hoverTarget = nullptr;
+						if (prevGuard)
+						{
+							if (const auto *dh = prevGuard->dragHandlers(); dh && dh->onDragLeave)
+								dh->onDragLeave();
+						}
+					}
+					if (src)
+					{
+						if (const auto *dh = src->dragHandlers(); dh && dh->onDragCancel)
+							dh->onDragCancel();
+					}
 					ctx->clearDragState();
 					ctx->pressTarget = nullptr;
 					if (!src || ctx->pointerCapture.lock().get() == src.get())
@@ -374,16 +387,73 @@ namespace ZenitUI
 					ctx->topmostConsumer = hitTest(ctx->pointer.pos, false, nullptr);
 					ctx->hoverTarget = ctx->topmostConsumer;
 				}
-				else if (!leftBtn.down || leftBtn.released)
+				else
 				{
-					if (src && src->onDragEnd)
-						src->onDragEnd();
-					ctx->clearDragState();
-					ctx->pressTarget = nullptr;
-					if (ctx->pointerCapture.lock().get() == src.get())
-						ctx->pointerCapture.reset();
-					ctx->topmostConsumer = hitTest(ctx->pointer.pos, false, nullptr);
-					ctx->hoverTarget = ctx->topmostConsumer;
+					auto ghostSp = ctx->activeDrag.ghost.lock();
+					Layout *nextDrop = hitTestDroppable(
+						ctx->pointer.pos,
+						ctx->activeDrag.payload,
+						src.get(),
+						ghostSp.get(),
+						nullptr);
+
+					Layout *prevDrop = ctx->activeDrag.hoverTarget;
+					if (nextDrop != prevDrop)
+					{
+						auto prevGuard = prevDrop ? prevDrop->weak_from_this().lock() : nullptr;
+						auto nextGuard = nextDrop ? nextDrop->weak_from_this().lock() : nullptr;
+						ctx->activeDrag.hoverTarget = nextDrop;
+
+						if (prevGuard)
+						{
+							if (const auto *dh = prevGuard->dragHandlers(); dh && dh->onDragLeave)
+								dh->onDragLeave();
+						}
+						if (nextGuard && nextGuard->context() == ctx &&
+							nextGuard->getEnabled() && nextGuard->isVisible())
+						{
+							if (const auto *dh = nextGuard->dragHandlers(); dh && dh->onDragEnter)
+								dh->onDragEnter();
+						}
+					}
+
+					if (!leftBtn.down || leftBtn.released)
+					{
+						auto dropTarget = ctx->activeDrag.hoverTarget
+											  ? ctx->activeDrag.hoverTarget->weak_from_this().lock()
+											  : nullptr;
+						const DragPayload payloadCopy = ctx->activeDrag.payload;
+
+						if (dropTarget && dropTarget->context() == ctx &&
+							dropTarget->isDroppable() && dropTarget->getEnabled() &&
+							dropTarget->isVisible())
+						{
+							if (const auto *dh = dropTarget->dragHandlers(); dh && dh->onDrop)
+								dh->onDrop(payloadCopy);
+						}
+
+						if (dropTarget && ctx->activeDrag.hoverTarget == dropTarget.get())
+						{
+							ctx->activeDrag.hoverTarget = nullptr;
+							if (dropTarget->context() == ctx)
+							{
+								if (const auto *dh = dropTarget->dragHandlers(); dh && dh->onDragLeave)
+									dh->onDragLeave();
+							}
+						}
+
+						if (src)
+						{
+							if (const auto *dh = src->dragHandlers(); dh && dh->onDragEnd)
+								dh->onDragEnd();
+						}
+						ctx->clearDragState();
+						ctx->pressTarget = nullptr;
+						if (ctx->pointerCapture.lock().get() == src.get())
+							ctx->pointerCapture.reset();
+						ctx->topmostConsumer = hitTest(ctx->pointer.pos, false, nullptr);
+						ctx->hoverTarget = ctx->topmostConsumer;
+					}
 				}
 			}
 		}
@@ -1043,10 +1113,10 @@ namespace ZenitUI
 			unmount(*primaryRoot_);
 	}
 
-	void UIContext::runFrame(float dt)
+	void UIContext::runFrame(float deltaTime)
 	{
 		if (primaryRoot_)
-			runFrame(*primaryRoot_, dt);
+			runFrame(*primaryRoot_, deltaTime);
 	}
 
 	void UIContext::renderFrame()
@@ -1055,12 +1125,12 @@ namespace ZenitUI
 			renderFrame(*primaryRoot_);
 	}
 
-	void UIContext::runFrame(Layout &root, float dt)
+	void UIContext::runFrame(Layout &root, float deltaTime)
 	{
 		if (root.context() != this)
 			root.attachContext(this);
-		beginFrame(dt);
-		root.updateTree(dt);
+		beginFrame(deltaTime);
+		root.updateTree(deltaTime);
 		root.measure(viewport.x, viewport.y);
 		root.arrange({0.0f, 0.0f, viewport.x, viewport.y});
 	}

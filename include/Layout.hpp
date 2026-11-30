@@ -118,6 +118,27 @@ namespace ZenitUI
 	};
 
 	/**
+	 * \struct DragHandlers
+	 * \brief Lazily allocated Drag & Drop callbacks owned by `Layout` (§5.22).
+	 *
+	 * Allocated on first write via `Layout::drag()`, keeping non-draggable and
+	 * non-droppable nodes free of per-callback `std::function` overhead.
+	 */
+	struct DragHandlers
+	{
+		std::function<void(DragPayload &)> onDragStart;
+		std::function<void()> onDragEnd;
+		std::function<void()> onDragCancel;
+
+		std::function<bool(const DragPayload &)> canAcceptDrop;
+		std::function<void(const DragPayload &)> onDrop;
+		std::function<void()> onDragEnter;
+		std::function<void()> onDragLeave;
+
+		std::function<std::shared_ptr<Layout>(const DragPayload &)> onGhostFactory;
+	};
+
+	/**
 	 * \class Layout
 	 * \brief The base node type: tree, style, layout, input, scroll, render.
 	 *
@@ -578,6 +599,17 @@ namespace ZenitUI
 		void setDroppable(bool d) { config.droppable = d ? 1 : 0; }
 		bool isDroppable() const { return config.droppable != 0; }
 
+		/** \brief Access Drag & Drop callbacks for this node, allocating storage lazily on first call. */
+		DragHandlers &drag()
+		{
+			if (!dragHandlers_)
+				dragHandlers_ = std::make_unique<DragHandlers>();
+			return *dragHandlers_;
+		}
+
+		/** \brief Non-allocating read access to Drag & Drop callbacks, or `nullptr` if none were set. */
+		const DragHandlers *dragHandlers() const noexcept { return dragHandlers_.get(); }
+
 		/**
 		 * \brief Capture the pointer: all subsequent input events go to this node.
 		 *
@@ -828,6 +860,20 @@ namespace ZenitUI
 						const Rect *clipLocal = nullptr);
 
 		/**
+		 * \brief Hit-test a point against droppable nodes during an active drag (§5.22b).
+		 *
+		 * Traverses in reverse paint order (portals, positive Z, normal flow, negative Z),
+		 * skipping \p excludeSource, \p excludeGhost, and their subtrees. Non-droppable
+		 * nodes and droppables whose `canAcceptDrop` returns `false` do not block
+		 * matching siblings behind them or droppable ancestors.
+		 */
+		Layout *hitTestDroppable(Vec2 p,
+								 const DragPayload &payload,
+								 const Layout *excludeSource,
+								 const Layout *excludeGhost,
+								 const Rect *clipLocal = nullptr);
+
+		/**
 		 * \brief Root-of-tree update: refresh pointer state and recurse.
 		 *
 		 * Entry point for the per-frame update. Handles hit-testing, focus
@@ -882,11 +928,6 @@ namespace ZenitUI
 		std::function<void(MouseButton)> onButtonPress;
 		std::function<void(MouseButton)> onButtonRelease;
 		std::function<void(MouseButton)> onButtonClick;
-
-		/** \brief Drag & Drop source lifecycle hooks (§5.22a). */
-		std::function<void(DragPayload &)> onDragStart;
-		std::function<void()> onDragEnd;
-		std::function<void()> onDragCancel;
 
 		/**
 		 * \brief Called when the node had active local animations and now has none.
@@ -1325,6 +1366,7 @@ namespace ZenitUI
 									  uint64_t &hash) const;
 
 		std::unique_ptr<LayerCache> layerCache_;
+		std::unique_ptr<DragHandlers> dragHandlers_;
 	};
 
 	/**

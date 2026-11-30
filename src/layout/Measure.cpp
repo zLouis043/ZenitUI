@@ -1020,6 +1020,103 @@ namespace ZenitUI
 		return nullptr;
 	}
 
+	Layout *Layout::hitTestDroppable(Vec2 p,
+									 const DragPayload &payload,
+									 const Layout *excludeSource,
+									 const Layout *excludeGhost,
+									 const Rect *clipLocal)
+	{
+		if (!config.enabled || !config.visible)
+			return nullptr;
+		if (this == excludeSource || this == excludeGhost)
+			return nullptr;
+		if (clipLocal && !clipLocal->contains(p))
+			return nullptr;
+
+		if (!hasParent())
+		{
+			if (auto *ctx = context())
+			{
+				for (auto it = ctx->activePortals.rbegin();
+					 it != ctx->activePortals.rend(); ++it)
+				{
+					auto sp = it->lock();
+					if (!sp || sp.get() == excludeSource || sp.get() == excludeGhost)
+						continue;
+					bool wasPortal = sp->isPortal();
+					sp->setPortal(false);
+					Layout *hit = sp->hitTestDroppable(p, payload, excludeSource, excludeGhost, nullptr);
+					sp->setPortal(wasPortal);
+					if (hit)
+						return hit;
+				}
+			}
+		}
+		if (config.portal)
+			return nullptr;
+
+		Transform2D tr = currentTransform(style_.currentStyle);
+		Vec2 pChildren = applyInverseTransform(tr, p);
+
+		const bool needsClip =
+			style_.currentStyle.overflowX != Overflow::Visible ||
+			style_.currentStyle.overflowY != Overflow::Visible;
+
+		Rect newClipStorage;
+		const Rect *newClip = clipLocal;
+		const Vec2 vp = viewportSize();
+		if (needsClip)
+		{
+			if (clipLocal)
+				newClipStorage = intersectRect(*clipLocal, rect);
+			else if (vp.x > 0.0f && vp.y > 0.0f)
+				newClipStorage = intersectRect(Rect{0, 0, vp.x, vp.y}, rect);
+			else
+				newClipStorage = rect;
+			newClip = &newClipStorage;
+		}
+
+		std::vector<Layout *> negZ, normalFlow, posZ;
+		for (auto &child : children)
+		{
+			if (child->isStackingContext())
+			{
+				if (child->getZIndex() < 0)
+					negZ.push_back(child.get());
+				else
+					posZ.push_back(child.get());
+			}
+			else
+			{
+				normalFlow.push_back(child.get());
+			}
+		}
+		auto sortByZ = [](Layout *a, Layout *b)
+		{ return a->getZIndex() < b->getZIndex(); };
+		std::stable_sort(negZ.begin(), negZ.end(), sortByZ);
+		std::stable_sort(posZ.begin(), posZ.end(), sortByZ);
+
+		for (auto it = posZ.rbegin(); it != posZ.rend(); ++it)
+			if (Layout *hit = (*it)->hitTestDroppable(pChildren, payload, excludeSource, excludeGhost, newClip))
+				return hit;
+		for (auto it = normalFlow.rbegin(); it != normalFlow.rend(); ++it)
+			if (Layout *hit = (*it)->hitTestDroppable(pChildren, payload, excludeSource, excludeGhost, newClip))
+				return hit;
+		for (auto it = negZ.rbegin(); it != negZ.rend(); ++it)
+			if (Layout *hit = (*it)->hitTestDroppable(pChildren, payload, excludeSource, excludeGhost, newClip))
+				return hit;
+
+		if (config.droppable &&
+			rect.width > 0.0f && rect.height > 0.0f &&
+			rect.contains(p))
+		{
+			const auto *dh = dragHandlers();
+			if (!dh || !dh->canAcceptDrop || dh->canAcceptDrop(payload))
+				return this;
+		}
+		return nullptr;
+	}
+
 	bool Layout::scrollIntoView(float margin)
 	{
 		return scrollIntoView(getRect(), margin);

@@ -30,7 +30,7 @@ TEST(Drag_state, simple_click_does_not_start_drag)
 
     auto item = makeDraggableBox();
     item->onClick = [&]() { ++clicks; };
-    item->onDragStart = [&](DragPayload &) { ++dragStarts; };
+    item->drag().onDragStart = [&](DragPayload &) { ++dragStarts; };
     root->addChild(item);
 
     env.frame(root);
@@ -55,8 +55,8 @@ TEST(Drag_state, release_without_crossing_threshold_does_not_start_drag)
 
     auto item = makeDraggableBox();
     item->onClick = [&]() { ++clicks; };
-    item->onDragStart = [&](DragPayload &) { ++dragStarts; };
-    item->onDragEnd = [&]() { ++dragEnds; };
+    item->drag().onDragStart = [&](DragPayload &) { ++dragStarts; };
+    item->drag().onDragEnd = [&]() { ++dragEnds; };
     root->addChild(item);
 
     env.frame(root);
@@ -92,13 +92,13 @@ TEST(Drag_state, move_beyond_threshold_starts_drag_and_sets_payload_and_cursor)
     root->size(Percent(100), Percent(100));
 
     auto item = makeDraggableBox();
-    item->onDragStart = [&](DragPayload &p)
+    item->drag().onDragStart = [&](DragPayload &p)
     {
         ++dragStarts;
         p.typeTag = "card";
         p.data = 42;
     };
-    item->onDragEnd = [&]()
+    item->drag().onDragEnd = [&]()
     {
         ++dragEnds;
         activeDuringEnd = env.ctx.isDragging();
@@ -141,12 +141,12 @@ TEST(Drag_state, escape_cancels_drag_and_fires_onDragCancel_before_clear)
     root->size(Percent(100), Percent(100));
 
     auto item = makeDraggableBox();
-    item->onDragCancel = [&]()
+    item->drag().onDragCancel = [&]()
     {
         ++cancels;
         activeDuringCancel = env.ctx.isDragging();
     };
-    item->onDragEnd = [&]() { ++ends; };
+    item->drag().onDragEnd = [&]() { ++ends; };
     root->addChild(item);
 
     env.frame(root);
@@ -206,7 +206,7 @@ TEST(Drag_state, disabling_source_mid_press_prevents_drag_start)
     root->size(Percent(100), Percent(100));
 
     auto item = makeDraggableBox();
-    item->onDragStart = [&](DragPayload &) { ++dragStarts; };
+    item->drag().onDragStart = [&](DragPayload &) { ++dragStarts; };
     root->addChild(item);
 
     env.frame(root);
@@ -237,8 +237,8 @@ TEST(Drag_state, move_back_to_origin_and_release_ends_drag_without_click)
 
     auto item = makeDraggableBox();
     item->onClick = [&]() { ++clicks; };
-    item->onDragStart = [&](DragPayload &) { ++dragStarts; };
-    item->onDragEnd = [&]() { ++dragEnds; };
+    item->drag().onDragStart = [&](DragPayload &) { ++dragStarts; };
+    item->drag().onDragEnd = [&]() { ++dragEnds; };
     root->addChild(item);
 
     env.frame(root);
@@ -277,4 +277,321 @@ TEST(Drag_state, zmarkup_draggable_and_droppable_attributes)
     CHECK(!src->isDroppable());
     CHECK(!dst->isDraggable());
     CHECK(dst->isDroppable());
+}
+
+TEST(Drag_drop, drop_fires_on_droppable_under_pointer_with_payload)
+{
+    Env env;
+    int droppedValue = -1;
+    std::string droppedTag;
+    int endCount = 0;
+
+    auto root = UI::HStack();
+    root->size(Percent(100), Percent(100));
+
+    auto src = makeDraggableBox(100, 100);
+    src->drag().onDragStart = [](DragPayload &p)
+    {
+        p.typeTag = "item";
+        p.data = 99;
+    };
+    src->drag().onDragEnd = [&]() { ++endCount; };
+
+    auto dst = std::make_shared<Layout>(LayoutType::Stack);
+    dst->size(Px(100), Px(100));
+    dst->setDroppable(true);
+    dst->drag().onDrop = [&](const DragPayload &p)
+    {
+        droppedTag = p.typeTag;
+        droppedValue = std::any_cast<int>(p.data);
+    };
+
+    root->addChild(src);
+    root->addChild(dst);
+    env.frame(root);
+
+    env.platform.pressLeft({50, 50});
+    env.frame(root);
+    env.platform.holdLeft({150, 50});
+    env.frame(root);
+    env.platform.releaseLeft({150, 50});
+    env.frame(root);
+
+    CHECK(droppedTag == "item");
+    CHECK(droppedValue == 99);
+    CHECK(endCount == 1);
+    CHECK(!env.ctx.isDragging());
+}
+
+TEST(Drag_drop, drop_does_not_fire_on_non_droppable_node)
+{
+    Env env;
+    int dropCalls = 0;
+
+    auto root = UI::HStack();
+    root->size(Percent(100), Percent(100));
+
+    auto src = makeDraggableBox(100, 100);
+    auto plain = std::make_shared<Layout>(LayoutType::Stack);
+    plain->size(Px(100), Px(100));
+    plain->drag().onDrop = [&](const DragPayload &) { ++dropCalls; };
+
+    root->addChild(src);
+    root->addChild(plain);
+    env.frame(root);
+
+    env.platform.pressLeft({50, 50});
+    env.frame(root);
+    env.platform.holdLeft({150, 50});
+    env.frame(root);
+    env.platform.releaseLeft({150, 50});
+    env.frame(root);
+
+    CHECK(dropCalls == 0);
+}
+
+TEST(Drag_drop, drag_enter_and_leave_fire_on_hover_transitions)
+{
+    Env env;
+    int enterA = 0, leaveA = 0;
+    int enterB = 0, leaveB = 0;
+
+    auto root = UI::HStack();
+    root->size(Percent(100), Percent(100));
+
+    auto src = makeDraggableBox(100, 100);
+    auto zoneA = std::make_shared<Layout>(LayoutType::Stack);
+    zoneA->size(Px(100), Px(100));
+    zoneA->setDroppable(true);
+    zoneA->drag().onDragEnter = [&]() { ++enterA; };
+    zoneA->drag().onDragLeave = [&]() { ++leaveA; };
+
+    auto zoneB = std::make_shared<Layout>(LayoutType::Stack);
+    zoneB->size(Px(100), Px(100));
+    zoneB->setDroppable(true);
+    zoneB->drag().onDragEnter = [&]() { ++enterB; };
+    zoneB->drag().onDragLeave = [&]() { ++leaveB; };
+
+    root->addChild(src);
+    root->addChild(zoneA);
+    root->addChild(zoneB);
+    env.frame(root);
+
+    env.platform.pressLeft({50, 50});
+    env.frame(root);
+
+    // Move over zoneA (x: 100..200)
+    env.platform.holdLeft({150, 50});
+    env.frame(root);
+    CHECK(enterA == 1 && leaveA == 0);
+    CHECK(enterB == 0 && leaveB == 0);
+
+    // Stay on zoneA: no duplicate enter
+    env.platform.holdLeft({160, 50});
+    env.frame(root);
+    CHECK(enterA == 1 && leaveA == 0);
+
+    // Move to zoneB (x: 200..300)
+    env.platform.holdLeft({250, 50});
+    env.frame(root);
+    CHECK(enterA == 1 && leaveA == 1);
+    CHECK(enterB == 1 && leaveB == 0);
+
+    // Move outside both zones
+    env.platform.holdLeft({500, 500});
+    env.frame(root);
+    CHECK(enterB == 1 && leaveB == 1);
+
+    env.platform.releaseLeft({500, 500});
+    env.frame(root);
+}
+
+TEST(Drag_drop, canAcceptDrop_false_excludes_node_and_falls_through_to_parent)
+{
+    Env env;
+    int outerDrops = 0;
+    int innerDrops = 0;
+    int innerEnters = 0;
+
+    auto root = UI::HStack();
+    root->size(Percent(100), Percent(100));
+
+    auto src = makeDraggableBox(100, 100);
+    src->drag().onDragStart = [](DragPayload &p) { p.typeTag = "card"; };
+
+    auto outer = std::make_shared<Layout>(LayoutType::Stack);
+    outer->size(Px(200), Px(200));
+    outer->setDroppable(true);
+    outer->drag().onDrop = [&](const DragPayload &) { ++outerDrops; };
+
+    auto inner = std::make_shared<Layout>(LayoutType::Stack);
+    inner->size(Px(100), Px(100));
+    inner->setDroppable(true);
+    inner->drag().canAcceptDrop = [](const DragPayload &p) { return p.typeTag == "file"; };
+    inner->drag().onDragEnter = [&]() { ++innerEnters; };
+    inner->drag().onDrop = [&](const DragPayload &) { ++innerDrops; };
+
+    outer->addChild(inner);
+    root->addChild(src);
+    root->addChild(outer);
+    env.frame(root);
+
+    env.platform.pressLeft({50, 50});
+    env.frame(root);
+    env.platform.holdLeft({150, 50});
+    env.frame(root);
+    env.platform.releaseLeft({150, 50});
+    env.frame(root);
+
+    CHECK(innerEnters == 0);
+    CHECK(innerDrops == 0);
+    CHECK(outerDrops == 1);
+}
+
+TEST(Drag_drop, nested_droppables_innermost_wins)
+{
+    Env env;
+    int outerDrops = 0;
+    int innerDrops = 0;
+
+    auto root = UI::HStack();
+    root->size(Percent(100), Percent(100));
+
+    auto src = makeDraggableBox(100, 100);
+
+    auto outer = std::make_shared<Layout>(LayoutType::Stack);
+    outer->size(Px(200), Px(200));
+    outer->setDroppable(true);
+    outer->drag().onDrop = [&](const DragPayload &) { ++outerDrops; };
+
+    auto inner = std::make_shared<Layout>(LayoutType::Stack);
+    inner->size(Px(100), Px(100));
+    inner->setDroppable(true);
+    inner->drag().onDrop = [&](const DragPayload &) { ++innerDrops; };
+
+    outer->addChild(inner);
+    root->addChild(src);
+    root->addChild(outer);
+    env.frame(root);
+
+    env.platform.pressLeft({50, 50});
+    env.frame(root);
+    env.platform.holdLeft({150, 50});
+    env.frame(root);
+    env.platform.releaseLeft({150, 50});
+    env.frame(root);
+
+    CHECK(innerDrops == 1);
+    CHECK(outerDrops == 0);
+}
+
+TEST(Drag_drop, non_droppable_overlay_does_not_block_droppable_behind)
+{
+    Env env;
+    int drops = 0;
+
+    auto root = std::make_shared<Layout>(LayoutType::Stack);
+    root->size(Percent(100), Percent(100));
+
+    auto src = makeDraggableBox(80, 80);
+
+    auto zone = std::make_shared<Layout>(LayoutType::Stack);
+    zone->size(Px(200), Px(200));
+    zone->getInlineBase().position = Position::Absolute;
+    zone->getInlineBase().left = Px(120);
+    zone->getInlineBase().top = Px(0);
+    zone->setDroppable(true);
+    zone->drag().onDrop = [&](const DragPayload &) { ++drops; };
+
+    auto blocker = std::make_shared<Layout>(LayoutType::Stack);
+    blocker->size(Px(200), Px(200));
+    blocker->getInlineBase().position = Position::Absolute;
+    blocker->getInlineBase().left = Px(120);
+    blocker->getInlineBase().top = Px(0);
+    blocker->setBlocksRaycast(true); // blocks regular clicks, but is NOT droppable
+
+    root->addChild(src);
+    root->addChild(zone);
+    root->addChild(blocker);
+    env.frame(root);
+
+    env.platform.pressLeft({40, 40});
+    env.frame(root);
+    env.platform.holdLeft({180, 50});
+    env.frame(root);
+    env.platform.releaseLeft({180, 50});
+    env.frame(root);
+
+    CHECK(drops == 1);
+}
+
+TEST(Drag_drop, source_excluded_so_droppable_parent_accepts_drop)
+{
+    Env env;
+    int parentDrops = 0;
+    int selfDrops = 0;
+
+    auto root = std::make_shared<Layout>(LayoutType::Stack);
+    root->size(Percent(100), Percent(100));
+
+    auto list = std::make_shared<Layout>(LayoutType::Stack);
+    list->size(Px(200), Px(200));
+    list->setDroppable(true);
+    list->drag().onDrop = [&](const DragPayload &) { ++parentDrops; };
+
+    // Draggable AND droppable source must still be excluded from its own drag.
+    auto item = makeDraggableBox(100, 100);
+    item->setDroppable(true);
+    item->drag().onDrop = [&](const DragPayload &) { ++selfDrops; };
+
+    list->addChild(item);
+    root->addChild(list);
+    env.frame(root);
+
+    env.platform.pressLeft({20, 20});
+    env.frame(root);
+    env.platform.holdLeft({60, 60});
+    env.frame(root);
+    env.platform.releaseLeft({60, 60});
+    env.frame(root);
+
+    CHECK(selfDrops == 0);
+    CHECK(parentDrops == 1);
+}
+
+TEST(Drag_drop, escape_cancels_without_drop_and_fires_drag_leave)
+{
+    Env env;
+    int enters = 0, leaves = 0, drops = 0, cancels = 0;
+
+    auto root = UI::HStack();
+    root->size(Percent(100), Percent(100));
+
+    auto src = makeDraggableBox(100, 100);
+    src->drag().onDragCancel = [&]() { ++cancels; };
+
+    auto dst = std::make_shared<Layout>(LayoutType::Stack);
+    dst->size(Px(100), Px(100));
+    dst->setDroppable(true);
+    dst->drag().onDragEnter = [&]() { ++enters; };
+    dst->drag().onDragLeave = [&]() { ++leaves; };
+    dst->drag().onDrop = [&](const DragPayload &) { ++drops; };
+
+    root->addChild(src);
+    root->addChild(dst);
+    env.frame(root);
+
+    env.platform.pressLeft({50, 50});
+    env.frame(root);
+    env.platform.holdLeft({150, 50});
+    env.frame(root);
+    CHECK(enters == 1 && leaves == 0);
+
+    env.platform.pressKey(Key::Escape);
+    env.platform.holdLeft({150, 50});
+    env.frame(root);
+
+    CHECK(leaves == 1);
+    CHECK(cancels == 1);
+    CHECK(drops == 0);
 }
