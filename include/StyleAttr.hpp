@@ -635,6 +635,17 @@ namespace ZenitUI
         return std::nullopt;
     }
 
+    inline std::optional<TextDirection> parseTextDirectionToken(std::string_view s)
+    {
+        if (s == "auto")
+            return TextDirection::Auto;
+        if (s == "ltr")
+            return TextDirection::LTR;
+        if (s == "rtl")
+            return TextDirection::RTL;
+        return std::nullopt;
+    }
+
     inline std::optional<Justify> parseJustifyToken(std::string_view s)
     {
         if (s == "start")
@@ -1097,6 +1108,12 @@ namespace ZenitUI
         {
             if (auto v = parseCursorToken(val))
                 st.cursor = *v;
+            return true;
+        }
+        else if (key == "dir")
+        {
+            if (auto v = parseTextDirectionToken(val))
+                st.dir = *v;
             return true;
         }
         return false;

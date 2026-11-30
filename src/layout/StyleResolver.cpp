@@ -50,6 +50,7 @@ namespace ZenitUI
 			dst.letterSpacing = st.letterSpacing;
 			dst.textAlign = st.textAlign;
 			dst.cursor = st.cursor;
+			dst.dir = st.dir;
 			dst.customProps = st.customProps;
 		}
 	} // namespace
@@ -581,6 +582,7 @@ namespace ZenitUI
 			!(prev.letterSpacing == currentStyle.letterSpacing) ||
 			!(prev.textAlign == currentStyle.textAlign) ||
 			prev.cursor != currentStyle.cursor ||
+			prev.dir != currentStyle.dir ||
 			prev.customProps != currentStyle.customProps;
 
 		if (!changed)

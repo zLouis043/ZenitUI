@@ -382,7 +382,7 @@ namespace ZenitUI::UI
 
             if (hasFocusCache && config.enabled)
             {
-                const Rect cr = TextEngine::caretRect(*textLayout_, activeCaretByte, 2.0f);
+                const Rect cr = TextEngine::caretRect(*textLayout_, activeCaretByte, 2.0f, Align::Start, innerW);
                 const float caretScreenY = rect.y + pt + cr.y - scrollY;
                 const float clampedY = std::clamp(
                     caretScreenY, rect.y + pt, rect.y + pt + std::max(0.0f, innerH - lineH));
@@ -478,9 +478,13 @@ namespace ZenitUI::UI
             if (targetLine == static_cast<int>(curLine))
                 return;
 
-            const float curX = TextEngine::caretXOnLine(textLayout_->lines[curLine], static_cast<size_t>(cursorPos));
+            const float curX = TextEngine::caretRect(
+                                   *textLayout_, static_cast<size_t>(cursorPos), 2.0f, Align::Start, innerW)
+                                   .x;
+            const auto &tLine = textLayout_->lines[static_cast<size_t>(targetLine)];
+            const float tOff = tLine.isRtl ? (innerW - tLine.width) : 0.0f;
             cursorPos = static_cast<int>(
-                TextEngine::hitTestLine(text, textLayout_->lines[static_cast<size_t>(targetLine)], curX, true));
+                TextEngine::hitTestLine(text, tLine, curX - tOff, true));
             internal_.pendingTransition = 1;
             keepCursorInView = true;
         };
@@ -756,7 +760,8 @@ namespace ZenitUI::UI
                 auto selRects = TextEngine::selectionRects(
                     *textLayout_,
                     static_cast<size_t>(std::min(selectionStart, cursorPos)),
-                    static_cast<size_t>(std::max(selectionStart, cursorPos)));
+                    static_cast<size_t>(std::max(selectionStart, cursorPos)),
+                    Align::Start, innerW);
                 for (const auto &sr : selRects)
                 {
                     const float ly = rect.y + pt + sr.y - scrollY;
@@ -777,7 +782,8 @@ namespace ZenitUI::UI
                 {
                     const size_t compStart = static_cast<size_t>(cursorPos);
                     const size_t compEnd = compStart + compositionText_.size();
-                    auto compRects = TextEngine::selectionRects(*textLayout_, compStart, compEnd);
+                    auto compRects = TextEngine::selectionRects(*textLayout_, compStart, compEnd,
+                                                                Align::Start, innerW);
                     for (const auto &sr : compRects)
                     {
                         const float ulY = rect.y + pt + sr.y + fs - scrollY;
@@ -794,7 +800,8 @@ namespace ZenitUI::UI
                         const size_t clEnd = compStart + utf8ByteOffsetForCodepoints(compositionText_, startCp + compositionSelLen_);
                         if (clEnd > clStart)
                         {
-                            auto clRects = TextEngine::selectionRects(*textLayout_, clStart, clEnd);
+                            auto clRects = TextEngine::selectionRects(*textLayout_, clStart, clEnd,
+                                                                      Align::Start, innerW);
                             for (const auto &sr : clRects)
                             {
                                 const float ulY = rect.y + pt + sr.y + fs - 0.5f - scrollY;
@@ -823,7 +830,7 @@ namespace ZenitUI::UI
                                                  ? utf8ByteOffsetForCodepoints(compositionText_, compositionCursor_)
                                                  : compositionText_.size()))
                                          : static_cast<size_t>(cursorPos);
-            const Rect cr = TextEngine::caretRect(*textLayout_, caretByte, cursorW);
+            const Rect cr = TextEngine::caretRect(*textLayout_, caretByte, cursorW, Align::Start, innerW);
             r->fillRect({rect.x + pl + cr.x, rect.y + pt + cr.y - scrollY, cr.width, fs},
                         cursorColor.withAlpha(op));
         }
@@ -854,6 +861,7 @@ namespace ZenitUI::UI
         spec.fontSize = style.fontSize.resolveV(vp.x, vp.y, vp);
         spec.letterSpacing = style.letterSpacing.resolveH(vp.x, vp.y, vp);
         spec.lineHeight = spec.fontSize * 1.4f;
+        spec.direction = style.dir;
         return spec;
     }
 
@@ -869,7 +877,8 @@ namespace ZenitUI::UI
             std::abs(spec.fontSize - lastFontSize) <= 0.1f &&
             std::abs(spec.letterSpacing - lastLetterSpacing) <= 0.01f &&
             spec.font.id == lastFontId &&
-            spec.fontStack == lastFontStack)
+            spec.fontStack == lastFontStack &&
+            spec.direction == lastDir)
             return;
 
         text_dirty = false;
@@ -878,6 +887,7 @@ namespace ZenitUI::UI
         lastLetterSpacing = spec.letterSpacing;
         lastFontId = spec.font.id;
         lastFontStack = spec.fontStack;
+        lastDir = spec.direction;
 
         if (!compositionText_.empty())
         {
@@ -913,7 +923,8 @@ namespace ZenitUI::UI
             std::abs(spec.fontSize - lastPhFontSize) <= 0.1f &&
             std::abs(spec.letterSpacing - lastPhLetterSpacing) <= 0.01f &&
             spec.font.id == lastPhFontId &&
-            spec.fontStack == lastPhFontStack)
+            spec.fontStack == lastPhFontStack &&
+            spec.direction == lastPhDir)
             return;
 
         placeholder_dirty = false;
@@ -922,6 +933,7 @@ namespace ZenitUI::UI
         lastPhLetterSpacing = spec.letterSpacing;
         lastPhFontId = spec.font.id;
         lastPhFontStack = spec.fontStack;
+        lastPhDir = spec.direction;
 
         TextLayoutOptions opts;
         opts.wrap = placeholderWrap_ && (availW > 1.0f);
@@ -934,8 +946,12 @@ namespace ZenitUI::UI
     {
         if (!textLayout_ || textLayout_->lines.empty())
             return 0;
+        const Vec2 vp = viewportSize();
+        const float bwr = style_.currentStyle.borderWidth.right.resolveH(rect.width, rect.height, vp);
+        const float pr = style_.currentStyle.padding.right.resolveH(rect.width, rect.height, vp) + bwr;
+        const float innerW = std::max(0.0f, rect.width - pl - pr - 8.0f);
         return static_cast<int>(TextEngine::hitTestPoint(
-            text, *textLayout_, {localX - pl, localY - pt + scrollY}, Align::Start, 0.0f, true));
+            text, *textLayout_, {localX - pl, localY - pt + scrollY}, Align::Start, innerW, true));
     }
 
     void TextArea::saveHistory()

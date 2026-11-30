@@ -14,7 +14,7 @@ Last updated: after §7.7a (conditional `find_dependency` in `ZenitUIConfig`),
 split), §5.45 (widget API & overlay consistency pass), §5.43 (per-context
 `ZMarkup::Registry`), §5.44 (system cursors), §5.46 (extended ZStyle
 selectors), §5.23 (`VirtualList` with node recycling), §5.22 (Drag & Drop),
-and §6.3 (IME & keyboard composition support).
+§6.3 (IME & keyboard composition support), and §6.2 (RTL layout & Unicode Bidi).
 
 ---
 
@@ -2811,10 +2811,35 @@ Needed for non-English UIs.
 
 ### 6.2 RTL layout
 
-- [ ] Direction detection (LTR / RTL) per text run
-- [ ] Mirroring of `HStack` when direction is RTL
-- [ ] `text-align: start` / `end` respecting direction
-- [ ] Bidi algorithm for mixed runs (via a library)
+**Status:** 🟢 done.
+
+**What landed (§6.2a + §6.2b):**
+
+- **Unicode Bidi (UAX #9) & RTL shaping (§6.2a):** integrated `SheenBidi` v2.7
+  in `CMakeLists.txt` (with `ZenitUIConfig.cmake.in` and CI cache/offline
+  packaging support), added `TextDirection` (`Auto`, `LTR`, `RTL`) in
+  `include/UIEnums.hpp`, and updated `TextEngine` to detect paragraph base
+  direction (`detectDirection`), reorder wrapped lines visually, shape RTL runs
+  via `HB_DIRECTION_RTL`, and make `caretXOnLine`, `hitTestLine`,
+  `selectionRects`, and `Align::Start` / `Align::End` Bidi-aware.
+- **Inherited `dir:` property & layout mirroring (§6.2b):** added inherited
+  `dir: auto | ltr | rtl` across `Style.hpp`, `StyleAttr.hpp`, `StyleResolver`,
+  and `Debug.hpp`; updated `arrangeHorizontalFlow` and `arrangeWrapFlow` in
+  `src/layout/Measure.cpp` to flow right-to-left (mirroring `justify` and
+  margins) and mapped logical `Start`/`End` alignment in `arrangeVerticalFlow`
+  and `arrangeStackFlow`.
+- **Widget integration:** wired `style.dir` into `Text`, `TextInput`, and
+  `TextArea` (including RTL right-aligned click-to-caret, vertical caret
+  navigation, split Bidi selection rects, and IME candidate/underline offsets).
+- Added 10 unit tests in `tests/test_bidi.cpp` covering direction detection,
+  visual run ordering, split Bidi selections, `Align::Start`/`End`, CSS/ZMarkup
+  `dir:` inheritance, `HStack` / wrapped `HStack` / `VStack` RTL mirroring, and
+  RTL `TextInput` / `TextArea` interaction.
+
+- [x] Direction detection (LTR / RTL) per text run
+- [x] Mirroring of `HStack` when direction is RTL
+- [x] `text-align: start` / `end` respecting direction
+- [x] Bidi algorithm for mixed runs (via `SheenBidi`)
 
 ### 6.3 IME support
 

@@ -334,9 +334,14 @@ namespace ZenitUI::UI
                                          : static_cast<size_t>(cursorPos);
 
             auto lo = ctx->textEngine.layoutCached(src, spec);
-            const float prefixW = (!lo->lines.empty())
-                                      ? TextEngine::caretXOnLine(lo->lines[0], caretByte)
-                                      : 0.0f;
+            const float boxW = std::max(innerW, lo->size.x);
+            const float lineOffX = (!lo->lines.empty() && lo->lines[0].isRtl)
+                                       ? (boxW - lo->lines[0].width)
+                                       : 0.0f;
+            const float prefixW = lineOffX +
+                                  (!lo->lines.empty()
+                                       ? TextEngine::caretXOnLine(lo->lines[0], caretByte)
+                                       : 0.0f);
             const float fullW = lo->size.x;
 
             if (prefixW - scrollX > availW)
@@ -623,17 +628,19 @@ namespace ZenitUI::UI
         const Vec2 pos = {rect.x + pl - scrollX, rect.y + pt + (innerH - fs) * 0.5f - fs * 0.1f};
         auto lo = ctx->textEngine.layoutCached(renderStr, spec);
 
+        const float boxW = std::max(innerW, lo->size.x);
+        const float lineOffX = (!lo->lines.empty() && lo->lines[0].isRtl)
+                                   ? (boxW - lo->lines[0].width)
+                                   : 0.0f;
+
         if (hasFocusCache && !composing && selectionStart != -1 && selectionStart != cursorPos && !lo->lines.empty())
         {
             const size_t s1 = static_cast<size_t>(std::min(selectionStart, cursorPos));
             const size_t s2 = static_cast<size_t>(std::max(selectionStart, cursorPos));
-            const float preW = TextEngine::caretXOnLine(lo->lines[0], s1);
-            const float selW = TextEngine::caretXOnLine(lo->lines[0], s2) - preW;
-
             Style selStyle = partStyle("selection");
             Color selColor = selStyle.background.is_set ? selStyle.background.value : Color{50, 130, 220, 128};
-
-            r->fillRect({pos.x + preW, pos.y, selW, fs * 1.2f}, selColor.withAlpha(op));
+            for (const auto &sr : TextEngine::selectionRects(*lo, s1, s2, Align::Start, boxW))
+                r->fillRect({pos.x + sr.x, pos.y, sr.width, fs * 1.2f}, selColor.withAlpha(op));
         }
 
         const Color textColor = config.enabled ? style.color : Color{120, 120, 125, 255};
@@ -681,11 +688,9 @@ namespace ZenitUI::UI
             {
                 const size_t compStart = static_cast<size_t>(cursorPos);
                 const size_t compEnd = compStart + compositionText_.size();
-                const float x0 = pos.x + TextEngine::caretXOnLine(lo->lines[0], compStart);
-                const float x1 = pos.x + TextEngine::caretXOnLine(lo->lines[0], compEnd);
                 const float ulY = pos.y + fs + 1.0f;
-                if (x1 > x0)
-                    r->fillRect({x0, ulY, x1 - x0, 1.5f}, textColor.withAlpha(op * 0.85f));
+                for (const auto &sr : TextEngine::selectionRects(*lo, compStart, compEnd, Align::Start, boxW))
+                    r->fillRect({pos.x + sr.x, ulY, sr.width, 1.5f}, textColor.withAlpha(op * 0.85f));
 
                 if (compositionSelLen_ > 0)
                 {
@@ -694,10 +699,8 @@ namespace ZenitUI::UI
                     const size_t clEnd = compStart + utf8ByteOffsetForCodepoints(compositionText_, startCp + compositionSelLen_);
                     if (clEnd > clStart)
                     {
-                        const float cx0 = pos.x + TextEngine::caretXOnLine(lo->lines[0], clStart);
-                        const float cx1 = pos.x + TextEngine::caretXOnLine(lo->lines[0], clEnd);
-                        if (cx1 > cx0)
-                            r->fillRect({cx0, ulY - 0.5f, cx1 - cx0, 2.5f}, textColor.withAlpha(op));
+                        for (const auto &sr : TextEngine::selectionRects(*lo, clStart, clEnd, Align::Start, boxW))
+                            r->fillRect({pos.x + sr.x, ulY - 0.5f, sr.width, 2.5f}, textColor.withAlpha(op));
                     }
                 }
             }
@@ -717,9 +720,10 @@ namespace ZenitUI::UI
                                                  ? utf8ByteOffsetForCodepoints(compositionText_, compositionCursor_)
                                                  : compositionText_.size()))
                                          : static_cast<size_t>(cursorPos);
-            const float cx = pos.x + (!lo->lines.empty()
-                                          ? TextEngine::caretXOnLine(lo->lines[0], caretByte)
-                                          : 0.0f);
+            const float cx = pos.x + lineOffX +
+                             (!lo->lines.empty()
+                                  ? TextEngine::caretXOnLine(lo->lines[0], caretByte)
+                                  : 0.0f);
             r->fillRect({cx, pos.y, cursorW, fs}, cursorColor.withAlpha(op));
         }
 
@@ -735,6 +739,7 @@ namespace ZenitUI::UI
         spec.fontSize = style.fontSize.resolveV(vp.x, vp.y, vp);
         spec.letterSpacing = style.letterSpacing.resolveH(vp.x, vp.y, vp);
         spec.lineHeight = lineHeight;
+        spec.direction = style.dir;
         return spec;
     }
 
@@ -746,14 +751,19 @@ namespace ZenitUI::UI
 
         const Vec2 vp = viewportSize();
         const float bwl = style_.currentStyle.borderWidth.left.resolveH(rect.width, rect.height, vp);
+        const float bwr = style_.currentStyle.borderWidth.right.resolveH(rect.width, rect.height, vp);
         const float pl = style_.currentStyle.padding.left.resolveH(rect.width, rect.height, vp) + bwl;
+        const float pr = style_.currentStyle.padding.right.resolveH(rect.width, rect.height, vp) + bwr;
+        const float innerW = std::max(0.0f, rect.width - pl - pr);
         const float targetX = localX - pl + scrollX;
 
         const TextMeasureSpec spec = makeSpec(style_.currentStyle);
         auto lo = ctx->textEngine.layoutCached(text, spec);
         if (lo->lines.empty())
             return 0;
-        return static_cast<int>(TextEngine::hitTestLine(text, lo->lines[0], targetX, false));
+        const float boxW = std::max(innerW, lo->size.x);
+        const float lineOffX = lo->lines[0].isRtl ? (boxW - lo->lines[0].width) : 0.0f;
+        return static_cast<int>(TextEngine::hitTestLine(text, lo->lines[0], targetX - lineOffX, false));
     }
 
     void TextInput::saveHistory()

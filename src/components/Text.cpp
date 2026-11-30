@@ -144,6 +144,7 @@ namespace ZenitUI::UI
         spec.font = resolveFont(style, defaultFont);
         spec.fontSize = style.fontSize.resolveV(vp.x, vp.y, vp);
         spec.letterSpacing = style.letterSpacing.resolveH(vp.x, vp.y, vp);
+        spec.direction = style.dir;
         return spec;
     }
 
@@ -159,6 +160,7 @@ namespace ZenitUI::UI
             spec.fontStack == cachedFontStack &&
             spec.fontSize == cachedFs &&
             spec.letterSpacing == cachedSp &&
+            spec.direction == cachedDir &&
             wrapW == cachedWrapW)
             return;
 
@@ -173,6 +175,7 @@ namespace ZenitUI::UI
         cachedWrapW = wrapW;
         cachedFontId = spec.font.id;
         cachedFontStack = spec.fontStack;
+        cachedDir = spec.direction;
         text_dirty = false;
     }
 } // namespace ZenitUI::UI

@@ -4,6 +4,7 @@ include(CMakeFindDependencyMacro)
 
 set(_zenit_external_freetype @ZENITUI_EXTERNAL_FREETYPE@)
 set(_zenit_external_harfbuzz @ZENITUI_EXTERNAL_HARFBUZZ@)
+set(_zenit_external_sheenbidi @ZENITUI_EXTERNAL_SHEENBIDI@)
 
 if(_zenit_external_freetype AND NOT TARGET Freetype::Freetype AND NOT TARGET freetype)
     find_dependency(Freetype)
@@ -17,8 +18,13 @@ elseif(NOT TARGET Threads::Threads)
     find_dependency(Threads)
 endif()
 
+if(_zenit_external_sheenbidi AND NOT TARGET SheenBidi::SheenBidi AND NOT TARGET SheenBidi)
+    find_dependency(SheenBidi CONFIG)
+endif()
+
 unset(_zenit_external_freetype)
 unset(_zenit_external_harfbuzz)
+unset(_zenit_external_sheenbidi)
 
 include("${CMAKE_CURRENT_LIST_DIR}/ZenitUITargets.cmake")
 

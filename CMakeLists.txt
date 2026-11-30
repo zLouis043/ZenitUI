@@ -50,7 +50,7 @@ elseif(ZENITUI_FIND_PACKAGES)
 endif()
 
 if(NOT _zenit_ft_target)
-    if(NOT ZENITUI_ALLOW_FETCH)
+    if(NOT ZENITUI_ALLOW_FETCH AND NOT FETCHCONTENT_SOURCE_DIR_SHEENBIDI)
         message(FATAL_ERROR
             "FreeType not found and ZENITUI_ALLOW_FETCH=OFF. "
             "Install FreeType or provide a Freetype::Freetype / freetype target.")

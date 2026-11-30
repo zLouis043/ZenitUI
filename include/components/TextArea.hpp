@@ -106,6 +106,8 @@ namespace ZenitUI::UI
         uint32_t lastFontId{0};
         FontStack lastFontStack;
         FontHandle defaultFont{0};
+        TextDirection lastDir{TextDirection::Auto};
+        TextDirection lastPhDir{TextDirection::Auto};
 
         std::shared_ptr<const TextLayout> textLayout_;
         int clickCount{0};

@@ -366,7 +366,8 @@ namespace ZenitUI
     X(WhiteSpace, whiteSpace, WhiteSpace::Normal)           \
     X(TextOverflow, textOverflow, TextOverflow::Visible)    \
     X(Direction, direction, Direction::Auto)                \
-    X(CursorShape, cursor, CursorShape::Auto)
+    X(CursorShape, cursor, CursorShape::Auto)               \
+    X(TextDirection, dir, TextDirection::Auto)
 
     /**
      * \brief `true` if the named property inherits from parent to child.
@@ -375,12 +376,14 @@ namespace ZenitUI
     {
         switch (name.size())
         {
+        case 3:
+            return name == "dir";
         case 4:
             return name == "font";
         case 5:
             return name == "color";
         case 6:
-         return name == "cursor";
+            return name == "cursor";
         case 8:
             return name == "fontSize";
         case 9:
@@ -844,10 +847,10 @@ namespace ZenitUI
     }
 
     using PropValue = std::variant<bool, float, Value, Color, Spacing, Align, Justify,
-                                TransitionFunction, Overflow, Position, ZIndex,
-                                std::string, FontStack, TextureRef,
-                                std::vector<FilterRef>, BoxShadow,
-                                WhiteSpace, TextOverflow, Direction, CursorShape>;
+                            TransitionFunction, Overflow, Position, ZIndex,
+                            std::string, FontStack, TextureRef,
+                            std::vector<FilterRef>, BoxShadow,
+                            WhiteSpace, TextOverflow, Direction, CursorShape, TextDirection>;
 
     struct PropDesc
     {

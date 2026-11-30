@@ -44,6 +44,7 @@ jobs:
           path: |
             build/_deps/freetype-src
             build/_deps/harfbuzz-src
+            build/_deps/sheenbidi-src
           key: core-deps-${{ runner.os }}-${{ hashFiles('CMakeLists.txt') }}
 
       # --- Setup MSYS2 (MinGW) ---------------------------------------------
@@ -120,6 +121,7 @@ jobs:
           path: |
             build/_deps/freetype-src
             build/_deps/harfbuzz-src
+            build/_deps/sheenbidi-src
             build/_deps/raylib-src
             build/_deps/sdl3-src
             build/_deps/stb-src
@@ -205,6 +207,7 @@ jobs:
           path: |
             build/_deps/freetype-src
             build/_deps/harfbuzz-src
+            build/_deps/sheenbidi-src
           key: core-deps-${{ runner.os }}-${{ hashFiles('CMakeLists.txt') }}
 
       - name: Install build & system font dependencies
@@ -261,7 +264,8 @@ jobs:
             -DZENITUI_BUILD_BENCHMARKS=OFF \
             -DZENITUI_INSTALL=ON \
             -DZENITUI_FIND_PACKAGES=ON \
-            -DZENITUI_ALLOW_FETCH=OFF
+            -DZENITUI_ALLOW_FETCH=OFF \
+            -DFETCHCONTENT_SOURCE_DIR_SHEENBIDI="$PWD/build/_deps/sheenbidi-src"
           cmake --build build-sys --parallel
           cmake --install build-sys --prefix /tmp/zenit-dist-sys
           cmake -S /tmp/zenit-consumer -B /tmp/zenit-consumer-sys -G Ninja \

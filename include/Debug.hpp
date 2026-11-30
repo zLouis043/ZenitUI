@@ -200,20 +200,48 @@ namespace ZenitUI::Debug
     {
         switch (c)
         {
-        case CursorShape::Auto:       return "auto";
-        case CursorShape::Default:    return "default";
-        case CursorShape::Pointer:    return "pointer";
-        case CursorShape::Text:       return "text";
-        case CursorShape::Move:       return "move";
-        case CursorShape::Grab:       return "grab";
-        case CursorShape::Grabbing:   return "grabbing";
-        case CursorShape::ResizeEW:   return "ew-resize";
-        case CursorShape::ResizeNS:   return "ns-resize";
-        case CursorShape::ResizeNESW: return "nesw-resize";
-        case CursorShape::ResizeNWSE: return "nwse-resize";
-        case CursorShape::NotAllowed: return "not-allowed";
-        case CursorShape::Crosshair:  return "crosshair";
-        case CursorShape::Wait:       return "wait";
+        case CursorShape::Auto:
+            return "auto";
+        case CursorShape::Default:
+            return "default";
+        case CursorShape::Pointer:
+            return "pointer";
+        case CursorShape::Text:
+            return "text";
+        case CursorShape::Move:
+            return "move";
+        case CursorShape::Grab:
+            return "grab";
+        case CursorShape::Grabbing:
+            return "grabbing";
+        case CursorShape::ResizeEW:
+            return "ew-resize";
+        case CursorShape::ResizeNS:
+            return "ns-resize";
+        case CursorShape::ResizeNESW:
+            return "nesw-resize";
+        case CursorShape::ResizeNWSE:
+            return "nwse-resize";
+        case CursorShape::NotAllowed:
+            return "not-allowed";
+        case CursorShape::Crosshair:
+            return "crosshair";
+        case CursorShape::Wait:
+            return "wait";
+        }
+        return "auto";
+    }
+
+    inline std::string toString(TextDirection d)
+    {
+        switch (d)
+        {
+        case TextDirection::Auto:
+            return "auto";
+        case TextDirection::LTR:
+            return "ltr";
+        case TextDirection::RTL:
+            return "rtl";
         }
         return "auto";
     }
@@ -639,7 +667,7 @@ namespace ZenitUI::Debug
     /**
      * \brief Dump the current frame's `RenderStats` on one line.
      */
-    inline void dumpRenderStats(const UIContext &ctx,  std::ostream &os = std::cerr)
+    inline void dumpRenderStats(const UIContext &ctx, std::ostream &os = std::cerr)
     {
         dumpRenderStats(ctx.renderStats, os);
     }

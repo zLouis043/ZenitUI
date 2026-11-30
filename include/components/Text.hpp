@@ -65,6 +65,7 @@ namespace ZenitUI::UI
         float cachedWrapW{-2.0f};
         uint32_t cachedFontId{0};
         FontStack cachedFontStack;
+        TextDirection cachedDir{TextDirection::Auto};
         std::shared_ptr<const TextLayout> layout_;
     };
 

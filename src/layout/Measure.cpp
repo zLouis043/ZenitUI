@@ -621,6 +621,8 @@ namespace ZenitUI
 		int visibleChildren = 0;
 		int totalAutoY = 0;
 
+		const bool rtl = (style_.currentStyle.dir == TextDirection::RTL);
+
 		const Vec2 vp = viewportSize();
 
 		for (auto &c : children)
@@ -728,7 +730,7 @@ namespace ZenitUI
 				cw = clampSafe(availW, minW, std::min(availW, maxW));
 			else if (aH == Align::Center)
 				cx += (availW - cw) * 0.5f;
-			else if (aH == Align::End)
+			else if (autoX == 0 && ((!rtl && aH == Align::End) || (rtl && aH == Align::Start)))
 				cx += availW - cw;
 
 			c->arrange({cx, curY + mt, cw, ch});
@@ -782,7 +784,8 @@ namespace ZenitUI
 			actualUsedWidth += w;
 
 		float finalFreeSpace = inner.width - actualUsedWidth;
-		float startX = inner.x;
+		const bool rtl = (style_.currentStyle.dir == TextDirection::RTL);
+		float startX = rtl ? (inner.x + inner.width) : inner.x;
 		float extraGap = 0.0f;
 		float autoMarginXSize = 0.0f;
 
@@ -797,10 +800,10 @@ namespace ZenitUI
 				switch (style_.currentStyle.justify)
 				{
 				case Justify::Center:
-					startX += finalFreeSpace * 0.5f;
+					startX += rtl ? (-finalFreeSpace * 0.5f) : (finalFreeSpace * 0.5f);
 					break;
 				case Justify::End:
-					startX += finalFreeSpace;
+					startX += rtl ? (-finalFreeSpace) : finalFreeSpace;
 					break;
 				case Justify::SpaceBetween:
 					if (visibleChildren > 1)
@@ -853,13 +856,23 @@ namespace ZenitUI
 			else if (aV == Align::End)
 				cy += availH - ch;
 
-			c->arrange({curX + ml, cy, cw, ch});
-			curX += ml + cw + mr + gapX + extraGap;
+			if (rtl)
+			{
+				curX -= mr + cw;
+				c->arrange({curX, cy, cw, ch});
+				curX -= ml + gapX + extraGap;
+			}
+			else
+			{
+				c->arrange({curX + ml, cy, cw, ch});
+				curX += ml + cw + mr + gapX + extraGap;
+			}
 		}
 	}
 
 	void Layout::arrangeStackFlow(const Rect &inner)
 	{
+		const bool rtl = (style_.currentStyle.dir == TextDirection::RTL);
 		const Vec2 vp = viewportSize();
 		for (auto &c : children)
 		{
@@ -916,7 +929,7 @@ namespace ZenitUI
 				cw = clampSafe(availW, minW, std::min(availW, maxW));
 			else if (aH == Align::Center)
 				cx += (availW - cw) * 0.5f;
-			else if (aH == Align::End)
+			else if (autoX == 0 && ((!rtl && aH == Align::End) || (rtl && aH == Align::Start)))
 				cx += availW - cw;
 
 			if (aV == Align::Stretch && cst.height.isAuto())
@@ -1214,11 +1227,12 @@ namespace ZenitUI
 		if (!curLine.items.empty())
 			lines.push_back(curLine);
 
+		const bool rtl = (style_.currentStyle.dir == TextDirection::RTL);
 		float curY = inner.y;
 		for (auto &line : lines)
 		{
 			float freeSpace = inner.width - line.width;
-			float startX = inner.x;
+			float startX = rtl ? (inner.x + inner.width) : inner.x;
 			float extraGap = 0.0f;
 
 			if (freeSpace > 0.0f && line.totalGrow <= 0.0f && !line.items.empty())
@@ -1226,10 +1240,10 @@ namespace ZenitUI
 				switch (style_.currentStyle.justify)
 				{
 				case Justify::Center:
-					startX += freeSpace * 0.5f;
+					startX += rtl ? (-freeSpace * 0.5f) : (freeSpace * 0.5f);
 					break;
 				case Justify::End:
-					startX += freeSpace;
+					startX += rtl ? (-freeSpace) : freeSpace;
 					break;
 				case Justify::SpaceBetween:
 					if (line.items.size() > 1)
@@ -1273,8 +1287,17 @@ namespace ZenitUI
 				else if (aV == Align::End)
 					cy += availH - ch;
 
-				c->arrange({curX + ml, cy, cw, ch});
-				curX += ml + cw + mr + gapX + extraGap;
+				if (rtl)
+				{
+					curX -= mr + cw;
+					c->arrange({curX, cy, cw, ch});
+					curX -= ml + gapX + extraGap;
+				}
+				else
+				{
+					c->arrange({curX + ml, cy, cw, ch});
+					curX += ml + cw + mr + gapX + extraGap;
+				}
 			}
 			curY += line.height + gapY;
 		}
