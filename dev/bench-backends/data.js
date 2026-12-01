@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1796123845087,
+  "lastUpdate": 1796133542329,
   "repoUrl": "https://github.com/zLouis043/ZenitUI",
   "entries": {
     "ZenitUI backend benchmarks (Raylib & SDL3)": [
@@ -3107,6 +3107,80 @@ window.BENCHMARK_DATA = {
           {
             "name": "sdl3.frame.filters_10",
             "value": 2701.52,
+            "unit": "us"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "louis.003.lt@gmail.com",
+            "name": "zLouis043",
+            "username": "zLouis043"
+          },
+          "committer": {
+            "email": "louis.003.lt@gmail.com",
+            "name": "zLouis043",
+            "username": "zLouis043"
+          },
+          "distinct": true,
+          "id": "a788094dd82d23c2a0d0a68094b6fb1c7aa2c9a7",
+          "message": "fix(layout,widgets): resolve flex sizing, border clipping, nested portals, and add auto ellipsis tooltips\n\n- Measure: re-resolve explicit width/height constraints in arrangeVerticalFlow, arrangeHorizontalFlow, and arrangeStackFlow when containers resize after measure (fixes width: 100% children inside grown cards and Dropdown items); re-measure grown items in Horizontal wrap lines so wrapped text computes accurate height- Render: inset overflow clipping rect by borderWidth (padding-box) in drawInline() so scrolled content no longer draws over container borders; iterate framePortals by index in draw() to support nested portals (e.g. Tooltip inside Dropdown)- Tooltip: add setText()/getText(), sensible default styling, viewport margin clamping, idempotent show(), and automatic hide when anchor is hidden or disabled- Text: track ellipsized state via isEllipsized() and lazily show a hover Tooltip with the full text when truncated by text-overflow: ellipsis (configurable via setAutoEllipsisTooltip)",
+          "timestamp": "2026-12-01T14:51:15+01:00",
+          "tree_id": "b3f9c70aafd4cb0f0dd9e545ab334ba94a687f50",
+          "url": "https://github.com/zLouis043/ZenitUI/commit/a788094dd82d23c2a0d0a68094b6fb1c7aa2c9a7"
+        },
+        "date": 1796133540419,
+        "tool": "customSmallerIsBetter",
+        "benches": [
+          {
+            "name": "raylib.frame.static_dashboard",
+            "value": 5551.94,
+            "unit": "us"
+          },
+          {
+            "name": "raylib.render.static_dashboard",
+            "value": 5437.21,
+            "unit": "us"
+          },
+          {
+            "name": "raylib.frame.rounded_cards_200",
+            "value": 10141.2,
+            "unit": "us"
+          },
+          {
+            "name": "raylib.frame.virtual_scroll_10k",
+            "value": 5498.07,
+            "unit": "us"
+          },
+          {
+            "name": "raylib.frame.filters_10",
+            "value": 3062.48,
+            "unit": "us"
+          },
+          {
+            "name": "sdl3.frame.static_dashboard",
+            "value": 6027.29,
+            "unit": "us"
+          },
+          {
+            "name": "sdl3.render.static_dashboard",
+            "value": 5804.34,
+            "unit": "us"
+          },
+          {
+            "name": "sdl3.frame.rounded_cards_200",
+            "value": 10468.9,
+            "unit": "us"
+          },
+          {
+            "name": "sdl3.frame.virtual_scroll_10k",
+            "value": 5128.62,
+            "unit": "us"
+          },
+          {
+            "name": "sdl3.frame.filters_10",
+            "value": 2836.37,
             "unit": "us"
           }
         ]
