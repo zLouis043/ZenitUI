@@ -19,6 +19,8 @@ namespace ZenitUI::UI
      *  @{
      */
 
+    class Tooltip;
+
     /**
      * \class Text
      * \brief A read-only text node.
@@ -47,19 +49,31 @@ namespace ZenitUI::UI
         /** \brief Whether word wrapping is enabled. */
         bool getWrap() const { return wrap_; }
 
+        /** \brief True when the text is currently truncated with an ellipsis. */
+        bool isEllipsized() const { return ellipsized_; }
+
+        /** \brief Automatically show a hover tooltip with the full text when ellipsized (default: true). */
+        void setAutoEllipsisTooltip(bool enabled);
+        bool getAutoEllipsisTooltip() const { return autoEllipsisTooltip_; }
+
     protected:
         Vec2 computeIntrinsicSize(float availW, float availH) override;
         void renderContent(float op, const ComputedStyle &style) override;
         void onLayout() override;
+        void onUpdate(float dt) override;
 
     private:
         TextMeasureSpec makeSpec(const ComputedStyle &style) const;
         void ensureLayout(float wrapW, const ComputedStyle &style);
+        bool computeEllipsized(const ComputedStyle &style);
 
         std::string text;
         FontHandle defaultFont{0};
         bool text_dirty{true};
         bool wrap_{false};
+        bool ellipsized_{false};
+        bool autoEllipsisTooltip_{true};
+        bool ellipsisHovered_{false};
         float cachedFs{-1.0f};
         float cachedSp{-1.0f};
         float cachedWrapW{-2.0f};
@@ -67,6 +81,7 @@ namespace ZenitUI::UI
         FontStack cachedFontStack;
         TextDirection cachedDir{TextDirection::Auto};
         std::shared_ptr<const TextLayout> layout_;
+        std::shared_ptr<Tooltip> ellipsisTooltip_;
     };
 
     /** \brief Convenience factory: a `Text` node. */

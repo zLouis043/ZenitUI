@@ -22,6 +22,8 @@ namespace ZenitUI::UI
      *  @{
      */
 
+    class Text;
+
     /**
      * \class Tooltip
      * \brief A portal-based hover label.
@@ -53,6 +55,9 @@ namespace ZenitUI::UI
                                                std::string text,
                                                float showDelay = 0.4f);
 
+        void setText(std::string text);
+        const std::string &getText() const { return text_; }
+
         /** \brief Change the anchor (advanced). */
         void setAnchor(std::weak_ptr<Layout> a) { anchor_ = std::move(a); }
         /** \brief Change the delay in seconds before the tooltip appears. */
@@ -72,6 +77,7 @@ namespace ZenitUI::UI
 
     private:
         std::string text_;
+        std::weak_ptr<Text> label_;
         std::weak_ptr<Layout> anchor_;
         float showDelay_{0.4f};
         float timer_{0.0f};

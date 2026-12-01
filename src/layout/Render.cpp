@@ -385,10 +385,9 @@ namespace ZenitUI
 
 		if (!hasParent() && ctx->dragGhost_.get() != this)
 		{
-			auto portals = ctx->framePortals;
-			for (auto &wp : portals)
+			for (size_t i = 0; i < ctx->framePortals.size(); ++i)
 			{
-				auto sp = wp.lock();
+				auto sp = ctx->framePortals[i].lock();
 				if (!sp)
 					continue;
 				bool wasPortal = sp->isPortal();
@@ -430,7 +429,20 @@ namespace ZenitUI
 
 		bool needsClip = renderStyle.overflowX != Overflow::Visible || renderStyle.overflowY != Overflow::Visible;
 		if (needsClip)
-			renderer->pushClip(rect);
+		{
+			const Vec2 vp = viewportSize();
+			const float bwRef = std::min(rect.width, rect.height);
+			const float bwl = renderStyle.borderWidth.left.resolveH(bwRef, bwRef, vp);
+			const float bwr = renderStyle.borderWidth.right.resolveH(bwRef, bwRef, vp);
+			const float bwt = renderStyle.borderWidth.top.resolveV(bwRef, bwRef, vp);
+			const float bwb = renderStyle.borderWidth.bottom.resolveV(bwRef, bwRef, vp);
+			const Rect clipRect{
+				rect.x + bwl,
+				rect.y + bwt,
+				std::max(0.0f, rect.width - bwl - bwr),
+				std::max(0.0f, rect.height - bwt - bwb)};
+			renderer->pushClip(clipRect);
+		}
 
 		renderContent(globalOp, renderStyle);
 		drawChildren(globalOp);
