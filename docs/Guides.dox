@@ -1,65 +1,69 @@
-```cpp
 /**
- * \mainpage ZenitUI — Guide & API Reference
+ * \mainpage ZenitUI 1.0 — Guide & API Reference
  *
  * **ZenitUI** is a retained-mode C++20 UI framework with a Flexbox-inspired
  * layout engine, a CSS-like styling language (**ZStyle**), a declarative UI DSL
- * (**ZMarkup**), and pluggable rendering/platform backends.
+ * (**ZMarkup**), full Unicode/Bidi text shaping, and pluggable
+ * rendering/platform backends.
  *
  * \section sec_mental_model Mental Model
  *
  * 1. **One node type:** every container and widget derives from
  *    ZenitUI::Layout (typically via the CRTP helper ZenitUI::TLayout).
- * 2. **Per-instance state in UIContext:** create a ZenitUI::UIContext, attach
- *    your `IRenderer`, `IPlatform`, and `IAssetProvider` via
- *    `ctx.attachBackend(...)` (or `IBackend::bindTo(ctx)`), and mount your root
- *    tree with `ctx.mount(root)`.
+ * 2. **Per-instance state in UIContext:** create a ZenitUI::UIContext, bind a
+ *    backend via `IBackend::initAndBind(cfg, ctx)` (or `ctx.attachBackend(...)`),
+ *    load fonts/textures/shaders through the unified `UIContext` asset facade
+ *    (`ctx.loadFont`, `ctx.loadTexture`, `ctx.loadEffectAsset`), and mount your
+ *    root tree with `ctx.mount(root)`.
  * 3. **Four-pass frame cycle:**
- *    - `ctx.runFrame(dt)` runs `update` (input, style transitions,
- *      animations), `measure` (bottom-up), and `arrange` (top-down) on the
- *      mounted root.
- *    - `ctx.renderFrame()` runs `beginFrame`, `draw` (clips, layers,
- *      portals), and `endFrame`.
+ *    - `ctx.runFrame(dt)` runs `update` (input, Drag & Drop, style transitions,
+ *      animations, cursor/IME sync), `measure` (bottom-up), and `arrange`
+ *      (top-down) on the mounted root.
+ *    - `ctx.renderFrame()` runs `beginFrame`, `draw` (clips, off-screen layers,
+ *      `LayerCache`, portals, drag ghosts), and `endFrame`.
  * 4. **Imperative or declarative — same tree:** build nodes with the fluent C++
- *    API or with ZMarkup (`ZMarkup::build`, `ZMarkup::instantiate`), and style
- *    both with `.zstyle` stylesheets.
+ *    API or with per-context ZMarkup (`ZMarkup::build(src, ctx)`,
+ *    `ctx.markupRegistry().instantiate(...)`), and style both with `.zstyle`
+ *    stylesheets loaded into `ctx.theme`.
  *
- * \section sec_quickstart Quick Start (Hello World)
+ * \section sec_quickstart Quick Start (Hello Markup)
  *
- * Directly from \ref 01_hello_world/main.cpp "examples/01_hello_world/main.cpp"
- * (compiled by CI on every build):
+ * Directly from \ref 01_hello_markup/main.cpp "examples/01_hello_markup/main.cpp"
+ * (compiled against every registered backend in CI):
  *
- * \include 01_hello_world/main.cpp
+ * \include 01_hello_markup/main.cpp
  *
  * \section sec_modules Browse by Topic
  *
  * | Module | Contents | Recommended Examples |
  * |--------|----------|----------------------|
- * | \ref grp_core | `Layout`, `TLayout`, frame lifecycle, `UIContext`, units, scroll | \ref 02_layouts/main.cpp "02_layouts", \ref 08_portals/main.cpp "08_portals", \ref 09_custom_widget/main.cpp "09_custom_widget" |
- * | \ref grp_widgets | Built-in widgets (`Text`, `Button`, `TextInput`, `TextArea`, `Dropdown`, `Modal`, `VirtualView`, …) | \ref 03_widgets/main.cpp "03_widgets", \ref 10_canvas/main.cpp "10_canvas" |
- * | \ref grp_zmarkup | ZMarkup DSL, `UINode` / `WeakUINode`, Prefabs & `<Slot>`, `If` / `Each`, `Bindable<T>` | \ref 06_zmarkup/main.cpp "06_zmarkup", \ref 11_ref_list/main.cpp "11_ref_list", \ref 12_bindable/main.cpp "12_bindable", \ref 13_prefabs/main.cpp "13_prefabs" |
- * | \ref grp_zstyle | `.zstyle` cascade, `Theme`, `Style`, `StyleParser`, `@media`, diagnostics | \ref 05_zstyle/main.cpp "05_zstyle" |
- * | \ref grp_anim | Transitions, `@keyframes`, imperative animations, `FilterRegistry` & shaders | \ref 04_animations/main.cpp "04_animations", \ref 04b_imperative_animations/main.cpp "04b_imperative_animations", \ref 07_effects/main.cpp "07_effects" |
- * | \ref grp_backends | Pluggable backends (`IBackend`, `IRenderer`, `IPlatform`, `IAssetProvider`), `TextEngine`, `Utf8`, `Debug` | \ref 01_hello_world/main.cpp "01_hello_world", \ref 00_demo/main.cpp "00_demo" |
+ * | \ref grp_core | `Layout`, `TLayout`, frame lifecycle, `UIContext`, units, Drag & Drop, cursors, scroll | \ref 02_layout_flex/main.cpp "02_layout_flex", \ref 09_drag_drop/main.cpp "09_drag_drop", \ref 10_overlays_cursors/main.cpp "10_overlays_cursors", \ref 13_i18n_rtl/main.cpp "13_i18n_rtl" |
+ * | \ref grp_widgets | Built-in widgets (`Text`, `Button`, `TextInput`, `TextArea`, `Dropdown`, `Modal`, `VirtualList`, `CanvasLayout`, …) | \ref 04_widget_forms/main.cpp "04_widget_forms", \ref 08_virtual_list/main.cpp "08_virtual_list", \ref 10_overlays_cursors/main.cpp "10_overlays_cursors", \ref 12_effects_canvas/main.cpp "12_effects_canvas" |
+ * | \ref grp_zmarkup | Per-context ZMarkup DSL, `UINode` / `WeakUINode`, Prefabs & `<Slot>`, `If` / `Each` (keyed), `Bindable<T>` | \ref 01_hello_markup/main.cpp "01_hello_markup", \ref 05_data_binding/main.cpp "05_data_binding", \ref 06_prefabs_slots/main.cpp "06_prefabs_slots", \ref 07_dynamic_lists/main.cpp "07_dynamic_lists" |
+ * | \ref grp_zstyle | `.zstyle` cascade, `>`, `+`, `~`, `*`, `:not()`, `Theme`, custom properties, `@media`, `dir:`, diagnostics | \ref 03_selectors_theme/main.cpp "03_selectors_theme", \ref 02_layout_flex/main.cpp "02_layout_flex", \ref 13_i18n_rtl/main.cpp "13_i18n_rtl" |
+ * | \ref grp_anim | Transitions, `@keyframes`, imperative `UIAnimation`, `FilterRegistry`, `LayerCache` & shaders | \ref 11_animations/main.cpp "11_animations", \ref 12_effects_canvas/main.cpp "12_effects_canvas" |
+ * | \ref grp_backends | Pluggable backends (`IBackend`, `IRenderer`, `IPlatform`, `IAssetProvider`), `TextEngine` (FreeType/HarfBuzz/SheenBidi), `Utf8`, `Debug` | \ref 01_hello_markup/main.cpp "01_hello_markup", \ref 12_effects_canvas/main.cpp "12_effects_canvas", \ref 13_i18n_rtl/main.cpp "13_i18n_rtl", \ref 00_demo/main.cpp "00_demo" |
  *
  * \section sec_learning_path Suggested Reading Order
  *
  * New to ZenitUI? Walk through the **Examples** tab in order:
- * 1. \ref 01_hello_world/main.cpp "01_hello_world" — minimal Raylib setup and frame loop.
- * 2. \ref 02_layouts/main.cpp "02_layouts" & \ref 03_widgets/main.cpp "03_widgets" — Flexbox containers, units, and built-in widgets.
- * 3. \ref 05_zstyle/main.cpp "05_zstyle" & \ref 06_zmarkup/main.cpp "06_zmarkup" — declarative markup and stylesheets.
- * 4. \ref 12_bindable/main.cpp "12_bindable" & \ref 13_prefabs/main.cpp "13_prefabs" — reactive state and reusable prefabs with slots.
- * 5. \ref 00_demo/main.cpp "00_demo" — complete end-to-end showcase.
+ * 1. \ref 01_hello_markup/main.cpp "01_hello_markup" & \ref 02_layout_flex/main.cpp "02_layout_flex" — minimal app lifecycle, responsive Flexbox, and `@media`.
+ * 2. \ref 03_selectors_theme/main.cpp "03_selectors_theme" & \ref 04_widget_forms/main.cpp "04_widget_forms" — live CSS variable themes, combinators, and built-in form widgets.
+ * 3. \ref 05_data_binding/main.cpp "05_data_binding", \ref 06_prefabs_slots/main.cpp "06_prefabs_slots", \ref 07_dynamic_lists/main.cpp "07_dynamic_lists" & \ref 08_virtual_list/main.cpp "08_virtual_list" — `Bindable<T>`, reusable prefabs/slots, keyed `Each`, and 50k-row virtualization.
+ * 4. \ref 09_drag_drop/main.cpp "09_drag_drop", \ref 10_overlays_cursors/main.cpp "10_overlays_cursors", \ref 11_animations/main.cpp "11_animations", \ref 12_effects_canvas/main.cpp "12_effects_canvas" & \ref 13_i18n_rtl/main.cpp "13_i18n_rtl" — Drag & Drop, portals, cursors, animations, shaders/filters, and RTL/Bidi/CJK i18n.
+ * 5. \ref 00_demo/main.cpp "00_demo" — complete multi-tab end-to-end showcase.
  *
  * \section sec_guides Topic Guides
  *
- * - \subpage page_custom_backends — Implement `IPlatform`, `IRenderer`, and
- *   `IAssetProvider` for your own engine or graphics API.
+ * - \subpage page_custom_backends — Implement `IPlatform`, `IRenderer`,
+ *   `IAssetProvider`, and `IBackend` for your own engine or graphics API.
+ * - \subpage page_available_backends — Auto-generated catalog of all built-in
+ *   reference backends.
  */
 
 /**
  * \defgroup grp_core Core, Layout & Lifecycle
- * \brief Base node types (`Layout`, `TLayout`), per-instance context (`UIContext`), units, input, and scrolling.
+ * \brief Base node types (`Layout`, `TLayout`), per-instance context (`UIContext`), units, input, Drag & Drop, cursors, and scrolling.
  *
  * Every UI element is a `std::shared_ptr<ZenitUI::Layout>`. Always allocate
  * nodes through `TLayout<Derived>::create()` or `std::make_shared<Layout>` so
@@ -67,18 +71,21 @@
  *
  * Key concepts:
  * - **Layout strategies:** `LayoutType::Stack`, `LayoutType::Vertical`, and
- *   `LayoutType::Horizontal` with `gap`, `grow`, `shrink`, `wrap`,
- *   `align-items`, `justify-content`, `margin: auto`, and `setVisible(false)`
- *   (`display: none`).
+ *   `LayoutType::Horizontal` with `gap`, `grow`, `shrink`, `wrap` (with
+ *   `min-width` clamping), `align-items`, `justify`, `margin: auto`, RTL
+ *   mirroring (`dir: rtl`), and `setVisible(false)` (`display: none`).
  * - **Units:** `px`, `%`, `vw`, `vh`, `pw`, `ph`, `auto`, and `calc()` expressions.
  * - **Portals & stacking:** `setPortal(true)` renders and hit-tests above
  *   ancestor clip rects; `position` + `z-index` create stacking contexts.
+ * - **Drag & Drop and Cursors:** opt-in `draggable` / `droppable` nodes with
+ *   lazy `Layout::drag()` handlers and deduplicated OS `CursorShape` switching.
  * - **Custom components:** inherit from `TLayout<Derived>` and override
  *   `onBuild()`, `computeIntrinsicSize()`, `onUpdate()`, or `renderContent()`.
  *
- * **Live examples:** \ref 02_layouts/main.cpp "02_layouts" ·
- * \ref 08_portals/main.cpp "08_portals" ·
- * \ref 09_custom_widget/main.cpp "09_custom_widget"
+ * **Live examples:** \ref 02_layout_flex/main.cpp "02_layout_flex" ·
+ * \ref 09_drag_drop/main.cpp "09_drag_drop" ·
+ * \ref 10_overlays_cursors/main.cpp "10_overlays_cursors" ·
+ * \ref 13_i18n_rtl/main.cpp "13_i18n_rtl"
  */
 
 /**
@@ -86,13 +93,15 @@
  * \brief Ready-to-use UI components in `ZenitUI::UI`.
  *
  * Built-in widgets expose a style tag matching their class name (`Button`,
- * `TextInput`, `TextArea`, `Slider`, `Dropdown`, …) and optional pseudo-element
- * parts (`::track`, `::fill`, `::knob`, `::cursor`, `::selection`,
- * `::placeholder`) that can be themed from `.zstyle` without subclassing.
+ * `TextInput`, `TextArea`, `Slider`, `Dropdown`, `VirtualList`, `Canvas`, …)
+ * and optional pseudo-element parts (`::box`, `::mark`, `::track`, `::fill`,
+ * `::knob`, `::cursor`, `::selection`, `::placeholder`) that can be themed
+ * from `.zstyle` without subclassing.
  *
- * **Live examples:** \ref 03_widgets/main.cpp "03_widgets" ·
- * \ref 08_portals/main.cpp "08_portals" ·
- * \ref 10_canvas/main.cpp "10_canvas"
+ * **Live examples:** \ref 04_widget_forms/main.cpp "04_widget_forms" ·
+ * \ref 08_virtual_list/main.cpp "08_virtual_list" ·
+ * \ref 10_overlays_cursors/main.cpp "10_overlays_cursors" ·
+ * \ref 12_effects_canvas/main.cpp "12_effects_canvas"
  */
 
 /**
@@ -100,20 +109,23 @@
  * \brief Declarative UI construction, reusable components, and reactive bindings.
  *
  * Key concepts:
- * - **Building trees:** parse inline strings with `ZMarkup::build` or files
- *   with `ZMarkup::loadMarkupFile`.
- * - **Addressing nodes:** use `#id` for global CSS/lookup IDs (`UINode::find`)
- *   and `@ref` for local template handles (`UINode::ref`, `UINode::refAll`).
+ * - **Building trees:** parse inline strings with `ZMarkup::build(src, ctx)` or
+ *   files with `ZMarkup::loadMarkupFile(path, ctx)` using the context's
+ *   isolated `UIContext::markupRegistry()`.
+ * - **Addressing nodes:** prefer `@ref` local template handles (`UINode::ref`,
+ *   `UINode::refAll`, `onClickRef`, `setTextRef`, `onToggleRef`) over `#id`
+ *   global selectors.
  * - **Prefabs & slots:** register reusable templates with
- *   `ZMarkup::registerPrefab` and inject caller children via anonymous or named
- *   `<Slot>` elements.
- * - **Structural & reactive UI:** use `If` / `Each` (with keyed reconciliation)
- *   together with `Bindable<T>` and `WeakUINode` for cycle-free updates.
+ *   `ZMarkup::registerPrefab(ctx, ...)` and route caller children through
+ *   anonymous or named `<Slot>` elements with default fallbacks.
+ * - **Structural & reactive UI:** combine `If@ref` / `Each@ref` (with keyed
+ *   reconciliation via `bindEachKeyed`) with `Bindable<T>` and `WeakUINode` for
+ *   cycle-free updates.
  *
- * **Live examples:** \ref 06_zmarkup/main.cpp "06_zmarkup" ·
- * \ref 11_ref_list/main.cpp "11_ref_list" ·
- * \ref 12_bindable/main.cpp "12_bindable" ·
- * \ref 13_prefabs/main.cpp "13_prefabs"
+ * **Live examples:** \ref 01_hello_markup/main.cpp "01_hello_markup" ·
+ * \ref 05_data_binding/main.cpp "05_data_binding" ·
+ * \ref 06_prefabs_slots/main.cpp "06_prefabs_slots" ·
+ * \ref 07_dynamic_lists/main.cpp "07_dynamic_lists"
  */
 
 /**
@@ -123,12 +135,15 @@
  * Load stylesheets into a context's `UIContext::theme` via
  * `ZMarkup::loadStyleFile(path, ctx.theme)` or
  * `ZMarkup::loadStyleString(src, ctx.theme)`. Resolution follows specificity
- * (`#id` > `.class` > `Tag`), supports descendant combinators (`A B`),
+ * (`#id` > `.class` > `Tag`), supports descendant (` `), child (`>`), adjacent
+ * sibling (`+`), and general sibling (`~`) combinators, `*` and `:not(...)`,
  * interaction pseudo-classes (`:hover`, `:pressed`, `:focus`, `:checked`,
- * `:disabled`), custom properties (`--token` / `var(--token)`), `@media`
- * queries, and structured diagnostics with typo suggestions.
+ * `:disabled`), live custom properties (`--token` / `var(--token)`), `@media`
+ * queries, `dir:` / `cursor:`, and structured diagnostics with typo suggestions.
  *
- * **Live examples:** \ref 05_zstyle/main.cpp "05_zstyle"
+ * **Live examples:** \ref 03_selectors_theme/main.cpp "03_selectors_theme" ·
+ * \ref 02_layout_flex/main.cpp "02_layout_flex" ·
+ * \ref 13_i18n_rtl/main.cpp "13_i18n_rtl"
  */
 
 /**
@@ -137,33 +152,39 @@
  *
  * Key concepts:
  * - **Transitions:** opt-in per node (`transition-time: 0s` by default); set
- *   `transition` in `.zstyle` to smoothly interpolate across state changes.
+ *   `transition` or `transition-time` in `.zstyle` to smoothly interpolate
+ *   across state changes and `::part` styles.
  * - **Keyframe & imperative animations:** declare `@keyframes` in `.zstyle` or
- *   register a `UIAnimation` via `Layout::addAnimation` / `playAnimation`.
- * - **Filters & shaders:** apply `filter: blur(...) drop-shadow(...)` or
- *   register custom post-processing passes in `UIContext::filters`. Off-screen
- *   targets are automatically pooled by `UIContext::targetPool`.
+ *   register a multi-track `UIAnimation` via `Layout::addAnimation` /
+ *   `playAnimation` with forward/reverse playback and `onFinished` chaining.
+ * - **Filters & shaders:** apply `filter: blur(...)`, `drop-shadow(...)`, or
+ *   custom passes registered in `UIContext::filters`. Off-screen targets are
+ *   automatically pooled by `UIContext::targetPool` and baked when static by
+ *   `LayerCache`.
  *
- * **Live examples:** \ref 04_animations/main.cpp "04_animations" ·
- * \ref 04b_imperative_animations/main.cpp "04b_imperative_animations" ·
- * \ref 07_effects/main.cpp "07_effects" ·
- * \ref 07b_effects_stress/main.cpp "07b_effects_stress"
+ * **Live examples:** \ref 11_animations/main.cpp "11_animations" ·
+ * \ref 12_effects_canvas/main.cpp "12_effects_canvas"
  */
 
 /**
  * \defgroup grp_backends Backends, TextEngine, UTF-8 & Debugging
- * \brief Pluggable backend implementations, FreeType/HarfBuzz `TextEngine`, Unicode utilities (`Utf8`), logging, and debug dumps.
+ * \brief Pluggable backend implementations, FreeType/HarfBuzz/SheenBidi `TextEngine`, Unicode utilities (`Utf8`), logging, and debug dumps.
  *
  * The core library depends solely on `IPlatform`, `IRenderer`, and
- * `IAssetProvider` (optionally wrapped by `IBackend` for multi-backend apps).
+ * `IAssetProvider` (optionally wrapped by `IBackend` for multi-backend apps
+ * and auto-discovered in CMake via `zenitui_register_backend()`).
  * Browse \ref page_available_backends for all built-in implementations, or
  * follow \ref page_custom_backends to port ZenitUI to your own engine.
  *
- * Fonts are loaded per context via `UIContext::textEngine.loadFont(...)`
- * (HarfBuzz OpenType shaping + FreeType on-demand HiDPI glyph atlas), and
- * `ZenitUI::Debug` (`ZENITUI_DEBUG`) inspects live layout trees, styles, and
- * render stats.
+ * Fonts, textures, and shaders are loaded per context through the unified
+ * `UIContext` asset facade (`ctx.loadFont`, `ctx.loadTexture`,
+ * `ctx.loadEffectAsset`). `TextEngine` combines HarfBuzz OpenType shaping,
+ * `SheenBidi` UAX #9 Bidi reordering, and a FreeType on-demand HiDPI glyph
+ * atlas, while `ZenitUI::Debug` (`ZENITUI_DEBUG`) inspects live layout trees,
+ * styles, and render stats.
  *
- * **Live examples:** \ref 01_hello_world/main.cpp "01_hello_world" ·
+ * **Live examples:** \ref 01_hello_markup/main.cpp "01_hello_markup" ·
+ * \ref 12_effects_canvas/main.cpp "12_effects_canvas" ·
+ * \ref 13_i18n_rtl/main.cpp "13_i18n_rtl" ·
  * \ref 00_demo/main.cpp "00_demo"
  */

@@ -3,14 +3,16 @@
  *
  * ZenitUI is rendering- and windowing-agnostic. To integrate it into a custom
  * engine or a different graphics library (GLFW + bgfx, Sokol, Vulkan,
- * DirectX, etc.), implement three lightweight interfaces and attach them to a
- * `ZenitUI::UIContext`:
+ * DirectX, WebGPU, etc.), implement three lightweight interfaces and attach
+ * them to a `ZenitUI::UIContext` (optionally wrapped by `ZenitUI::IBackend`
+ * for standalone apps):
  *
  * | Interface | Responsibility |
  * | :--- | :--- |
- * | `IPlatform` | Window size, DPI scale, monotonic clock, pointer/keyboard polling, safe area, clipboard |
- * | `IRenderer` | 2D vector primitives, textures/nine-slice, dynamic RGBA textures (`createTexture`/`updateTexture`/`destroyTexture` for `TextEngine`'s glyph atlas), clip/transform/shader stacks, optional off-screen targets |
- * | `IAssetProvider` | Name-based loading, caching, lookup, and unloading of textures and shaders |
+ * | `IPlatform` | Window size, DPI scale, monotonic clock, pointer/keyboard polling, safe area, clipboard, optional OS cursors (`setCursor`) and IME rect (`setTextInputRect`) |
+ * | `IRenderer` | Single mandatory indexed geometry primitive (`drawGeometry`), dynamic RGBA textures (`createTexture`/`updateTexture`/`destroyTexture` for `TextEngine`'s glyph atlas), clip/transform/blend/shader stacks, optional off-screen targets |
+ * | `IAssetProvider` | Name-based loading, caching, lookup, and unloading of textures and shaders (including language-aware `loadEffectAsset`) |
+ * | `IBackend` *(optional)* | Unified window/context lifecycle (`init`, `initAndBind`, `pollFrame`, `beginDraw`, `endDraw`, `shutdown`) for portable standalone apps |
  *
  * All reference classes are grouped under \ref grp_backends.
  *
@@ -18,9 +20,9 @@
  *
  * \section sec_backend_wiring 1. Wiring a Backend into UIContext
  *
- * Attach your three instances to a `UIContext` after creating your
- * window/graphics context, mount your root tree, and drive the per-frame cycle
- * inside your main loop:
+ * **Embedding in an existing engine loop** — attach your three instances
+ * directly to a `UIContext`, mount your root tree, and drive `runFrame` /
+ * `renderFrame` from your host loop:
  *
  * \code{.cpp}
  * MyPlatform      platform;
@@ -31,34 +33,63 @@
  * ctx.attachBackend(&renderer, &platform, &assets);
  * ctx.mount(root);
  *
- * // Main loop
  * while (running) {
  *     float dt = computeDeltaTime();
  *     ctx.runFrame(dt);
  *     ctx.renderFrame();
  * }
  *
- * // Flush pooled off-screen targets while the graphics context is still alive.
+ * // Flush glyph atlas & pooled off-screen targets while the graphics context is still alive.
  * ctx.detachBackend();
+ * \endcode
+ *
+ * **Standalone apps via `IBackend`** — implement `ZenitUI::IBackend` to get
+ * single-call initialization and teardown (`backend.initAndBind(cfg, ctx)`):
+ *
+ * \code{.cpp}
+ * MyBackend backend;
+ * ZenitUI::UIContext ctx;
+ * if (!backend.initAndBind(cfg, ctx))
+ *     return 1;
+ *
+ * ctx.mount(root);
+ * while (backend.pollFrame()) {
+ *     ctx.runFrame(backend.deltaTime());
+ *     backend.beginDraw({15, 17, 23, 255});
+ *     ctx.renderFrame();
+ *     backend.endDraw();
+ * }
+ * ctx.unmount();
+ * backend.shutdown();
  * \endcode
  *
  * ---
  *
  * \section sec_backend_minimum 2. Minimum Viable Backend vs Optional Features
  *
- * You do **not** need shaders or off-screen framebuffers to get a complete UI
- * running. `IRenderer::supports(Feature)` lets a backend opt into advanced
- * capabilities incrementally:
+ * You do **not** need custom shape rasterizers, shaders, or off-screen
+ * framebuffers to get a complete UI running:
  *
- * - **`Feature::Effects`**: fragment shaders (`pushEffect`, `popEffect`, `setEffect*`).
- * - **`Feature::NestedTargets`**: off-screen render targets for post-processing filters (`createTarget`, `pushTarget`, `popTarget`, `drawTarget`).
- * - **`Feature::TargetSubRect`**: sub-rectangle blitting from pooled render targets.
+ * - **Geometry helpers included:** `IRenderer` provides default tessellated
+ *   implementations for `fillRect`, `fillRoundedRect`, `fillCircle`,
+ *   `strokeRect`, `strokeRoundedRect`, `fillBorder`, `drawTexture`, and
+ *   `drawNineSlice` via `Geometry2D.hpp`. Implementing `drawGeometry()` alone
+ *   brings up the entire 2D rendering pipeline.
+ * - **Incremental GPU features:** `IRenderer::supports(Feature)` lets a backend
+ *   opt into advanced capabilities one at a time:
+ *   - **`Feature::Effects`**: fragment shaders (`createEffect`, `pushEffect`,
+ *     `popEffect`, `setEffect*`, `shaderLanguage()`).
+ *   - **`Feature::NestedTargets`**: off-screen render targets for `Canvas` and
+ *     post-processing filters (`createTarget`, `pushTarget`, `popTarget`,
+ *     `drawTarget`, `setBlendMode`).
+ *   - **`Feature::TargetSubRect`**: sub-rectangle blitting from bucket-pooled
+ *     render targets (`drawTarget(t, src, dst, tint)`).
  *
- * Returning `false` from `supports()` causes ZenitUI to skip shader/filter passes
- * gracefully while keeping layout, widgets, animations, and clipping functional.
- * Start from \ref ZenitUI::Test::MockRenderer to see the smallest valid skeleton,
- * then consult \ref ZenitUI::RaylibRenderer or \ref ZenitUI::SDL3Renderer for
- * full GPU implementations.
+ * Returning `false` from `supports()` causes ZenitUI to skip shader/filter
+ * passes gracefully while keeping layout, widgets, text, animations, and
+ * clipping fully functional. Start from \ref ZenitUI::Test::MockRenderer for
+ * the smallest valid skeleton, then consult \ref ZenitUI::SDL3Renderer or
+ * \ref ZenitUI::RaylibRenderer for full GPU implementations.
  *
  * ---
  *
@@ -67,33 +98,64 @@
  * Keep these rules in mind when porting to avoid subtle layout or rendering bugs:
  *
  * 1. **Logical vs physical coordinates (`IPlatform` & `IRenderer`)**:
- *    `viewportSize()`, `pointer().pos`, and layout rects all
- *    operate in **logical pixels**. Apply `dpiScale()` only when configuring the
- *    GPU transform/scissor or sampling the physical framebuffer.
+ *    `viewportSize()`, `pointer().pos`, and layout rects all operate in
+ *    **logical pixels**. Apply `dpiScale()` only when configuring the GPU
+ *    projection/scissor or sampling the physical framebuffer.
  * 2. **Edge-triggered input (`IPlatform`)**:
  *    `ButtonState::pressed`, `ButtonState::released`, `PointerState::wheelY`,
- *    `InputEvents::keys`, and `InputEvents::chars` must fire for **one frame only**,
- *    whereas `ButtonState::down` and `InputEvents::held` remain true while held.
+ *    `InputEvents::keys`, and `InputEvents::chars` must fire for **one frame
+ *    only**, whereas `ButtonState::down` and `InputEvents::held` remain true
+ *    while held.
  * 3. **Intersected clip stack (`IRenderer`)**:
  *    `pushClip(r)` must transform `r` through the active transform stack,
  *    intersect it with the current clip rectangle, and expose the resulting
  *    screen-space clip via `getClipRect()` so off-screen culling stays accurate.
- * 4. **CSS border-box strokes (`IRenderer`)**:
- *    `strokeRect()` and `strokeRoundedRect()` should draw strictly **inside**
- *    the target rectangle so borders sit flush against `fillRect()` /
- *    `fillRoundedRect()` without anti-aliasing gaps.
- * 5. **Zero-allocation asset lookup (`IAssetProvider`)**:
- *    `getTexture()` and `getEffect()` are called during layout and
- *    draw; prefer transparent `std::string_view` map lookups (see
- *    `detail::TransparentStringHash` in `RaylibBackend.hpp`).
- * 6. **Safe GPU shutdown**:
- *    If your renderer owns native handles, ensure GPU resources are released
- *    before the graphics context is destroyed (or release them explicitly on
- *    teardown rather than assuming the context is still alive at destructor time).
+ * 4. **Blend modes (`IRenderer::setBlendMode`)**:
+ *    Backends supporting `Feature::NestedTargets` should flush the current
+ *    batch on mode changes and implement `BlendMode::Alpha` (separate alpha:
+ *    `SRC_ALPHA, ONE_MINUS_SRC_ALPHA / ONE, ONE_MINUS_SRC_ALPHA`),
+ *    `BlendMode::Premultiplied` (`ONE, ONE_MINUS_SRC_ALPHA`), and
+ *    `BlendMode::Replace` (blending disabled) so off-screen filter targets and
+ *    `LayerCache` composite cleanly without double-premultiplication.
+ * 5. **Dynamic glyph atlas uploads (`IRenderer::updateTexture`)**:
+ *    Flush any pending geometry batch referencing texture `t` before mutating
+ *    sub-rectangle pixels so earlier draw calls in the same frame do not sample
+ *    overwritten atlas slots.
+ * 6. **Zero-allocation asset lookup (`IAssetProvider`)**:
+ *    `getTexture()` and `getEffect()` are called during layout and draw; prefer
+ *    transparent `std::string_view` map lookups.
+ * 7. **Cursor & IME hooks (`IPlatform`)**:
+ *    `setCursor(CursorShape)` and `setTextInputRect(Rect, float)` are optional
+ *    (default no-ops) and already deduplicated by `UIContext`.
+ * 8. **Safe GPU shutdown**:
+ *    Call `ctx.detachBackend()` before destroying the graphics context so
+ *    `TextEngine`'s glyph atlas and `TargetPool`'s off-screen targets are
+ *    released while GPU handles are still valid.
  *
  * ---
  *
- * \section sec_backend_refs 4. Built-in Reference Implementations
+ * \section sec_backend_registration 4. Registering a New Backend in CMake
+ *
+ * Drop your backend under `backends/<name>/` and call
+ * `zenitui_register_backend()` in its `CMakeLists.txt`:
+ *
+ * \code{.cmake}
+ * zenitui_register_backend(
+ *     NAME    mybackend
+ *     TARGET  ZenitUI::MyBackend
+ *     CLASS   ZenitUI::MyBackend
+ *     HEADER  MyBackend.hpp
+ * )
+ * \endcode
+ *
+ * Every backend-agnostic example in `examples/` will immediately build and run
+ * against it via `make examples BACKEND=mybackend` and
+ * `make run-01_hello_markup BACKEND=mybackend`, and `docs/gen_backends.cmake`
+ * will index it automatically from its header metadata annotations.
+ *
+ * ---
+ *
+ * \section sec_backend_refs 5. Built-in Reference Implementations
  *
  * Every backend shipped under `backends/` is indexed automatically with its
  * CMake target, supported optional features, and class references:
