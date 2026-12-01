@@ -180,6 +180,7 @@ namespace ZenitUI
         /** \brief Update the active logical-to-physical DPI scale used when rasterizing glyphs. */
         void setDpiScale(float scale);
         float dpiScale() const;
+        void setTargetDpiScale(float scale);
 
         /** \brief Set the fixed character advance used when no TTF/OTF font is loaded (headless fallback). */
         void setFallbackCharWidth(float width);

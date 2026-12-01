@@ -221,6 +221,7 @@ namespace ZenitUI
         std::unordered_map<std::string, uint32_t, TransparentStringHash, std::equal_to<>> fontsByName;
 
         float dpiScale{1.0f};
+        float targetDpiScale{1.0f};
         float fallbackCharWidth{8.0f};
         SyntheticDrawCallback syntheticDrawCb;
         bool warnedNoFont{false};
@@ -1378,6 +1379,11 @@ namespace ZenitUI
         return impl_->dpiScale;
     }
 
+    void TextEngine::setTargetDpiScale(float scale)
+    {
+        impl_->targetDpiScale = (scale > 0.01f) ? scale : 1.0f;
+    }
+
     void TextEngine::setFallbackCharWidth(float width)
     {
         if (width <= 0.0f || std::abs(width - impl_->fallbackCharWidth) <= 1e-4f)
@@ -1798,7 +1804,7 @@ namespace ZenitUI
             return;
         }
 
-        const float effectiveDpi = renderer.inTarget() ? 1.0f : impl_->dpiScale;
+        const float effectiveDpi = renderer.inTarget() ? impl_->targetDpiScale : impl_->dpiScale;
         const float invDpi = 1.0f / effectiveDpi;
         const uint16_t physPx = static_cast<uint16_t>(
             std::clamp(std::lround(std::max(1.0f, spec.fontSize) * effectiveDpi), 1L, 512L));

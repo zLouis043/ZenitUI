@@ -173,9 +173,11 @@ namespace ZenitUI
 		float innerW = std::max(0.0f, availW - pl - pr - bwl - bwr);
 		float innerH = std::max(0.0f, availH - pt - pb - bwt - bwb);
 
-		if (getEffectiveLayoutType() == LayoutType::Vertical && calcStyle.overflowY != Overflow::Visible)
+		if (getEffectiveLayoutType() == LayoutType::Vertical &&
+			(calcStyle.overflowY == Overflow::Scroll || calcStyle.overflowY == Overflow::Auto))
 			innerH = 1e9f;
-		if (getEffectiveLayoutType() == LayoutType::Horizontal && calcStyle.overflowX != Overflow::Visible)
+		if (getEffectiveLayoutType() == LayoutType::Horizontal &&
+			(calcStyle.overflowX == Overflow::Scroll || calcStyle.overflowX == Overflow::Auto))
 			innerW = 1e9f;
 
 		Vec2 contentSize = computeIntrinsicSize(innerW, innerH);
@@ -463,8 +465,8 @@ namespace ZenitUI
 							continue;
 						if (c->isScrollContainer() && c->getEffectiveLayoutType() != LayoutType::Stack)
 						{
-							c->scroll_.applyOffsetDelta(*c);
-							c->scroll_.updateMaxScroll(*c, c->rect);
+							c->arrange(c->rect);
+							continue;
 						}
 						self(self, *c);
 					}

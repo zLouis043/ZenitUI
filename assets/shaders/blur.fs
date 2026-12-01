@@ -11,7 +11,7 @@ uniform float radius;
 out vec4 finalColor;
 
 void main() {
-    vec2 step = direction * radius / texSize;
+    vec2 step = direction * (radius * 0.25) / texSize;
 
     const float w0 = 0.2270270270;
     const float w1 = 0.1945945946;

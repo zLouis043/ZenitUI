@@ -304,6 +304,9 @@ namespace ZenitUI::UI
 
     void VirtualList::arrange(Rect space)
     {
+        const bool rectChanged = (space.x != rect.x || space.y != rect.y ||
+                                  space.width != rect.width || space.height != rect.height);
+        const bool widthChanged = (std::abs(space.width - rect.width) > 0.5f);
         rect = space;
 
         const Vec2 vp = viewportSize();
@@ -317,7 +320,16 @@ namespace ZenitUI::UI
         if (scroll_.state.offset.y > maxScrollY)
             scroll_.state.offset.y = maxScrollY;
 
-        if (updatePool())
+        if (widthChanged)
+        {
+            for (auto &slot : active_)
+            {
+                if (slot.node)
+                    slot.node->measure(rect.width, rowHeight_);
+            }
+        }
+
+        if (updatePool() || rectChanged)
             internal_.subtreeDirty = 1;
 
         TLayout<VirtualList, ScrollView>::arrange(space);

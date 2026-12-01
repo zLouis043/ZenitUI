@@ -1021,6 +1021,7 @@ namespace ZenitUI
 
 		// ---- Screen-space culling clip stack across off-screen targets ----
 		std::vector<Rect> cullingClipStack;
+		std::vector<float> targetScaleStack_;
 
 		/** \brief Active screen-space clip rect used by `Layout::draw()` for off-screen culling. */
 		Rect getCullingClip() const
@@ -1032,11 +1033,13 @@ namespace ZenitUI
 		}
 
 		/** \brief Push an off-screen target while preserving the root screen-space culling clip. */
-		void pushLayerTarget(TargetHandle t)
+		void pushLayerTarget(TargetHandle t, float targetScale = 1.0f)
 		{
 			if (!renderer)
 				return;
 			cullingClipStack.push_back(getCullingClip());
+			targetScaleStack_.push_back(targetScale);
+			textEngine.setTargetDpiScale(targetScale);
 			renderer->pushTarget(t);
 			renderStats.pushTargetCalls++;
 		}
@@ -1049,6 +1052,9 @@ namespace ZenitUI
 			renderer->popTarget();
 			if (!cullingClipStack.empty())
 				cullingClipStack.pop_back();
+			if (!targetScaleStack_.empty())
+				targetScaleStack_.pop_back();
+			textEngine.setTargetDpiScale(targetScaleStack_.empty() ? 1.0f : targetScaleStack_.back());
 		}
 
 		/**
@@ -1070,6 +1076,8 @@ namespace ZenitUI
 			hoverTarget = nullptr;
 			releaseTarget = nullptr;
 			cullingClipStack.clear();
+			targetScaleStack_.clear();
+			textEngine.setTargetDpiScale(1.0f);
 			renderStats.beginFrame();
 			activePortals = std::move(framePortals);
 			framePortals.clear();

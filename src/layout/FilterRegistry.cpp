@@ -17,6 +17,20 @@ namespace ZenitUI
         return {c.dst.width, c.dst.height};
     }
 
+    static Color premultipliedWhite(float opacity)
+    {
+        const uint8_t v = static_cast<uint8_t>(
+            std::lround(std::clamp(opacity, 0.0f, 1.0f) * 255.0f));
+        return Color{v, v, v, v};
+    }
+
+    static void drawPremultipliedToScreen(const FilterContext &c, TargetHandle src, const Rect &srcRect)
+    {
+        c.renderer->setBlendMode(BlendMode::Premultiplied);
+        c.renderer->drawTarget(src, srcRect, c.region, premultipliedWhite(c.opacity));
+        c.renderer->setBlendMode(BlendMode::Alpha);
+    }
+
     static void drawUnmodified(const FilterContext &c)
     {
         if (c.write_target.valid())
@@ -32,8 +46,7 @@ namespace ZenitUI
         }
         else
         {
-            c.renderer->drawTarget(c.src, c.dst, c.region,
-                                   Colors::White.withAlpha(c.opacity));
+            drawPremultipliedToScreen(c, c.src, c.dst);
         }
     }
 
@@ -228,8 +241,7 @@ namespace ZenitUI
         }
         else
         {
-            c.renderer->drawTarget(c.src, c.dst, c.region,
-                                   Colors::White.withAlpha(c.opacity));
+            drawPremultipliedToScreen(c, c.src, c.dst);
         }
 
         if (stats)
@@ -246,6 +258,9 @@ namespace ZenitUI
         TargetHandle midTarget = c.scratch;
         Rect midDst = c.dst;
         bool acquiredMid = false;
+
+        const float layerScale = (c.ui && c.ui->dpiScale > 1.01f) ? c.ui->dpiScale : 1.0f;
+        const Vec2 srcTex = resolveTexSize(c, c.src);
 
         if (ds > 1)
         {
@@ -266,7 +281,7 @@ namespace ZenitUI
             stats->pushTargetCalls++;
         c.renderer->setBlendMode(BlendMode::Replace);
         c.renderer->pushEffect(fx);
-        c.renderer->setEffectVec2(fx, "texSize", resolveTexSize(c, c.src));
+        c.renderer->setEffectVec2(fx, "texSize", {srcTex.x / layerScale, srcTex.y / layerScale});
         c.renderer->setEffectVec2(fx, "direction", {1.0f, 0.0f});
         c.renderer->drawTarget(c.src, c.dst, midDst, Colors::White);
         c.renderer->popEffect();
@@ -276,8 +291,9 @@ namespace ZenitUI
             stats->filterPasses++;
 
         // Vertical pass: read midTarget -> write write_target or screen (bilinear upscale).
+        const Vec2 midTex = resolveTexSize(c, midTarget);
         c.renderer->pushEffect(fx);
-        c.renderer->setEffectVec2(fx, "texSize", resolveTexSize(c, midTarget));
+        c.renderer->setEffectVec2(fx, "texSize", {midTex.x / layerScale, midTex.y / layerScale});
         c.renderer->setEffectVec2(fx, "direction", {0.0f, 1.0f});
 
         if (c.write_target.valid())
@@ -292,8 +308,7 @@ namespace ZenitUI
         }
         else
         {
-            c.renderer->drawTarget(midTarget, midDst, c.region,
-                                   Colors::White.withAlpha(c.opacity));
+            drawPremultipliedToScreen(c, midTarget, midDst);
         }
 
         if (stats)
@@ -309,6 +324,7 @@ namespace ZenitUI
     {
         RenderStats *stats = c.ui ? &c.ui->renderStats : nullptr;
         float dx = 2.0f, dy = 2.0f;
+        const float layerScale = (c.ui && c.ui->dpiScale > 1.01f) ? c.ui->dpiScale : 1.0f;
         for (const auto &p : def.params)
         {
             if (p.uniform == "dx" && p.argIndex < (int)c.ref->args.size())
@@ -325,22 +341,26 @@ namespace ZenitUI
             if (stats)
                 stats->pushTargetCalls++;
 
-            // Composite foreground over shadow with separate alpha; output is premultiplied.
+            // 1. Shadow pass (drop_shadow.fs outputs straight alpha)
             c.renderer->setBlendMode(BlendMode::Alpha);
-
-            Rect shadowDst = {c.dst.x + dx, c.dst.y + dy,
+            Rect shadowDst = {c.dst.x + dx * layerScale, c.dst.y + dy * layerScale,
                               c.dst.width, c.dst.height};
             c.renderer->pushEffect(fx);
             c.renderer->setEffectVec2(fx, "texSize", ts);
             c.renderer->drawTarget(c.src, c.dst, shadowDst, Colors::White);
             c.renderer->popEffect();
 
+            // 2. Foreground pass (c.src is already premultiplied)
+            c.renderer->setBlendMode(BlendMode::Premultiplied);
             c.renderer->drawTarget(c.src, c.dst, c.dst, Colors::White);
+            c.renderer->setBlendMode(BlendMode::Alpha);
 
             c.renderer->popTarget();
         }
         else
         {
+            // 1. Shadow pass
+            c.renderer->setBlendMode(BlendMode::Alpha);
             Rect shadowRegion = {c.region.x + dx, c.region.y + dy,
                                  c.region.width, c.region.height};
             c.renderer->pushEffect(fx);
@@ -349,8 +369,8 @@ namespace ZenitUI
                                    Colors::White.withAlpha(c.opacity));
             c.renderer->popEffect();
 
-            c.renderer->drawTarget(c.src, c.dst, c.region,
-                                   Colors::White.withAlpha(c.opacity));
+            // 2. Foreground pass (c.src is already premultiplied)
+            drawPremultipliedToScreen(c, c.src, c.dst);
         }
         if (stats)
             stats->filterPasses++;

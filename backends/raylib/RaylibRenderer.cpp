@@ -101,6 +101,8 @@ namespace ZenitUI
 			}
 
 			rlDisableFramebuffer();
+			SetTextureFilter(target.texture, TEXTURE_FILTER_BILINEAR);
+			SetTextureWrap(target.texture, TEXTURE_WRAP_CLAMP);
 			return target;
 		}
 	} // namespace

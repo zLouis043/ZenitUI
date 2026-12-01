@@ -98,6 +98,14 @@ namespace ZenitUI
 			PFNGLCHECKFRAMEBUFFERSTATUSPROC CheckFramebufferStatus{nullptr};
 			PFNGLDRAWELEMENTSBASEVERTEXPROC DrawElementsBaseVertex{nullptr};
 
+			PFNGLGENRENDERBUFFERSPROC GenRenderbuffers{nullptr};
+			PFNGLDELETERENDERBUFFERSPROC DeleteRenderbuffers{nullptr};
+			PFNGLBINDRENDERBUFFERPROC BindRenderbuffer{nullptr};
+			PFNGLRENDERBUFFERSTORAGEMULTISAMPLEPROC RenderbufferStorageMultisample{nullptr};
+			PFNGLFRAMEBUFFERRENDERBUFFERPROC FramebufferRenderbuffer{nullptr};
+			PFNGLBLITFRAMEBUFFERPROC BlitFramebuffer{nullptr};
+			bool hasMsaa{false};
+
 			template <typename Fn>
 			static bool loadOne(Fn &out, const char *name)
 			{
@@ -159,6 +167,14 @@ namespace ZenitUI
 				ok &= loadOne(FramebufferTexture2D, "glFramebufferTexture2D");
 				ok &= loadOne(CheckFramebufferStatus, "glCheckFramebufferStatus");
 				ok &= loadOne(DrawElementsBaseVertex, "glDrawElementsBaseVertex");
+
+				hasMsaa = true;
+				hasMsaa &= loadOne(GenRenderbuffers, "glGenRenderbuffers");
+				hasMsaa &= loadOne(DeleteRenderbuffers, "glDeleteRenderbuffers");
+				hasMsaa &= loadOne(BindRenderbuffer, "glBindRenderbuffer");
+				hasMsaa &= loadOne(RenderbufferStorageMultisample, "glRenderbufferStorageMultisample");
+				hasMsaa &= loadOne(FramebufferRenderbuffer, "glFramebufferRenderbuffer");
+				hasMsaa &= loadOne(BlitFramebuffer, "glBlitFramebuffer");
 				return ok;
 			}
 		};
@@ -246,8 +262,10 @@ void main() {
 
 		struct TargetObj
 		{
-			GLuint fbo{0};
-			GLuint colorTex{0};
+			GLuint fbo{0};		// Resolve FBO (colorTex)
+			GLuint colorTex{0}; // Single-sample RGBA8 texture
+			GLuint msaaFbo{0};	// Multisample FBO drawn into during pushTarget
+			GLuint msaaRbo{0};	// Multisample RGBA8 renderbuffer
 			int width{0};
 			int height{0};
 		};
@@ -314,6 +332,13 @@ void main() {
 		TargetHandle currentTarget{};
 		int currentTargetW{0};
 		int currentTargetH{0};
+
+		int targetSamples{1};
+
+		static GLuint drawFbo(const TargetObj &t) noexcept
+		{
+			return t.msaaFbo ? t.msaaFbo : t.fbo;
+		}
 
 		GLuint compileStage(GLenum type, const char *src)
 		{
@@ -630,6 +655,13 @@ void main() {
 		if (!impl_->gl.loadAll())
 			return;
 
+		if (impl_->gl.hasMsaa)
+		{
+			GLint maxSamples = 1;
+			glGetIntegerv(GL_MAX_SAMPLES, &maxSamples);
+			impl_->targetSamples = std::min(4, static_cast<int>(maxSamples));
+		}
+
 		impl_->defaultShader = impl_->buildShaderProgram(kDefaultVertexShader, kDefaultFragmentShader);
 		if (impl_->defaultShader.program == 0)
 			return;
@@ -688,6 +720,10 @@ void main() {
 				glDeleteTextures(1, &t.colorTex);
 			if (t.fbo)
 				impl_->gl.DeleteFramebuffers(1, &t.fbo);
+			if (t.msaaRbo)
+				impl_->gl.DeleteRenderbuffers(1, &t.msaaRbo);
+			if (t.msaaFbo)
+				impl_->gl.DeleteFramebuffers(1, &t.msaaFbo);
 		}
 		for (auto &[id, t] : impl_->textures)
 		{
@@ -735,6 +771,7 @@ void main() {
 		glDisable(GL_CULL_FACE);
 		glDisable(GL_SCISSOR_TEST);
 		glEnable(GL_BLEND);
+		glEnable(GL_MULTISAMPLE);
 		impl_->gl.BlendFuncSeparate(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA,
 									GL_ONE, GL_ONE_MINUS_SRC_ALPHA);
 
@@ -1157,11 +1194,33 @@ void main() {
 
 		const GLenum status = impl_->gl.CheckFramebufferStatus(GL_FRAMEBUFFER);
 
+		GLuint msaaFbo = 0;
+		GLuint msaaRbo = 0;
+		if (status == GL_FRAMEBUFFER_COMPLETE && impl_->gl.hasMsaa && impl_->targetSamples >= 2)
+		{
+			impl_->gl.GenRenderbuffers(1, &msaaRbo);
+			impl_->gl.BindRenderbuffer(GL_RENDERBUFFER, msaaRbo);
+			impl_->gl.RenderbufferStorageMultisample(GL_RENDERBUFFER, impl_->targetSamples, GL_RGBA8, w, h);
+			impl_->gl.BindRenderbuffer(GL_RENDERBUFFER, 0);
+
+			impl_->gl.GenFramebuffers(1, &msaaFbo);
+			impl_->gl.BindFramebuffer(GL_FRAMEBUFFER, msaaFbo);
+			impl_->gl.FramebufferRenderbuffer(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_RENDERBUFFER, msaaRbo);
+
+			if (impl_->gl.CheckFramebufferStatus(GL_FRAMEBUFFER) != GL_FRAMEBUFFER_COMPLETE)
+			{
+				impl_->gl.DeleteFramebuffers(1, &msaaFbo);
+				impl_->gl.DeleteRenderbuffers(1, &msaaRbo);
+				msaaFbo = 0;
+				msaaRbo = 0;
+			}
+		}
+
 		GLuint prevFbo = 0;
 		if (impl_->insideTarget)
 		{
 			if (auto it = impl_->targets.find(impl_->currentTarget.id); it != impl_->targets.end())
-				prevFbo = it->second.fbo;
+				prevFbo = Impl::drawFbo(it->second);
 		}
 		impl_->gl.BindFramebuffer(GL_FRAMEBUFFER, prevFbo);
 
@@ -1174,7 +1233,7 @@ void main() {
 		}
 
 		const uint32_t id = impl_->nextId++;
-		impl_->targets[id] = {fbo, tex, w, h};
+		impl_->targets[id] = {fbo, tex, msaaFbo, msaaRbo, w, h};
 		return {id, w, h};
 	}
 
@@ -1193,6 +1252,10 @@ void main() {
 				glDeleteTextures(1, &it->second.colorTex);
 			if (it->second.fbo)
 				impl_->gl.DeleteFramebuffers(1, &it->second.fbo);
+			if (it->second.msaaRbo)
+				impl_->gl.DeleteRenderbuffers(1, &it->second.msaaRbo);
+			if (it->second.msaaFbo)
+				impl_->gl.DeleteFramebuffers(1, &it->second.msaaFbo);
 			impl_->targets.erase(it);
 		}
 	}
@@ -1226,7 +1289,7 @@ void main() {
 		impl_->currentTargetH = t.height;
 		impl_->insideTarget = true;
 
-		impl_->gl.BindFramebuffer(GL_FRAMEBUFFER, it->second.fbo);
+		impl_->gl.BindFramebuffer(GL_FRAMEBUFFER, Impl::drawFbo(it->second));
 		impl_->updateProjectionAndViewport();
 		glClearColor(0.0f, 0.0f, 0.0f, 0.0f);
 		glClear(GL_COLOR_BUFFER_BIT);
@@ -1236,6 +1299,19 @@ void main() {
 	{
 		impl_->flush();
 		impl_->disableScissor();
+
+		if (auto cur = impl_->targets.find(impl_->currentTarget.id); cur != impl_->targets.end())
+		{
+			const auto &tObj = cur->second;
+			if (tObj.msaaFbo != 0)
+			{
+				impl_->gl.BindFramebuffer(GL_READ_FRAMEBUFFER, tObj.msaaFbo);
+				impl_->gl.BindFramebuffer(GL_DRAW_FRAMEBUFFER, tObj.fbo);
+				impl_->gl.BlitFramebuffer(0, 0, tObj.width, tObj.height,
+										  0, 0, tObj.width, tObj.height,
+										  GL_COLOR_BUFFER_BIT, GL_NEAREST);
+			}
+		}
 
 		if (!impl_->targetStates.empty())
 		{
@@ -1268,7 +1344,7 @@ void main() {
 		if (impl_->insideTarget)
 		{
 			if (auto it = impl_->targets.find(impl_->currentTarget.id); it != impl_->targets.end())
-				fbo = it->second.fbo;
+				fbo = Impl::drawFbo(it->second);
 		}
 		impl_->gl.BindFramebuffer(GL_FRAMEBUFFER, fbo);
 		impl_->updateProjectionAndViewport();
@@ -1309,21 +1385,30 @@ void main() {
 		auto it = impl_->targets.find(t.id);
 		if (it == impl_->targets.end())
 			return;
+
 		impl_->flush();
 		const bool wasScissor = impl_->clipActive;
 		impl_->disableScissor();
 
-		impl_->gl.BindFramebuffer(GL_FRAMEBUFFER, it->second.fbo);
 		glClearColor(c.r / 255.0f, c.g / 255.0f, c.b / 255.0f, c.a / 255.0f);
+
+		impl_->gl.BindFramebuffer(GL_FRAMEBUFFER, it->second.fbo);
 		glClear(GL_COLOR_BUFFER_BIT);
+
+		if (it->second.msaaFbo != 0)
+		{
+			impl_->gl.BindFramebuffer(GL_FRAMEBUFFER, it->second.msaaFbo);
+			glClear(GL_COLOR_BUFFER_BIT);
+		}
 
 		GLuint prevFbo = 0;
 		if (impl_->insideTarget)
 		{
 			if (auto cur = impl_->targets.find(impl_->currentTarget.id); cur != impl_->targets.end())
-				prevFbo = cur->second.fbo;
+				prevFbo = Impl::drawFbo(cur->second);
 		}
 		impl_->gl.BindFramebuffer(GL_FRAMEBUFFER, prevFbo);
+
 		if (wasScissor)
 			impl_->applyScissor(impl_->currentClip);
 	}

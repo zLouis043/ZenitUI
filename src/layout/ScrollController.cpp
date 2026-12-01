@@ -53,13 +53,13 @@ namespace ZenitUI
 
     Rect ScrollController::computeArrangeSpace(const Layout &node, Rect space) const
     {
-        const auto &st = node.style_.currentStyle;
+        const auto &st = node.getStyle();
         const Vec2 total = totalScrollContentSize(node, space, contentSize);
 
         Rect arranged = space;
-        if (st.overflowY != Overflow::Visible)
+        if (st.overflowY == Overflow::Scroll || st.overflowY == Overflow::Auto)
             arranged.height = std::max(space.height, total.y);
-        if (st.overflowX != Overflow::Visible)
+        if (st.overflowX == Overflow::Scroll || st.overflowX == Overflow::Auto)
             arranged.width = std::max(space.width, total.x);
         return arranged;
     }

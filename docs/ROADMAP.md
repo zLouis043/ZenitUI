@@ -3083,6 +3083,10 @@ Long-term ideas, not committed.
 - [ ] A visual editor for `.zmarkup` + `.zstyle`
 - [ ] Modern GPU backend (`SDL_GPU` / Vulkan / Metal) to supersede OpenGL 3.3 Core (deprecated on macOS)
 - [ ] `GridLayout` (2D CSS Grid-inspired container)
+- [ ] **Off-screen Layer & Filter Rendering Fidelity (`Render.cpp`, `FilterRegistry.cpp`, `TextEngine.cpp`)**
+  - **Symptom:** When a subtree renders through the off-screen layer pipeline (`Layout::drawLayer()`, e.g. `filter: drop-shadow(...)` or `sepia(...)`), text glyphs and rounded borders appear slightly harsher/aliased compared to direct inline rendering (`drawInline()`). The issue is backend-agnostic and reproduces consistently across applications regardless of the chosen backend.
+  - **Completed so far:** Premultiplied-alpha compositing in `Render.cpp` / `FilterRegistry.cpp`, premultiplied clamping in `sepia.fs`, `0.25x` continuous sampling step in `blur.fs`, HiDPI `targetDpiScale` propagation to `TextEngine`, and dynamic margins for `Separable` filters.
+  - **Next investigation:** Alpha/gamma coverage differences when rasterizing FreeType glyphs and rounded borders onto a transparent `(0, 0, 0, 0)` off-screen target versus an opaque window framebuffer.
 
 ---
 

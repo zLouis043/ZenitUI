@@ -885,8 +885,13 @@ namespace ZenitUI::ZMarkup
 
     UINode &UINode::onToggle(const std::string &id, std::function<void(bool)> cb)
     {
-        if (auto t = std::dynamic_pointer_cast<UI::Toggle>(find(id)))
+        auto n = find(id);
+        if (!n)
+            return *this;
+        if (auto t = std::dynamic_pointer_cast<UI::Toggle>(n))
             t->onToggle = std::move(cb);
+        else if (auto c = std::dynamic_pointer_cast<UI::Checkbox>(n))
+            c->onToggle = std::move(cb);
         return *this;
     }
 
@@ -1040,9 +1045,11 @@ namespace ZenitUI::ZMarkup
             return *this;
         if (auto t = std::dynamic_pointer_cast<UI::Toggle>(n))
             t->onToggle = std::move(cb);
+        else if (auto c = std::dynamic_pointer_cast<UI::Checkbox>(n))
+            c->onToggle = std::move(cb);
         else
             warnOnce("onToggleRef-type:" + refName,
-                     "UINode::onToggleRef('" + refName + "'): node is not a Toggle");
+                     "UINode::onToggleRef('" + refName + "'): node is not a Toggle or Checkbox");
         return *this;
     }
 

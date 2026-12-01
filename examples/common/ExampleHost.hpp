@@ -75,36 +75,40 @@ namespace ZenitExample
 		ctx.loadFont("hebrew-bold", assetPath("assets/fonts/NotoSansHebrew/NotoSansHebrew-Bold.ttf"));
 
 		namespace fs = std::filesystem;
-		static constexpr const char *kSystemCjkCandidates[] = {
+		auto tryLoadFirst = [&](std::string_view logicalName,
+								std::initializer_list<const char *> candidates) -> bool
+		{
+			for (const char *path : candidates)
+			{
+				if (fs::exists(path) && ctx.loadFont(logicalName, path).id != 0)
+					return true;
+			}
+			return false;
+		};
+
+		bool anyCjk = false;
 #if defined(_WIN32)
-			"C:/Windows/Fonts/YuGothM.ttc",
-			"C:/Windows/Fonts/meiryo.ttc",
-			"C:/Windows/Fonts/msyh.ttc",
-			"C:/Windows/Fonts/simhei.ttf",
-			"C:/Windows/Fonts/malgun.ttf",
+		anyCjk |= tryLoadFirst("cjk-jp", {"C:/Windows/Fonts/YuGothM.ttc", "C:/Windows/Fonts/meiryo.ttc"});
+		anyCjk |= tryLoadFirst("cjk-sc", {"C:/Windows/Fonts/msyh.ttc", "C:/Windows/Fonts/simhei.ttf"});
+		anyCjk |= tryLoadFirst("cjk-kr", {"C:/Windows/Fonts/malgun.ttf"});
 #elif defined(__APPLE__)
-			"/System/Library/Fonts/Hiragino Sans GB.ttc",
-			"/System/Library/Fonts/ヒラギノ角ゴシック W3.ttc",
-			"/System/Library/Fonts/PingFang.ttc",
-			"/System/Library/Fonts/Supplemental/Arial Unicode.ttf",
+		anyCjk |= tryLoadFirst("cjk-jp", {"/System/Library/Fonts/ヒラギノ角ゴシック W3.ttc", "/System/Library/Fonts/Hiragino Sans GB.ttc"});
+		anyCjk |= tryLoadFirst("cjk-sc", {"/System/Library/Fonts/PingFang.ttc", "/System/Library/Fonts/STHeiti Light.ttc"});
+		anyCjk |= tryLoadFirst("cjk-kr", {"/System/Library/Fonts/AppleSDGothicNeo.ttc"});
 #else
+		anyCjk |= tryLoadFirst("cjk-jp", {
 			"/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc",
 			"/usr/share/fonts/noto-cjk/NotoSansCJK-Regular.ttc",
 			"/usr/share/fonts/truetype/noto/NotoSansCJK-Regular.ttc",
+			"/usr/share/fonts/truetype/droid/DroidSansFallbackFull.ttf"});
+		anyCjk |= tryLoadFirst("cjk-sc", {
 			"/usr/share/fonts/truetype/wqy/wqy-zenhei.ttc",
-			"/usr/share/fonts/truetype/droid/DroidSansFallbackFull.ttf",
+			"/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc"});
+		anyCjk |= tryLoadFirst("cjk-kr", {
+			"/usr/share/fonts/truetype/nanum/NanumGothic.ttf",
+			"/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc"});
 #endif
-		};
-
-		for (const char *path : kSystemCjkCandidates)
-		{
-			if (fs::exists(path))
-			{
-				if (ctx.loadFont("cjk", path).valid())
-					return true;
-			}
-		}
-		return false;
+		return anyCjk;
 	}
 
 	/**

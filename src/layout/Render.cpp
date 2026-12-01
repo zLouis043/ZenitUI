@@ -119,6 +119,34 @@ namespace ZenitUI
 			return sign * val;
 		}
 
+		inline float computeFilterMargin(const FilterRegistry &registry,
+										 const std::vector<FilterRef> &filters) noexcept
+		{
+			float margin = 0.0f;
+			for (const auto &f : filters)
+			{
+				const FilterDef *def = registry.find(f.name);
+				if (!def)
+					continue;
+				if (def->pattern == FilterPattern::Separable)
+				{
+					float radius = 4.0f;
+					for (const auto &p : def->params)
+					{
+						if (p.uniform == "radius")
+						{
+							radius = p.fdef;
+							if (p.argIndex < static_cast<int>(f.args.size()))
+								radius = parseFilterLength(f.args[p.argIndex]);
+							break;
+						}
+					}
+					margin = std::max(margin, std::ceil(std::max(0.0f, radius) * 2.0f) + 2.0f);
+				}
+			}
+			return margin;
+		}
+
 		inline Color premultipliedWhite(float opacity)
 		{
 			const uint8_t v = static_cast<uint8_t>(
@@ -130,10 +158,16 @@ namespace ZenitUI
 									TargetHandle target,
 									const Rect &srcRect,
 									const Rect &region,
+									float layerScale,
 									float globalOp,
 									bool premultiplied)
 		{
-			const Rect dst{region.x, region.y, srcRect.width, srcRect.height};
+			const float invScale = (layerScale > 0.01f) ? (1.0f / layerScale) : 1.0f;
+			const Rect dst{
+				std::round(region.x * layerScale) * invScale,
+				std::round(region.y * layerScale) * invScale,
+				srcRect.width * invScale,
+				srcRect.height * invScale};
 			if (premultiplied)
 			{
 				renderer->setBlendMode(BlendMode::Premultiplied);
@@ -433,29 +467,37 @@ namespace ZenitUI
 
 		Rect transformedRect = {minX, minY, maxX - minX, maxY - minY};
 
+		const float pad = computeFilterMargin(ctxUI->filters, renderStyle.filters);
+		Rect expandedRect{
+			transformedRect.x - pad,
+			transformedRect.y - pad,
+			transformedRect.width + pad * 2.0f,
+			transformedRect.height + pad * 2.0f};
+
 		Rect clip = ctxUI->getCullingClip();
 
-		Rect region;
-		region.x = std::floor(std::max(transformedRect.x, clip.x));
-		region.y = std::floor(std::max(transformedRect.y, clip.y));
-		float right = std::ceil(std::min(transformedRect.x + transformedRect.width, clip.x + clip.width));
-		float bottom = std::ceil(std::min(transformedRect.y + transformedRect.height, clip.y + clip.height));
-		region.width = std::max(0.0f, right - region.x);
-		region.height = std::max(0.0f, bottom - region.y);
+		const float layerScale = (ctxUI->dpiScale > 1.01f) ? ctxUI->dpiScale : 1.0f;
+		const float invScale = 1.0f / layerScale;
 
-		if (region.width < 1.0f || region.height < 1.0f)
-		{
-			maybeEvictStaleLayerCache();
-			return;
-		}
+		const float leftPx = std::floor(std::max(expandedRect.x, clip.x) * layerScale);
+		const float topPx = std::floor(std::max(expandedRect.y, clip.y) * layerScale);
+		const float rightPx = std::ceil(std::min(expandedRect.x + expandedRect.width, clip.x + clip.width) * layerScale);
+		const float bottomPx = std::ceil(std::min(expandedRect.y + expandedRect.height, clip.y + clip.height) * layerScale);
 
-		const int tw = (int)std::ceil(region.width);
-		const int th = (int)std::ceil(region.height);
+		const int tw = static_cast<int>(rightPx - leftPx);
+		const int th = static_cast<int>(bottomPx - topPx);
 		if (tw <= 0 || th <= 0)
 		{
 			maybeEvictStaleLayerCache();
 			return;
 		}
+
+		Rect region{
+			leftPx * invScale,
+			topPx * invScale,
+			static_cast<float>(tw) * invScale,
+			static_cast<float>(th) * invScale};
+		const Rect blitRegion = region;
 
 		constexpr int MAX_TARGET_DIM = TargetPool::MAX_DIM;
 		if (tw > MAX_TARGET_DIM || th > MAX_TARGET_DIM)
@@ -556,7 +598,7 @@ namespace ZenitUI
 				{
 					cache.lastUsedFrame = pool.frameIndex();
 					blitCachedLayer(renderer, cache.target, cache.srcRect, region,
-									globalOp, cache.premultiplied);
+									layerScale, globalOp, cache.premultiplied);
 					return;
 				}
 
@@ -617,8 +659,8 @@ namespace ZenitUI
 				}
 				else
 				{
-					outW = tw + static_cast<int>(std::ceil(dx));
-					outH = th + static_cast<int>(std::ceil(dy));
+					outW = tw + static_cast<int>(std::ceil(dx * layerScale));
+					outH = th + static_cast<int>(std::ceil(dy * layerScale));
 					if (outW > MAX_TARGET_DIM || outH > MAX_TARGET_DIM)
 						saveToCache = false;
 				}
@@ -629,7 +671,7 @@ namespace ZenitUI
 		if (!mainTarget.valid())
 			return;
 
-		ctxUI->pushLayerTarget(mainTarget);
+		ctxUI->pushLayerTarget(mainTarget, layerScale);
 
 		Transform2D offsetTr;
 		offsetTr.pivot = {0.0f, 0.0f};
@@ -639,6 +681,15 @@ namespace ZenitUI
 		const bool identity =
 			tr.translate.x == 0.0f && tr.translate.y == 0.0f &&
 			tr.rotationDeg == 0.0f && tr.scale == 1.0f;
+		const bool hasLayerScale = (layerScale != 1.0f);
+
+		if (hasLayerScale)
+		{
+			Transform2D scaleTr;
+			scaleTr.pivot = {0.0f, 0.0f};
+			scaleTr.scale = layerScale;
+			renderer->pushTransform(scaleTr);
+		}
 		renderer->pushTransform(offsetTr);
 		if (!identity)
 		{
@@ -658,8 +709,10 @@ namespace ZenitUI
 			renderer->popEffect();
 		if (hasShader && renderer->supports(Feature::Effects))
 			renderer->popEffect();
-		renderer->popTransform();
 		if (!identity)
+			renderer->popTransform();
+		renderer->popTransform();
+		if (hasLayerScale)
 			renderer->popTransform();
 		ctxUI->popLayerTarget();
 
@@ -667,8 +720,8 @@ namespace ZenitUI
 
 		if (renderStyle.filters.empty())
 		{
-			renderer->drawTarget(mainTarget, dstRect, region,
-								 Colors::White.withAlpha(globalOp));
+			blitCachedLayer(renderer, mainTarget, dstRect, region,
+							layerScale, globalOp, true);
 			pool.release(mainTarget);
 			return;
 		}
@@ -725,7 +778,7 @@ namespace ZenitUI
 		ctx.renderer = renderer;
 		ctx.node = this;
 		ctx.scratch = separableTarget;
-		ctx.region = region;
+		ctx.region = blitRegion;
 		ctx.dst = dstRect;
 		ctx.texSize = {(float)mainTarget.width, (float)mainTarget.height};
 		ctx.opacity = globalOp;
@@ -777,8 +830,8 @@ namespace ZenitUI
 			{
 				if (!writeOffscreen)
 				{
-					renderer->drawTarget(currentRead, ctx.dst, region,
-										 Colors::White.withAlpha(globalOp));
+					blitCachedLayer(renderer, currentRead, ctx.dst, region,
+									layerScale, globalOp, true);
 				}
 				else
 				{
@@ -815,11 +868,11 @@ namespace ZenitUI
 			cache.lastFingerprint = fingerprint;
 			cache.lastUsedFrame = pool.frameIndex();
 			cache.stableFrames = 3;
-			cache.premultiplied = lastIsSilhouette;
+			cache.premultiplied = true;
 			cache.dirty = false;
 
 			blitCachedLayer(renderer, cache.target, cache.srcRect, region,
-							globalOp, cache.premultiplied);
+                layerScale, globalOp, cache.premultiplied);
 			return;
 		}
 
