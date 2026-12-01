@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1796123655467,
+  "lastUpdate": 1796133301157,
   "repoUrl": "https://github.com/zLouis043/ZenitUI",
   "entries": {
     "ZenitUI benchmarks": [
@@ -22784,6 +22784,170 @@ window.BENCHMARK_DATA = {
           {
             "name": "system.frame.filtered50.rotAnim",
             "value": 64.6691,
+            "unit": "us"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "louis.003.lt@gmail.com",
+            "name": "zLouis043",
+            "username": "zLouis043"
+          },
+          "committer": {
+            "email": "louis.003.lt@gmail.com",
+            "name": "zLouis043",
+            "username": "zLouis043"
+          },
+          "distinct": true,
+          "id": "a788094dd82d23c2a0d0a68094b6fb1c7aa2c9a7",
+          "message": "fix(layout,widgets): resolve flex sizing, border clipping, nested portals, and add auto ellipsis tooltips\n\n- Measure: re-resolve explicit width/height constraints in arrangeVerticalFlow, arrangeHorizontalFlow, and arrangeStackFlow when containers resize after measure (fixes width: 100% children inside grown cards and Dropdown items); re-measure grown items in Horizontal wrap lines so wrapped text computes accurate height- Render: inset overflow clipping rect by borderWidth (padding-box) in drawInline() so scrolled content no longer draws over container borders; iterate framePortals by index in draw() to support nested portals (e.g. Tooltip inside Dropdown)- Tooltip: add setText()/getText(), sensible default styling, viewport margin clamping, idempotent show(), and automatic hide when anchor is hidden or disabled- Text: track ellipsized state via isEllipsized() and lazily show a hover Tooltip with the full text when truncated by text-overflow: ellipsis (configurable via setAutoEllipsisTooltip)",
+          "timestamp": "2026-12-01T14:51:15+01:00",
+          "tree_id": "b3f9c70aafd4cb0f0dd9e545ab334ba94a687f50",
+          "url": "https://github.com/zLouis043/ZenitUI/commit/a788094dd82d23c2a0d0a68094b6fb1c7aa2c9a7"
+        },
+        "date": 1796133299381,
+        "tool": "customSmallerIsBetter",
+        "benches": [
+          {
+            "name": "parse.zstyle.200rules",
+            "value": 188.232,
+            "unit": "us"
+          },
+          {
+            "name": "parse.zmarkup.100elements",
+            "value": 0.86806,
+            "unit": "us"
+          },
+          {
+            "name": "micro.Value.construct_1term",
+            "value": 0.0036124,
+            "unit": "us"
+          },
+          {
+            "name": "micro.Value.construct_2term",
+            "value": 0.0173991,
+            "unit": "us"
+          },
+          {
+            "name": "micro.Value.lerp",
+            "value": 0.0151572,
+            "unit": "us"
+          },
+          {
+            "name": "micro.ComputedStyle.from",
+            "value": 0.446959,
+            "unit": "us"
+          },
+          {
+            "name": "micro.ComputedStyle.copy",
+            "value": 0.561146,
+            "unit": "us"
+          },
+          {
+            "name": "micro.ComputedStyle.from_with_parent",
+            "value": 0.514202,
+            "unit": "us"
+          },
+          {
+            "name": "micro.evaluateKeyframes",
+            "value": 0.274796,
+            "unit": "us"
+          },
+          {
+            "name": "micro.tickCss.100",
+            "value": 0.747879,
+            "unit": "us"
+          },
+          {
+            "name": "micro.tickCssAndOverlay.100",
+            "value": 27.8624,
+            "unit": "us"
+          },
+          {
+            "name": "micro.tickImperative.100",
+            "value": 21.7187,
+            "unit": "us"
+          },
+          {
+            "name": "micro.tree.addChild.1000",
+            "value": 7.45149,
+            "unit": "us"
+          },
+          {
+            "name": "micro.tree.removeAllChildren.1000",
+            "value": 0.930355,
+            "unit": "us"
+          },
+          {
+            "name": "micro.tree.drawChildren.500",
+            "value": 19.8339,
+            "unit": "us"
+          },
+          {
+            "name": "micro.SmallVector.push_back_inline",
+            "value": 0.00287685,
+            "unit": "us"
+          },
+          {
+            "name": "system.frame.static100",
+            "value": 28.3363,
+            "unit": "us"
+          },
+          {
+            "name": "system.frame.200rules",
+            "value": 64.9254,
+            "unit": "us"
+          },
+          {
+            "name": "system.frame.transitions100",
+            "value": 34.1042,
+            "unit": "us"
+          },
+          {
+            "name": "system.frame.animated100",
+            "value": 71.5331,
+            "unit": "us"
+          },
+          {
+            "name": "system.frame.wide200",
+            "value": 58.1925,
+            "unit": "us"
+          },
+          {
+            "name": "system.frame.layout_stress",
+            "value": 44.2631,
+            "unit": "us"
+          },
+          {
+            "name": "system.frame.mixed200",
+            "value": 64.3735,
+            "unit": "us"
+          },
+          {
+            "name": "system.frame.large1000",
+            "value": 315.818,
+            "unit": "us"
+          },
+          {
+            "name": "system.frame.classChange.1000",
+            "value": 331.322,
+            "unit": "us"
+          },
+          {
+            "name": "system.frame.filtered50.static",
+            "value": 31.0343,
+            "unit": "us"
+          },
+          {
+            "name": "system.frame.filtered50.scaleAnim",
+            "value": 50.5093,
+            "unit": "us"
+          },
+          {
+            "name": "system.frame.filtered50.rotAnim",
+            "value": 43.6246,
             "unit": "us"
           }
         ]
