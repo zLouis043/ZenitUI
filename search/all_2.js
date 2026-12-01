@@ -1,6 +1,4 @@
 var searchData=
 [
-  ['3_203_20backends_20sdl3_20sdl3backend_20hpp_0',['SDL3 + OpenGL 3.3 (&lt;span class=&quot;tt&quot;&gt;backends/sdl3/SDL3Backend.hpp&lt;/span&gt;)',['../page_available_backends.html#sec_backend_sdl3',1,'']]],
-  ['3_20backends_20sdl3_20sdl3backend_20hpp_1',['SDL3 + OpenGL 3.3 (&lt;span class=&quot;tt&quot;&gt;backends/sdl3/SDL3Backend.hpp&lt;/span&gt;)',['../page_available_backends.html#sec_backend_sdl3',1,'']]],
-  ['3_20critical_20behavioral_20invariants_2',['3. Critical Behavioral Invariants',['../page_custom_backends.html#sec_backend_invariants',1,'']]]
+  ['2_20minimum_20viable_20backend_20vs_20optional_20features_0',['2. Minimum Viable Backend vs Optional Features',['../page_custom_backends.html#sec_backend_minimum',1,'']]]
 ];

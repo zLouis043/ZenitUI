@@ -1,4 +1,5 @@
 var searchData=
 [
-  ['—_20guide_20api_20reference_0',['ZenitUI — Guide &amp;amp; API Reference',['../index.html',1,'']]]
+  ['viable_20backend_20vs_20optional_20features_0',['2. Minimum Viable Backend vs Optional Features',['../page_custom_backends.html#sec_backend_minimum',1,'']]],
+  ['vs_20optional_20features_1',['2. Minimum Viable Backend vs Optional Features',['../page_custom_backends.html#sec_backend_minimum',1,'']]]
 ];

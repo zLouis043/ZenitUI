@@ -1,6 +1,6 @@
 var searchData=
 [
-  ['wiring_20a_20backend_20into_20uicontext_0',['1. Wiring a Backend into UIContext',['../page_custom_backends.html#sec_backend_wiring',1,'']]],
-  ['world_1',['Quick Start (Hello World)',['../index.html#sec_quickstart',1,'']]],
-  ['writing_20a_20custom_20backend_2',['Writing a Custom Backend',['../page_custom_backends.html',1,'index']]]
+  ['theme_20zstyle_0',['theme.zstyle',['..//home/runner/work/ZenitUI/ZenitUI/build/docs/generated_examples.dox#autotoc_md6',1,'']]],
+  ['topic_1',['Browse by Topic',['../index.html#sec_modules',1,'']]],
+  ['topic_20guides_2',['Topic Guides',['../index.html#sec_guides',1,'']]]
 ];

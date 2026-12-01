@@ -125,6 +125,14 @@ void&#160;</td><td class="memItemRight" valign="bottom"><b>setWrap</b> (bool w)<
 <tr class="memitem:a0d070f59f5f54949b17f684d1bfab82b" id="r_a0d070f59f5f54949b17f684d1bfab82b"><td class="memItemLeft" align="right" valign="top"><a id="a0d070f59f5f54949b17f684d1bfab82b" name="a0d070f59f5f54949b17f684d1bfab82b"></a>
 bool&#160;</td><td class="memItemRight" valign="bottom"><b>getWrap</b> () const</td></tr>
 <tr class="memdesc:a0d070f59f5f54949b17f684d1bfab82b"><td class="mdescLeft">&#160;</td><td class="mdescRight">Whether word wrapping is enabled. <br /></td></tr>
+<tr class="memitem:af16278156d4bb08037df4a69bc7c49ea" id="r_af16278156d4bb08037df4a69bc7c49ea"><td class="memItemLeft" align="right" valign="top"><a id="af16278156d4bb08037df4a69bc7c49ea" name="af16278156d4bb08037df4a69bc7c49ea"></a>
+bool&#160;</td><td class="memItemRight" valign="bottom"><b>isEllipsized</b> () const</td></tr>
+<tr class="memdesc:af16278156d4bb08037df4a69bc7c49ea"><td class="mdescLeft">&#160;</td><td class="mdescRight">True when the text is currently truncated with an ellipsis. <br /></td></tr>
+<tr class="memitem:a762e78b281fedc197c135425aefb24f4" id="r_a762e78b281fedc197c135425aefb24f4"><td class="memItemLeft" align="right" valign="top"><a id="a762e78b281fedc197c135425aefb24f4" name="a762e78b281fedc197c135425aefb24f4"></a>
+void&#160;</td><td class="memItemRight" valign="bottom"><b>setAutoEllipsisTooltip</b> (bool enabled)</td></tr>
+<tr class="memdesc:a762e78b281fedc197c135425aefb24f4"><td class="mdescLeft">&#160;</td><td class="mdescRight">Automatically show a hover tooltip with the full text when ellipsized (default: true). <br /></td></tr>
+<tr class="memitem:a458b042f9568c6bf3c7a0f78444b9625" id="r_a458b042f9568c6bf3c7a0f78444b9625"><td class="memItemLeft" align="right" valign="top"><a id="a458b042f9568c6bf3c7a0f78444b9625" name="a458b042f9568c6bf3c7a0f78444b9625"></a>
+bool&#160;</td><td class="memItemRight" valign="bottom"><b>getAutoEllipsisTooltip</b> () const</td></tr>
 <tr class="inherit_header pub_methods_classZenitUI_1_1TLayout"><td colspan="2" onclick="javascript:dynsection.toggleInherit('pub_methods_classZenitUI_1_1TLayout')"><span class="dynarrow"><span class="arrowhead closed"></span></span>Public Member Functions inherited from <a class="el" href="classZenitUI_1_1TLayout.html">ZenitUI::TLayout&lt; Text &gt;</a></td></tr>
 <tr class="memitem:a4225e5714ee6a1e6f804daae8d0fa319 inherit pub_methods_classZenitUI_1_1TLayout" id="r_a4225e5714ee6a1e6f804daae8d0fa319"><td class="memItemLeft" align="right" valign="top">
 &#160;</td><td class="memItemRight" valign="bottom"><b>TLayout</b> (Args &amp;&amp;...args)</td></tr>
@@ -429,6 +437,8 @@ Protected Member Functions</h2></td></tr>
 <tr class="memdesc:ad6d49d75f683d06ef320aed7fffadc74"><td class="mdescLeft">&#160;</td><td class="mdescRight">Draw the node's content (text, images, custom geometry).  <br /></td></tr>
 <tr class="memitem:a9073b080c8d4b8f9758781172613a5e0" id="r_a9073b080c8d4b8f9758781172613a5e0"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a9073b080c8d4b8f9758781172613a5e0">onLayout</a> () override</td></tr>
 <tr class="memdesc:a9073b080c8d4b8f9758781172613a5e0"><td class="mdescLeft">&#160;</td><td class="mdescRight">Called after <span class="tt"><a class="el" href="classZenitUI_1_1Layout.html#ac88ab6799cd704ea27a86a2e05b62155" title="Assign a screen rect to this node and lay out its children.">arrange</a></span> assigns the node's rect.  <br /></td></tr>
+<tr class="memitem:a5cd67e5d78f089b864f9cf79d7af276c" id="r_a5cd67e5d78f089b864f9cf79d7af276c"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a5cd67e5d78f089b864f9cf79d7af276c">onUpdate</a> (float dt) override</td></tr>
+<tr class="memdesc:a5cd67e5d78f089b864f9cf79d7af276c"><td class="mdescLeft">&#160;</td><td class="mdescRight">Called every frame from <span class="tt"><a class="el" href="classZenitUI_1_1Layout.html#a07a63785ef109234f1db33077f91e305" title="Per-frame update: input, style, animation, then recurse into children.">update</a></span>, after input dispatch.  <br /></td></tr>
 <tr class="inherit_header pro_methods_classZenitUI_1_1TLayout"><td colspan="2" onclick="javascript:dynsection.toggleInherit('pro_methods_classZenitUI_1_1TLayout')"><span class="dynarrow"><span class="arrowhead closed"></span></span>Protected Member Functions inherited from <a class="el" href="classZenitUI_1_1TLayout.html">ZenitUI::TLayout&lt; Text &gt;</a></td></tr>
 <tr class="memitem:a2c2d04d1bcdf383f75e355dc2b3f2730 inherit pro_methods_classZenitUI_1_1TLayout" id="r_a2c2d04d1bcdf383f75e355dc2b3f2730"><td class="memItemLeft" align="right" valign="top">
 virtual void&#160;</td><td class="memItemRight" valign="bottom"><b>onBuild</b> ()</td></tr>
@@ -447,8 +457,6 @@ void&#160;</td><td class="memItemRight" valign="bottom"><b>invalidateFollowingSi
 void&#160;</td><td class="memItemRight" valign="bottom"><b>invalidateChildrenForSiblingRules</b> ()</td></tr>
 <tr class="memitem:a3fc53b532fdda7e012ad4fa7d78c4d7b inherit pro_methods_classZenitUI_1_1Layout" id="r_a3fc53b532fdda7e012ad4fa7d78c4d7b"><td class="memItemLeft" align="right" valign="top"><a class="el" href="structZenitUI_1_1Style.html">Style</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classZenitUI_1_1Layout.html#a3fc53b532fdda7e012ad4fa7d78c4d7b">partStyle</a> (const std::string &amp;partName)</td></tr>
 <tr class="memdesc:a3fc53b532fdda7e012ad4fa7d78c4d7b inherit pro_methods_classZenitUI_1_1Layout"><td class="mdescLeft">&#160;</td><td class="mdescRight">Resolve the style for pseudo-element <code class="param">partName</code>.  <br /></td></tr>
-<tr class="memitem:abf2e395c9c951d1c5343ddd082da23f3 inherit pro_methods_classZenitUI_1_1Layout" id="r_abf2e395c9c951d1c5343ddd082da23f3"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classZenitUI_1_1Layout.html#abf2e395c9c951d1c5343ddd082da23f3">onUpdate</a> (float)</td></tr>
-<tr class="memdesc:abf2e395c9c951d1c5343ddd082da23f3 inherit pro_methods_classZenitUI_1_1Layout"><td class="mdescLeft">&#160;</td><td class="mdescRight">Called every frame from <span class="tt"><a class="el" href="classZenitUI_1_1Layout.html#a07a63785ef109234f1db33077f91e305" title="Per-frame update: input, style, animation, then recurse into children.">update</a></span>, after input dispatch.  <br /></td></tr>
 <tr class="memitem:a38ab4c6131814fc85495a00241641d9f inherit pro_methods_classZenitUI_1_1Layout" id="r_a38ab4c6131814fc85495a00241641d9f"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classZenitUI_1_1Layout.html#a38ab4c6131814fc85495a00241641d9f">onEnabledChanged</a> (bool)</td></tr>
 <tr class="memdesc:a38ab4c6131814fc85495a00241641d9f inherit pro_methods_classZenitUI_1_1Layout"><td class="mdescLeft">&#160;</td><td class="mdescRight">Called from <span class="tt"><a class="el" href="classZenitUI_1_1Layout.html#ab4c284e13f7a59d99dbcabf616b51960" title="Enable or disable the node.">setEnabled</a></span> after the state change.  <br /></td></tr>
 <tr class="memitem:a199e50d9d372cfb8428434849b2403be inherit pro_methods_classZenitUI_1_1Layout" id="r_a199e50d9d372cfb8428434849b2403be"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classZenitUI_1_1Layout.html#a199e50d9d372cfb8428434849b2403be">onCheckedChanged</a> (bool)</td></tr>
@@ -509,7 +517,7 @@ std::string&#160;</td><td class="memItemRight" valign="bottom"><b>ref</b></td></
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
 <div class="textblock"><p>A read-only text node. </p>
 <p><a class="el" href="structZenitUI_1_1Style.html" title="Sparse style: every property is Opt&lt;T&gt;, unset by default.">Style</a> tag: <span class="tt">"<a class="el" href="classZenitUI_1_1UI_1_1Text.html" title="A read-only text node.">Text</a>"</span>. Not interactive. Emits no <span class="tt">:hover</span> / <span class="tt">:pressed</span> states — wrap the text in a <span class="tt"><a class="el" href="classZenitUI_1_1UI_1_1Panel.html" title="A generic Stack container that blocks raycasts.">Panel</a></span> or a <span class="tt"><a class="el" href="classZenitUI_1_1UI_1_1Button.html" title="A push button.">Button</a></span> if you need those. </p>
-<dl class="section examples"><dt>Examples</dt><dd><a class="el" href="01_hello_markup_2main_8cpp-example.html#_a11">01_hello_markup/main.cpp</a>, <a class="el" href="02_layout_flex_2main_8cpp-example.html#_a11">02_layout_flex/main.cpp</a>, and <a class="el" href="04_widget_forms_2main_8cpp-example.html#_a13">04_widget_forms/main.cpp</a>.</dd>
+<dl class="section examples"><dt>Examples</dt><dd><a class="el" href="01_hello_markup_2main_8cpp-example.html#_a11">01_hello_markup/main.cpp</a>, <a class="el" href="02_layout_flex_2main_8cpp-example.html#_a11">02_layout_flex/main.cpp</a>, <a class="el" href="04_widget_forms_2main_8cpp-example.html#_a13">04_widget_forms/main.cpp</a>, <a class="el" href="05_data_binding_2main_8cpp-example.html#_a14">05_data_binding/main.cpp</a>, <a class="el" href="06_prefabs_slots_2main_8cpp-example.html#_a12">06_prefabs_slots/main.cpp</a>, <a class="el" href="08_virtual_list_2main_8cpp-example.html#_a11">08_virtual_list/main.cpp</a>, and <a class="el" href="12_effects_canvas_2main_8cpp-example.html#_a25">12_effects_canvas/main.cpp</a>.</dd>
 </dl>
 </div><a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">Member Function Documentation</h2>
 <a id="a2680045829f55d870e5ca4300359da81" name="a2680045829f55d870e5ca4300359da81"></a>
@@ -575,6 +583,35 @@ std::string&#160;</td><td class="memItemRight" valign="bottom"><b>ref</b></td></
 
 </div>
 </div>
+<a id="a5cd67e5d78f089b864f9cf79d7af276c" name="a5cd67e5d78f089b864f9cf79d7af276c"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a5cd67e5d78f089b864f9cf79d7af276c">&#9670;&#160;</a></span>onUpdate()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">void ZenitUI::UI::Text::onUpdate </td>
+          <td>(</td>
+          <td class="paramtype">float</td>          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel override">override</span><span class="mlabel protected">protected</span><span class="mlabel virtual">virtual</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Called every frame from <span class="tt"><a class="el" href="classZenitUI_1_1Layout.html#a07a63785ef109234f1db33077f91e305" title="Per-frame update: input, style, animation, then recurse into children.">update</a></span>, after input dispatch. </p>
+
+<p>Reimplemented from <a class="el" href="classZenitUI_1_1Layout.html#abf2e395c9c951d1c5343ddd082da23f3">ZenitUI::Layout</a>.</p>
+
+</div>
+</div>
 <a id="ad6d49d75f683d06ef320aed7fffadc74" name="ad6d49d75f683d06ef320aed7fffadc74"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#ad6d49d75f683d06ef320aed7fffadc74">&#9670;&#160;</a></span>renderContent()</h2>
 
@@ -626,6 +663,8 @@ std::string&#160;</td><td class="memItemRight" valign="bottom"><b>ref</b></td></
 
 <p>Replace the content. </p>
 <p>Triggers a re-measure and re-wrap next frame. </p>
+<dl class="section examples"><dt>Examples</dt><dd><a class="el" href="05_data_binding_2main_8cpp-example.html#_a18">05_data_binding/main.cpp</a>.</dd>
+</dl>
 
 </div>
 </div>

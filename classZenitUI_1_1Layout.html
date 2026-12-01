@@ -474,7 +474,7 @@ struct&#160;</td><td class="memItemRight" valign="bottom"><b>ScrollController</b
 <div class="textblock"><p>The base node type: tree, style, layout, input, scroll, render. </p>
 <p>See the file-level documentation for a description of the four main passes and the composition points for subclasses.</p>
 <dl class="section note"><dt>Note</dt><dd><span class="tt"><a class="el" href="classZenitUI_1_1Layout.html" title="The base node type: tree, style, layout, input, scroll, render.">Layout</a></span> is not intended to be instantiated directly in user code; use <span class="tt">std::make_shared&lt;<a class="el" href="classZenitUI_1_1Layout.html" title="The base node type: tree, style, layout, input, scroll, render.">Layout</a>&gt;</span> for layout containers (<span class="tt">VStack</span>, <span class="tt">HStack</span>, <span class="tt">Stack</span>) or <span class="tt"><a class="el" href="classZenitUI_1_1TLayout.html" title="CRTP base for components that want fluent builders and a static create() factory.">TLayout</a>&lt;Derived&gt;::create</span> for custom components. </dd></dl>
-<dl class="section examples"><dt>Examples</dt><dd><a class="el" href="00_demo_2main_8cpp-example.html#_a25">00_demo/main.cpp</a>.</dd>
+<dl class="section examples"><dt>Examples</dt><dd><a class="el" href="00_demo_2main_8cpp-example.html#_a25">00_demo/main.cpp</a>, and <a class="el" href="11_animations_2main_8cpp-example.html#_a16">11_animations/main.cpp</a>.</dd>
 </dl>
 </div><a name="doc-constructors" id="doc-constructors"></a><h2 id="header-doc-constructors" class="groupheader">Constructor &amp; Destructor Documentation</h2>
 <a id="a2ffb4c7702a0b391634b8fea3bfead1e" name="a2ffb4c7702a0b391634b8fea3bfead1e"></a>
@@ -1332,7 +1332,7 @@ template&lt;typename T = Layout&gt; </div>
 
 <p>Called every frame from <span class="tt"><a class="el" href="#a07a63785ef109234f1db33077f91e305" title="Per-frame update: input, style, animation, then recurse into children.">update</a></span>, after input dispatch. </p>
 
-<p>Reimplemented in <a class="el" href="classZenitUI_1_1UI_1_1Dropdown.html#adc63742e15d8b75350ad616e8706dc33">ZenitUI::UI::Dropdown</a>, <a class="el" href="classZenitUI_1_1UI_1_1Modal.html#abb5dbd8201b271866347b9ae0ed8eb15">ZenitUI::UI::Modal</a>, <a class="el" href="classZenitUI_1_1UI_1_1Slider.html#a06c32ef39771c328943dbb2e914255fe">ZenitUI::UI::Slider</a>, <a class="el" href="classZenitUI_1_1UI_1_1TextArea.html#a04a6330441ff82e8979b8a670c0049f2">ZenitUI::UI::TextArea</a>, and <a class="el" href="classZenitUI_1_1UI_1_1TextInput.html#a11d8dcd8c45236eead15c8176b14b91d">ZenitUI::UI::TextInput</a>.</p>
+<p>Reimplemented in <a class="el" href="classZenitUI_1_1UI_1_1Dropdown.html#adc63742e15d8b75350ad616e8706dc33">ZenitUI::UI::Dropdown</a>, <a class="el" href="classZenitUI_1_1UI_1_1Modal.html#abb5dbd8201b271866347b9ae0ed8eb15">ZenitUI::UI::Modal</a>, <a class="el" href="classZenitUI_1_1UI_1_1Slider.html#a06c32ef39771c328943dbb2e914255fe">ZenitUI::UI::Slider</a>, <a class="el" href="classZenitUI_1_1UI_1_1Text.html#a5cd67e5d78f089b864f9cf79d7af276c">ZenitUI::UI::Text</a>, <a class="el" href="classZenitUI_1_1UI_1_1TextArea.html#a04a6330441ff82e8979b8a670c0049f2">ZenitUI::UI::TextArea</a>, and <a class="el" href="classZenitUI_1_1UI_1_1TextInput.html#a11d8dcd8c45236eead15c8176b14b91d">ZenitUI::UI::TextInput</a>.</p>
 
 </div>
 </div>

@@ -188,11 +188,11 @@ float&#160;</td><td class="memItemRight" valign="bottom"><b>ZenitUI::sampleActiv
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
 <p>Property transitions, <span class="tt">@keyframes</span>, imperative animations, and post-processing filters. </p>
 <p><a class="el" href="namespaceZenitUI_1_1Key.html" title="Global viewport metrics, updated once per frame from the platform.">Key</a> concepts:</p><ul>
-<li><b>Transitions:</b> opt-in per node (<span class="tt">transition-time: 0s</span> by default); set <span class="tt">transition</span> in <span class="tt">.zstyle</span> to smoothly interpolate across state changes.</li>
-<li><b><a class="el" href="structZenitUI_1_1Keyframe.html" title="One keyframe of a CSS animation: a normalized time and a sparse style delta.">Keyframe</a> &amp; imperative animations:</b> declare <span class="tt">@keyframes</span> in <span class="tt">.zstyle</span> or register a <span class="tt"><a class="el" href="classZenitUI_1_1UIAnimation.html" title="A time-parameterised sequence of per-property tracks.">UIAnimation</a></span> via <span class="tt"><a class="el" href="classZenitUI_1_1Layout.html#aa506040cf4f9fb55481d45a1bd4d1d3f" title="Register an imperative animation under name.">Layout::addAnimation</a></span> / <span class="tt">playAnimation</span>.</li>
-<li><b>Filters &amp; shaders:</b> apply <span class="tt">filter: blur(...) drop-shadow(...)</span> or register custom post-processing passes in <span class="tt"><a class="el" href="structZenitUI_1_1UIContext.html#a1251c63242025549325c6993af6edb7e" title="Per-context post-processing filter definitions (preloaded with builtins).">UIContext::filters</a></span>. Off-screen targets are automatically pooled by <span class="tt">UIContext::targetPool</span>.</li>
+<li><b>Transitions:</b> opt-in per node (<span class="tt">transition-time: 0s</span> by default); set <span class="tt">transition</span> or <span class="tt">transition-time</span> in <span class="tt">.zstyle</span> to smoothly interpolate across state changes and <span class="tt">::part</span> styles.</li>
+<li><b><a class="el" href="structZenitUI_1_1Keyframe.html" title="One keyframe of a CSS animation: a normalized time and a sparse style delta.">Keyframe</a> &amp; imperative animations:</b> declare <span class="tt">@keyframes</span> in <span class="tt">.zstyle</span> or register a multi-track <span class="tt"><a class="el" href="classZenitUI_1_1UIAnimation.html" title="A time-parameterised sequence of per-property tracks.">UIAnimation</a></span> via <span class="tt"><a class="el" href="classZenitUI_1_1Layout.html#aa506040cf4f9fb55481d45a1bd4d1d3f" title="Register an imperative animation under name.">Layout::addAnimation</a></span> / <span class="tt">playAnimation</span> with forward/reverse playback and <span class="tt">onFinished</span> chaining.</li>
+<li><b>Filters &amp; shaders:</b> apply <span class="tt">filter: blur(...)</span>, <span class="tt">drop-shadow(...)</span>, or custom passes registered in <span class="tt"><a class="el" href="structZenitUI_1_1UIContext.html#a1251c63242025549325c6993af6edb7e" title="Per-context post-processing filter definitions (preloaded with builtins).">UIContext::filters</a></span>. Off-screen targets are automatically pooled by <span class="tt">UIContext::targetPool</span> and baked when static by <span class="tt">LayerCache</span>.</li>
 </ul>
-<p><b>Live examples:</b> 04_animations · 04b_imperative_animations · 07_effects · 07b_effects_stress</p>
+<p><b>Live examples:</b> <a class="el" href="11_animations_2main_8cpp-example.html">11_animations</a> · <a class="el" href="12_effects_canvas_2main_8cpp-example.html">12_effects_canvas</a></p>
 <dl class="section user"><dt>Live examples</dt><dd><ul>
 <li><a class="el" href="00_demo_2main_8cpp-example.html">00_demo</a> — Flagship ZenitUI showcase: live Dark/Light theming, ZMarkup prefabs &amp; keyed Each, <a class="el" href="classZenitUI_1_1Bindable.html" title="Observable single-value container.">Bindable&lt;T&gt;</a>, UTF-8 TextArea, 10k-row VirtualView, portals, filters, and CanvasLayout. </li>
 </ul>
@@ -254,6 +254,8 @@ float&#160;</td><td class="memItemRight" valign="bottom"><b>ZenitUI::sampleActiv
 
 <p>Timing function applied between two keyframe values. </p>
 <p>The set matches the subset of the CSS <span class="tt">cubic-bezier()</span> presets that ZenitUI supports out of the box. Custom cubic-bezier curves are not exposed; use the closest preset or a <span class="tt">Custom</span> filter for arbitrary motion. </p>
+<dl class="section examples"><dt>Examples</dt><dd><a class="el" href="11_animations_2main_8cpp-example.html#_a0">11_animations/main.cpp</a>.</dd>
+</dl>
 
 </div>
 </div>
@@ -284,6 +286,8 @@ float&#160;</td><td class="memItemRight" valign="bottom"><b>ZenitUI::sampleActiv
     <tr><td class="paramname">ctx</td><td>Invocation context providing renderer, targets, and <span class="tt"><a class="el" href="structZenitUI_1_1UIContext.html" title="Per-instance UI context: backends, theme, text engine, frame state, and routing.">UIContext</a></span>. </td></tr>
   </table>
   </dd>
+</dl>
+<dl class="section examples"><dt>Examples</dt><dd><a class="el" href="08_virtual_list_2main_8cpp-example.html#_a13">08_virtual_list/main.cpp</a>.</dd>
 </dl>
 
 </div>
@@ -401,6 +405,8 @@ float&#160;</td><td class="memItemRight" valign="bottom"><b>ZenitUI::sampleActiv
   </dd>
 </dl>
 <dl class="section return"><dt>Returns</dt><dd><span class="tt">true</span> if the name matched a known curve. </dd></dl>
+<dl class="section examples"><dt>Examples</dt><dd><a class="el" href="11_animations_2main_8cpp-example.html#_a1">11_animations/main.cpp</a>.</dd>
+</dl>
 
 </div>
 </div>

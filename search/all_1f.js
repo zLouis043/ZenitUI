@@ -1,4 +1,4 @@
 var searchData=
 [
-  ['_7elayout_0',['~Layout',['../classZenitUI_1_1Layout.html#a7d9f7110530dabf1c3d07939468d52d0',1,'ZenitUI::Layout']]]
+  ['yoffset_0',['yOffset',['../structZenitUI_1_1ShapedGlyph.html#aeefc5e30312f9fb3fb76bfe320ad6a8f',1,'ZenitUI::ShapedGlyph::yOffset'],['../structZenitUI_1_1TextLine.html#a5aefa6e246417ce2a648ec88437f7425',1,'ZenitUI::TextLine::yOffset']]]
 ];

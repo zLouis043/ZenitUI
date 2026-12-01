@@ -35,7 +35,7 @@ var searchData=
   ['pushcomposition_32',['pushComposition',['../classZenitUI_1_1InputAccumulator.html#a3b1d1eea6c3c2a88661ba8aea005e125',1,'ZenitUI::InputAccumulator']]],
   ['pusheffect_33',['pushEffect',['../classZenitUI_1_1IRenderer.html#a4d960a076b2f535e159965cf2a583be6',1,'ZenitUI::IRenderer::pushEffect()'],['../classZenitUI_1_1Test_1_1MockRenderer.html#aaf3238214f66bc80df9287cab9d28a51',1,'ZenitUI::Test::MockRenderer::pushEffect()'],['../classZenitUI_1_1RaylibRenderer.html#a6606fd3d42892bf41ba834f683e46579',1,'ZenitUI::RaylibRenderer::pushEffect()'],['../classZenitUI_1_1SDL3Renderer.html#ae0854a378ff0b94dbfcb64304689b63b',1,'ZenitUI::SDL3Renderer::pushEffect()']]],
   ['pushkey_34',['pushKey',['../classZenitUI_1_1InputAccumulator.html#a4d1bdcc4144e7703c26062ee22e99983',1,'ZenitUI::InputAccumulator']]],
-  ['pushlayertarget_35',['pushLayerTarget',['../structZenitUI_1_1UIContext.html#a90dcd34dfd0f306b6db8080481be96f2',1,'ZenitUI::UIContext']]],
+  ['pushlayertarget_35',['pushLayerTarget',['../structZenitUI_1_1UIContext.html#af46e1d0a630ee359800426ed23ca9014',1,'ZenitUI::UIContext']]],
   ['pushmousebutton_36',['pushMouseButton',['../classZenitUI_1_1InputAccumulator.html#ae9207e4c2fd271c0963a10f4725e0f5a',1,'ZenitUI::InputAccumulator']]],
   ['pushmousemove_37',['pushMouseMove',['../classZenitUI_1_1InputAccumulator.html#a00b16d30830efacec781489b3e21f7a7',1,'ZenitUI::InputAccumulator']]],
   ['pushmousewheel_38',['pushMouseWheel',['../classZenitUI_1_1InputAccumulator.html#aeced62009381411a15648cfb05542d62',1,'ZenitUI::InputAccumulator']]],

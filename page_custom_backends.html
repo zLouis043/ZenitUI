@@ -96,22 +96,24 @@ $(function(){initNavTree('page_custom_backends.html','',''); });
 </div><!--header-->
 <div class="contents">
 <div class="textblock"><p>ZenitUI is rendering- and windowing-agnostic.</p>
-<p>To integrate it into a custom engine or a different graphics library (GLFW + bgfx, Sokol, Vulkan, DirectX, etc.), implement three lightweight interfaces and attach them to a <span class="tt"><a class="el" href="structZenitUI_1_1UIContext.html" title="Per-instance UI context: backends, theme, text engine, frame state, and routing.">ZenitUI::UIContext</a></span>:</p>
+<p>To integrate it into a custom engine or a different graphics library (GLFW + bgfx, Sokol, Vulkan, DirectX, WebGPU, etc.), implement three lightweight interfaces and attach them to a <span class="tt"><a class="el" href="structZenitUI_1_1UIContext.html" title="Per-instance UI context: backends, theme, text engine, frame state, and routing.">ZenitUI::UIContext</a></span> (optionally wrapped by <span class="tt"><a class="el" href="classZenitUI_1_1IBackend.html" title="Unified window, frame-loop, and subsystem host for interchangeable backends.">ZenitUI::IBackend</a></span> for standalone apps):</p>
 <table class="markdownTable">
 <tr class="markdownTableHead">
 <th class="markdownTableHeadLeft">Interface  </th><th class="markdownTableHeadLeft">Responsibility  </th></tr>
 <tr class="markdownTableRowOdd">
-<td class="markdownTableBodyLeft"><span class="tt">IPlatform</span>  </td><td class="markdownTableBodyLeft">Window size, DPI scale, monotonic clock, pointer/keyboard polling, safe area, clipboard  </td></tr>
+<td class="markdownTableBodyLeft"><span class="tt">IPlatform</span>  </td><td class="markdownTableBodyLeft">Window size, DPI scale, monotonic clock, pointer/keyboard polling, safe area, clipboard, optional OS cursors (<span class="tt">setCursor</span>) and IME rect (<span class="tt">setTextInputRect</span>)  </td></tr>
 <tr class="markdownTableRowEven">
-<td class="markdownTableBodyLeft"><span class="tt">IRenderer</span>  </td><td class="markdownTableBodyLeft">2D vector primitives, textures/nine-slice, dynamic RGBA textures (<span class="tt">createTexture</span>/<span class="tt">updateTexture</span>/<span class="tt">destroyTexture</span> for <span class="tt">TextEngine</span>'s glyph atlas), clip/transform/shader stacks, optional off-screen targets  </td></tr>
+<td class="markdownTableBodyLeft"><span class="tt">IRenderer</span>  </td><td class="markdownTableBodyLeft">Single mandatory indexed geometry primitive (<span class="tt">drawGeometry</span>), dynamic RGBA textures (<span class="tt">createTexture</span>/<span class="tt">updateTexture</span>/<span class="tt">destroyTexture</span> for <span class="tt">TextEngine</span>'s glyph atlas), clip/transform/blend/shader stacks, optional off-screen targets  </td></tr>
 <tr class="markdownTableRowOdd">
-<td class="markdownTableBodyLeft"><span class="tt">IAssetProvider</span>  </td><td class="markdownTableBodyLeft">Name-based loading, caching, lookup, and unloading of textures and shaders  </td></tr>
+<td class="markdownTableBodyLeft"><span class="tt">IAssetProvider</span>  </td><td class="markdownTableBodyLeft">Name-based loading, caching, lookup, and unloading of textures and shaders (including language-aware <span class="tt">loadEffectAsset</span>)  </td></tr>
+<tr class="markdownTableRowEven">
+<td class="markdownTableBodyLeft"><span class="tt">IBackend</span> <em>(optional)</em>  </td><td class="markdownTableBodyLeft">Unified window/context lifecycle (<span class="tt">init</span>, <span class="tt">initAndBind</span>, <span class="tt">pollFrame</span>, <span class="tt">beginDraw</span>, <span class="tt">endDraw</span>, <span class="tt">shutdown</span>) for portable standalone apps  </td></tr>
 </table>
 <p>All reference classes are grouped under <a class="el" href="group__grp__backends.html">Backends, TextEngine, UTF-8 &amp; Debugging</a>.</p>
 <hr  />
 <h1 class="doxsection"><a class="anchor" id="sec_backend_wiring"></a>
 1. Wiring a Backend into UIContext</h1>
-<p>Attach your three instances to a <span class="tt">UIContext</span> after creating your window/graphics context, mount your root tree, and drive the per-frame cycle inside your main loop:</p>
+<p><b>Embedding in an existing engine loop</b> — attach your three instances directly to a <span class="tt">UIContext</span>, mount your root tree, and drive <span class="tt">runFrame</span> / <span class="tt">renderFrame</span> from your host loop:</p>
 <div class="fragment"><div class="line">MyPlatform      platform;</div>
 <div class="line">MyRenderer      renderer;</div>
 <div class="line">MyAssetProvider assets(renderer);</div>
@@ -120,14 +122,13 @@ $(function(){initNavTree('page_custom_backends.html','',''); });
 <div class="line">ctx.<a class="code hl_function" href="structZenitUI_1_1UIContext.html#a74fa4dface75bab1e6a3e9c274939c7f">attachBackend</a>(&amp;renderer, &amp;platform, &amp;assets);</div>
 <div class="line">ctx.<a class="code hl_function" href="structZenitUI_1_1UIContext.html#a060d4a5bd680b7dd632a06b08177145e">mount</a>(root);</div>
 <div class="line"> </div>
-<div class="line"><span class="comment">// Main loop</span></div>
 <div class="line"><span class="keywordflow">while</span> (running) {</div>
 <div class="line">    <span class="keywordtype">float</span> dt = computeDeltaTime();</div>
 <div class="line">    ctx.<a class="code hl_function" href="structZenitUI_1_1UIContext.html#a44015b5a106a074212fedb6d5394a764">runFrame</a>(dt);</div>
 <div class="line">    ctx.<a class="code hl_function" href="structZenitUI_1_1UIContext.html#a3272b6b8d1ecb3ca8953b474567ccc73">renderFrame</a>();</div>
 <div class="line">}</div>
 <div class="line"> </div>
-<div class="line"><span class="comment">// Flush pooled off-screen targets while the graphics context is still alive.</span></div>
+<div class="line"><span class="comment">// Flush glyph atlas &amp; pooled off-screen targets while the graphics context is still alive.</span></div>
 <div class="line">ctx.<a class="code hl_function" href="structZenitUI_1_1UIContext.html#a06a3a3e21c6249d6fd298c9a84b1dd81">detachBackend</a>();</div>
 <div class="ttc" id="astructZenitUI_1_1UIContext_html"><div class="ttname"><a href="structZenitUI_1_1UIContext.html">ZenitUI::UIContext</a></div><div class="ttdoc">Per-instance UI context: backends, theme, text engine, frame state, and routing.</div><div class="ttdef"><b>Definition</b> UIContext.hpp:725</div></div>
 <div class="ttc" id="astructZenitUI_1_1UIContext_html_a060d4a5bd680b7dd632a06b08177145e"><div class="ttname"><a href="structZenitUI_1_1UIContext.html#a060d4a5bd680b7dd632a06b08177145e">ZenitUI::UIContext::mount</a></div><div class="ttdeci">void mount(Layout &amp;root)</div><div class="ttdoc">Attach a root Layout subtree to this context and set it as the primary root.</div></div>
@@ -135,31 +136,64 @@ $(function(){initNavTree('page_custom_backends.html','',''); });
 <div class="ttc" id="astructZenitUI_1_1UIContext_html_a3272b6b8d1ecb3ca8953b474567ccc73"><div class="ttname"><a href="structZenitUI_1_1UIContext.html#a3272b6b8d1ecb3ca8953b474567ccc73">ZenitUI::UIContext::renderFrame</a></div><div class="ttdeci">void renderFrame()</div><div class="ttdoc">Render the mounted primary root (beginFrame, draw, endFrame).</div></div>
 <div class="ttc" id="astructZenitUI_1_1UIContext_html_a44015b5a106a074212fedb6d5394a764"><div class="ttname"><a href="structZenitUI_1_1UIContext.html#a44015b5a106a074212fedb6d5394a764">ZenitUI::UIContext::runFrame</a></div><div class="ttdeci">void runFrame(float dt)</div><div class="ttdoc">Run one full update/measure/arrange frame on the mounted primary root.</div></div>
 <div class="ttc" id="astructZenitUI_1_1UIContext_html_a74fa4dface75bab1e6a3e9c274939c7f"><div class="ttname"><a href="structZenitUI_1_1UIContext.html#a74fa4dface75bab1e6a3e9c274939c7f">ZenitUI::UIContext::attachBackend</a></div><div class="ttdeci">void attachBackend(IRenderer *r, IPlatform *p, IAssetProvider *a, UIContext **ownerSlot=nullptr)</div><div class="ttdoc">Attach renderer, platform, and asset backends to this context.</div><div class="ttdef"><b>Definition</b> UIContext.hpp:747</div></div>
+</div><!-- fragment --><p><b>Standalone apps via <span class="tt">IBackend</span></b> — implement <span class="tt"><a class="el" href="classZenitUI_1_1IBackend.html" title="Unified window, frame-loop, and subsystem host for interchangeable backends.">ZenitUI::IBackend</a></span> to get single-call initialization and teardown (<span class="tt">backend.initAndBind(cfg, ctx)</span>):</p>
+<div class="fragment"><div class="line">MyBackend backend;</div>
+<div class="line"><a class="code hl_struct" href="structZenitUI_1_1UIContext.html">ZenitUI::UIContext</a> ctx;</div>
+<div class="line"><span class="keywordflow">if</span> (!backend.initAndBind(cfg, ctx))</div>
+<div class="line">    <span class="keywordflow">return</span> 1;</div>
+<div class="line"> </div>
+<div class="line">ctx.<a class="code hl_function" href="structZenitUI_1_1UIContext.html#a060d4a5bd680b7dd632a06b08177145e">mount</a>(root);</div>
+<div class="line"><span class="keywordflow">while</span> (backend.pollFrame()) {</div>
+<div class="line">    ctx.<a class="code hl_function" href="structZenitUI_1_1UIContext.html#a44015b5a106a074212fedb6d5394a764">runFrame</a>(backend.deltaTime());</div>
+<div class="line">    backend.beginDraw({15, 17, 23, 255});</div>
+<div class="line">    ctx.<a class="code hl_function" href="structZenitUI_1_1UIContext.html#a3272b6b8d1ecb3ca8953b474567ccc73">renderFrame</a>();</div>
+<div class="line">    backend.endDraw();</div>
+<div class="line">}</div>
+<div class="line">ctx.<a class="code hl_function" href="structZenitUI_1_1UIContext.html#a35d7e7331aa90603d52036941bb75446">unmount</a>();</div>
+<div class="line">backend.shutdown();</div>
+<div class="ttc" id="astructZenitUI_1_1UIContext_html_a35d7e7331aa90603d52036941bb75446"><div class="ttname"><a href="structZenitUI_1_1UIContext.html#a35d7e7331aa90603d52036941bb75446">ZenitUI::UIContext::unmount</a></div><div class="ttdeci">void unmount(Layout &amp;root)</div><div class="ttdoc">Detach a previously mounted root Layout subtree from this context.</div></div>
 </div><!-- fragment --><hr  />
 <h1 class="doxsection"><a class="anchor" id="sec_backend_minimum"></a>
 2. Minimum Viable Backend vs Optional Features</h1>
-<p>You do <b>not</b> need shaders or off-screen framebuffers to get a complete UI running. <span class="tt">IRenderer::supports(Feature)</span> lets a backend opt into advanced capabilities incrementally:</p>
+<p>You do <b>not</b> need custom shape rasterizers, shaders, or off-screen framebuffers to get a complete UI running:</p>
 <ul>
-<li><b><span class="tt">Feature::Effects</span></b>: fragment shaders (<span class="tt">pushEffect</span>, <span class="tt">popEffect</span>, <span class="tt">setEffect*</span>).</li>
-<li><b><span class="tt">Feature::NestedTargets</span></b>: off-screen render targets for post-processing filters (<span class="tt">createTarget</span>, <span class="tt">pushTarget</span>, <span class="tt">popTarget</span>, <span class="tt">drawTarget</span>).</li>
-<li><b><span class="tt">Feature::TargetSubRect</span></b>: sub-rectangle blitting from pooled render targets.</li>
+<li><b>Geometry helpers included:</b> <span class="tt">IRenderer</span> provides default tessellated implementations for <span class="tt">fillRect</span>, <span class="tt">fillRoundedRect</span>, <span class="tt">fillCircle</span>, <span class="tt">strokeRect</span>, <span class="tt">strokeRoundedRect</span>, <span class="tt">fillBorder</span>, <span class="tt">drawTexture</span>, and <span class="tt">drawNineSlice</span> via <span class="tt"><a class="el" href="Geometry2D_8hpp.html" title="Shared zero-allocation 2D tessellation helpers for IRenderer backends.">Geometry2D.hpp</a></span>. Implementing <span class="tt">drawGeometry()</span> alone brings up the entire 2D rendering pipeline.</li>
+<li><b>Incremental GPU features:</b> <span class="tt">IRenderer::supports(Feature)</span> lets a backend opt into advanced capabilities one at a time:<ul>
+<li><b><span class="tt">Feature::Effects</span></b>: fragment shaders (<span class="tt">createEffect</span>, <span class="tt">pushEffect</span>, <span class="tt">popEffect</span>, <span class="tt">setEffect*</span>, <span class="tt">shaderLanguage()</span>).</li>
+<li><b><span class="tt">Feature::NestedTargets</span></b>: off-screen render targets for <span class="tt">Canvas</span> and post-processing filters (<span class="tt">createTarget</span>, <span class="tt">pushTarget</span>, <span class="tt">popTarget</span>, <span class="tt">drawTarget</span>, <span class="tt">setBlendMode</span>).</li>
+<li><b><span class="tt">Feature::TargetSubRect</span></b>: sub-rectangle blitting from bucket-pooled render targets (<span class="tt">drawTarget(t, src, dst, tint)</span>).</li>
 </ul>
-<p>Returning <span class="tt">false</span> from <span class="tt">supports()</span> causes ZenitUI to skip shader/filter passes gracefully while keeping layout, widgets, animations, and clipping functional. Start from <a class="el" href="classZenitUI_1_1Test_1_1MockRenderer.html">ZenitUI::Test::MockRenderer</a> to see the smallest valid skeleton, then consult <a class="el" href="classZenitUI_1_1RaylibRenderer.html">ZenitUI::RaylibRenderer</a> or <a class="el" href="classZenitUI_1_1SDL3Renderer.html">ZenitUI::SDL3Renderer</a> for full GPU implementations.</p>
+</li>
+</ul>
+<p>Returning <span class="tt">false</span> from <span class="tt">supports()</span> causes ZenitUI to skip shader/filter passes gracefully while keeping layout, widgets, text, animations, and clipping fully functional. Start from <a class="el" href="classZenitUI_1_1Test_1_1MockRenderer.html">ZenitUI::Test::MockRenderer</a> for the smallest valid skeleton, then consult <a class="el" href="classZenitUI_1_1SDL3Renderer.html">ZenitUI::SDL3Renderer</a> or <a class="el" href="classZenitUI_1_1RaylibRenderer.html">ZenitUI::RaylibRenderer</a> for full GPU implementations.</p>
 <hr  />
 <h1 class="doxsection"><a class="anchor" id="sec_backend_invariants"></a>
 3. Critical Behavioral Invariants</h1>
 <p>Keep these rules in mind when porting to avoid subtle layout or rendering bugs:</p>
 <ol type="1">
-<li><b>Logical vs physical coordinates (<span class="tt">IPlatform</span> &amp; <span class="tt">IRenderer</span>)</b>: <span class="tt">viewportSize()</span>, <span class="tt">pointer().pos</span>, and layout rects all operate in <b>logical pixels</b>. Apply <span class="tt">dpiScale()</span> only when configuring the GPU transform/scissor or sampling the physical framebuffer.</li>
+<li><b>Logical vs physical coordinates (<span class="tt">IPlatform</span> &amp; <span class="tt">IRenderer</span>)</b>: <span class="tt">viewportSize()</span>, <span class="tt">pointer().pos</span>, and layout rects all operate in <b>logical pixels</b>. Apply <span class="tt">dpiScale()</span> only when configuring the GPU projection/scissor or sampling the physical framebuffer.</li>
 <li><b>Edge-triggered input (<span class="tt">IPlatform</span>)</b>: <span class="tt">ButtonState::pressed</span>, <span class="tt">ButtonState::released</span>, <span class="tt">PointerState::wheelY</span>, <span class="tt">InputEvents::keys</span>, and <span class="tt">InputEvents::chars</span> must fire for <b>one frame only</b>, whereas <span class="tt">ButtonState::down</span> and <span class="tt">InputEvents::held</span> remain true while held.</li>
 <li><b>Intersected clip stack (<span class="tt">IRenderer</span>)</b>: <span class="tt">pushClip(r)</span> must transform <span class="tt">r</span> through the active transform stack, intersect it with the current clip rectangle, and expose the resulting screen-space clip via <span class="tt">getClipRect()</span> so off-screen culling stays accurate.</li>
-<li><b>CSS border-box strokes (<span class="tt">IRenderer</span>)</b>: <span class="tt">strokeRect()</span> and <span class="tt">strokeRoundedRect()</span> should draw strictly <b>inside</b> the target rectangle so borders sit flush against <span class="tt">fillRect()</span> / <span class="tt">fillRoundedRect()</span> without anti-aliasing gaps.</li>
-<li><b>Zero-allocation asset lookup (<span class="tt">IAssetProvider</span>)</b>: <span class="tt">getTexture()</span> and <span class="tt">getEffect()</span> are called during layout and draw; prefer transparent <span class="tt">std::string_view</span> map lookups (see <span class="tt">detail::TransparentStringHash</span> in <span class="tt"><a class="el" href="RaylibBackend_8hpp.html" title="Aggregation header for the Raylib backend (RaylibPlatform, RaylibRenderer, RaylibAssetProvider,...">RaylibBackend.hpp</a></span>).</li>
-<li><b>Safe GPU shutdown</b>: If your renderer owns native handles, ensure GPU resources are released before the graphics context is destroyed (or release them explicitly on teardown rather than assuming the context is still alive at destructor time).</li>
+<li><b>Blend modes (<span class="tt">IRenderer::setBlendMode</span>)</b>: Backends supporting <span class="tt">Feature::NestedTargets</span> should flush the current batch on mode changes and implement <span class="tt">BlendMode::Alpha</span> (separate alpha: <span class="tt">SRC_ALPHA, ONE_MINUS_SRC_ALPHA / ONE, ONE_MINUS_SRC_ALPHA</span>), <span class="tt">BlendMode::Premultiplied</span> (<span class="tt">ONE, ONE_MINUS_SRC_ALPHA</span>), and <span class="tt">BlendMode::Replace</span> (blending disabled) so off-screen filter targets and <span class="tt">LayerCache</span> composite cleanly without double-premultiplication.</li>
+<li><b>Dynamic glyph atlas uploads (<span class="tt">IRenderer::updateTexture</span>)</b>: Flush any pending geometry batch referencing texture <span class="tt">t</span> before mutating sub-rectangle pixels so earlier draw calls in the same frame do not sample overwritten atlas slots.</li>
+<li><b>Zero-allocation asset lookup (<span class="tt">IAssetProvider</span>)</b>: <span class="tt">getTexture()</span> and <span class="tt">getEffect()</span> are called during layout and draw; prefer transparent <span class="tt">std::string_view</span> map lookups.</li>
+<li><b>Cursor &amp; IME hooks (<span class="tt">IPlatform</span>)</b>: <span class="tt">setCursor(CursorShape)</span> and <span class="tt">setTextInputRect(Rect, float)</span> are optional (default no-ops) and already deduplicated by <span class="tt">UIContext</span>.</li>
+<li><b>Safe GPU shutdown</b>: Call <span class="tt">ctx.detachBackend()</span> before destroying the graphics context so <span class="tt">TextEngine</span>'s glyph atlas and <span class="tt">TargetPool</span>'s off-screen targets are released while GPU handles are still valid.</li>
 </ol>
 <hr  />
+<h1 class="doxsection"><a class="anchor" id="sec_backend_registration"></a>
+4. Registering a New Backend in CMake</h1>
+<p>Drop your backend under <span class="tt">backends/&lt;name&gt;/</span> and call <span class="tt">zenitui_register_backend()</span> in its <span class="tt">CMakeLists.txt</span>:</p>
+<div class="fragment"><div class="line">zenitui_register_backend(</div>
+<div class="line">    NAME    mybackend</div>
+<div class="line">    TARGET  ZenitUI::MyBackend</div>
+<div class="line">    CLASS   ZenitUI::MyBackend</div>
+<div class="line">    HEADER  MyBackend.hpp</div>
+<div class="line">)</div>
+</div><!-- fragment --><p>Every backend-agnostic example in <span class="tt">examples/</span> will immediately build and run against it via <span class="tt">make examples BACKEND=mybackend</span> and <span class="tt">make run-01_hello_markup BACKEND=mybackend</span>, and <span class="tt">docs/gen_backends.cmake</span> will index it automatically from its header metadata annotations.</p>
+<hr  />
 <h1 class="doxsection"><a class="anchor" id="sec_backend_refs"></a>
-4. Built-in Reference Implementations</h1>
+5. Built-in Reference Implementations</h1>
 <p>Every backend shipped under <span class="tt">backends/</span> is indexed automatically with its CMake target, supported optional features, and class references:</p>
 <ul>
 <li><a class="el" href="page_available_backends.html">Available Backends</a> — full auto-generated catalog of all built-in backends.</li>
@@ -179,7 +213,7 @@ $(function(){initNavTree('page_custom_backends.html','',''); });
 <!-- start footer part -->
 <div id="nav-path" class="navpath"><!-- id is needed for treeview function! -->
   <ul>
-    <li class="navelem"><a href="index.html">ZenitUI — Guide &amp; API Reference</a></li>
+    <li class="navelem"><a href="index.html">ZenitUI 1.0 — Guide &amp; API Reference</a></li>
     <li class="footer">Generated by <a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.15.0 </li>
   </ul>
 </div>
