@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1796066408320,
+  "lastUpdate": 1796123545439,
   "repoUrl": "https://github.com/zLouis043/ZenitUI",
   "entries": {
     "ZenitUI backend benchmarks (Raylib & SDL3)": [
@@ -2959,6 +2959,80 @@ window.BENCHMARK_DATA = {
           {
             "name": "sdl3.frame.filters_10",
             "value": 1783.58,
+            "unit": "us"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "louis.003.lt@gmail.com",
+            "name": "zLouis043",
+            "username": "zLouis043"
+          },
+          "committer": {
+            "email": "louis.003.lt@gmail.com",
+            "name": "zLouis043",
+            "username": "zLouis043"
+          },
+          "distinct": true,
+          "id": "9842ae0659fcfff5dc93c8f950abc3429d5bd4f4",
+          "message": "feat(examples,core): complete backend-agnostic examples 05-13 and fix VirtualList, Checkbox, and filter pipeline\n\n- Examples: add 05_data_binding, 06_prefabs_slots, 07_dynamic_lists, 08_virtual_list, 09_drag_drop, 10_overlays_cursors, 11_animations, 12_effects_canvas, and 13_i18n_rtl with full Doxygen headers and responsive layouts; extend ExampleHost.hpp with per-script system CJK font loading (JP/SC/KR)\n- ZMarkup: accept both UI::Toggle and UI::Checkbox in UINode::onToggle() and UINode::onToggleRef()\n- Layout/VirtualList: restrict ScrollController and Measure overflow expansion to scrollable axes (Scroll/Auto) instead of Hidden; delegate nested scroll sync through arrange() so VirtualList recycles rows continuously during inertial scrolling\n- Rendering/Filters: fix premultiplied-alpha compositing in Render.cpp and FilterRegistry.cpp, clamp premultiplied sepia output in sepia.fs, fix blur.fs sampling step, propagate targetDpiScale to TextEngine, add Separable filter margins, and enable MSAA off-screen FBOs where supported",
+          "timestamp": "2026-12-01T12:06:57+01:00",
+          "tree_id": "4d02aba9001e2ba7d6f6398e33ef090078b093d6",
+          "url": "https://github.com/zLouis043/ZenitUI/commit/9842ae0659fcfff5dc93c8f950abc3429d5bd4f4"
+        },
+        "date": 1796123543768,
+        "tool": "customSmallerIsBetter",
+        "benches": [
+          {
+            "name": "raylib.frame.static_dashboard",
+            "value": 5302.89,
+            "unit": "us"
+          },
+          {
+            "name": "raylib.render.static_dashboard",
+            "value": 5258.62,
+            "unit": "us"
+          },
+          {
+            "name": "raylib.frame.rounded_cards_200",
+            "value": 10841.4,
+            "unit": "us"
+          },
+          {
+            "name": "raylib.frame.virtual_scroll_10k",
+            "value": 5326.69,
+            "unit": "us"
+          },
+          {
+            "name": "raylib.frame.filters_10",
+            "value": 2983.18,
+            "unit": "us"
+          },
+          {
+            "name": "sdl3.frame.static_dashboard",
+            "value": 5718.3,
+            "unit": "us"
+          },
+          {
+            "name": "sdl3.render.static_dashboard",
+            "value": 5664.63,
+            "unit": "us"
+          },
+          {
+            "name": "sdl3.frame.rounded_cards_200",
+            "value": 10689.1,
+            "unit": "us"
+          },
+          {
+            "name": "sdl3.frame.virtual_scroll_10k",
+            "value": 5005,
+            "unit": "us"
+          },
+          {
+            "name": "sdl3.frame.filters_10",
+            "value": 2691.71,
             "unit": "us"
           }
         ]
