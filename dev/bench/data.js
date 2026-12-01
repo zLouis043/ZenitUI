@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1796123355507,
+  "lastUpdate": 1796123655467,
   "repoUrl": "https://github.com/zLouis043/ZenitUI",
   "entries": {
     "ZenitUI benchmarks": [
@@ -22620,6 +22620,170 @@ window.BENCHMARK_DATA = {
           {
             "name": "system.frame.filtered50.rotAnim",
             "value": 40.368,
+            "unit": "us"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "louis.003.lt@gmail.com",
+            "name": "zLouis043",
+            "username": "zLouis043"
+          },
+          "committer": {
+            "email": "louis.003.lt@gmail.com",
+            "name": "zLouis043",
+            "username": "zLouis043"
+          },
+          "distinct": true,
+          "id": "ce9cfc3b77ed5e6a2705d5d1acc0136a9675d486",
+          "message": "docs: align README and Doxygen guides for ZenitUI 1.0.0 release\n\n- README.md: update release status to 1.0.0, replace legacy single-backend Quick Start with backend-agnostic IBackend + UIContext wiring, refresh feature highlights (SheenBidi RTL/Bidi, Drag & Drop, system cursors, IME, VirtualList, LayerCache, per-context ZMarkup registry), and align the examples table (01_hello_markup through 13_i18n_rtl + 00_demo)\n- docs/Guides.dox: update \\mainpage, \\include snippet, module tables, and suggested reading order to reference the new 01-13 examples and 1.0.0 APIs\n- docs/custom_backends.dox: document IBackend lifecycle, Geometry2D defaults, BlendMode invariants, dynamic atlas flushing, optional cursor/IME hooks, and zenitui_register_backend() CMake auto-registration",
+          "timestamp": "2026-12-01T12:07:53+01:00",
+          "tree_id": "f331d9712a6513b0bbe5b5c31c922451e7537c88",
+          "url": "https://github.com/zLouis043/ZenitUI/commit/ce9cfc3b77ed5e6a2705d5d1acc0136a9675d486"
+        },
+        "date": 1796123653752,
+        "tool": "customSmallerIsBetter",
+        "benches": [
+          {
+            "name": "parse.zstyle.200rules",
+            "value": 277.101,
+            "unit": "us"
+          },
+          {
+            "name": "parse.zmarkup.100elements",
+            "value": 1.09891,
+            "unit": "us"
+          },
+          {
+            "name": "micro.Value.construct_1term",
+            "value": 0.00497404,
+            "unit": "us"
+          },
+          {
+            "name": "micro.Value.construct_2term",
+            "value": 0.0354185,
+            "unit": "us"
+          },
+          {
+            "name": "micro.Value.lerp",
+            "value": 0.022946,
+            "unit": "us"
+          },
+          {
+            "name": "micro.ComputedStyle.from",
+            "value": 0.614576,
+            "unit": "us"
+          },
+          {
+            "name": "micro.ComputedStyle.copy",
+            "value": 0.792415,
+            "unit": "us"
+          },
+          {
+            "name": "micro.ComputedStyle.from_with_parent",
+            "value": 0.697379,
+            "unit": "us"
+          },
+          {
+            "name": "micro.evaluateKeyframes",
+            "value": 0.397665,
+            "unit": "us"
+          },
+          {
+            "name": "micro.tickCss.100",
+            "value": 0.99568,
+            "unit": "us"
+          },
+          {
+            "name": "micro.tickCssAndOverlay.100",
+            "value": 41.4995,
+            "unit": "us"
+          },
+          {
+            "name": "micro.tickImperative.100",
+            "value": 35.865,
+            "unit": "us"
+          },
+          {
+            "name": "micro.tree.addChild.1000",
+            "value": 10.3247,
+            "unit": "us"
+          },
+          {
+            "name": "micro.tree.removeAllChildren.1000",
+            "value": 1.56085,
+            "unit": "us"
+          },
+          {
+            "name": "micro.tree.drawChildren.500",
+            "value": 31.382,
+            "unit": "us"
+          },
+          {
+            "name": "micro.SmallVector.push_back_inline",
+            "value": 0.00329449,
+            "unit": "us"
+          },
+          {
+            "name": "system.frame.static100",
+            "value": 42.2493,
+            "unit": "us"
+          },
+          {
+            "name": "system.frame.200rules",
+            "value": 107.769,
+            "unit": "us"
+          },
+          {
+            "name": "system.frame.transitions100",
+            "value": 51.7228,
+            "unit": "us"
+          },
+          {
+            "name": "system.frame.animated100",
+            "value": 109.983,
+            "unit": "us"
+          },
+          {
+            "name": "system.frame.wide200",
+            "value": 87.8305,
+            "unit": "us"
+          },
+          {
+            "name": "system.frame.layout_stress",
+            "value": 68.9994,
+            "unit": "us"
+          },
+          {
+            "name": "system.frame.mixed200",
+            "value": 99.6283,
+            "unit": "us"
+          },
+          {
+            "name": "system.frame.large1000",
+            "value": 463.616,
+            "unit": "us"
+          },
+          {
+            "name": "system.frame.classChange.1000",
+            "value": 474.388,
+            "unit": "us"
+          },
+          {
+            "name": "system.frame.filtered50.static",
+            "value": 40.8831,
+            "unit": "us"
+          },
+          {
+            "name": "system.frame.filtered50.scaleAnim",
+            "value": 76.259,
+            "unit": "us"
+          },
+          {
+            "name": "system.frame.filtered50.rotAnim",
+            "value": 64.6691,
             "unit": "us"
           }
         ]
