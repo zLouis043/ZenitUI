@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1796066233151,
+  "lastUpdate": 1796123355507,
   "repoUrl": "https://github.com/zLouis043/ZenitUI",
   "entries": {
     "ZenitUI benchmarks": [
@@ -22456,6 +22456,170 @@ window.BENCHMARK_DATA = {
           {
             "name": "system.frame.filtered50.rotAnim",
             "value": 61.4262,
+            "unit": "us"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "louis.003.lt@gmail.com",
+            "name": "zLouis043",
+            "username": "zLouis043"
+          },
+          "committer": {
+            "email": "louis.003.lt@gmail.com",
+            "name": "zLouis043",
+            "username": "zLouis043"
+          },
+          "distinct": true,
+          "id": "9842ae0659fcfff5dc93c8f950abc3429d5bd4f4",
+          "message": "feat(examples,core): complete backend-agnostic examples 05-13 and fix VirtualList, Checkbox, and filter pipeline\n\n- Examples: add 05_data_binding, 06_prefabs_slots, 07_dynamic_lists, 08_virtual_list, 09_drag_drop, 10_overlays_cursors, 11_animations, 12_effects_canvas, and 13_i18n_rtl with full Doxygen headers and responsive layouts; extend ExampleHost.hpp with per-script system CJK font loading (JP/SC/KR)\n- ZMarkup: accept both UI::Toggle and UI::Checkbox in UINode::onToggle() and UINode::onToggleRef()\n- Layout/VirtualList: restrict ScrollController and Measure overflow expansion to scrollable axes (Scroll/Auto) instead of Hidden; delegate nested scroll sync through arrange() so VirtualList recycles rows continuously during inertial scrolling\n- Rendering/Filters: fix premultiplied-alpha compositing in Render.cpp and FilterRegistry.cpp, clamp premultiplied sepia output in sepia.fs, fix blur.fs sampling step, propagate targetDpiScale to TextEngine, add Separable filter margins, and enable MSAA off-screen FBOs where supported",
+          "timestamp": "2026-12-01T12:06:57+01:00",
+          "tree_id": "4d02aba9001e2ba7d6f6398e33ef090078b093d6",
+          "url": "https://github.com/zLouis043/ZenitUI/commit/9842ae0659fcfff5dc93c8f950abc3429d5bd4f4"
+        },
+        "date": 1796123353590,
+        "tool": "customSmallerIsBetter",
+        "benches": [
+          {
+            "name": "parse.zstyle.200rules",
+            "value": 190.824,
+            "unit": "us"
+          },
+          {
+            "name": "parse.zmarkup.100elements",
+            "value": 0.891895,
+            "unit": "us"
+          },
+          {
+            "name": "micro.Value.construct_1term",
+            "value": 0.00317132,
+            "unit": "us"
+          },
+          {
+            "name": "micro.Value.construct_2term",
+            "value": 0.0170382,
+            "unit": "us"
+          },
+          {
+            "name": "micro.Value.lerp",
+            "value": 0.0144444,
+            "unit": "us"
+          },
+          {
+            "name": "micro.ComputedStyle.from",
+            "value": 0.437479,
+            "unit": "us"
+          },
+          {
+            "name": "micro.ComputedStyle.copy",
+            "value": 0.566089,
+            "unit": "us"
+          },
+          {
+            "name": "micro.ComputedStyle.from_with_parent",
+            "value": 0.522692,
+            "unit": "us"
+          },
+          {
+            "name": "micro.evaluateKeyframes",
+            "value": 0.263893,
+            "unit": "us"
+          },
+          {
+            "name": "micro.tickCss.100",
+            "value": 0.746306,
+            "unit": "us"
+          },
+          {
+            "name": "micro.tickCssAndOverlay.100",
+            "value": 27.172,
+            "unit": "us"
+          },
+          {
+            "name": "micro.tickImperative.100",
+            "value": 22.0983,
+            "unit": "us"
+          },
+          {
+            "name": "micro.tree.addChild.1000",
+            "value": 7.34273,
+            "unit": "us"
+          },
+          {
+            "name": "micro.tree.removeAllChildren.1000",
+            "value": 0.918285,
+            "unit": "us"
+          },
+          {
+            "name": "micro.tree.drawChildren.500",
+            "value": 20.5497,
+            "unit": "us"
+          },
+          {
+            "name": "micro.SmallVector.push_back_inline",
+            "value": 0.00287228,
+            "unit": "us"
+          },
+          {
+            "name": "system.frame.static100",
+            "value": 28.0444,
+            "unit": "us"
+          },
+          {
+            "name": "system.frame.200rules",
+            "value": 65.6042,
+            "unit": "us"
+          },
+          {
+            "name": "system.frame.transitions100",
+            "value": 35.1644,
+            "unit": "us"
+          },
+          {
+            "name": "system.frame.animated100",
+            "value": 70.0987,
+            "unit": "us"
+          },
+          {
+            "name": "system.frame.wide200",
+            "value": 56.4578,
+            "unit": "us"
+          },
+          {
+            "name": "system.frame.layout_stress",
+            "value": 43.9757,
+            "unit": "us"
+          },
+          {
+            "name": "system.frame.mixed200",
+            "value": 64.6308,
+            "unit": "us"
+          },
+          {
+            "name": "system.frame.large1000",
+            "value": 314.077,
+            "unit": "us"
+          },
+          {
+            "name": "system.frame.classChange.1000",
+            "value": 318.768,
+            "unit": "us"
+          },
+          {
+            "name": "system.frame.filtered50.static",
+            "value": 30.0193,
+            "unit": "us"
+          },
+          {
+            "name": "system.frame.filtered50.scaleAnim",
+            "value": 49.8242,
+            "unit": "us"
+          },
+          {
+            "name": "system.frame.filtered50.rotAnim",
+            "value": 40.368,
             "unit": "us"
           }
         ]
