@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1796123545439,
+  "lastUpdate": 1796123845087,
   "repoUrl": "https://github.com/zLouis043/ZenitUI",
   "entries": {
     "ZenitUI backend benchmarks (Raylib & SDL3)": [
@@ -3033,6 +3033,80 @@ window.BENCHMARK_DATA = {
           {
             "name": "sdl3.frame.filters_10",
             "value": 2691.71,
+            "unit": "us"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "louis.003.lt@gmail.com",
+            "name": "zLouis043",
+            "username": "zLouis043"
+          },
+          "committer": {
+            "email": "louis.003.lt@gmail.com",
+            "name": "zLouis043",
+            "username": "zLouis043"
+          },
+          "distinct": true,
+          "id": "ce9cfc3b77ed5e6a2705d5d1acc0136a9675d486",
+          "message": "docs: align README and Doxygen guides for ZenitUI 1.0.0 release\n\n- README.md: update release status to 1.0.0, replace legacy single-backend Quick Start with backend-agnostic IBackend + UIContext wiring, refresh feature highlights (SheenBidi RTL/Bidi, Drag & Drop, system cursors, IME, VirtualList, LayerCache, per-context ZMarkup registry), and align the examples table (01_hello_markup through 13_i18n_rtl + 00_demo)\n- docs/Guides.dox: update \\mainpage, \\include snippet, module tables, and suggested reading order to reference the new 01-13 examples and 1.0.0 APIs\n- docs/custom_backends.dox: document IBackend lifecycle, Geometry2D defaults, BlendMode invariants, dynamic atlas flushing, optional cursor/IME hooks, and zenitui_register_backend() CMake auto-registration",
+          "timestamp": "2026-12-01T12:07:53+01:00",
+          "tree_id": "f331d9712a6513b0bbe5b5c31c922451e7537c88",
+          "url": "https://github.com/zLouis043/ZenitUI/commit/ce9cfc3b77ed5e6a2705d5d1acc0136a9675d486"
+        },
+        "date": 1796123843485,
+        "tool": "customSmallerIsBetter",
+        "benches": [
+          {
+            "name": "raylib.frame.static_dashboard",
+            "value": 5352.6,
+            "unit": "us"
+          },
+          {
+            "name": "raylib.render.static_dashboard",
+            "value": 5305.15,
+            "unit": "us"
+          },
+          {
+            "name": "raylib.frame.rounded_cards_200",
+            "value": 10972.3,
+            "unit": "us"
+          },
+          {
+            "name": "raylib.frame.virtual_scroll_10k",
+            "value": 5327.82,
+            "unit": "us"
+          },
+          {
+            "name": "raylib.frame.filters_10",
+            "value": 2969.37,
+            "unit": "us"
+          },
+          {
+            "name": "sdl3.frame.static_dashboard",
+            "value": 5699.49,
+            "unit": "us"
+          },
+          {
+            "name": "sdl3.render.static_dashboard",
+            "value": 5623.02,
+            "unit": "us"
+          },
+          {
+            "name": "sdl3.frame.rounded_cards_200",
+            "value": 10605.5,
+            "unit": "us"
+          },
+          {
+            "name": "sdl3.frame.virtual_scroll_10k",
+            "value": 4964.3,
+            "unit": "us"
+          },
+          {
+            "name": "sdl3.frame.filters_10",
+            "value": 2701.52,
             "unit": "us"
           }
         ]
