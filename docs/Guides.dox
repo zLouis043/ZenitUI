@@ -53,8 +53,12 @@
  * 4. \ref 09_drag_drop/main.cpp "09_drag_drop", \ref 10_overlays_cursors/main.cpp "10_overlays_cursors", \ref 11_animations/main.cpp "11_animations", \ref 12_effects_canvas/main.cpp "12_effects_canvas" & \ref 13_i18n_rtl/main.cpp "13_i18n_rtl" — Drag & Drop, portals, cursors, animations, shaders/filters, and RTL/Bidi/CJK i18n.
  * 5. \ref 00_demo/main.cpp "00_demo" — complete multi-tab end-to-end showcase.
  *
- * \section sec_guides Topic Guides
+* \section sec_guides Topic Guides
  *
+ * - \subpage page_zstyle_reference — Auto-generated reference of all ZStyle
+ *   properties, value types, selectors, pseudo-classes, and `@media` features.
+ * - \subpage page_zmarkup_reference — Auto-generated reference of ZMarkup
+ *   syntax, universal/structural attributes, and built-in widgets.
  * - \subpage page_custom_backends — Implement `IPlatform`, `IRenderer`,
  *   `IAssetProvider`, and `IBackend` for your own engine or graphics API.
  * - \subpage page_available_backends — Auto-generated catalog of all built-in
@@ -126,6 +130,7 @@
  * \ref 05_data_binding/main.cpp "05_data_binding" ·
  * \ref 06_prefabs_slots/main.cpp "06_prefabs_slots" ·
  * \ref 07_dynamic_lists/main.cpp "07_dynamic_lists"
+ * **Full reference:** \ref page_zmarkup_reference
  */
 
 /**
@@ -144,6 +149,7 @@
  * **Live examples:** \ref 03_selectors_theme/main.cpp "03_selectors_theme" ·
  * \ref 02_layout_flex/main.cpp "02_layout_flex" ·
  * \ref 13_i18n_rtl/main.cpp "13_i18n_rtl"
+ * **Full reference:** \ref page_zstyle_reference
  */
 
 /**

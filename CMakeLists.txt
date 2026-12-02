@@ -236,6 +236,10 @@ if(ZENITUI_BUILD_TESTS OR ZENITUI_BUILD_BENCHMARKS)
     list(APPEND _zenit_active_backends "mock")
 endif()
 
+# ---- Reference generator (ZStyle / ZMarkup metadata -> Doxygen pages) ----
+add_executable(zenit_docgen EXCLUDE_FROM_ALL tools/docgen/docgen.cpp)
+target_link_libraries(zenit_docgen PRIVATE ZenitUI::ZenitUI)
+
 if(ZENITUI_BUILD_EXAMPLES)
     list(APPEND _zenit_active_backends "${ZENITUI_EXAMPLES_BACKEND}" "${ZENITUI_DEMO_BACKEND}")
 endif()

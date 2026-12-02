@@ -12,6 +12,8 @@
 #include "Logger.hpp"
 #include "Layout.hpp"
 #include "Bindable.hpp"
+#include "Diagnostics.hpp"
+#include "ZMarkupDocs.hpp"
 
 #include <filesystem>
 #include <optional>
@@ -37,6 +39,8 @@ namespace ZenitUI::ZMarkup
         std::string ref;
         std::string text;
         std::vector<std::pair<std::string, std::string>> attrs;
+        std::vector<SourceSpan> attrSpans; ///< Parallel to `attrs` (source location of each attribute key).
+        SourceSpan span{};                 ///< Source location of the element tag.
         std::vector<Element> children;
 
         /** \brief Return the value of attribute \p k, or \p d if absent. */
@@ -56,18 +60,26 @@ namespace ZenitUI::ZMarkup
     class Parser
     {
     public:
-        explicit Parser(std::string_view src) : s(src) {}
+        explicit Parser(std::string_view src, std::string fileName = "")
+            : s(src), fileName_(std::move(fileName)) {}
 
         /** \brief Parse the whole source as a single root element. */
         Element parseRoot();
 
     private:
         std::string_view s;
+        std::string fileName_;
         size_t p{0};
+        std::uint32_t line_{1};
+        std::uint32_t col_{1};
 
         bool eof() const { return p >= s.size(); }
         char peek() const { return eof() ? '\0' : s[p]; }
-        char get() { return eof() ? '\0' : s[p++]; }
+        char get();
+        SourceSpan spanAt(std::uint32_t line, std::uint32_t col, std::uint32_t length = 0) const
+        {
+            return SourceSpan{fileName_, line, col, length};
+        }
 
         static bool isIdentStart(char c);
         static bool isIdentChar(char c);
@@ -81,7 +93,7 @@ namespace ZenitUI::ZMarkup
     };
 
     /** \brief Parse \p src into a single root `Element`. */
-    Element parse(std::string_view src);
+    Element parse(std::string_view src, std::string fileName = "");
 
     class Registry;
     class UINode;
@@ -208,6 +220,26 @@ namespace ZenitUI::ZMarkup
         /** \brief Register or replace a tag factory. */
         void reg(const std::string &tag, Factory f);
 
+        /** \brief Fluent typed registration builder (drives parsing, defaults, validation, and docs). */
+        TagBuilder tag(std::string_view name);
+
+        /** \brief Register or replace a tag together with its `TagDoc` metadata. */
+        void reg(TagDoc doc, Factory f);
+
+        /** \brief Metadata of every tag registered with a `TagDoc`, in registration order. */
+        [[nodiscard]] const std::vector<TagDoc> &tagDocs() const { return docs_; }
+
+        /** \brief Lookup metadata for \p name, or `nullptr` if unregistered/undocumented. */
+        [[nodiscard]] const TagDoc *findTagDoc(std::string_view name) const;
+
+        /**
+         * \brief Static validation of a parsed tree against registered metadata.
+         *
+         * Reports `UnknownTag`, `UnknownAttribute` (with "did you mean" hints), and `InvalidValue`.
+         * Tags registered without a `TagDoc` (custom user tags) are skipped.
+         */
+        [[nodiscard]] std::vector<ZStyleDiagnostic> validate(const Element &root) const;
+
         /** \brief `true` if a tag factory is registered under \p tagName. */
         bool hasTag(const std::string &tagName) const;
 
@@ -243,10 +275,10 @@ namespace ZenitUI::ZMarkup
         std::shared_ptr<Layout> create(const Element &el, BuildContext &ctx) const;
 
         /** \brief Parse and build a `UINode` from inline markup \p source using this registry. */
-        UINode build(std::string_view source) const;
+        UINode build(std::string_view source, DiagnosticSink *sink = nullptr) const;
 
         /** \brief Load, parse, and build a `UINode` from \p path using this registry. */
-        UINode loadMarkupFile(const std::filesystem::path &path) const;
+        UINode loadMarkupFile(const std::filesystem::path &path, DiagnosticSink *sink = nullptr) const;
 
         /** \brief Directly instantiate a registered prefab without invoking the parser. */
         UINode instantiate(
@@ -279,6 +311,7 @@ namespace ZenitUI::ZMarkup
 
         std::unordered_map<std::string, Factory> factories;
         std::unordered_map<std::string, Element> prefabs;
+        std::vector<TagDoc> docs_;
     };
 
     /** \brief Register the built-in widgets into \p r. */
@@ -738,8 +771,8 @@ namespace ZenitUI::ZMarkup
     bool registerPrefabFile(const std::string &tagName, const std::filesystem::path &path);
     bool hasPrefab(const std::string &tagName);
 
-    UINode build(std::string_view source);
-    UINode loadMarkupFile(const std::filesystem::path &path);
+    UINode build(std::string_view source, DiagnosticSink *sink = nullptr);
+    UINode loadMarkupFile(const std::filesystem::path &path, DiagnosticSink *sink = nullptr);
     UINode instantiate(
         const std::string &tagName,
         const std::vector<std::string> &extraClasses = {},
@@ -756,14 +789,14 @@ namespace ZenitUI::ZMarkup
     bool hasPrefab(const UIContext &ctx, const std::string &tagName);
 
     /** \brief Build markup \p source using an explicit \p registry. */
-    UINode build(std::string_view source, const Registry &registry);
+    UINode build(std::string_view source, const Registry &registry, DiagnosticSink *sink = nullptr);
     /** \brief Build markup \p source using \p ctx's `ZMarkup::Registry`. */
-    UINode build(std::string_view source, UIContext &ctx);
+    UINode build(std::string_view source, UIContext &ctx, DiagnosticSink *sink = nullptr);
 
     /** \brief Load and build markup from \p path using an explicit \p registry. */
-    UINode loadMarkupFile(const std::filesystem::path &path, const Registry &registry);
+    UINode loadMarkupFile(const std::filesystem::path &path, const Registry &registry, DiagnosticSink *sink = nullptr);
     /** \brief Load and build markup from \p path using \p ctx's `ZMarkup::Registry`. */
-    UINode loadMarkupFile(const std::filesystem::path &path, UIContext &ctx);
+    UINode loadMarkupFile(const std::filesystem::path &path, UIContext &ctx, DiagnosticSink *sink = nullptr);
 
     /** \brief Instantiate prefab \p tagName from an explicit \p registry. */
     UINode instantiate(

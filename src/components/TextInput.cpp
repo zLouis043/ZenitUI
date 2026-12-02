@@ -637,7 +637,7 @@ namespace ZenitUI::UI
         {
             const size_t s1 = static_cast<size_t>(std::min(selectionStart, cursorPos));
             const size_t s2 = static_cast<size_t>(std::max(selectionStart, cursorPos));
-            Style selStyle = partStyle("selection");
+            Style selStyle = partStyle(PART_SELECTION);
             Color selColor = selStyle.background.is_set ? selStyle.background.value : Color{50, 130, 220, 128};
             for (const auto &sr : TextEngine::selectionRects(*lo, s1, s2, Align::Start, boxW))
                 r->fillRect({pos.x + sr.x, pos.y, sr.width, fs * 1.2f}, selColor.withAlpha(op));
@@ -646,7 +646,7 @@ namespace ZenitUI::UI
         const Color textColor = config.enabled ? style.color : Color{120, 120, 125, 255};
         if (renderStr.empty() && !placeholder.empty())
         {
-            Style phStyle = partStyle("placeholder");
+            Style phStyle = partStyle(PART_PLACEHOLDER);
             const Color phColor = phStyle.color.is_set ? phStyle.color.value : Color{115, 115, 125, 255};
 
             if (placeholderWrap && innerW > 1.0f)
@@ -709,7 +709,7 @@ namespace ZenitUI::UI
         if (hasFocusCache && config.enabled && cursorBlink < 0.5f &&
             (composing || selectionStart == -1 || selectionStart == cursorPos))
         {
-            Style cursorStyle = partStyle("cursor");
+            Style cursorStyle = partStyle(PART_CURSOR);
             const Color cursorColor = cursorStyle.color.is_set ? cursorStyle.color.value : textColor;
             const float cursorW = cursorStyle.borderWidth.is_set
                                       ? cursorStyle.borderWidth.value.left.resolveH(fs, fs, vp)

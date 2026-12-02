@@ -53,6 +53,10 @@ namespace ZenitUI::UI
 
         std::function<void(const std::string &)> onTextChanged;
 
+        static constexpr const char *PART_SELECTION = "selection";
+        static constexpr const char *PART_PLACEHOLDER = "placeholder";
+        static constexpr const char *PART_CURSOR = "cursor";
+
     protected:
         Vec2 computeIntrinsicSize(float availW, float availH) override;
         void onEnabledChanged(bool nowEnabled) override;

@@ -51,6 +51,23 @@ namespace ZenitUI::ZMarkup
 
     // ---- Parser ----
 
+    char Parser::get()
+    {
+        if (eof())
+            return '\0';
+        char c = s[p++];
+        if (c == '\n')
+        {
+            ++line_;
+            col_ = 1;
+        }
+        else
+        {
+            ++col_;
+        }
+        return c;
+    }
+
     bool Parser::isIdentStart(char c)
     {
         return (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || c == '_';
@@ -65,16 +82,16 @@ namespace ZenitUI::ZMarkup
     {
         while (!eof())
         {
-            char c = s[p];
+            char c = peek();
             if (c == ' ' || c == '\t' || c == '\r' || c == '\n')
             {
-                ++p;
+                (void)get();
                 continue;
             }
             if (c == '/' && p + 1 < s.size() && s[p + 1] == '/')
             {
-                while (p < s.size() && s[p] != '\n')
-                    ++p;
+                while (!eof() && peek() != '\n')
+                    (void)get();
                 continue;
             }
             break;
@@ -83,15 +100,15 @@ namespace ZenitUI::ZMarkup
 
     void Parser::skipInlineWs()
     {
-        while (!eof() && (s[p] == ' ' || s[p] == '\t'))
-            ++p;
+        while (!eof() && (peek() == ' ' || peek() == '\t'))
+            (void)get();
     }
 
     std::string Parser::readIdent()
     {
         std::string out;
-        while (!eof() && isIdentChar(s[p]))
-            out.push_back(s[p++]);
+        while (!eof() && isIdentChar(peek()))
+            out.push_back(get());
         return out;
     }
 
@@ -100,13 +117,13 @@ namespace ZenitUI::ZMarkup
         std::string out;
         if (peek() != '"')
             return out;
-        ++p;
-        while (!eof() && s[p] != '"')
+        (void)get();
+        while (!eof() && peek() != '"')
         {
-            if (s[p] == '\\' && p + 1 < s.size())
+            if (peek() == '\\' && p + 1 < s.size())
             {
-                ++p;
-                char c = s[p++];
+                (void)get();
+                char c = get();
                 if (c == 'n')
                     out.push_back('\n');
                 else if (c == 't')
@@ -116,11 +133,11 @@ namespace ZenitUI::ZMarkup
             }
             else
             {
-                out.push_back(s[p++]);
+                out.push_back(get());
             }
         }
         if (!eof())
-            ++p;
+            (void)get();
         return out;
     }
 
@@ -129,11 +146,10 @@ namespace ZenitUI::ZMarkup
         std::string out;
         while (!eof())
         {
-            char c = s[p];
+            char c = peek();
             if (c == ' ' || c == '\t' || c == '\r' || c == '\n' || c == '{' || c == '}' || c == '"')
                 break;
-            out.push_back(c);
-            ++p;
+            out.push_back(get());
         }
         return out;
     }
@@ -141,12 +157,15 @@ namespace ZenitUI::ZMarkup
     Element Parser::parseElement()
     {
         Element e;
+        const std::uint32_t tagLine = line_;
+        const std::uint32_t tagCol = col_;
         e.tag = readIdent();
+        e.span = spanAt(tagLine, tagCol, static_cast<std::uint32_t>(e.tag.size()));
 
         if (e.tag.empty())
         {
             if (!eof())
-                ++p;
+                (void)get();
             return e;
         }
 
@@ -166,7 +185,7 @@ namespace ZenitUI::ZMarkup
             {
                 if (!e.ref.empty())
                 {
-                    logWarn("ZMarkup", "", 0, 0,
+                    logWarn("ZMarkup", fileName_, line_, col_,
                             "duplicate @ref '" + name +
                                 "' on the same tag, keeping the last one");
                 }
@@ -183,11 +202,15 @@ namespace ZenitUI::ZMarkup
             if (!isIdentStart(c))
                 break;
 
+            const std::uint32_t attrLine = line_;
+            const std::uint32_t attrCol = col_;
             std::string key = readIdent();
+            const SourceSpan keySpan = spanAt(attrLine, attrCol, static_cast<std::uint32_t>(key.size()));
+
             skipInlineWs();
             if (peek() == '=')
             {
-                ++p;
+                (void)get();
                 skipInlineWs();
                 std::string val = (peek() == '"') ? readQuoted() : readBareToken();
                 e.attrs.emplace_back(std::move(key), std::move(val));
@@ -196,6 +219,7 @@ namespace ZenitUI::ZMarkup
             {
                 e.attrs.emplace_back(std::move(key), "true");
             }
+            e.attrSpans.push_back(keySpan);
         }
 
         skipInlineWs();
@@ -205,7 +229,7 @@ namespace ZenitUI::ZMarkup
         skipInlineWs();
         if (peek() == '{')
         {
-            ++p;
+            (void)get();
             while (true)
             {
                 skipWs();
@@ -214,7 +238,7 @@ namespace ZenitUI::ZMarkup
                 e.children.push_back(parseElement());
             }
             if (peek() == '}')
-                ++p;
+                (void)get();
         }
         return e;
     }
@@ -225,9 +249,9 @@ namespace ZenitUI::ZMarkup
         return parseElement();
     }
 
-    Element parse(std::string_view src)
+    Element parse(std::string_view src, std::string fileName)
     {
-        Parser p(src);
+        Parser p(src, std::move(fileName));
         return p.parseRoot();
     }
 
@@ -265,6 +289,34 @@ namespace ZenitUI::ZMarkup
         factories[tag] = std::move(f);
     }
 
+    TagBuilder Registry::tag(std::string_view name)
+    {
+        return TagBuilder(*this, name);
+    }
+
+    void Registry::reg(TagDoc doc, Factory f)
+    {
+        const std::string name = doc.name;
+        factories[name] = std::move(f);
+        for (auto &d : docs_)
+        {
+            if (d.name == doc.name)
+            {
+                d = std::move(doc);
+                return;
+            }
+        }
+        docs_.push_back(std::move(doc));
+    }
+
+    const TagDoc *Registry::findTagDoc(std::string_view name) const
+    {
+        for (const auto &d : docs_)
+            if (d.name == name)
+                return &d;
+        return nullptr;
+    }
+
     bool Registry::hasTag(const std::string &tagName) const
     {
         return factories.count(tagName) > 0;
@@ -291,7 +343,7 @@ namespace ZenitUI::ZMarkup
         }
         std::stringstream ss;
         ss << f.rdbuf();
-        registerPrefab(tagName, ss.str());
+        prefabs[tagName] = parse(ss.str(), path.string());
         return true;
     }
 
@@ -575,9 +627,24 @@ namespace ZenitUI::ZMarkup
             ctx.byRef[el.ref].push_back(node);
         }
 
+        const TagDoc *doc = findTagDoc(el.tag);
         for (const auto &[k, v] : el.attrs)
         {
             if (k == "slot" || k == "passthrough" || k == "draggable" || k == "droppable")
+                continue;
+            bool isTagOwnAttr = false;
+            if (doc)
+            {
+                for (const auto &ad : doc->attrs)
+                {
+                    if (ad.name == k)
+                    {
+                        isTagOwnAttr = true;
+                        break;
+                    }
+                }
+            }
+            if (isTagOwnAttr)
                 continue;
             applyStyleAttr(node->getInlineBase(), k, v);
         }
@@ -660,16 +727,21 @@ namespace ZenitUI::ZMarkup
         return nodes;
     }
 
-    UINode Registry::build(std::string_view source) const
+    UINode Registry::build(std::string_view source, DiagnosticSink *sink) const
     {
         auto ctx = std::make_shared<BuildContext>();
         bindContext(*ctx);
         auto el = parse(source);
+        if (sink)
+        {
+            for (auto &d : validate(el))
+                sink->report(std::move(d));
+        }
         auto root = create(el, *ctx);
         return UINode(root, ctx);
     }
 
-    UINode Registry::loadMarkupFile(const std::filesystem::path &path) const
+    UINode Registry::loadMarkupFile(const std::filesystem::path &path, DiagnosticSink *sink) const
     {
         std::ifstream f(path, std::ios::binary);
         if (!f)
@@ -681,7 +753,18 @@ namespace ZenitUI::ZMarkup
         }
         std::stringstream ss;
         ss << f.rdbuf();
-        return build(ss.str());
+        auto ctx = std::make_shared<BuildContext>();
+        bindContext(*ctx);
+        auto el = parse(ss.str(), path.string());
+        if (sink)
+        {
+            for (auto &d : validate(el))
+            {
+                sink->report(std::move(d));
+            }
+        }
+        auto root = create(el, *ctx);
+        return UINode(root, ctx);
     }
 
     UINode Registry::instantiate(
@@ -709,104 +792,236 @@ namespace ZenitUI::ZMarkup
     {
         using namespace ZenitUI::UI;
 
-        r.reg("Stack", [](const Element &)
-              {
-                  auto l = std::make_shared<Layout>(LayoutType::Stack);
-                  l->setStyleTag("Stack");
-                  return l; });
-        r.reg("Spacer", [](const Element &)
-              {
-                  auto l = std::make_shared<Layout>(LayoutType::Stack);
-                  l->setStyleTag("Spacer");
-                  return l; });
-        r.reg("VStack", [](const Element &)
-              { return VStack(); });
-        r.reg("HStack", [](const Element &)
-              { return HStack(); });
-        r.reg("Box", [](const Element &)
-              { return Box(); });
+        r.tag("Stack")
+            .widget("ZenitUI::Layout")
+            .describe("Generic container (Stack layout type).")
+            .create([](const Attrs &)
+                    {
+                     auto l = std::make_shared<Layout>(LayoutType::Stack);
+                     l->setStyleTag("Stack");
+                     return l; });
 
-        r.reg("Text", [](const Element &e)
-              {
-                  auto t = Text::create(e.text);
-                  if (e.has("wrap"))
-                      t->setWrap(e.attrBool("wrap", true));
-                  return t; });
-        r.reg("Label", [](const Element &e)
-              {
-                  auto t = Text::create(e.text);
-                  if (e.has("wrap"))
-                      t->setWrap(e.attrBool("wrap", true));
-                  return t; });
+        r.tag("Spacer")
+            .widget("ZenitUI::Layout")
+            .describe("Empty node used to absorb free space (give it `grow`).")
+            .create([](const Attrs &)
+                    {
+                     auto l = std::make_shared<Layout>(LayoutType::Stack);
+                     l->setStyleTag("Spacer");
+                     return l; });
 
-        r.reg("TextInput", [](const Element &e)
-              {
-                  auto ti = TextInput::create(e.attr("value", e.text));
-                  if (e.has("placeholder"))
-                      ti->setPlaceholder(e.attr("placeholder", ""));
-                  if (e.has("placeholder-wrap"))
-                      ti->setPlaceholderWrap(e.attr("placeholder-wrap", "false") == "true");
-                  return ti; });
-        r.reg("TextArea", [](const Element &e)
-              {
-                  auto ta = TextArea::create(e.attr("value", e.text),
-                                             std::max(1, (int)e.attrFloat("rows", 3.0f)));
-                  if (e.has("placeholder"))
-                      ta->setPlaceholder(e.attr("placeholder", ""));
-                  if (e.has("placeholder-wrap"))
-                      ta->setPlaceholderWrap(e.attr("placeholder-wrap", "true") != "false");
-                  return ta; });
-        r.reg("Checkbox", [](const Element &e)
-              { return Checkbox::create(e.attrBool("checked", false)); });
-        r.reg("ProgressBar", [](const Element &e)
-              { return ProgressBar::create(e.attrFloat("value", 0.0f)); });
-        r.reg("Dropdown", [](const Element &e)
-              {
-                  std::vector<std::string> opts;
-                  std::string cur;
-                  auto flush = [&]()
-                  {
-                      size_t a = cur.find_first_not_of(" \t");
-                      size_t b = cur.find_last_not_of(" \t");
-                      if (a != std::string::npos)
-                          opts.push_back(cur.substr(a, b - a + 1));
-                      cur.clear();
-                  };
-                  for (char c : e.attr("options", ""))
-                  {
-                      if (c == ',')
-                          flush();
-                      else
-                          cur.push_back(c);
-                  }
-                  flush();
-                  if (opts.empty())
-                      opts.push_back("Default");
-                  int sel = std::clamp((int)e.attrFloat("selected", 0.0f), 0, (int)opts.size() - 1);
-                  return Dropdown::create(std::move(opts), sel); });
-        r.reg("Button", [](const Element &e)
-              { return Btn(e.text); });
-        r.reg("Panel", [](const Element &)
-              { return Pan(); });
-        r.reg("Slider", [](const Element &e)
-              { return Slider::create(e.attrFloat("value", 0.5f)); });
-        r.reg("Toggle", [](const Element &e)
-              { return Toggle::create(e.attrBool("checked", false)); });
-        r.reg("ScrollView", [](const Element &)
-              { return ScrollView::create(); });
-        r.reg("VirtualList", [](const Element &e)
-              {
-               auto vl = VirtualList::create(
-                   e.attr("prefab", ""),
-                   std::max(0, static_cast<int>(e.attrFloat("items", 0.0f))),
-                   e.attrFloat("row-height", 32.0f));
-               return vl; });
-        r.reg("Canvas", [](const Element &)
-              { return CanvasLayout::create(); });
-        r.reg("Modal", [](const Element &)
-              { return Modal::create(); });
-        r.reg("Popup", [](const Element &)
-              { return Popup::create(); });
+        r.tag("VStack")
+            .widget("ZenitUI::UI::VStack")
+            .describe("Vertical flex container.")
+            .create([](const Attrs &)
+                    { return VStack(); });
+
+        r.tag("HStack")
+            .widget("ZenitUI::UI::HStack")
+            .describe("Horizontal flex container.")
+            .create([](const Attrs &)
+                    { return HStack(); });
+
+        r.tag("Box")
+            .widget("ZenitUI::UI::Box")
+            .describe("Plain container with the default layout.")
+            .create([](const Attrs &)
+                    { return Box(); });
+
+        r.tag("Text")
+            .widget("ZenitUI::UI::Text")
+            .describe("Static text.")
+            .textContent("the text to display")
+            .attr<bool>("wrap", false, "true", "Wrap text onto multiple lines.")
+            .create([](const Attrs &a)
+                    {
+                     auto t = Text::create(a.text());
+                     if (a.has("wrap"))
+                         t->setWrap(a.get<bool>("wrap"));
+                     return t; });
+
+        r.tag("Label")
+            .widget("ZenitUI::UI::Text")
+            .describe("Alias of `Text`.")
+            .textContent("the text to display")
+            .attr<bool>("wrap", false, "true", "Wrap text onto multiple lines.")
+            .create([](const Attrs &a)
+                    {
+                     auto t = Text::create(a.text());
+                     if (a.has("wrap"))
+                         t->setWrap(a.get<bool>("wrap"));
+                     return t; });
+
+        r.tag("TextInput")
+            .widget("ZenitUI::UI::TextInput")
+            .describe("Single-line text field (selection, clipboard, IME, undo/redo).")
+            .textContent("initial value (used when `value` is absent)")
+            .attr<std::string>("value", "", "hello", "Initial text.")
+            .attr<std::string>("placeholder", "", "Type here", "Hint shown while empty.")
+            .attr<bool>("placeholder-wrap", false, "true", "Wrap the placeholder text.")
+            .part(TextInput::PART_SELECTION)
+            .part(TextInput::PART_PLACEHOLDER)
+            .part(TextInput::PART_CURSOR)
+            .create([](const Attrs &a)
+                    {
+                     auto ti = TextInput::create(a.has("value") ? a.get<std::string>("value") : a.text());
+                     if (a.has("placeholder"))
+                         ti->setPlaceholder(a.get<std::string>("placeholder"));
+                     if (a.has("placeholder-wrap"))
+                         ti->setPlaceholderWrap(a.get<bool>("placeholder-wrap"));
+                     return ti; });
+
+        r.tag("TextArea")
+            .widget("ZenitUI::UI::TextArea")
+            .describe("Multi-line text editor.")
+            .textContent("initial value (used when `value` is absent)")
+            .attr<std::string>("value", "", "line 1", "Initial text.")
+            .attr<int>("rows", 3, "5", "Visible rows (minimum 1).")
+            .attr<std::string>("placeholder", "", "Write notes", "Hint shown while empty.")
+            .attr<bool>("placeholder-wrap", true, "false", "Wrap the placeholder text.")
+            .part(TextArea::PART_SELECTION)
+            .part(TextArea::PART_PLACEHOLDER)
+            .part(TextArea::PART_CURSOR)
+            .create([](const Attrs &a)
+                    {
+                     auto ta = TextArea::create(
+                         a.has("value") ? a.get<std::string>("value") : a.text(),
+                         std::max(1, a.get<int>("rows")));
+                     if (a.has("placeholder"))
+                         ta->setPlaceholder(a.get<std::string>("placeholder"));
+                     if (a.has("placeholder-wrap"))
+                         ta->setPlaceholderWrap(a.get<bool>("placeholder-wrap"));
+                     return ta; });
+
+        r.tag("Checkbox")
+            .widget("ZenitUI::UI::Checkbox")
+            .describe("Checkbox.")
+            .attr<bool>("checked", false, "true", "Initial checked state.")
+            .part(Checkbox::PART_BOX)
+            .part(Checkbox::PART_MARK)
+            .create([](const Attrs &a)
+                    { return Checkbox::create(a.get<bool>("checked")); });
+
+        r.tag("ProgressBar")
+            .widget("ZenitUI::UI::ProgressBar")
+            .describe("Progress indicator.")
+            .attr<float>("value", 0.0f, "0.4", "Progress in `[0, 1]`.")
+            .part(ProgressBar::PART_TRACK)
+            .part(ProgressBar::PART_FILL)
+            .create([](const Attrs &a)
+                    { return ProgressBar::create(a.get<float>("value")); });
+
+        r.tag("Dropdown")
+            .widget("ZenitUI::UI::Dropdown")
+            .describe("Drop-down selector.")
+            .attr<std::vector<std::string>>("options", {"Default"}, "Low, Medium, High",
+                                            "Comma-separated options (no escaping: an option cannot contain a comma).")
+            .attr<int>("selected", 0, "1", "Initially selected index (clamped).")
+            .create([](const Attrs &a)
+                    {
+                     auto opts = a.get<std::vector<std::string>>("options");
+                     if (opts.empty())
+                         opts.push_back("Default");
+                     int sel = std::clamp(a.get<int>("selected"), 0, static_cast<int>(opts.size()) - 1);
+                     return Dropdown::create(std::move(opts), sel); });
+
+        r.tag("Button")
+            .widget("ZenitUI::UI::Button")
+            .describe("Push button.")
+            .textContent("button label")
+            .create([](const Attrs &a)
+                    { return Btn(a.text()); });
+
+        r.tag("Panel")
+            .widget("ZenitUI::UI::Panel")
+            .describe("Styled container.")
+            .create([](const Attrs &)
+                    { return Pan(); });
+
+        r.tag("Slider")
+            .widget("ZenitUI::UI::Slider")
+            .describe("Normalized slider.")
+            .attr<float>("value", 0.5f, "0.25", "Initial value in `[0, 1]`.")
+            .part(Slider::PART_TRACK)
+            .part(Slider::PART_FILL)
+            .part(Slider::PART_KNOB)
+            .create([](const Attrs &a)
+                    { return Slider::create(a.get<float>("value")); });
+
+        r.tag("Toggle")
+            .widget("ZenitUI::UI::Toggle")
+            .describe("On/off switch.")
+            .attr<bool>("checked", false, "true", "Initial checked state.")
+            .create([](const Attrs &a)
+                    { return Toggle::create(a.get<bool>("checked")); });
+
+        r.tag("ScrollView")
+            .widget("ZenitUI::UI::ScrollView")
+            .describe("Scrollable container.")
+            .create([](const Attrs &)
+                    { return ScrollView::create(); });
+
+        r.tag("VirtualList")
+            .widget("ZenitUI::UI::VirtualList")
+            .describe("Virtualized list that recycles prefab instances.")
+            .attr<std::string>("prefab", "", "LogRow", "Name of the prefab used for each row.")
+            .attr<int>("items", 0, "50000", "Number of rows.")
+            .attr<float>("row-height", 32.0f, "28", "Fixed row height in pixels.")
+            .create([](const Attrs &a)
+                    { return VirtualList::create(
+                          a.get<std::string>("prefab"),
+                          std::max(0, a.get<int>("items")),
+                          a.get<float>("row-height")); });
+
+        r.tag("Canvas")
+            .widget("ZenitUI::UI::CanvasLayout")
+            .describe("Container for custom rendering.")
+            .create([](const Attrs &)
+                    { return CanvasLayout::create(); });
+
+        r.tag("Modal")
+            .widget("ZenitUI::UI::Modal")
+            .describe("Modal overlay.")
+            .create([](const Attrs &)
+                    { return Modal::create(); });
+
+        r.tag("Popup")
+            .widget("ZenitUI::UI::Popup")
+            .describe("Anchored popup overlay.")
+            .create([](const Attrs &)
+                    { return Popup::create(); });
+
+        r.tag("ImageContainer")
+            .widget("ZenitUI::UI::ImageContainer")
+            .describe("Single-texture image node (bind texture from C++ via `setTexture`).")
+            .create([](const Attrs &)
+                    { return ImageContainer::create(TextureHandle{}); });
+
+        r.tag("Tooltip")
+            .widget("ZenitUI::UI::Tooltip")
+            .describe("Portal-based hover label.")
+            .textContent("tooltip text")
+            .attr<float>("delay", 0.4f, "0.3", "Hover delay in seconds before showing.")
+            .create([](const Attrs &a)
+                    {
+                     auto tip = Tooltip::create(a.text());
+                     if (a.has("delay"))
+                         tip->setShowDelay(a.get<float>("delay"));
+                     return tip; });
+
+        r.tag("VirtualView")
+            .widget("ZenitUI::UI::VirtualView")
+            .describe("Virtualized scrolling list (bind item factory from C++ via `setItemFactory`).")
+            .attr<int>("items", 0, "1000", "Initial number of items.")
+            .attr<float>("uniform-height", 0.0f, "32", "Fixed item height in pixels (`0` measures each item).")
+            .create([](const Attrs &a)
+                    {
+                     auto vv = VirtualView::create(
+                         [](int) -> std::shared_ptr<Layout> { return Box(); },
+                         std::max(0, a.get<int>("items")));
+                     if (a.has("uniform-height") && a.get<float>("uniform-height") > 0.0f)
+                         vv->setUniformHeight(a.get<float>("uniform-height"));
+                     return vv; });
     }
 
     Registry &getGlobalRegistry()
@@ -1210,14 +1425,14 @@ namespace ZenitUI::ZMarkup
         return getGlobalRegistry().hasPrefab(tagName);
     }
 
-    UINode build(std::string_view source)
+    UINode build(std::string_view source, DiagnosticSink *sink)
     {
-        return getGlobalRegistry().build(source);
+        return getGlobalRegistry().build(source, sink);
     }
 
-    UINode loadMarkupFile(const std::filesystem::path &path)
+    UINode loadMarkupFile(const std::filesystem::path &path, DiagnosticSink *sink)
     {
-        return getGlobalRegistry().loadMarkupFile(path);
+        return getGlobalRegistry().loadMarkupFile(path, sink);
     }
 
     UINode instantiate(
@@ -1245,24 +1460,24 @@ namespace ZenitUI::ZMarkup
         return reg && reg->hasPrefab(tagName);
     }
 
-    UINode build(std::string_view source, const Registry &registry)
+    UINode build(std::string_view source, const Registry &registry, DiagnosticSink *sink)
     {
-        return registry.build(source);
+        return registry.build(source, sink);
     }
 
-    UINode build(std::string_view source, UIContext &ctx)
+    UINode build(std::string_view source, UIContext &ctx, DiagnosticSink *sink)
     {
-        return ctx.markupRegistry().build(source);
+        return ctx.markupRegistry().build(source, sink);
     }
 
-    UINode loadMarkupFile(const std::filesystem::path &path, const Registry &registry)
+    UINode loadMarkupFile(const std::filesystem::path &path, const Registry &registry, DiagnosticSink *sink)
     {
-        return registry.loadMarkupFile(path);
+        return registry.loadMarkupFile(path, sink);
     }
 
-    UINode loadMarkupFile(const std::filesystem::path &path, UIContext &ctx)
+    UINode loadMarkupFile(const std::filesystem::path &path, UIContext &ctx, DiagnosticSink *sink)
     {
-        return ctx.markupRegistry().loadMarkupFile(path);
+        return ctx.markupRegistry().loadMarkupFile(path, sink);
     }
 
     UINode instantiate(

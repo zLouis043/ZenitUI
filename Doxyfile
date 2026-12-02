@@ -8,7 +8,9 @@ INPUT                  = include \
                          docs \
                          backends \
                          build/docs/generated_examples.dox \
-                         build/docs/generated_backends.dox
+                         build/docs/generated_backends.dox \
+                         build/docs/generated_zstyle.dox \
+                         build/docs/generated_zmarkup.dox
 FILE_PATTERNS          = *.hpp *.h *.dox
 RECURSIVE              = YES
 EXAMPLE_PATH           = examples

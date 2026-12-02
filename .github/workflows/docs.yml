@@ -21,10 +21,16 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v5
 
-      - name: Install Doxygen and Graphviz
+      - name: Cache core FetchContent dependencies
+        uses: actions/cache@v5
+        with:
+          path: build/_deps
+          key: docs-deps-${{ runner.os }}-${{ hashFiles('CMakeLists.txt') }}
+
+      - name: Install build tools, Doxygen and Graphviz
         run: |
           sudo apt-get update
-          sudo apt-get install -y doxygen graphviz
+          sudo apt-get install -y cmake ninja-build doxygen graphviz
 
       - name: Build Doxygen HTML
         run: make docs

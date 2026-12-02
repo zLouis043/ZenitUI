@@ -1,5 +1,6 @@
 #include "Diagnostics.hpp"
 #include "Style.hpp"
+#include "StyleSpecs.hpp"
 #include <algorithm>
 #include <sstream>
 
@@ -28,6 +29,8 @@ const char* toString(DiagnosticCode c) noexcept {
         case DiagnosticCode::UnknownSelectorTag:     return "UnknownSelectorTag";
         case DiagnosticCode::SelectorMatchesNothing: return "SelectorMatchesNothing";
         case DiagnosticCode::DuplicateRule:          return "DuplicateRule";
+        case DiagnosticCode::UnknownTag:             return "UnknownTag";
+        case DiagnosticCode::UnknownAttribute:       return "UnknownAttribute";
     }
     return "?";
 }
@@ -100,27 +103,13 @@ void formatDiagnostic(const ZStyleDiagnostic& d, std::ostream& os) {
 }
 
 const std::vector<std::string_view>& getKnownStyleProperties() {
-    static const std::vector<std::string_view> kNames = {
-        "width", "height", "min-width", "min-height", "max-width", "max-height",
-        "grow", "shrink", "flex", "flex-basis", "gap", "padding", "margin",
-        "align-h", "align-v", "align-items", "vertical-align", "justify",
-        "direction", "flex-direction", "wrap",
-        "position", "top", "left", "right", "bottom", "z-index",
-        "background", "background-texture", "tint",
-        "border-color", "border-width",
-        "border-top-width", "border-top", "border-right-width", "border-right",
-        "border-bottom-width", "border-bottom", "border-left-width", "border-left",
-        "radius", "opacity",
-        "scale", "rotation", "translate-x", "translate-y",
-        "font", "font-size", "letter-spacing", "color", "text-align",
-        "white-space", "text-overflow",
-        "transition", "transition-time", "ease",
-        "transition-delay", "transition-duration", "transition-timing-function",
-        "animation", "animation-delay", "animation-duration", "animation-timing-function",
-        "animation-iteration-count", "animation-direction", "animation-fill-mode",
-        "filter", "effect", "box-shadow", "overflow", "overflow-x", "overflow-y"
-    };
+    static const std::vector<std::string_view> kNames = [] {
+        std::vector<std::string_view> v;
+        v.reserve(stylePropSpecs().size());
+        for (const auto& s : stylePropSpecs())
+            v.push_back(s.name);
+        return v;
+    }();
     return kNames;
 }
-
 } // namespace ZenitUI

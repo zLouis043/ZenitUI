@@ -82,6 +82,9 @@ namespace ZenitUI
         UnknownSelectorTag,
         SelectorMatchesNothing,
         DuplicateRule,
+
+        UnknownTag,
+        UnknownAttribute,
     };
 
     [[nodiscard]] const char *toString(DiagnosticSeverity s) noexcept;

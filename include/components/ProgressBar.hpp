@@ -37,6 +37,9 @@ namespace ZenitUI::UI
         /** \brief Current value in `[0, 1]`. */
         float getValue() const { return value; }
 
+        static constexpr const char *PART_TRACK = "track";
+        static constexpr const char *PART_FILL = "fill";
+
     protected:
         Vec2 computeIntrinsicSize(float availW, float availH) override;
         void renderContent(float op, const ComputedStyle &style) override;

@@ -167,9 +167,14 @@ dist:
 	@$(BUILD_CMD)
 	@$(CMAKE) --install $(BUILD_DIR) --prefix $(CURDIR)/dist
 
-docs:
+docgen:
+	$(call configure,-DZENITUI_BUILD_TESTS=OFF -DZENITUI_BUILD_EXAMPLES=OFF -DZENITUI_BUILD_BENCHMARKS=OFF -DZENITUI_BACKENDS="")
+	@$(BUILD_CMD) --target zenit_docgen
+	@./$(BUILD_DIR)/zenit_docgen$(EXE) $(BUILD_DIR)/docs
+
+docs: docgen
 	cmake -P docs/gen_examples.cmake
 	cmake -P docs/gen_backends.cmake
 	doxygen Doxyfile
 
-.PHONY: all libzenit tests test-verbose test examples run-% bench bench-run bench-backend bench-backend-run bench-update clean rebuild dist docs
+.PHONY: all libzenit tests test-verbose test examples run-% bench bench-run bench-backend bench-backend-run bench-update clean rebuild dist docgen docs

@@ -1,7 +1,9 @@
 #include "StyleParser.hpp"
 #include "StyleAttr.hpp"
 #include "Easing.hpp"
+#include "StyleSpecs.hpp"
 #include "Logger.hpp"
+#include "ZMarkup.hpp"
 
 #include <algorithm>
 #include <cctype>
@@ -148,6 +150,59 @@ namespace ZenitUI::ZMarkup
         return parseFloat(s);
     }
 
+    namespace
+    {
+        bool parseStrictFloat(std::string_view s, float &out)
+        {
+            s = trim(s);
+            if (s.empty())
+                return false;
+            auto [ptr, ec] = std::from_chars(s.data(), s.data() + s.size(), out);
+            return ec == std::errc() && ptr == s.data() + s.size();
+        }
+
+        std::string formatHint(std::string_view unknown, const std::vector<std::string_view> &cands, std::string_view prefix = "")
+        {
+            auto sugg = suggestSimilar(unknown, cands);
+            if (sugg.empty())
+                return {};
+            if (sugg.size() == 1)
+                return "did you mean '" + std::string(prefix) + sugg[0] + "'?";
+            std::string s = "did you mean one of: ";
+            for (std::size_t i = 0; i < sugg.size(); ++i)
+            {
+                if (i)
+                    s += ", ";
+                s += "'" + std::string(prefix) + sugg[i] + "'";
+            }
+            return s + "?";
+        }
+
+        bool parseMediaPx(std::string_view s, float &out)
+        {
+            s = trim(s);
+            if (s.size() >= 2 && s.substr(s.size() - 2) == "px")
+                s = trim(s.substr(0, s.size() - 2));
+            return parseStrictFloat(s, out);
+        }
+
+        bool tryParseAspectRatio(std::string_view s, float &out)
+        {
+            s = trim(s);
+            size_t slash = s.find('/');
+            if (slash == std::string_view::npos)
+                return parseStrictFloat(s, out) && out > 0.0f;
+            float num = 0.0f;
+            float den = 0.0f;
+            if (!parseStrictFloat(s.substr(0, slash), num) ||
+                !parseStrictFloat(s.substr(slash + 1), den) ||
+                den <= 0.0f)
+                return false;
+            out = num / den;
+            return true;
+        }
+    } // namespace
+
     void applyStyleDeclaration(Style &st,
                                std::string_view keyRaw,
                                std::string_view valRaw,
@@ -174,594 +229,59 @@ namespace ZenitUI::ZMarkup
         if (!st.unresolvedProps.empty())
             st.unresolvedProps.erase(std::string(k));
 
-        if (k == "wrap")
-        {
-            st.wrap = (v == "true" || v == "1" || v == "wrap");
-            return;
-        }
+        const DiagnosticSeverity sev =
+            strict ? DiagnosticSeverity::Error : DiagnosticSeverity::Warning;
 
-        if (k == "transition")
+        if (const PropSpec *spec = findStylePropSpec(k))
         {
-            std::vector<TransitionSpec> specs;
-            for (auto &part : splitBy(v, ','))
+            if (spec->apply)
             {
-                auto tokens = splitWs(part);
-                if (tokens.empty())
-                    continue;
-                TransitionSpec spec;
-                std::string normProp;
-                normProp.reserve(tokens[0].size());
-                bool upperNext = false;
-                for (char c : tokens[0])
+                ParseCtx ctx{loc, sink, strict};
+                const ParseResult res = spec->apply(st, v, ctx);
+                if (res == ParseResult::Invalid)
                 {
-                    if (c == '-')
-                        upperNext = true;
+                    std::string msg = "invalid value '" + std::string(v) +
+                                      "' for property '" + std::string(k) + "'";
+                    if (sink)
+                        sink->report(makeDiagnostic(DiagnosticCode::InvalidValue, sev, loc, std::move(msg)));
                     else
-                    {
-                        normProp.push_back(upperNext
-                                               ? static_cast<char>(std::toupper(static_cast<unsigned char>(c)))
-                                               : c);
-                        upperNext = false;
-                    }
-                }
-                spec.prop = std::move(normProp);
-                for (size_t i = 1; i < tokens.size(); ++i)
-                {
-                    const auto &t = tokens[i];
-                    TransitionFunction tf;
-                    if (parseEasing(t, tf))
-                    {
-                        spec.ease = tf;
-                        continue;
-                    }
-                    if (!t.empty() && (t.back() == 's'))
-                    {
-                        try
-                        {
-                            spec.duration = parseDurationSec(t);
-                        }
-                        catch (...)
-                        {
-                        }
-                    }
-                }
-                specs.push_back(std::move(spec));
-            }
-            st.transitions = specs;
-            return;
-        }
-        if (k == "transition-delay")
-        {
-            if (!st.transitions.is_set)
-            {
-                if (sink)
-                {
-                    sink->report(makeDiagnostic(DiagnosticCode::UnexpectedToken, DiagnosticSeverity::Warning, loc, "'transition-delay' used without a preceding 'transition:' block. Ignored."));
-                }
-                else
-                {
-                    logWarn("StyleParser", loc.file, loc.line, loc.column,
-                            "'transition-delay' used without a 'transition:' block previously. Ignored.");
+                        logWarn("StyleParser", loc.file, loc.line, loc.column, msg);
                 }
                 return;
             }
-            float d = 0.0f;
-            try
-            {
-                d = parseDurationSec(v);
-            }
-            catch (...)
-            {
-                return;
-            }
-            for (auto &s : st.transitions.value)
-                s.delay = d;
-            return;
-        }
-        if (k == "transition-duration")
-        {
-            if (!st.transitions.is_set)
-            {
-                if (sink)
-                {
-                    sink->report(makeDiagnostic(DiagnosticCode::UnexpectedToken, DiagnosticSeverity::Warning, loc, "'transition-duration' used without a preceding 'transition:' block. Ignored."));
-                }
-                else
-                {
-                    logWarn("StyleParser", loc.file, loc.line, loc.column,
-                            "'transition-duration' used without a 'transition:' block previously. Ignored.");
-                }
-                return;
-            }
-            float d = 0.0f;
-            try
-            {
-                d = parseDurationSec(v);
-            }
-            catch (...)
-            {
-                return;
-            }
-            for (auto &s : st.transitions.value)
-                s.duration = d;
-            return;
-        }
-        if (k == "transition-timing-function")
-        {
-            if (!st.transitions.is_set)
-            {
-                if (sink)
-                {
-                    sink->report(makeDiagnostic(DiagnosticCode::UnexpectedToken, DiagnosticSeverity::Warning, loc, "'transition-timing-function' used without a preceding 'transition:' block. Ignored."));
-                }
-                else
-                {
-                    logWarn("StyleParser", loc.file, loc.line, loc.column,
-                            "'transition-timing-function'used without a 'transition:' block previously. Ignored.");
-                }
-                return;
-            }
-            TransitionFunction tf;
-            if (parseEasing(v, tf))
-                for (auto &s : st.transitions.value)
-                    s.ease = tf;
-            return;
         }
 
-        if (k == "animation")
+        if (sink)
         {
-            std::vector<AnimationRef> anims;
-            for (auto &part : splitBy(v, ','))
-            {
-                auto tokens = splitWs(part);
-                if (tokens.empty())
-                    continue;
-                AnimationRef a;
-                a.name = tokens[0];
-                bool durSet = false, delaySet = false;
-                for (size_t i = 1; i < tokens.size(); ++i)
+            auto d = makeDiagnostic(
+                DiagnosticCode::UnknownProperty,
+                sev,
+                loc,
+                "unknown property '" + std::string(k) + "'",
+                [&]
                 {
-                    const auto &t = tokens[i];
-                    if (t == "infinite")
+                    auto sugg = suggestSimilar(k, getKnownStyleProperties());
+                    if (sugg.empty())
+                        return std::string{};
+                    if (sugg.size() == 1)
+                        return "did you mean '" + sugg[0] + "'?";
+                    std::string s = "did you mean one of: ";
+                    for (std::size_t i = 0; i < sugg.size(); ++i)
                     {
-                        a.iterations = -1;
-                        continue;
+                        if (i)
+                            s += ", ";
+                        s += "'" + sugg[i] + "'";
                     }
-                    if (t == "alternate")
-                    {
-                        a.alternate = true;
-                        continue;
-                    }
-                    if (t == "forwards")
-                    {
-                        a.fillForwards = true;
-                        continue;
-                    }
-                    if (t == "none" || t == "running")
-                        continue;
-                    TransitionFunction tf;
-                    if (parseEasing(t, tf))
-                    {
-                        a.ease = tf;
-                        continue;
-                    }
-                    if (!t.empty() && (t.back() == 's'))
-                    {
-                        try
-                        {
-                            float d = parseDurationSec(t);
-                            if (!durSet)
-                            {
-                                a.duration = d;
-                                durSet = true;
-                            }
-                            else if (!delaySet)
-                            {
-                                a.delay = d;
-                                delaySet = true;
-                            }
-                        }
-                        catch (...)
-                        {
-                        }
-                        continue;
-                    }
-                    int n = 0;
-                    if (std::from_chars(t.data(), t.data() + t.size(), n).ec == std::errc())
-                    {
-                        a.iterations = n;
-                        continue;
-                    }
-                }
-                anims.push_back(std::move(a));
-            }
-            st.animations = anims;
-            return;
+                    return s + "?";
+                }());
+            sink->report(std::move(d));
         }
-        if (k == "animation-delay")
+        else
         {
-            if (!st.animations.is_set)
-            {
-                if (sink)
-                {
-                    sink->report(makeDiagnostic(DiagnosticCode::UnexpectedToken, DiagnosticSeverity::Warning, loc, "'animation-delay' used without a preceding 'animation:' block. Ignored."));
-                }
-                else
-                {
-                    logWarn("StyleParser", loc.file, loc.line, loc.column,
-                            "'animation-delay' used without a 'animation:' previously. Ignored.");
-                }
-                return;
-            }
-            float d = 0.0f;
-            try
-            {
-                d = parseDurationSec(v);
-            }
-            catch (...)
-            {
-                return;
-            }
-            for (auto &a : st.animations.value)
-                a.delay = d;
-            return;
-        }
-        if (k == "animation-duration")
-        {
-            if (!st.animations.is_set)
-            {
-                if (sink)
-                {
-                    sink->report(makeDiagnostic(DiagnosticCode::UnexpectedToken, DiagnosticSeverity::Warning, loc, "'animation-duration' used without a preceding 'animation:' block. Ignored."));
-                }
-                else
-                {
-                    logWarn("StyleParser", loc.file, loc.line, loc.column,
-                            "'animation-duration' used without a 'animation:' block previously. Ignored.");
-                }
-                return;
-            }
-            float d = 0.0f;
-            try
-            {
-                d = parseDurationSec(v);
-            }
-            catch (...)
-            {
-                return;
-            }
-            for (auto &a : st.animations.value)
-                a.duration = d;
-            return;
-        }
-        if (k == "animation-timing-function")
-        {
-            if (!st.animations.is_set)
-            {
-                if (sink)
-                {
-                    sink->report(makeDiagnostic(DiagnosticCode::UnexpectedToken, DiagnosticSeverity::Warning, loc, "'animation-timing-function' used without a preceding 'animation:' block. Ignored."));
-                }
-                else
-                {
-                    logWarn("StyleParser", loc.file, loc.line, loc.column,
-                            "'animation-timing-function' used without a 'animation:' block previously. Ignored.");
-                }
-                return;
-            }
-            TransitionFunction tf;
-            if (parseEasing(v, tf))
-                for (auto &a : st.animations.value)
-                    a.ease = tf;
-            return;
-        }
-        if (k == "animation-iteration-count")
-        {
-            if (!st.animations.is_set)
-            {
-                if (sink)
-                {
-                    sink->report(makeDiagnostic(DiagnosticCode::UnexpectedToken, DiagnosticSeverity::Warning, loc, "'animation-iteration-count' used without a preceding 'animation:' block. Ignored."));
-                }
-                else
-                {
-                    logWarn("StyleParser", loc.file, loc.line, loc.column,
-                            "'animation-iteration-count' used without a 'animation:' block previously. Ignored.");
-                }
-                return;
-            }
-            int n = 1;
-            if (v == "infinite")
-            {
-                n = -1;
-            }
-            else if (std::from_chars(v.data(), v.data() + v.size(), n).ec != std::errc())
-            {
-                return;
-            }
-            for (auto &a : st.animations.value)
-                a.iterations = n;
-            return;
-        }
-        if (k == "animation-direction")
-        {
-            if (!st.animations.is_set)
-            {
-                if (sink)
-                {
-                    sink->report(makeDiagnostic(DiagnosticCode::UnexpectedToken, DiagnosticSeverity::Warning, loc, "'animation-direction' used without a preceding 'animation:' block. Ignored."));
-                }
-                else
-                {
-                    logWarn("StyleParser", loc.file, loc.line, loc.column,
-                            "'animation-direction' used without a 'animation:' block previously. Ignored.");
-                }
-                return;
-            }
-            bool alt = (v == "alternate");
-            for (auto &a : st.animations.value)
-                a.alternate = alt;
-            return;
-        }
-        if (k == "animation-fill-mode")
-        {
-            if (!st.animations.is_set)
-            {
-                if (sink)
-                {
-                    sink->report(makeDiagnostic(DiagnosticCode::UnexpectedToken, DiagnosticSeverity::Warning, loc, "'animation-fill-mode' used without a preceding 'animation:' block. Ignored."));
-                }
-                else
-                {
-                    logWarn("StyleParser", loc.file, loc.line, loc.column,
-                            "'animation-fill-mode' used without a 'animation:' block previously. Ignored.");
-                }
-                return;
-            }
-            bool fwd = (v == "forwards" || v == "both");
-            for (auto &a : st.animations.value)
-                a.fillForwards = fwd;
-            return;
-        }
-
-        if (k == "filter")
-        {
-            std::vector<FilterRef> refs;
-            std::string cur(v);
-            size_t pos = 0;
-            while (pos < cur.size())
-            {
-                size_t comma = pos;
-                int depth = 0;
-                while (comma < cur.size())
-                {
-                    char c = cur[comma];
-                    if (c == '(')
-                        depth++;
-                    else if (c == ')')
-                        depth--;
-                    else if (c == ',' && depth == 0)
-                        break;
-                    comma++;
-                }
-                std::string part = std::string(trim(std::string_view(cur).substr(pos, comma - pos)));
-                pos = (comma < cur.size()) ? comma + 1 : cur.size();
-                if (part.empty())
-                    continue;
-
-                FilterRef ref;
-                size_t lparen = part.find('(');
-                if (lparen == std::string::npos)
-                {
-                    ref.name = std::string(trim(part));
-                }
-                else
-                {
-                    size_t rparen = part.find(')', lparen);
-                    ref.name = std::string(trim(std::string_view(part).substr(0, lparen)));
-                    std::string args = (rparen == std::string::npos)
-                                           ? part.substr(lparen + 1)
-                                           : part.substr(lparen + 1, rparen - lparen - 1);
-
-                    std::string curArg;
-                    int argDepth = 0;
-                    for (char c : args)
-                    {
-                        if (c == '(')
-                            argDepth++;
-                        else if (c == ')')
-                            argDepth--;
-                        if (c == ',' && argDepth == 0)
-                        {
-                            ref.args.push_back(std::string(trim(curArg)));
-                            curArg.clear();
-                        }
-                        else
-                        {
-                            curArg.push_back(c);
-                        }
-                    }
-                    if (!curArg.empty())
-                        ref.args.push_back(std::string(trim(curArg)));
-                }
-                refs.push_back(std::move(ref));
-            }
-            st.filters = refs;
-            return;
-        }
-
-        if (k == "box-shadow")
-        {
-            auto tokens = splitWs(v);
-            if (tokens.size() >= 3)
-            {
-                BoxShadow s;
-                s.enabled = true;
-                if (auto x = parseValueToken(tokens[0]))
-                    s.x = *x;
-                if (auto y = parseValueToken(tokens[1]))
-                    s.y = *y;
-                if (auto b = parseValueToken(tokens[2]))
-                    s.blur = *b;
-                if (tokens.size() >= 4)
-                {
-                    if (auto c = parseColorToken(tokens[3]))
-                        s.color = *c;
-                    else
-                        s.color = Color{0, 0, 0, 128};
-                }
-                else
-                {
-                    s.color = Color{0, 0, 0, 128};
-                }
-                st.boxShadow = s;
-            }
-            return;
-        }
-
-        auto parseOverflowValue = [](std::string_view val, Overflow &out) -> bool
-        {
-            if (val == "visible")
-            {
-                out = Overflow::Visible;
-                return true;
-            }
-            if (val == "hidden")
-            {
-                out = Overflow::Hidden;
-                return true;
-            }
-            if (val == "scroll")
-            {
-                out = Overflow::Scroll;
-                return true;
-            }
-            if (val == "auto")
-            {
-                out = Overflow::Auto;
-                return true;
-            }
-            return false;
-        };
-
-        if (k == "overflow")
-        {
-            Overflow o;
-            if (parseOverflowValue(v, o))
-            {
-                st.overflowX = o;
-                st.overflowY = o;
-            }
-            else
-            {
-                if (sink)
-                {
-                    sink->report(makeDiagnostic(DiagnosticCode::InvalidValue, DiagnosticSeverity::Warning, loc, "overflow value not recognized: '" + std::string(v) + "'"));
-                }
-                else
-                {
-                    logWarn("StyleParser", loc.file, loc.line, loc.column,
-                            "overflow value not recognized: '" + std::string(v) + "'. Ignored.");
-                }
-            }
-            return;
-        }
-        if (k == "overflow-x")
-        {
-            Overflow o;
-            if (parseOverflowValue(v, o))
-                st.overflowX = o;
-            else
-            {
-                if (sink)
-                {
-                    sink->report(makeDiagnostic(DiagnosticCode::InvalidValue, DiagnosticSeverity::Warning, loc, "overflow-x value not recognized: '" + std::string(v) + "'"));
-                }
-                else
-                {
-                    logWarn("StyleParser", loc.file, loc.line, loc.column,
-                            "overflow-x value not recognized: '" + std::string(v) + "'. Ignored.");
-                }
-            }
-            return;
-        }
-        if (k == "overflow-y")
-        {
-            Overflow o;
-            if (parseOverflowValue(v, o))
-                st.overflowY = o;
-            else
-            {
-                if (sink)
-                {
-                    sink->report(makeDiagnostic(DiagnosticCode::InvalidValue, DiagnosticSeverity::Warning, loc, "overflow-y value not recognized: '" + std::string(v) + "'"));
-                }
-                else
-                {
-                    logWarn("StyleParser", loc.file, loc.line, loc.column,
-                            "overflow-y value not recognized: '" + std::string(v) + "'. Ignored.");
-                }
-            }
-            return;
-        }
-        if (k == "cursor")
-        {
-            if (auto shape = parseCursorToken(v))
-            {
-                st.cursor = *shape;
-            }
-            else if (sink)
-            {
-                sink->report(makeDiagnostic(
-                    DiagnosticCode::InvalidValue,
-                    DiagnosticSeverity::Warning,
-                    loc,
-                    "cursor value not recognized: '" + std::string(v) + "'"));
-            }
-            else
-            {
-                logWarn("StyleParser", loc.file, loc.line, loc.column,
-                        "cursor value not recognized: '" + std::string(v) + "'. Ignored.");
-            }
-            return;
-        }
-
-        if (!applyStyleAttr(st, k, v))
-        {
-            if (sink)
-            {
-                DiagnosticSeverity sev = strict ? DiagnosticSeverity::Error : DiagnosticSeverity::Warning;
-                auto d = makeDiagnostic(
-                    DiagnosticCode::UnknownProperty,
-                    sev,
-                    loc,
-                    "unknown property '" + std::string(k) + "'",
-                    [&]
-                    {
-                        auto sugg = suggestSimilar(k, getKnownStyleProperties());
-                        if (sugg.empty())
-                            return std::string{};
-                        if (sugg.size() == 1)
-                            return "did you mean '" + sugg[0] + "'?";
-                        std::string s = "did you mean one of: ";
-                        for (std::size_t i = 0; i < sugg.size(); ++i)
-                        {
-                            if (i)
-                                s += ", ";
-                            s += "'" + sugg[i] + "'";
-                        }
-                        return s + "?";
-                    }());
-                sink->report(std::move(d));
-            }
-            else
-            {
-                logWarn("StyleParser", loc.file, loc.line, loc.column,
-                        "unknown property '" + std::string(k) + "'. Ignored.");
-            }
+            logWarn("StyleParser", loc.file, loc.line, loc.column,
+                    "unknown property '" + std::string(k) + "'. Ignored.");
         }
     }
-
     // ---- StyleParser ----
 
     StyleParser::StyleParser(std::string_view srcIn, std::string fileNameIn)
@@ -772,11 +292,75 @@ namespace ZenitUI::ZMarkup
 
     StyleSheet StyleParser::parse()
     {
+        // Lexical check: unterminated double-quoted string
+        {
+            bool inStr = false;
+            int curLine = 1, curCol = 1, strLine = 1, strCol = 1;
+            for (size_t i = 0; i < src.size(); ++i)
+            {
+                char c = src[i];
+                if (inStr)
+                {
+                    if (c == '\\' && i + 1 < src.size())
+                    {
+                        ++i;
+                        if (src[i] == '\n')
+                        {
+                            ++curLine;
+                            curCol = 1;
+                        }
+                        else
+                        {
+                            ++curCol;
+                        }
+                        continue;
+                    }
+                    if (c == '"')
+                        inStr = false;
+                }
+                else if (c == '"')
+                {
+                    inStr = true;
+                    strLine = curLine;
+                    strCol = curCol;
+                }
+                if (c == '\n')
+                {
+                    ++curLine;
+                    curCol = 1;
+                }
+                else
+                {
+                    ++curCol;
+                }
+            }
+            if (inStr)
+            {
+                if (sink_)
+                    sink_->report(makeDiagnostic(DiagnosticCode::UnterminatedString, DiagnosticSeverity::Error,
+                                                 spanFrom(strLine, strCol, 1), "unterminated string literal"));
+                else
+                    logWarn("StyleParser", fileName, strLine, strCol, "unterminated string literal");
+            }
+        }
+
         while (!atEnd())
         {
             skipWs();
             if (atEnd())
                 break;
+
+            if (peek() == '}')
+            {
+                int l = line, c = col;
+                (void)get();
+                if (sink_)
+                    sink_->report(makeDiagnostic(DiagnosticCode::UnbalancedBrace, DiagnosticSeverity::Error,
+                                                 spanFrom(l, c, 1), "unexpected closing '}'"));
+                else
+                    logWarn("StyleParser", fileName, l, c, "unexpected closing '}'");
+                continue;
+            }
 
             if (matchStr(":root"))
                 parseRoot();
@@ -901,7 +485,14 @@ namespace ZenitUI::ZMarkup
             d.loc = spanFrom(declLine, declCol, static_cast<std::uint32_t>(prop.size()));
             sheet.rootDecls.push_back(std::move(d));
         }
-        match('}');
+        if (!match('}'))
+        {
+            if (sink_)
+                sink_->report(makeDiagnostic(DiagnosticCode::UnbalancedBrace, DiagnosticSeverity::Error,
+                                             spanFrom(line, col, 1), "missing closing '}'"));
+            else
+                logWarn("StyleParser", fileName, line, col, "missing closing '}'");
+        }
     }
 
     void StyleParser::parseKeyframes()
@@ -963,10 +554,24 @@ namespace ZenitUI::ZMarkup
                 d.loc = spanFrom(declLine, declCol, static_cast<std::uint32_t>(prop.size()));
                 frame.decls.push_back(std::move(d));
             }
-            match('}');
+            if (!match('}'))
+            {
+                if (sink_)
+                    sink_->report(makeDiagnostic(DiagnosticCode::UnbalancedBrace, DiagnosticSeverity::Error,
+                                                 spanFrom(line, col, 1), "missing closing '}'"));
+                else
+                    logWarn("StyleParser", fileName, line, col, "missing closing '}'");
+            }
             kf.frames.push_back(std::move(frame));
         }
-        match('}');
+        if (!match('}'))
+        {
+            if (sink_)
+                sink_->report(makeDiagnostic(DiagnosticCode::UnbalancedBrace, DiagnosticSeverity::Error,
+                                             spanFrom(line, col, 1), "missing closing '}'"));
+            else
+                logWarn("StyleParser", fileName, line, col, "missing closing '}'");
+        }
         sheet.keyframes.push_back(std::move(kf));
     }
 
@@ -990,7 +595,14 @@ namespace ZenitUI::ZMarkup
                 break;
             parseRuleWithMedia(query);
         }
-        match('}');
+        if (!match('}'))
+        {
+            if (sink_)
+                sink_->report(makeDiagnostic(DiagnosticCode::UnbalancedBrace, DiagnosticSeverity::Error,
+                                             spanFrom(line, col, 1), "missing closing '}'"));
+            else
+                logWarn("StyleParser", fileName, line, col, "missing closing '}'");
+        }
     }
 
     MediaQuery StyleParser::parseMediaQuery(const std::string &s)
@@ -1042,49 +654,82 @@ namespace ZenitUI::ZMarkup
                 val = std::string(trim(std::string_view(inner).substr(colon + 1)));
             }
 
+            auto reportMediaInvalid = [&]()
+            {
+                std::string msg = "invalid @media value for '" + key + "': '" + val + "'";
+                if (sink_)
+                    sink_->report(makeDiagnostic(DiagnosticCode::InvalidValue, propSeverity(), spanFrom(line, col), std::move(msg)));
+                else
+                    logWarn("StyleParser", fileName, line, col, msg);
+            };
+
+            const MediaFeatureSpec *mSpec = findMediaFeatureSpec(key);
+            if (!mSpec)
+                continue;
+
             MediaCondition c;
-            if (key == "min-width")
+            switch (mSpec->id)
             {
+            case MediaFeatureId::MinWidth:
                 c.kind = MediaCondition::Kind::MinWidth;
-                c.value = std::stof(val);
-            }
-            else if (key == "max-width")
-            {
+                if (!parseMediaPx(val, c.value))
+                {
+                    reportMediaInvalid();
+                    continue;
+                }
+                break;
+            case MediaFeatureId::MaxWidth:
                 c.kind = MediaCondition::Kind::MaxWidth;
-                c.value = std::stof(val);
-            }
-            else if (key == "min-height")
-            {
+                if (!parseMediaPx(val, c.value))
+                {
+                    reportMediaInvalid();
+                    continue;
+                }
+                break;
+            case MediaFeatureId::MinHeight:
                 c.kind = MediaCondition::Kind::MinHeight;
-                c.value = std::stof(val);
-            }
-            else if (key == "max-height")
-            {
+                if (!parseMediaPx(val, c.value))
+                {
+                    reportMediaInvalid();
+                    continue;
+                }
+                break;
+            case MediaFeatureId::MaxHeight:
                 c.kind = MediaCondition::Kind::MaxHeight;
-                c.value = std::stof(val);
-            }
-            else if (key == "orientation")
-            {
+                if (!parseMediaPx(val, c.value))
+                {
+                    reportMediaInvalid();
+                    continue;
+                }
+                break;
+            case MediaFeatureId::Orientation:
                 if (val == "landscape")
                     c.kind = MediaCondition::Kind::OrientationLandscape;
                 else if (val == "portrait")
                     c.kind = MediaCondition::Kind::OrientationPortrait;
                 else
+                {
+                    reportMediaInvalid();
                     continue;
-            }
-            else if (key == "min-aspect-ratio")
-            {
+                }
+                break;
+            case MediaFeatureId::MinAspectRatio:
                 c.kind = MediaCondition::Kind::MinAspectRatio;
-                c.value = parseAspectRatio(val);
-            }
-            else if (key == "max-aspect-ratio")
-            {
+                if (!tryParseAspectRatio(val, c.value))
+                {
+                    reportMediaInvalid();
+                    continue;
+                }
+                break;
+            case MediaFeatureId::MaxAspectRatio:
                 c.kind = MediaCondition::Kind::MaxAspectRatio;
-                c.value = parseAspectRatio(val);
+                if (!tryParseAspectRatio(val, c.value))
+                {
+                    reportMediaInvalid();
+                    continue;
+                }
+                break;
             }
-            else
-                continue;
-
             q.conditions.push_back(c);
         }
         return q;
@@ -1092,12 +737,8 @@ namespace ZenitUI::ZMarkup
 
     float StyleParser::parseAspectRatio(const std::string &s)
     {
-        size_t slash = s.find('/');
-        if (slash == std::string::npos)
-            return std::stof(s);
-        float num = std::stof(s.substr(0, slash));
-        float den = std::stof(s.substr(slash + 1));
-        return den > 0.0f ? num / den : 1.0f;
+        float out = 1.0f;
+        return tryParseAspectRatio(s, out) ? out : 1.0f;
     }
 
     void StyleParser::parseRuleWithMedia(const MediaQuery &media)
@@ -1144,7 +785,15 @@ namespace ZenitUI::ZMarkup
             d.loc = spanFrom(declLine, declCol, static_cast<std::uint32_t>(prop.size()));
             decls.push_back(std::move(d));
         }
-        match('}');
+
+        if (!match('}'))
+        {
+            if (sink_)
+                sink_->report(makeDiagnostic(DiagnosticCode::UnbalancedBrace, DiagnosticSeverity::Error,
+                                             spanFrom(line, col, 1), "missing closing '}'"));
+            else
+                logWarn("StyleParser", fileName, line, col, "missing closing '}'");
+        }
 
         std::vector<std::string> selectors;
         {
@@ -1176,6 +825,27 @@ namespace ZenitUI::ZMarkup
                 sink_->report(makeDiagnostic(code, propSeverity(), spanFrom(ruleLine, ruleCol, len), msg));
             else
                 logWarn("StyleParser", fileName, ruleLine, ruleCol, msg);
+        };
+
+        auto knownPseudoNames = []() -> std::vector<std::string_view>
+        {
+            std::vector<std::string_view> out;
+            out.reserve(stylePseudoClassSpecs().size());
+            for (const auto &s : stylePseudoClassSpecs())
+                out.push_back(s.name);
+            return out;
+        };
+
+        auto reportUnknownPseudo = [&](std::string_view pName)
+        {
+            std::string hint = formatHint(pName, knownPseudoNames(), ":");
+            if (sink_)
+                sink_->report(makeDiagnostic(DiagnosticCode::UnknownPseudo, propSeverity(),
+                                             spanFrom(ruleLine, ruleCol, static_cast<uint32_t>(pName.size())),
+                                             "unknown pseudo-class ':" + std::string(pName) + "'", std::move(hint)));
+            else
+                logWarn("StyleParser", fileName, ruleLine, ruleCol,
+                        "unknown pseudo-class ':" + std::string(pName) + "'");
         };
 
         auto parseBaseComponents = [](std::string_view base,
@@ -1232,12 +902,7 @@ namespace ZenitUI::ZMarkup
         auto parsePseudoList = [&](std::string_view tok,
                                    size_t startPos,
                                    bool allowNot,
-                                   bool &reqHover,
-                                   bool &reqPressed,
-                                   bool &reqFocus,
-                                   bool &reqDisabled,
-                                   bool &reqChecked,
-                                   std::vector<SimpleSelector::Negation> *outNegations)
+                                   SimpleSelector &target)
         {
             auto parseNegatedItem = [&](std::string_view rawArg, SimpleSelector::NegatedItem &item) -> bool
             {
@@ -1275,23 +940,10 @@ namespace ZenitUI::ZMarkup
                                 "nested functional pseudo-class ':" + std::string(pName) + "(...)' is not supported inside :not()");
                             return false;
                         }
-                        if (pName == "hover")
-                            item.requireHover = true;
-                        else if (pName == "pressed")
-                            item.requirePressed = true;
-                        else if (pName == "focus")
-                            item.requireFocus = true;
-                        else if (pName == "disabled")
-                            item.requireDisabled = true;
-                        else if (pName == "checked")
-                            item.requireChecked = true;
+                        if (const PseudoClassSpec *ps = findPseudoClassSpec(pName); ps && ps->negatedFlag)
+                            item.*(ps->negatedFlag) = true;
                         else if (!pName.empty())
-                        {
-                            reportSelectorDiag(
-                                DiagnosticCode::UnknownPseudo,
-                                "unknown pseudo-class ':" + std::string(pName) + "'",
-                                static_cast<uint32_t>(pName.size()));
-                        }
+                            reportUnknownPseudo(pName);
                     }
                 }
                 return true;
@@ -1335,7 +987,7 @@ namespace ZenitUI::ZMarkup
                     std::string_view inside = tok.substr(openPos + 1, closePos - openPos - 1);
                     pos = closePos + 1;
 
-                    if (!allowNot || !outNegations)
+                    if (!allowNot)
                     {
                         reportSelectorDiag(DiagnosticCode::UnexpectedToken, "nested :not() is not supported");
                         continue;
@@ -1366,27 +1018,14 @@ namespace ZenitUI::ZMarkup
                     if (neg.items.empty())
                         reportSelectorDiag(DiagnosticCode::UnexpectedToken, "empty :not() argument");
                     else
-                        outNegations->push_back(std::move(neg));
+                        target.negations.push_back(std::move(neg));
                     continue;
                 }
 
-                if (pName == "hover")
-                    reqHover = true;
-                else if (pName == "pressed")
-                    reqPressed = true;
-                else if (pName == "focus")
-                    reqFocus = true;
-                else if (pName == "disabled")
-                    reqDisabled = true;
-                else if (pName == "checked")
-                    reqChecked = true;
+                if (const PseudoClassSpec *ps = findPseudoClassSpec(pName); ps && ps->selectorFlag)
+                    target.*(ps->selectorFlag) = true;
                 else if (!pName.empty())
-                {
-                    reportSelectorDiag(
-                        DiagnosticCode::UnknownPseudo,
-                        "unknown pseudo-class ':" + std::string(pName) + "'",
-                        static_cast<uint32_t>(pName.size()));
-                }
+                    reportUnknownPseudo(pName);
             }
         };
 
@@ -1505,19 +1144,44 @@ namespace ZenitUI::ZMarkup
 
                 if (colon != std::string_view::npos)
                 {
-                    parsePseudoList(sv, colon, /*allowNot=*/true,
-                                    ss.requireHover, ss.requirePressed, ss.requireFocus,
-                                    ss.requireDisabled, ss.requireChecked, &ss.negations);
+                    parsePseudoList(sv, colon, /*allowNot=*/true, ss);
                 }
 
                 rule.chain.push_back(std::move(ss));
+            }
+
+            if (!rule.part.empty() && !rule.chain.empty())
+            {
+                const auto &target = rule.chain.back();
+                if (target.kind == SimpleSelector::Kind::Tag)
+                {
+                    const TagDoc *doc = getGlobalRegistry().findTagDoc(target.name);
+                    if (doc && !doc->parts.empty())
+                    {
+                        bool found = std::find(doc->parts.begin(), doc->parts.end(), rule.part) != doc->parts.end();
+                        if (!found)
+                        {
+                            std::vector<std::string_view> cands;
+                            cands.reserve(doc->parts.size());
+                            for (const auto &pt : doc->parts)
+                                cands.push_back(pt);
+                            std::string hint = formatHint(rule.part, cands);
+                            std::string msg = "unknown part '::" + rule.part + "' on widget '" + target.name + "'";
+                            if (sink_)
+                                sink_->report(makeDiagnostic(DiagnosticCode::UnknownPart, propSeverity(),
+                                                             spanFrom(ruleLine, ruleCol, static_cast<uint32_t>(rule.part.size())),
+                                                             std::move(msg), std::move(hint)));
+                            else
+                                logWarn("StyleParser", fileName, ruleLine, ruleCol, msg);
+                        }
+                    }
+                }
             }
 
             rule.decls = decls;
             sheet.rules.push_back(std::move(rule));
         }
     }
-
     // ---- Keyframes & stylesheet application ----
 
     void normalizeKeyframes(KeyframeAnimation &anim, const SourceSpan &loc)
@@ -1599,7 +1263,16 @@ namespace ZenitUI::ZMarkup
                 else if (frame.ts == "to")
                     t = 1.0f;
                 else if (!frame.ts.empty() && frame.ts.back() == '%')
-                    t = std::stof(frame.ts.substr(0, frame.ts.size() - 1)) / 100.0f;
+                {
+                    float pct = 0.0f;
+                    if (parseStrictFloat(std::string_view(frame.ts).substr(0, frame.ts.size() - 1), pct))
+                        t = pct / 100.0f;
+                    else if (sink)
+                        sink->report(makeDiagnostic(DiagnosticCode::InvalidValue,
+                                                    strict ? DiagnosticSeverity::Error : DiagnosticSeverity::Warning,
+                                                    frame.loc,
+                                                    "invalid keyframe timestamp '" + frame.ts + "'"));
+                }
 
                 Keyframe k;
                 k.t = t;

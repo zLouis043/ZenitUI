@@ -739,7 +739,7 @@ namespace ZenitUI::UI
 
         if (renderStr.empty() && !placeholder.empty())
         {
-            Style phStyle = partStyle("placeholder");
+            Style phStyle = partStyle(PART_PLACEHOLDER);
             const Color phColor = phStyle.color.is_set ? phStyle.color.value : Color{115, 115, 125, 255};
             ensurePlaceholderLines(innerW, style);
             if (placeholderLayout_)
@@ -755,7 +755,7 @@ namespace ZenitUI::UI
             const bool hasSel = hasFocusCache && !composing && selectionStart != -1 && selectionStart != cursorPos;
             if (hasSel)
             {
-                Style selStyle = partStyle("selection");
+                Style selStyle = partStyle(PART_SELECTION);
                 const Color selColor = selStyle.background.is_set ? selStyle.background.value : Color{50, 130, 220, 128};
                 auto selRects = TextEngine::selectionRects(
                     *textLayout_,
@@ -819,7 +819,7 @@ namespace ZenitUI::UI
         if (hasFocusCache && config.enabled && cursorBlink < 0.5f &&
             (composing || selectionStart == -1 || selectionStart == cursorPos) && textLayout_)
         {
-            Style cursorStyle = partStyle("cursor");
+            Style cursorStyle = partStyle(PART_CURSOR);
             const Color cursorColor = cursorStyle.color.is_set ? cursorStyle.color.value : textColor;
             const float cursorW = cursorStyle.borderWidth.is_set
                                       ? cursorStyle.borderWidth.value.left.resolveH(fs, fs, vp)
