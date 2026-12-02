@@ -29,6 +29,8 @@ const char* toString(DiagnosticCode c) noexcept {
         case DiagnosticCode::UnknownSelectorTag:     return "UnknownSelectorTag";
         case DiagnosticCode::SelectorMatchesNothing: return "SelectorMatchesNothing";
         case DiagnosticCode::DuplicateRule:          return "DuplicateRule";
+        case DiagnosticCode::UnknownTag:             return "UnknownTag";
+        case DiagnosticCode::UnknownAttribute:       return "UnknownAttribute";
     }
     return "?";
 }

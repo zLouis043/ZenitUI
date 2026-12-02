@@ -104,9 +104,9 @@ namespace ZenitUI::UI
             return;
         const Vec2 vp = viewportSize();
 
-        Style trackStyle = partStyle("track");
-        Style fillStyle = partStyle("fill");
-        Style knobStyle = partStyle("knob");
+        Style trackStyle = partStyle(PART_TRACK);
+        Style fillStyle = partStyle(PART_FILL);
+        Style knobStyle = partStyle(PART_KNOB);
 
         float bwl = style.borderWidth.left.resolveH(rect.width, rect.height, vp);
         float bwr = style.borderWidth.right.resolveH(rect.width, rect.height, vp);

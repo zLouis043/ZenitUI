@@ -50,8 +50,8 @@ namespace ZenitUI::UI
         if (!r)
             return;
         const Vec2 vp = viewportSize();
-        Style boxStyle = partStyle("box");
-        Style markStyle = partStyle("mark");
+        Style boxStyle = partStyle(PART_BOX);
+        Style markStyle = partStyle(PART_MARK);
 
         float bwl = style.borderWidth.left.resolveH(rect.width, rect.height, vp);
         float bwr = style.borderWidth.right.resolveH(rect.width, rect.height, vp);

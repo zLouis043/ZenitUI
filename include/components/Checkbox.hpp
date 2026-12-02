@@ -42,6 +42,9 @@ namespace ZenitUI::UI
         /** \brief Legacy mirror of `getChecked()`. Prefer `getChecked()` / `setChecked()`. */
         bool isChecked;
 
+        static constexpr const char *PART_BOX = "box";
+        static constexpr const char *PART_MARK = "mark";
+
     protected:
         void onCheckedChanged(bool nowChecked) override;
         Vec2 computeIntrinsicSize(float availW, float availH) override;

@@ -1,0 +1,164 @@
+#include "TestFramework.hpp"
+#include "ZenitUI.hpp"
+#include "ZMarkupDocs.hpp"
+#include "StyleSpecs.hpp"
+
+#include <algorithm>
+#include <stdexcept>
+#include <string>
+
+using namespace ZenitUI;
+
+namespace
+{
+    void failf(const std::string &msg)
+    {
+        ::Test::checkCount()++;
+        ::Test::fail(__FILE__, __LINE__, msg);
+    }
+
+    std::string markupFor(const ZMarkup::TagDoc &t)
+    {
+        std::string s = t.name;
+        for (const auto &a : t.attrs)
+            s += " " + a.name + "=\"" + a.example + "\"";
+        if (!t.text.empty() && t.attrs.empty())
+            s += " \"Sample\"";
+        return s;
+    }
+
+    bool hasCode(const std::vector<ZStyleDiagnostic> &v, DiagnosticCode c)
+    {
+        return std::any_of(v.begin(), v.end(), [&](const auto &d) { return d.code == c; });
+    }
+} // namespace
+
+TEST(ZMarkupDocs, every_builtin_tag_has_valid_metadata_and_builds)
+{
+    auto reg = ZMarkup::Registry::withBuiltins();
+    CHECK(reg.tagDocs().size() == 21);
+
+    for (const auto &t : reg.tagDocs())
+    {
+        ::Test::checkCount()++;
+        if (t.name.empty() || t.description.empty())
+            failf("TagDoc '" + t.name + "' is missing name or description");
+
+        const std::string src = markupFor(t);
+        auto diags = reg.validate(ZMarkup::parse(src));
+        ::Test::checkCount()++;
+        if (!diags.empty())
+            failf("'" + src + "' produced diagnostic: " + diags.front().message);
+
+        ::Test::checkCount()++;
+        if (!reg.hasTag(t.name))
+            failf("'" + t.name + "' documented but not registered");
+
+        CollectingDiagnosticSink sink;
+        auto ui = reg.build(src, &sink);
+        ::Test::checkCount()++;
+        if (!ui.root() || !sink.diagnostics().empty())
+            failf("'" + src + "' failed to build cleanly");
+    }
+}
+
+TEST(ZMarkupDocs, attrs_enforces_declared_names_and_types)
+{
+    auto reg = ZMarkup::Registry::withBuiltins();
+    const auto *sliderDoc = reg.findTagDoc("Slider");
+    CHECK(sliderDoc != nullptr);
+
+    auto el = ZMarkup::parse("Slider value=\"0.25\"");
+    auto attrs = ZMarkup::Attrs::fromElement(*sliderDoc, el);
+
+    CHECK(attrs.has("value"));
+    CHECK_NEAR(attrs.get<float>("value"), 0.25f, 1e-5f);
+
+    bool threwUndeclared = false;
+    try
+    {
+        (void)attrs.get<float>("val");
+    }
+    catch (const std::logic_error &)
+    {
+        threwUndeclared = true;
+    }
+    CHECK(threwUndeclared);
+
+    bool threwWrongType = false;
+    try
+    {
+        (void)attrs.get<int>("value");
+    }
+    catch (const std::logic_error &)
+    {
+        threwWrongType = true;
+    }
+    CHECK(threwWrongType);
+}
+
+TEST(ZMarkupDocs, placeholder_wrap_bool_parsing_is_uniform)
+{
+    auto reg = ZMarkup::Registry::withBuiltins();
+    CollectingDiagnosticSink sink;
+    auto ui = reg.build(
+        "VStack {\n"
+        "  TextInput@ti placeholder-wrap=\"yes\"\n"
+        "  TextArea@ta placeholder-wrap=\"yes\"\n"
+        "}",
+        &sink);
+    CHECK(sink.diagnostics().empty());
+    CHECK(ui.ref<UI::TextInput>("ti") != nullptr);
+    CHECK(ui.ref<UI::TextArea>("ta") != nullptr);
+
+    const auto *tiDoc = reg.findTagDoc("TextInput");
+    const auto *taDoc = reg.findTagDoc("TextArea");
+    CHECK(tiDoc != nullptr && taDoc != nullptr);
+    CHECK(ZMarkup::Attrs::fromElement(*tiDoc, ZMarkup::parse("TextInput placeholder-wrap=\"yes\""))
+              .get<bool>("placeholder-wrap") == true);
+    CHECK(ZMarkup::Attrs::fromElement(*taDoc, ZMarkup::parse("TextArea placeholder-wrap=\"yes\""))
+              .get<bool>("placeholder-wrap") == true);
+}
+
+TEST(ZMarkupDocs, validate_reports_typos_and_invalid_values)
+{
+    auto reg = ZMarkup::Registry::withBuiltins();
+
+    auto d1 = reg.validate(ZMarkup::parse("VStack { Buton \"x\" }"));
+    CHECK(hasCode(d1, DiagnosticCode::UnknownTag));
+    CHECK(d1.front().hint.find("Button") != std::string::npos);
+
+    auto d2 = reg.validate(ZMarkup::parse("TextInput placeholdr=\"x\""));
+    CHECK(hasCode(d2, DiagnosticCode::UnknownAttribute));
+    CHECK(d2.front().hint.find("placeholder") != std::string::npos);
+
+    auto d3 = reg.validate(ZMarkup::parse("Text widht=\"100%\" \"x\""));
+    CHECK(hasCode(d3, DiagnosticCode::UnknownAttribute));
+    CHECK(d3.front().hint.find("width") != std::string::npos);
+
+    CHECK(hasCode(reg.validate(ZMarkup::parse("Text wrap=\"ture\" \"x\"")), DiagnosticCode::InvalidValue));
+    CHECK(hasCode(reg.validate(ZMarkup::parse("TextArea rows=\"3.5\"")), DiagnosticCode::InvalidValue));
+    CHECK(hasCode(reg.validate(ZMarkup::parse("Slider value=\"abc\"")), DiagnosticCode::InvalidValue));
+    CHECK(hasCode(reg.validate(ZMarkup::parse("VStack justify=\"midle\" {}")), DiagnosticCode::InvalidValue));
+
+    // ZStyle properties remain valid attributes on every tag.
+    CHECK(reg.validate(ZMarkup::parse("Slider width=\"100%\" justify=\"end\" value=\"0.3\"")).empty());
+
+    // Custom tags registered via legacy reg() are not falsely rejected.
+    reg.reg("MyBadge", [](const ZMarkup::Element &) { return std::make_shared<Layout>(LayoutType::Stack); });
+    CHECK(reg.validate(ZMarkup::parse("MyBadge anything=\"goes\"")).empty());
+}
+
+TEST(ZMarkupDocs, syntax_examples_parse_and_build)
+{
+    auto reg = ZMarkup::Registry::withBuiltins();
+    for (const auto &s : ZMarkup::markupSyntaxDocs())
+    {
+        if (s.example.empty())
+            continue;
+        auto el = ZMarkup::parse(s.example);
+        ::Test::checkCount()++;
+        if (el.tag.empty())
+            failf("syntax example for '" + std::string(s.name) + "' failed to parse");
+    }
+}

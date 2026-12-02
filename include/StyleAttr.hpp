@@ -733,17 +733,7 @@ namespace ZenitUI
                 return true;
             }
         }
-
-        if (key == "checked" || key == "value" ||
-            key == "options" || key == "passthrough" ||
-            key == "placeholder" || key == "placeholder-wrap" ||
-            key == "rows" || key == "selected" ||
-            key == "prefab" || key == "items" || key == "row-height" ||
-            key == "draggable" || key == "droppable")
-        {
-            return true;
-        }
-
+         
         return false;
     }
 

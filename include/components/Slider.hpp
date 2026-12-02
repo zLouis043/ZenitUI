@@ -47,6 +47,10 @@ namespace ZenitUI::UI
          */
         void setValue(float v, bool notify = true);
 
+        static constexpr const char *PART_TRACK = "track";
+        static constexpr const char *PART_FILL = "fill";
+        static constexpr const char *PART_KNOB = "knob";
+
     protected:
         Vec2 computeIntrinsicSize(float availW, float availH) override;
         void onUpdate(float dt) override;
