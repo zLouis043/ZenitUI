@@ -1,6 +1,8 @@
 #include "TestFramework.hpp"
 #include "StyleParser.hpp"
+#include "StyleAttr.hpp"
 #include "Theme.hpp"
+#include "Diagnostics.hpp"
 
 using namespace ZenitUI;
 using namespace ZenitUI::ZMarkup;
@@ -126,13 +128,6 @@ TEST(Parser_basic, compound_state_checked_hover) {
     CHECK(t.rules[0].chain[0].requireHover);
 }
 
-#include "TestFramework.hpp"
-#include "StyleParser.hpp"
-#include "Theme.hpp"
-
-using namespace ZenitUI;
-using namespace ZenitUI::ZMarkup;
-
 TEST(Parser_effect, simple_name) {
     Theme t;
     loadStyleString(".btn { effect: hueShift; }", t);
@@ -255,4 +250,40 @@ TEST(Parser_compound, descendant_of_compound) {
     CHECK(t.rules[0].chain[1].name == "Button");
     CHECK(t.rules[0].chain[1].extras.size() == 1);
     CHECK(t.rules[0].chain[1].extras[0].second == "btn-primary");
+}
+
+TEST(Parser_regression, media_invalid_number_does_not_throw) {
+    CollectingDiagnosticSink sink;
+    Theme t;
+    bool threw = false;
+    try {
+        loadStyleString("@media (min-width: abc) { Button { color: red; } }", t, "t.zstyle", &sink, false);
+    } catch (...) {
+        threw = true;
+    }
+    CHECK(!threw);
+    CHECK(sink.diagnostics().size() == 1);
+    CHECK(sink.diagnostics()[0].code == DiagnosticCode::InvalidValue);
+}
+
+TEST(Parser_regression, media_invalid_aspect_ratio_does_not_throw) {
+    CollectingDiagnosticSink sink;
+    Theme t;
+    bool threw = false;
+    try {
+        loadStyleString("@media (min-aspect-ratio: 16/0) { Button { color: red; } }", t, "t.zstyle", &sink, false);
+    } catch (...) {
+        threw = true;
+    }
+    CHECK(!threw);
+    CHECK(sink.diagnostics().size() == 1);
+    CHECK(sink.diagnostics()[0].code == DiagnosticCode::InvalidValue);
+}
+
+TEST(Parser_regression, invalid_hex_color_rejected) {
+    Style st;
+    applyStyleAttr(st, "background", "#zzzzzz");
+    CHECK(!st.background.is_set);
+    applyStyleAttr(st, "background", "#12g");
+    CHECK(!st.background.is_set);
 }

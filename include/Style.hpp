@@ -852,7 +852,9 @@ namespace ZenitUI
 
     struct PropDesc
     {
-        const char *name;
+        const char *name;        ///< camelCase C++ name, e.g. "fontSize".
+        const char *type;        ///< Stringified C++ type, e.g. "Value".
+        const char *defaultExpr; ///< Stringified default expression, e.g. "Value::autoSize()".
         PropValue (*get)(const ComputedStyle &);
         void (*set)(ComputedStyle &, const PropValue &);
     };
@@ -860,7 +862,7 @@ namespace ZenitUI
     inline const std::vector<PropDesc> &propTable()
     {
         static const std::vector<PropDesc> table = {
-#define X(T, name, def) PropDesc{#name,                                                      \
+#define X(T, name, def) PropDesc{#name, #T, #def,                                            \
                                  [](const ComputedStyle &c) -> PropValue { return c.name; }, \
                                  [](ComputedStyle &c, const PropValue &v) { if (const T* p = std::get_if<T>(&v)) c.name = *p; }},
             BUBBLE_STYLE_PROPS(X)

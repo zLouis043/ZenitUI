@@ -148,6 +148,42 @@ namespace ZenitUI::ZMarkup
         return parseFloat(s);
     }
 
+    namespace
+    {
+        bool parseStrictFloat(std::string_view s, float &out)
+        {
+            s = trim(s);
+            if (s.empty())
+                return false;
+            auto [ptr, ec] = std::from_chars(s.data(), s.data() + s.size(), out);
+            return ec == std::errc() && ptr == s.data() + s.size();
+        }
+
+        bool parseMediaPx(std::string_view s, float &out)
+        {
+            s = trim(s);
+            if (s.size() >= 2 && s.substr(s.size() - 2) == "px")
+                s = trim(s.substr(0, s.size() - 2));
+            return parseStrictFloat(s, out);
+        }
+
+        bool tryParseAspectRatio(std::string_view s, float &out)
+        {
+            s = trim(s);
+            size_t slash = s.find('/');
+            if (slash == std::string_view::npos)
+                return parseStrictFloat(s, out) && out > 0.0f;
+            float num = 0.0f;
+            float den = 0.0f;
+            if (!parseStrictFloat(s.substr(0, slash), num) ||
+                !parseStrictFloat(s.substr(slash + 1), den) ||
+                den <= 0.0f)
+                return false;
+            out = num / den;
+            return true;
+        }
+    } // namespace
+
     void applyStyleDeclaration(Style &st,
                                std::string_view keyRaw,
                                std::string_view valRaw,
@@ -1042,26 +1078,51 @@ namespace ZenitUI::ZMarkup
                 val = std::string(trim(std::string_view(inner).substr(colon + 1)));
             }
 
+            auto reportMediaInvalid = [&]()
+            {
+                std::string msg = "invalid @media value for '" + key + "': '" + val + "'";
+                if (sink_)
+                    sink_->report(makeDiagnostic(DiagnosticCode::InvalidValue, propSeverity(), spanFrom(line, col), std::move(msg)));
+                else
+                    logWarn("StyleParser", fileName, line, col, msg);
+            };
+
             MediaCondition c;
             if (key == "min-width")
             {
                 c.kind = MediaCondition::Kind::MinWidth;
-                c.value = std::stof(val);
+                if (!parseMediaPx(val, c.value))
+                {
+                    reportMediaInvalid();
+                    continue;
+                }
             }
             else if (key == "max-width")
             {
                 c.kind = MediaCondition::Kind::MaxWidth;
-                c.value = std::stof(val);
+                if (!parseMediaPx(val, c.value))
+                {
+                    reportMediaInvalid();
+                    continue;
+                }
             }
             else if (key == "min-height")
             {
                 c.kind = MediaCondition::Kind::MinHeight;
-                c.value = std::stof(val);
+                if (!parseMediaPx(val, c.value))
+                {
+                    reportMediaInvalid();
+                    continue;
+                }
             }
             else if (key == "max-height")
             {
                 c.kind = MediaCondition::Kind::MaxHeight;
-                c.value = std::stof(val);
+                if (!parseMediaPx(val, c.value))
+                {
+                    reportMediaInvalid();
+                    continue;
+                }
             }
             else if (key == "orientation")
             {
@@ -1070,17 +1131,28 @@ namespace ZenitUI::ZMarkup
                 else if (val == "portrait")
                     c.kind = MediaCondition::Kind::OrientationPortrait;
                 else
+                {
+                    reportMediaInvalid();
                     continue;
+                }
             }
             else if (key == "min-aspect-ratio")
             {
                 c.kind = MediaCondition::Kind::MinAspectRatio;
-                c.value = parseAspectRatio(val);
+                if (!tryParseAspectRatio(val, c.value))
+                {
+                    reportMediaInvalid();
+                    continue;
+                }
             }
             else if (key == "max-aspect-ratio")
             {
                 c.kind = MediaCondition::Kind::MaxAspectRatio;
-                c.value = parseAspectRatio(val);
+                if (!tryParseAspectRatio(val, c.value))
+                {
+                    reportMediaInvalid();
+                    continue;
+                }
             }
             else
                 continue;
@@ -1092,12 +1164,8 @@ namespace ZenitUI::ZMarkup
 
     float StyleParser::parseAspectRatio(const std::string &s)
     {
-        size_t slash = s.find('/');
-        if (slash == std::string::npos)
-            return std::stof(s);
-        float num = std::stof(s.substr(0, slash));
-        float den = std::stof(s.substr(slash + 1));
-        return den > 0.0f ? num / den : 1.0f;
+        float out = 1.0f;
+        return tryParseAspectRatio(s, out) ? out : 1.0f;
     }
 
     void StyleParser::parseRuleWithMedia(const MediaQuery &media)
@@ -1599,7 +1667,16 @@ namespace ZenitUI::ZMarkup
                 else if (frame.ts == "to")
                     t = 1.0f;
                 else if (!frame.ts.empty() && frame.ts.back() == '%')
-                    t = std::stof(frame.ts.substr(0, frame.ts.size() - 1)) / 100.0f;
+                {
+                    float pct = 0.0f;
+                    if (parseStrictFloat(std::string_view(frame.ts).substr(0, frame.ts.size() - 1), pct))
+                        t = pct / 100.0f;
+                    else if (sink)
+                        sink->report(makeDiagnostic(DiagnosticCode::InvalidValue,
+                                                    strict ? DiagnosticSeverity::Error : DiagnosticSeverity::Warning,
+                                                    frame.loc,
+                                                    "invalid keyframe timestamp '" + frame.ts + "'"));
+                }
 
                 Keyframe k;
                 k.t = t;

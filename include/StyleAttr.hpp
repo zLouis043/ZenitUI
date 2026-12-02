@@ -543,7 +543,7 @@ namespace ZenitUI
         }
         if (!s.empty() && s[0] == '#')
         {
-            std::string h(s.substr(1));
+            std::string_view h = s.substr(1);
             auto hex = [](char c) -> int
             {
                 if (c >= '0' && c <= '9')
@@ -552,8 +552,13 @@ namespace ZenitUI
                     return c - 'a' + 10;
                 if (c >= 'A' && c <= 'F')
                     return c - 'A' + 10;
-                return 0;
+                return -1;
             };
+            for (char c : h)
+            {
+                if (hex(c) < 0)
+                    return std::nullopt;
+            }
             if (h.size() == 3)
                 return Color{(uint8_t)(hex(h[0]) * 17), (uint8_t)(hex(h[1]) * 17), (uint8_t)(hex(h[2]) * 17), 255};
             if (h.size() == 4)
