@@ -332,8 +332,11 @@ namespace ZenitUI::ZMarkup
 
             Style scratchStyle;
 
-            for (const auto &[k, v] : el.attrs)
+            for (size_t i = 0; i < el.attrs.size(); ++i)
             {
+                const auto &[k, v] = el.attrs[i];
+                const SourceSpan attrSpan = (i < el.attrSpans.size()) ? el.attrSpans[i] : el.span;
+
                 const AttrDoc *ad = findAttr(own, k);
                 if (!ad)
                     ad = findAttr(universalAttrDocs(), k);
@@ -345,7 +348,7 @@ namespace ZenitUI::ZMarkup
                         out.push_back(makeDiagnostic(
                             DiagnosticCode::InvalidValue,
                             DiagnosticSeverity::Warning,
-                            {},
+                            attrSpan,
                             label(el) + ": attribute '" + k + "' expects a " +
                                 toString(ad->type) + ", got '" + v + "'"));
                     }
@@ -357,14 +360,14 @@ namespace ZenitUI::ZMarkup
                     if (v.find("var(") == std::string::npos && spec->apply)
                     {
                         CollectingDiagnosticSink localSink;
-                        ParseCtx ctx{{}, &localSink, false};
+                        ParseCtx ctx{attrSpan, &localSink, false};
                         const ParseResult res = spec->apply(scratchStyle, v, ctx);
                         if (res == ParseResult::Invalid)
                         {
                             out.push_back(makeDiagnostic(
                                 DiagnosticCode::InvalidValue,
                                 DiagnosticSeverity::Warning,
-                                {},
+                                attrSpan,
                                 label(el) + ": invalid value '" + v + "' for style attribute '" + k + "'"));
                         }
                         else if (res == ParseResult::Reported)
@@ -379,7 +382,7 @@ namespace ZenitUI::ZMarkup
                 out.push_back(makeDiagnostic(
                     DiagnosticCode::UnknownAttribute,
                     DiagnosticSeverity::Warning,
-                    {},
+                    attrSpan,
                     label(el) + ": unknown attribute '" + k + "'",
                     hintFor(k, allowed)));
             }
@@ -415,7 +418,7 @@ namespace ZenitUI::ZMarkup
                 out.push_back(makeDiagnostic(
                     DiagnosticCode::UnknownTag,
                     DiagnosticSeverity::Error,
-                    {},
+                    el.span,
                     "unknown tag '" + el.tag + "'",
                     hintFor(el.tag, tagNames)));
             }

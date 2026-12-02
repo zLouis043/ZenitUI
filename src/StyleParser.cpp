@@ -3,6 +3,7 @@
 #include "Easing.hpp"
 #include "StyleSpecs.hpp"
 #include "Logger.hpp"
+#include "ZMarkup.hpp"
 
 #include <algorithm>
 #include <cctype>
@@ -160,6 +161,23 @@ namespace ZenitUI::ZMarkup
             return ec == std::errc() && ptr == s.data() + s.size();
         }
 
+        std::string formatHint(std::string_view unknown, const std::vector<std::string_view> &cands, std::string_view prefix = "")
+        {
+            auto sugg = suggestSimilar(unknown, cands);
+            if (sugg.empty())
+                return {};
+            if (sugg.size() == 1)
+                return "did you mean '" + std::string(prefix) + sugg[0] + "'?";
+            std::string s = "did you mean one of: ";
+            for (std::size_t i = 0; i < sugg.size(); ++i)
+            {
+                if (i)
+                    s += ", ";
+                s += "'" + std::string(prefix) + sugg[i] + "'";
+            }
+            return s + "?";
+        }
+
         bool parseMediaPx(std::string_view s, float &out)
         {
             s = trim(s);
@@ -274,11 +292,75 @@ namespace ZenitUI::ZMarkup
 
     StyleSheet StyleParser::parse()
     {
+        // Lexical check: unterminated double-quoted string
+        {
+            bool inStr = false;
+            int curLine = 1, curCol = 1, strLine = 1, strCol = 1;
+            for (size_t i = 0; i < src.size(); ++i)
+            {
+                char c = src[i];
+                if (inStr)
+                {
+                    if (c == '\\' && i + 1 < src.size())
+                    {
+                        ++i;
+                        if (src[i] == '\n')
+                        {
+                            ++curLine;
+                            curCol = 1;
+                        }
+                        else
+                        {
+                            ++curCol;
+                        }
+                        continue;
+                    }
+                    if (c == '"')
+                        inStr = false;
+                }
+                else if (c == '"')
+                {
+                    inStr = true;
+                    strLine = curLine;
+                    strCol = curCol;
+                }
+                if (c == '\n')
+                {
+                    ++curLine;
+                    curCol = 1;
+                }
+                else
+                {
+                    ++curCol;
+                }
+            }
+            if (inStr)
+            {
+                if (sink_)
+                    sink_->report(makeDiagnostic(DiagnosticCode::UnterminatedString, DiagnosticSeverity::Error,
+                                                 spanFrom(strLine, strCol, 1), "unterminated string literal"));
+                else
+                    logWarn("StyleParser", fileName, strLine, strCol, "unterminated string literal");
+            }
+        }
+
         while (!atEnd())
         {
             skipWs();
             if (atEnd())
                 break;
+
+            if (peek() == '}')
+            {
+                int l = line, c = col;
+                (void)get();
+                if (sink_)
+                    sink_->report(makeDiagnostic(DiagnosticCode::UnbalancedBrace, DiagnosticSeverity::Error,
+                                                 spanFrom(l, c, 1), "unexpected closing '}'"));
+                else
+                    logWarn("StyleParser", fileName, l, c, "unexpected closing '}'");
+                continue;
+            }
 
             if (matchStr(":root"))
                 parseRoot();
@@ -403,7 +485,14 @@ namespace ZenitUI::ZMarkup
             d.loc = spanFrom(declLine, declCol, static_cast<std::uint32_t>(prop.size()));
             sheet.rootDecls.push_back(std::move(d));
         }
-        match('}');
+        if (!match('}'))
+        {
+            if (sink_)
+                sink_->report(makeDiagnostic(DiagnosticCode::UnbalancedBrace, DiagnosticSeverity::Error,
+                                             spanFrom(line, col, 1), "missing closing '}'"));
+            else
+                logWarn("StyleParser", fileName, line, col, "missing closing '}'");
+        }
     }
 
     void StyleParser::parseKeyframes()
@@ -465,10 +554,24 @@ namespace ZenitUI::ZMarkup
                 d.loc = spanFrom(declLine, declCol, static_cast<std::uint32_t>(prop.size()));
                 frame.decls.push_back(std::move(d));
             }
-            match('}');
+            if (!match('}'))
+            {
+                if (sink_)
+                    sink_->report(makeDiagnostic(DiagnosticCode::UnbalancedBrace, DiagnosticSeverity::Error,
+                                                 spanFrom(line, col, 1), "missing closing '}'"));
+                else
+                    logWarn("StyleParser", fileName, line, col, "missing closing '}'");
+            }
             kf.frames.push_back(std::move(frame));
         }
-        match('}');
+        if (!match('}'))
+        {
+            if (sink_)
+                sink_->report(makeDiagnostic(DiagnosticCode::UnbalancedBrace, DiagnosticSeverity::Error,
+                                             spanFrom(line, col, 1), "missing closing '}'"));
+            else
+                logWarn("StyleParser", fileName, line, col, "missing closing '}'");
+        }
         sheet.keyframes.push_back(std::move(kf));
     }
 
@@ -492,7 +595,14 @@ namespace ZenitUI::ZMarkup
                 break;
             parseRuleWithMedia(query);
         }
-        match('}');
+        if (!match('}'))
+        {
+            if (sink_)
+                sink_->report(makeDiagnostic(DiagnosticCode::UnbalancedBrace, DiagnosticSeverity::Error,
+                                             spanFrom(line, col, 1), "missing closing '}'"));
+            else
+                logWarn("StyleParser", fileName, line, col, "missing closing '}'");
+        }
     }
 
     MediaQuery StyleParser::parseMediaQuery(const std::string &s)
@@ -553,45 +663,46 @@ namespace ZenitUI::ZMarkup
                     logWarn("StyleParser", fileName, line, col, msg);
             };
 
+            const MediaFeatureSpec *mSpec = findMediaFeatureSpec(key);
+            if (!mSpec)
+                continue;
+
             MediaCondition c;
-            if (key == "min-width")
+            switch (mSpec->id)
             {
+            case MediaFeatureId::MinWidth:
                 c.kind = MediaCondition::Kind::MinWidth;
                 if (!parseMediaPx(val, c.value))
                 {
                     reportMediaInvalid();
                     continue;
                 }
-            }
-            else if (key == "max-width")
-            {
+                break;
+            case MediaFeatureId::MaxWidth:
                 c.kind = MediaCondition::Kind::MaxWidth;
                 if (!parseMediaPx(val, c.value))
                 {
                     reportMediaInvalid();
                     continue;
                 }
-            }
-            else if (key == "min-height")
-            {
+                break;
+            case MediaFeatureId::MinHeight:
                 c.kind = MediaCondition::Kind::MinHeight;
                 if (!parseMediaPx(val, c.value))
                 {
                     reportMediaInvalid();
                     continue;
                 }
-            }
-            else if (key == "max-height")
-            {
+                break;
+            case MediaFeatureId::MaxHeight:
                 c.kind = MediaCondition::Kind::MaxHeight;
                 if (!parseMediaPx(val, c.value))
                 {
                     reportMediaInvalid();
                     continue;
                 }
-            }
-            else if (key == "orientation")
-            {
+                break;
+            case MediaFeatureId::Orientation:
                 if (val == "landscape")
                     c.kind = MediaCondition::Kind::OrientationLandscape;
                 else if (val == "portrait")
@@ -601,28 +712,24 @@ namespace ZenitUI::ZMarkup
                     reportMediaInvalid();
                     continue;
                 }
-            }
-            else if (key == "min-aspect-ratio")
-            {
+                break;
+            case MediaFeatureId::MinAspectRatio:
                 c.kind = MediaCondition::Kind::MinAspectRatio;
                 if (!tryParseAspectRatio(val, c.value))
                 {
                     reportMediaInvalid();
                     continue;
                 }
-            }
-            else if (key == "max-aspect-ratio")
-            {
+                break;
+            case MediaFeatureId::MaxAspectRatio:
                 c.kind = MediaCondition::Kind::MaxAspectRatio;
                 if (!tryParseAspectRatio(val, c.value))
                 {
                     reportMediaInvalid();
                     continue;
                 }
+                break;
             }
-            else
-                continue;
-
             q.conditions.push_back(c);
         }
         return q;
@@ -678,7 +785,15 @@ namespace ZenitUI::ZMarkup
             d.loc = spanFrom(declLine, declCol, static_cast<std::uint32_t>(prop.size()));
             decls.push_back(std::move(d));
         }
-        match('}');
+
+        if (!match('}'))
+        {
+            if (sink_)
+                sink_->report(makeDiagnostic(DiagnosticCode::UnbalancedBrace, DiagnosticSeverity::Error,
+                                             spanFrom(line, col, 1), "missing closing '}'"));
+            else
+                logWarn("StyleParser", fileName, line, col, "missing closing '}'");
+        }
 
         std::vector<std::string> selectors;
         {
@@ -710,6 +825,27 @@ namespace ZenitUI::ZMarkup
                 sink_->report(makeDiagnostic(code, propSeverity(), spanFrom(ruleLine, ruleCol, len), msg));
             else
                 logWarn("StyleParser", fileName, ruleLine, ruleCol, msg);
+        };
+
+        auto knownPseudoNames = []() -> std::vector<std::string_view>
+        {
+            std::vector<std::string_view> out;
+            out.reserve(stylePseudoClassSpecs().size());
+            for (const auto &s : stylePseudoClassSpecs())
+                out.push_back(s.name);
+            return out;
+        };
+
+        auto reportUnknownPseudo = [&](std::string_view pName)
+        {
+            std::string hint = formatHint(pName, knownPseudoNames(), ":");
+            if (sink_)
+                sink_->report(makeDiagnostic(DiagnosticCode::UnknownPseudo, propSeverity(),
+                                             spanFrom(ruleLine, ruleCol, static_cast<uint32_t>(pName.size())),
+                                             "unknown pseudo-class ':" + std::string(pName) + "'", std::move(hint)));
+            else
+                logWarn("StyleParser", fileName, ruleLine, ruleCol,
+                        "unknown pseudo-class ':" + std::string(pName) + "'");
         };
 
         auto parseBaseComponents = [](std::string_view base,
@@ -766,12 +902,7 @@ namespace ZenitUI::ZMarkup
         auto parsePseudoList = [&](std::string_view tok,
                                    size_t startPos,
                                    bool allowNot,
-                                   bool &reqHover,
-                                   bool &reqPressed,
-                                   bool &reqFocus,
-                                   bool &reqDisabled,
-                                   bool &reqChecked,
-                                   std::vector<SimpleSelector::Negation> *outNegations)
+                                   SimpleSelector &target)
         {
             auto parseNegatedItem = [&](std::string_view rawArg, SimpleSelector::NegatedItem &item) -> bool
             {
@@ -809,23 +940,10 @@ namespace ZenitUI::ZMarkup
                                 "nested functional pseudo-class ':" + std::string(pName) + "(...)' is not supported inside :not()");
                             return false;
                         }
-                        if (pName == "hover")
-                            item.requireHover = true;
-                        else if (pName == "pressed")
-                            item.requirePressed = true;
-                        else if (pName == "focus")
-                            item.requireFocus = true;
-                        else if (pName == "disabled")
-                            item.requireDisabled = true;
-                        else if (pName == "checked")
-                            item.requireChecked = true;
+                        if (const PseudoClassSpec *ps = findPseudoClassSpec(pName); ps && ps->negatedFlag)
+                            item.*(ps->negatedFlag) = true;
                         else if (!pName.empty())
-                        {
-                            reportSelectorDiag(
-                                DiagnosticCode::UnknownPseudo,
-                                "unknown pseudo-class ':" + std::string(pName) + "'",
-                                static_cast<uint32_t>(pName.size()));
-                        }
+                            reportUnknownPseudo(pName);
                     }
                 }
                 return true;
@@ -869,7 +987,7 @@ namespace ZenitUI::ZMarkup
                     std::string_view inside = tok.substr(openPos + 1, closePos - openPos - 1);
                     pos = closePos + 1;
 
-                    if (!allowNot || !outNegations)
+                    if (!allowNot)
                     {
                         reportSelectorDiag(DiagnosticCode::UnexpectedToken, "nested :not() is not supported");
                         continue;
@@ -900,27 +1018,14 @@ namespace ZenitUI::ZMarkup
                     if (neg.items.empty())
                         reportSelectorDiag(DiagnosticCode::UnexpectedToken, "empty :not() argument");
                     else
-                        outNegations->push_back(std::move(neg));
+                        target.negations.push_back(std::move(neg));
                     continue;
                 }
 
-                if (pName == "hover")
-                    reqHover = true;
-                else if (pName == "pressed")
-                    reqPressed = true;
-                else if (pName == "focus")
-                    reqFocus = true;
-                else if (pName == "disabled")
-                    reqDisabled = true;
-                else if (pName == "checked")
-                    reqChecked = true;
+                if (const PseudoClassSpec *ps = findPseudoClassSpec(pName); ps && ps->selectorFlag)
+                    target.*(ps->selectorFlag) = true;
                 else if (!pName.empty())
-                {
-                    reportSelectorDiag(
-                        DiagnosticCode::UnknownPseudo,
-                        "unknown pseudo-class ':" + std::string(pName) + "'",
-                        static_cast<uint32_t>(pName.size()));
-                }
+                    reportUnknownPseudo(pName);
             }
         };
 
@@ -1039,19 +1144,44 @@ namespace ZenitUI::ZMarkup
 
                 if (colon != std::string_view::npos)
                 {
-                    parsePseudoList(sv, colon, /*allowNot=*/true,
-                                    ss.requireHover, ss.requirePressed, ss.requireFocus,
-                                    ss.requireDisabled, ss.requireChecked, &ss.negations);
+                    parsePseudoList(sv, colon, /*allowNot=*/true, ss);
                 }
 
                 rule.chain.push_back(std::move(ss));
+            }
+
+            if (!rule.part.empty() && !rule.chain.empty())
+            {
+                const auto &target = rule.chain.back();
+                if (target.kind == SimpleSelector::Kind::Tag)
+                {
+                    const TagDoc *doc = getGlobalRegistry().findTagDoc(target.name);
+                    if (doc && !doc->parts.empty())
+                    {
+                        bool found = std::find(doc->parts.begin(), doc->parts.end(), rule.part) != doc->parts.end();
+                        if (!found)
+                        {
+                            std::vector<std::string_view> cands;
+                            cands.reserve(doc->parts.size());
+                            for (const auto &pt : doc->parts)
+                                cands.push_back(pt);
+                            std::string hint = formatHint(rule.part, cands);
+                            std::string msg = "unknown part '::" + rule.part + "' on widget '" + target.name + "'";
+                            if (sink_)
+                                sink_->report(makeDiagnostic(DiagnosticCode::UnknownPart, propSeverity(),
+                                                             spanFrom(ruleLine, ruleCol, static_cast<uint32_t>(rule.part.size())),
+                                                             std::move(msg), std::move(hint)));
+                            else
+                                logWarn("StyleParser", fileName, ruleLine, ruleCol, msg);
+                        }
+                    }
+                }
             }
 
             rule.decls = decls;
             sheet.rules.push_back(std::move(rule));
         }
     }
-
     // ---- Keyframes & stylesheet application ----
 
     void normalizeKeyframes(KeyframeAnimation &anim, const SourceSpan &loc)

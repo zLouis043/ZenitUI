@@ -65,3 +65,37 @@ TEST(Diagnostics, edit_distance_basics) {
     CHECK(editDistance("colour", "color") == 1);
     CHECK(editDistance("red", "blue") == 4);
 }
+
+TEST(Diagnostics, unknown_pseudo_suggests_similar) {
+    CollectingDiagnosticSink sink;
+    Theme t;
+    loadStyleString("Button:hovver { color: red; }", t, "test.zstyle", &sink, false);
+    CHECK(sink.diagnostics().size() == 1);
+    CHECK(sink.diagnostics()[0].code == DiagnosticCode::UnknownPseudo);
+    CHECK(sink.diagnostics()[0].hint.find(":hover") != std::string::npos);
+}
+
+TEST(Diagnostics, unknown_part_emits_diagnostic_with_hint) {
+    CollectingDiagnosticSink sink;
+    Theme t;
+    loadStyleString("Slider::knoob { background: red; }", t, "test.zstyle", &sink, false);
+    CHECK(sink.diagnostics().size() == 1);
+    CHECK(sink.diagnostics()[0].code == DiagnosticCode::UnknownPart);
+    CHECK(sink.diagnostics()[0].hint.find("knob") != std::string::npos);
+}
+
+TEST(Diagnostics, unbalanced_brace_emits_error) {
+    CollectingDiagnosticSink sink;
+    Theme t;
+    loadStyleString("Button { color: red;", t, "test.zstyle", &sink, false);
+    CHECK(sink.hasErrors());
+    CHECK(sink.diagnostics().back().code == DiagnosticCode::UnbalancedBrace);
+}
+
+TEST(Diagnostics, unterminated_string_emits_error) {
+    CollectingDiagnosticSink sink;
+    Theme t;
+    loadStyleString("Button { font: \"Inter; }", t, "test.zstyle", &sink, false);
+    CHECK(sink.hasErrors());
+    CHECK(sink.diagnostics().front().code == DiagnosticCode::UnterminatedString);
+}

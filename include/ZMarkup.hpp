@@ -39,6 +39,8 @@ namespace ZenitUI::ZMarkup
         std::string ref;
         std::string text;
         std::vector<std::pair<std::string, std::string>> attrs;
+        std::vector<SourceSpan> attrSpans; ///< Parallel to `attrs` (source location of each attribute key).
+        SourceSpan span{};                 ///< Source location of the element tag.
         std::vector<Element> children;
 
         /** \brief Return the value of attribute \p k, or \p d if absent. */
@@ -58,18 +60,26 @@ namespace ZenitUI::ZMarkup
     class Parser
     {
     public:
-        explicit Parser(std::string_view src) : s(src) {}
+        explicit Parser(std::string_view src, std::string fileName = "")
+            : s(src), fileName_(std::move(fileName)) {}
 
         /** \brief Parse the whole source as a single root element. */
         Element parseRoot();
 
     private:
         std::string_view s;
+        std::string fileName_;
         size_t p{0};
+        std::uint32_t line_{1};
+        std::uint32_t col_{1};
 
         bool eof() const { return p >= s.size(); }
         char peek() const { return eof() ? '\0' : s[p]; }
-        char get() { return eof() ? '\0' : s[p++]; }
+        char get();
+        SourceSpan spanAt(std::uint32_t line, std::uint32_t col, std::uint32_t length = 0) const
+        {
+            return SourceSpan{fileName_, line, col, length};
+        }
 
         static bool isIdentStart(char c);
         static bool isIdentChar(char c);
@@ -83,7 +93,7 @@ namespace ZenitUI::ZMarkup
     };
 
     /** \brief Parse \p src into a single root `Element`. */
-    Element parse(std::string_view src);
+    Element parse(std::string_view src, std::string fileName = "");
 
     class Registry;
     class UINode;

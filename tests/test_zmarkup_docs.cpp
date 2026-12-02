@@ -36,7 +36,7 @@ namespace
 TEST(ZMarkupDocs, every_builtin_tag_has_valid_metadata_and_builds)
 {
     auto reg = ZMarkup::Registry::withBuiltins();
-    CHECK(reg.tagDocs().size() == 21);
+    CHECK(reg.tagDocs().size() == 24);
 
     for (const auto &t : reg.tagDocs())
     {
@@ -161,4 +161,36 @@ TEST(ZMarkupDocs, syntax_examples_parse_and_build)
         if (el.tag.empty())
             failf("syntax example for '" + std::string(s.name) + "' failed to parse");
     }
+}
+
+TEST(ZMarkupDocs, validate_reports_accurate_source_spans)
+{
+    auto reg = ZMarkup::Registry::withBuiltins();
+    const char *src =
+        "VStack {\n"
+        "  Buton \"x\"\n"
+        "  TextInput placeholdr=\"y\"\n"
+        "  Slider value=\"abc\"\n"
+        "}\n";
+
+    auto diags = reg.validate(ZMarkup::parse(src, "ui.zm"));
+    CHECK(diags.size() == 3);
+
+    CHECK(diags[0].code == DiagnosticCode::UnknownTag);
+    CHECK(diags[0].span.file == "ui.zm");
+    CHECK(diags[0].span.line == 2);
+    CHECK(diags[0].span.column == 3);
+    CHECK(diags[0].span.length == 5);
+
+    CHECK(diags[1].code == DiagnosticCode::UnknownAttribute);
+    CHECK(diags[1].span.file == "ui.zm");
+    CHECK(diags[1].span.line == 3);
+    CHECK(diags[1].span.column == 13);
+    CHECK(diags[1].span.length == 10);
+
+    CHECK(diags[2].code == DiagnosticCode::InvalidValue);
+    CHECK(diags[2].span.file == "ui.zm");
+    CHECK(diags[2].span.line == 4);
+    CHECK(diags[2].span.column == 10);
+    CHECK(diags[2].span.length == 5);
 }

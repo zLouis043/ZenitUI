@@ -51,6 +51,23 @@ namespace ZenitUI::ZMarkup
 
     // ---- Parser ----
 
+    char Parser::get()
+    {
+        if (eof())
+            return '\0';
+        char c = s[p++];
+        if (c == '\n')
+        {
+            ++line_;
+            col_ = 1;
+        }
+        else
+        {
+            ++col_;
+        }
+        return c;
+    }
+
     bool Parser::isIdentStart(char c)
     {
         return (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || c == '_';
@@ -65,16 +82,16 @@ namespace ZenitUI::ZMarkup
     {
         while (!eof())
         {
-            char c = s[p];
+            char c = peek();
             if (c == ' ' || c == '\t' || c == '\r' || c == '\n')
             {
-                ++p;
+                (void)get();
                 continue;
             }
             if (c == '/' && p + 1 < s.size() && s[p + 1] == '/')
             {
-                while (p < s.size() && s[p] != '\n')
-                    ++p;
+                while (!eof() && peek() != '\n')
+                    (void)get();
                 continue;
             }
             break;
@@ -83,15 +100,15 @@ namespace ZenitUI::ZMarkup
 
     void Parser::skipInlineWs()
     {
-        while (!eof() && (s[p] == ' ' || s[p] == '\t'))
-            ++p;
+        while (!eof() && (peek() == ' ' || peek() == '\t'))
+            (void)get();
     }
 
     std::string Parser::readIdent()
     {
         std::string out;
-        while (!eof() && isIdentChar(s[p]))
-            out.push_back(s[p++]);
+        while (!eof() && isIdentChar(peek()))
+            out.push_back(get());
         return out;
     }
 
@@ -100,13 +117,13 @@ namespace ZenitUI::ZMarkup
         std::string out;
         if (peek() != '"')
             return out;
-        ++p;
-        while (!eof() && s[p] != '"')
+        (void)get();
+        while (!eof() && peek() != '"')
         {
-            if (s[p] == '\\' && p + 1 < s.size())
+            if (peek() == '\\' && p + 1 < s.size())
             {
-                ++p;
-                char c = s[p++];
+                (void)get();
+                char c = get();
                 if (c == 'n')
                     out.push_back('\n');
                 else if (c == 't')
@@ -116,11 +133,11 @@ namespace ZenitUI::ZMarkup
             }
             else
             {
-                out.push_back(s[p++]);
+                out.push_back(get());
             }
         }
         if (!eof())
-            ++p;
+            (void)get();
         return out;
     }
 
@@ -129,11 +146,10 @@ namespace ZenitUI::ZMarkup
         std::string out;
         while (!eof())
         {
-            char c = s[p];
+            char c = peek();
             if (c == ' ' || c == '\t' || c == '\r' || c == '\n' || c == '{' || c == '}' || c == '"')
                 break;
-            out.push_back(c);
-            ++p;
+            out.push_back(get());
         }
         return out;
     }
@@ -141,12 +157,15 @@ namespace ZenitUI::ZMarkup
     Element Parser::parseElement()
     {
         Element e;
+        const std::uint32_t tagLine = line_;
+        const std::uint32_t tagCol = col_;
         e.tag = readIdent();
+        e.span = spanAt(tagLine, tagCol, static_cast<std::uint32_t>(e.tag.size()));
 
         if (e.tag.empty())
         {
             if (!eof())
-                ++p;
+                (void)get();
             return e;
         }
 
@@ -166,7 +185,7 @@ namespace ZenitUI::ZMarkup
             {
                 if (!e.ref.empty())
                 {
-                    logWarn("ZMarkup", "", 0, 0,
+                    logWarn("ZMarkup", fileName_, line_, col_,
                             "duplicate @ref '" + name +
                                 "' on the same tag, keeping the last one");
                 }
@@ -183,11 +202,15 @@ namespace ZenitUI::ZMarkup
             if (!isIdentStart(c))
                 break;
 
+            const std::uint32_t attrLine = line_;
+            const std::uint32_t attrCol = col_;
             std::string key = readIdent();
+            const SourceSpan keySpan = spanAt(attrLine, attrCol, static_cast<std::uint32_t>(key.size()));
+
             skipInlineWs();
             if (peek() == '=')
             {
-                ++p;
+                (void)get();
                 skipInlineWs();
                 std::string val = (peek() == '"') ? readQuoted() : readBareToken();
                 e.attrs.emplace_back(std::move(key), std::move(val));
@@ -196,6 +219,7 @@ namespace ZenitUI::ZMarkup
             {
                 e.attrs.emplace_back(std::move(key), "true");
             }
+            e.attrSpans.push_back(keySpan);
         }
 
         skipInlineWs();
@@ -205,7 +229,7 @@ namespace ZenitUI::ZMarkup
         skipInlineWs();
         if (peek() == '{')
         {
-            ++p;
+            (void)get();
             while (true)
             {
                 skipWs();
@@ -214,7 +238,7 @@ namespace ZenitUI::ZMarkup
                 e.children.push_back(parseElement());
             }
             if (peek() == '}')
-                ++p;
+                (void)get();
         }
         return e;
     }
@@ -225,9 +249,9 @@ namespace ZenitUI::ZMarkup
         return parseElement();
     }
 
-    Element parse(std::string_view src)
+    Element parse(std::string_view src, std::string fileName)
     {
-        Parser p(src);
+        Parser p(src, std::move(fileName));
         return p.parseRoot();
     }
 
@@ -319,7 +343,7 @@ namespace ZenitUI::ZMarkup
         }
         std::stringstream ss;
         ss << f.rdbuf();
-        registerPrefab(tagName, ss.str());
+        prefabs[tagName] = parse(ss.str(), path.string());
         return true;
     }
 
@@ -731,12 +755,11 @@ namespace ZenitUI::ZMarkup
         ss << f.rdbuf();
         auto ctx = std::make_shared<BuildContext>();
         bindContext(*ctx);
-        auto el = parse(ss.str());
+        auto el = parse(ss.str(), path.string());
         if (sink)
         {
             for (auto &d : validate(el))
             {
-                d.span.file = path.string();
                 sink->report(std::move(d));
             }
         }
@@ -967,8 +990,40 @@ namespace ZenitUI::ZMarkup
             .describe("Anchored popup overlay.")
             .create([](const Attrs &)
                     { return Popup::create(); });
+
+        r.tag("ImageContainer")
+            .widget("ZenitUI::UI::ImageContainer")
+            .describe("Single-texture image node (bind texture from C++ via `setTexture`).")
+            .create([](const Attrs &)
+                    { return ImageContainer::create(TextureHandle{}); });
+
+        r.tag("Tooltip")
+            .widget("ZenitUI::UI::Tooltip")
+            .describe("Portal-based hover label.")
+            .textContent("tooltip text")
+            .attr<float>("delay", 0.4f, "0.3", "Hover delay in seconds before showing.")
+            .create([](const Attrs &a)
+                    {
+                     auto tip = Tooltip::create(a.text());
+                     if (a.has("delay"))
+                         tip->setShowDelay(a.get<float>("delay"));
+                     return tip; });
+
+        r.tag("VirtualView")
+            .widget("ZenitUI::UI::VirtualView")
+            .describe("Virtualized scrolling list (bind item factory from C++ via `setItemFactory`).")
+            .attr<int>("items", 0, "1000", "Initial number of items.")
+            .attr<float>("uniform-height", 0.0f, "32", "Fixed item height in pixels (`0` measures each item).")
+            .create([](const Attrs &a)
+                    {
+                     auto vv = VirtualView::create(
+                         [](int) -> std::shared_ptr<Layout> { return Box(); },
+                         std::max(0, a.get<int>("items")));
+                     if (a.has("uniform-height") && a.get<float>("uniform-height") > 0.0f)
+                         vv->setUniformHeight(a.get<float>("uniform-height"));
+                     return vv; });
     }
-    
+
     Registry &getGlobalRegistry()
     {
         static Registry registry;

@@ -89,5 +89,45 @@ namespace ZenitUI
     /** \brief Supported `@media` features (`min-width`, `orientation`, ...). */
     [[nodiscard]] const std::vector<StyleNameDoc> &styleMediaFeatureDocs();
 
+    /** \brief Executable + documentation descriptor for a pseudo-class (`:hover`, `:not()`, ...). */
+    struct PseudoClassSpec
+    {
+        std::string_view name;
+        std::string_view syntax;
+        std::string_view description;
+        std::string_view example;
+        bool functional{false};
+        bool SimpleSelector::*selectorFlag{nullptr};
+        bool SimpleSelector::NegatedItem::*negatedFlag{nullptr};
+    };
+
+    /** \brief Canonical identifier for each supported `@media` feature. */
+    enum class MediaFeatureId
+    {
+        MinWidth,
+        MaxWidth,
+        MinHeight,
+        MaxHeight,
+        Orientation,
+        MinAspectRatio,
+        MaxAspectRatio
+    };
+
+    /** \brief Executable + documentation descriptor for a `@media` feature. */
+    struct MediaFeatureSpec
+    {
+        std::string_view name;
+        std::string_view syntax;
+        std::string_view description;
+        std::string_view example;
+        MediaFeatureId id;
+    };
+
+    [[nodiscard]] const std::vector<PseudoClassSpec> &stylePseudoClassSpecs();
+    [[nodiscard]] const PseudoClassSpec *findPseudoClassSpec(std::string_view name);
+
+    [[nodiscard]] const std::vector<MediaFeatureSpec> &styleMediaFeatureSpecs();
+    [[nodiscard]] const MediaFeatureSpec *findMediaFeatureSpec(std::string_view name);
+
     /** @} */
 } // namespace ZenitUI

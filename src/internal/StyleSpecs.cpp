@@ -1014,30 +1014,83 @@ namespace ZenitUI
         return t;
     }
 
-    const std::vector<StyleNameDoc> &stylePseudoClassDocs()
+    const std::vector<PseudoClassSpec> &stylePseudoClassSpecs()
     {
-        static const std::vector<StyleNameDoc> t = {
-            {"hover", ":hover", "The pointer is over the node.", "Button:hover { opacity: 0.9; }"},
-            {"pressed", ":pressed", "The node is held down by the pointer.", "Button:pressed { scale: 0.98; }"},
-            {"focus", ":focus", "The node has keyboard focus.", "TextInput:focus { border-color: #8b5cf6; }"},
-            {"disabled", ":disabled", "The node is disabled.", "Button:disabled { opacity: 0.5; }"},
-            {"checked", ":checked", "Checkbox/Toggle/item in the checked state.", "Checkbox:checked { background: green; }"},
-            {"not", ":not(<selector>[, <selector>...])", "Negation; accepts a compound selector list. Nested `:not()` is not supported.", "Button:not(.ghost) { background: blue; }"},
+        static const std::vector<PseudoClassSpec> t = {
+            {"hover", ":hover", "The pointer is over the node.", "Button:hover { opacity: 0.9; }", false,
+             &SimpleSelector::requireHover, &SimpleSelector::NegatedItem::requireHover},
+            {"pressed", ":pressed", "The node is held down by the pointer.", "Button:pressed { scale: 0.98; }", false,
+             &SimpleSelector::requirePressed, &SimpleSelector::NegatedItem::requirePressed},
+            {"focus", ":focus", "The node has keyboard focus.", "TextInput:focus { border-color: #8b5cf6; }", false,
+             &SimpleSelector::requireFocus, &SimpleSelector::NegatedItem::requireFocus},
+            {"disabled", ":disabled", "The node is disabled.", "Button:disabled { opacity: 0.5; }", false,
+             &SimpleSelector::requireDisabled, &SimpleSelector::NegatedItem::requireDisabled},
+            {"checked", ":checked", "Checkbox/Toggle/item in the checked state.", "Checkbox:checked { background: green; }", false,
+             &SimpleSelector::requireChecked, &SimpleSelector::NegatedItem::requireChecked},
+            {"not", ":not(<selector>[, <selector>...])", "Negation; accepts a compound selector list. Nested `:not()` is not supported.",
+             "Button:not(.ghost) { background: blue; }", true, nullptr, nullptr},
         };
         return t;
     }
 
+    const PseudoClassSpec *findPseudoClassSpec(std::string_view name)
+    {
+        for (const auto &s : stylePseudoClassSpecs())
+            if (s.name == name)
+                return &s;
+        return nullptr;
+    }
+
+    const std::vector<StyleNameDoc> &stylePseudoClassDocs()
+    {
+        static const std::vector<StyleNameDoc> t = [] {
+            std::vector<StyleNameDoc> out;
+            out.reserve(stylePseudoClassSpecs().size());
+            for (const auto &s : stylePseudoClassSpecs())
+                out.push_back({s.name, s.syntax, s.description, s.example});
+            return out;
+        }();
+        return t;
+    }
+
+    const std::vector<MediaFeatureSpec> &styleMediaFeatureSpecs()
+    {
+        static const std::vector<MediaFeatureSpec> t = {
+            {"min-width", "(min-width: <px>)", "Viewport width is at least N logical pixels.",
+             "@media (min-width: 800px) { .card { width: 50%; } }", MediaFeatureId::MinWidth},
+            {"max-width", "(max-width: <px>)", "Viewport width is at most N logical pixels.",
+             "@media (max-width: 600px) { .card { width: 100%; } }", MediaFeatureId::MaxWidth},
+            {"min-height", "(min-height: <px>)", "Viewport height is at least N logical pixels.",
+             "@media (min-height: 500px) { .card { height: 50%; } }", MediaFeatureId::MinHeight},
+            {"max-height", "(max-height: <px>)", "Viewport height is at most N logical pixels.",
+             "@media (max-height: 400px) { .card { height: 100%; } }", MediaFeatureId::MaxHeight},
+            {"orientation", "(orientation: landscape | portrait)", "Viewport orientation.",
+             "@media (orientation: portrait) { .row { direction: column; } }", MediaFeatureId::Orientation},
+            {"min-aspect-ratio", "(min-aspect-ratio: <w>/<h>)", "Width/height ratio is at least `w/h`.",
+             "@media (min-aspect-ratio: 16/9) { .card { width: 50%; } }", MediaFeatureId::MinAspectRatio},
+            {"max-aspect-ratio", "(max-aspect-ratio: <w>/<h>)", "Width/height ratio is at most `w/h`.",
+             "@media (max-aspect-ratio: 4/3) { .card { width: 100%; } }", MediaFeatureId::MaxAspectRatio},
+        };
+        return t;
+    }
+
+    const MediaFeatureSpec *findMediaFeatureSpec(std::string_view name)
+    {
+        for (const auto &s : styleMediaFeatureSpecs())
+            if (s.name == name)
+                return &s;
+        return nullptr;
+    }
+
     const std::vector<StyleNameDoc> &styleMediaFeatureDocs()
     {
-        static const std::vector<StyleNameDoc> t = {
-            {"min-width", "(min-width: <px>)", "Viewport width is at least N logical pixels.", "@media (min-width: 800px) { .card { width: 50%; } }"},
-            {"max-width", "(max-width: <px>)", "Viewport width is at most N logical pixels.", "@media (max-width: 600px) { .card { width: 100%; } }"},
-            {"min-height", "(min-height: <px>)", "Viewport height is at least N logical pixels.", "@media (min-height: 500px) { .card { height: 50%; } }"},
-            {"max-height", "(max-height: <px>)", "Viewport height is at most N logical pixels.", "@media (max-height: 400px) { .card { height: 100%; } }"},
-            {"orientation", "(orientation: landscape | portrait)", "Viewport orientation.", "@media (orientation: portrait) { .row { direction: column; } }"},
-            {"min-aspect-ratio", "(min-aspect-ratio: <w>/<h>)", "Width/height ratio is at least `w/h`.", "@media (min-aspect-ratio: 16/9) { .card { width: 50%; } }"},
-            {"max-aspect-ratio", "(max-aspect-ratio: <w>/<h>)", "Width/height ratio is at most `w/h`.", "@media (max-aspect-ratio: 4/3) { .card { width: 100%; } }"},
-        };
+        static const std::vector<StyleNameDoc> t = [] {
+            std::vector<StyleNameDoc> out;
+            out.reserve(styleMediaFeatureSpecs().size());
+            for (const auto &s : styleMediaFeatureSpecs())
+                out.push_back({s.name, s.syntax, s.description, s.example});
+            return out;
+        }();
         return t;
     }
 } // namespace ZenitUI

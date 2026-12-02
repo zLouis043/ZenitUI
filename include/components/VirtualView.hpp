@@ -84,6 +84,15 @@ namespace ZenitUI::UI
             std::function<std::shared_ptr<Layout>()> factory,
             int count);
 
+        /** \brief Replace the item factory (useful when instantiating `VirtualView` from ZMarkup). */
+        void setItemFactory(ItemFactory factory)
+        {
+            itemFactory = std::move(factory);
+            removeAllChildren();
+            cumulativeHeights.clear();
+            lastMeasuredWidth = -1.0f;
+        }
+
         /** \brief Number of items in the list. */
         int getItemCount() const noexcept { return itemCount; }
 
