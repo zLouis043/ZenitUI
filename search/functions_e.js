@@ -3,7 +3,7 @@ var searchData=
   ['ref_0',['ref',['../classZenitUI_1_1ZMarkup_1_1UINode.html#ac9e4d8da8aa26ff83e017930f36056c5',1,'ZenitUI::ZMarkup::UINode']]],
   ['refall_1',['refAll',['../classZenitUI_1_1ZMarkup_1_1UINode.html#a7ba05db650a0082b2fdc5e55a3cbed2b',1,'ZenitUI::ZMarkup::UINode']]],
   ['refresh_2',['refresh',['../classZenitUI_1_1UI_1_1VirtualList.html#a45d8c5d0f9ceeb9b008543e589432bb4',1,'ZenitUI::UI::VirtualList']]],
-  ['reg_3',['reg',['../classZenitUI_1_1ZMarkup_1_1Registry.html#ac21b3fd27f876aa788e14c4b4fc7edb4',1,'ZenitUI::ZMarkup::Registry']]],
+  ['reg_3',['reg',['../classZenitUI_1_1ZMarkup_1_1Registry.html#ac21b3fd27f876aa788e14c4b4fc7edb4',1,'ZenitUI::ZMarkup::Registry::reg(const std::string &amp;tag, Factory f)'],['../classZenitUI_1_1ZMarkup_1_1Registry.html#a70c70c47e57575d5ae1c438fb6564e4b',1,'ZenitUI::ZMarkup::Registry::reg(TagDoc doc, Factory f)']]],
   ['registerbuiltins_4',['registerBuiltins',['../classZenitUI_1_1FilterRegistry.html#a7969055d7e8e8b015d6a1b328cb65cd6',1,'ZenitUI::FilterRegistry::registerBuiltins()'],['../group__grp__zmarkup.html#gac714949df91b535a26d925b10c8bec23',1,'ZenitUI::ZMarkup::registerBuiltins()']]],
   ['registerprefab_5',['registerPrefab',['../classZenitUI_1_1ZMarkup_1_1Registry.html#a013a54a40f7c104c58cfe2c962df5d62',1,'ZenitUI::ZMarkup::Registry::registerPrefab()'],['../group__grp__zmarkup.html#ga0d9ba4cf6a83d71c0e05eafdaf0c876f',1,'ZenitUI::ZMarkup::registerPrefab()']]],
   ['registerprefabfile_6',['registerPrefabFile',['../classZenitUI_1_1ZMarkup_1_1Registry.html#a3336c5d336c97ba427b8277e09a7c3cf',1,'ZenitUI::ZMarkup::Registry::registerPrefabFile()'],['../group__grp__zmarkup.html#gac2077e06b615cf1b3b447ea8582c0094',1,'ZenitUI::ZMarkup::registerPrefabFile()']]],

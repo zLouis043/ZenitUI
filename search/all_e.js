@@ -4,7 +4,7 @@ var searchData=
   ['hadremovedchildren_1',['hadRemovedChildren',['../structZenitUI_1_1NodeInternal.html#ab48b4f41110153669a31dd84369ad286',1,'ZenitUI::NodeInternal']]],
   ['handlekeyinput_2',['handleKeyInput',['../structZenitUI_1_1InputController.html#a31e532c5672f69957b7403be764cbda6',1,'ZenitUI::InputController']]],
   ['hardbreak_3',['hardBreak',['../structZenitUI_1_1TextLine.html#a890f3570fbdac1602e39412eaadd5c46',1,'ZenitUI::TextLine']]],
-  ['has_4',['has',['../structZenitUI_1_1ZMarkup_1_1Element.html#ae1779d59083ef2e92c75955f751a7e09',1,'ZenitUI::ZMarkup::Element']]],
+  ['has_4',['has',['../structZenitUI_1_1ZMarkup_1_1Element.html#ae1779d59083ef2e92c75955f751a7e09',1,'ZenitUI::ZMarkup::Element::has()'],['../classZenitUI_1_1ZMarkup_1_1Attrs.html#ac64b716f879c60c2082f62c3b1ca9bf0',1,'ZenitUI::ZMarkup::Attrs::has()']]],
   ['hasactive_5',['hasActive',['../structZenitUI_1_1AnimationPlayer.html#a91fbdb006d6166d00440ae6241f58f2c',1,'ZenitUI::AnimationPlayer']]],
   ['hasactiveanimations_6',['hasActiveAnimations',['../classZenitUI_1_1Layout.html#a234071bbf64fbf4d13133a46cdc95960',1,'ZenitUI::Layout']]],
   ['hasactiveimperative_7',['hasActiveImperative',['../structZenitUI_1_1AnimationPlayer.html#a96249070236737bbe0b5567a74d70240',1,'ZenitUI::AnimationPlayer']]],
@@ -33,5 +33,5 @@ var searchData=
   ['hover_30',['hover',['../structZenitUI_1_1StyleResolver_1_1InlineStateStyles.html#ab605e87fdd2e7b4497370a0e364bd1ba',1,'ZenitUI::StyleResolver::InlineStateStyles']]],
   ['hovered_31',['hovered',['../structZenitUI_1_1NodeState.html#acc94539b88d16d76ba24fe7a98c54d3a',1,'ZenitUI::NodeState']]],
   ['hpp_32',['hpp',['../page_available_backends.html#sec_backend_mock',1,'Mock (Headless) (&lt;span class=&quot;tt&quot;&gt;backends/mock/MockBackend.hpp&lt;/span&gt;)'],['../page_available_backends.html#sec_backend_raylib',1,'Raylib (&lt;span class=&quot;tt&quot;&gt;backends/raylib/RaylibBackend.hpp&lt;/span&gt;)'],['../page_available_backends.html#sec_backend_sdl3',1,'SDL3 + OpenGL 3.3 (&lt;span class=&quot;tt&quot;&gt;backends/sdl3/SDL3Backend.hpp&lt;/span&gt;)'],['..//home/runner/work/ZenitUI/ZenitUI/build/docs/generated_examples.dox#autotoc_md5',1,'ShowcaseApp.hpp']]],
-  ['hstack_33',['HStack',['../group__grp__widgets.html#gab7c2e63fd323f4eaa177e7066f415db8',1,'ZenitUI::UI']]]
+  ['hstack_33',['HStack',['../group__grp__widgets.html#gab7c2e63fd323f4eaa177e7066f415db8',1,'ZenitUI::UI::HStack()'],['../page_zmarkup_reference.html#zm_tag_HStack',1,'HStack']]]
 ];

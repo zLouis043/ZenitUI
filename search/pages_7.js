@@ -8,8 +8,13 @@ var searchData=
   ['backends_20mock_20mockbackend_20hpp_5',['Mock (Headless) (&lt;span class=&quot;tt&quot;&gt;backends/mock/MockBackend.hpp&lt;/span&gt;)',['../page_available_backends.html#sec_backend_mock',1,'']]],
   ['backends_20raylib_20raylibbackend_20hpp_6',['Raylib (&lt;span class=&quot;tt&quot;&gt;backends/raylib/RaylibBackend.hpp&lt;/span&gt;)',['../page_available_backends.html#sec_backend_raylib',1,'']]],
   ['backends_20sdl3_20sdl3backend_20hpp_7',['SDL3 + OpenGL 3.3 (&lt;span class=&quot;tt&quot;&gt;backends/sdl3/SDL3Backend.hpp&lt;/span&gt;)',['../page_available_backends.html#sec_backend_sdl3',1,'']]],
-  ['behavioral_20invariants_8',['3. Critical Behavioral Invariants',['../page_custom_backends.html#sec_backend_invariants',1,'']]],
-  ['browse_20by_20topic_9',['Browse by Topic',['../index.html#sec_modules',1,'']]],
-  ['built_20in_20reference_20implementations_10',['5. Built-in Reference Implementations',['../page_custom_backends.html#sec_backend_refs',1,'']]],
-  ['by_20topic_11',['Browse by Topic',['../index.html#sec_modules',1,'']]]
+  ['basic_20syntax_8',['Basic Syntax',['../page_zmarkup_reference.html#zm_syntax',1,'']]],
+  ['behavioral_20invariants_9',['3. Critical Behavioral Invariants',['../page_custom_backends.html#sec_backend_invariants',1,'']]],
+  ['border_10',['Border',['../page_zstyle_reference.html#zstyle_g_Border',1,'']]],
+  ['box_11',['Box',['../page_zmarkup_reference.html#zm_tag_Box',1,'']]],
+  ['browse_20by_20topic_12',['Browse by Topic',['../index.html#sec_modules',1,'']]],
+  ['built_20in_20reference_20implementations_13',['5. Built-in Reference Implementations',['../page_custom_backends.html#sec_backend_refs',1,'']]],
+  ['built_20in_20widgets_14',['Built-in Widgets',['../page_zmarkup_reference.html#zm_builtin',1,'']]],
+  ['button_15',['Button',['../page_zmarkup_reference.html#zm_tag_Button',1,'']]],
+  ['by_20topic_16',['Browse by Topic',['../index.html#sec_modules',1,'']]]
 ];

@@ -181,6 +181,7 @@ var group__grp__widgets =
       [ "removeAllChildren", "classZenitUI_1_1UI_1_1VirtualView.html#a8ab94fa368d20648ccba1a6edef8fcaf", null ],
       [ "scrollToItem", "classZenitUI_1_1UI_1_1VirtualView.html#ad8aea759d477623a1d7a06dce1130a30", null ],
       [ "setItemCount", "classZenitUI_1_1UI_1_1VirtualView.html#a88cf6ec84b3cea2aa1530f1c36d84324", null ],
+      [ "setItemFactory", "classZenitUI_1_1UI_1_1VirtualView.html#a0c72af0e177e469d9389790671b546f9", null ],
       [ "setUniformHeight", "classZenitUI_1_1UI_1_1VirtualView.html#a9c04bb2f6f12faf81ed4cf0947ddd6d5", null ],
       [ "onItemCreated", "classZenitUI_1_1UI_1_1VirtualView.html#adbf68f5bb4e953c9e20720c4bfa03125", null ]
     ] ],

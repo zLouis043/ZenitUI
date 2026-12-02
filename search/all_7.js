@@ -30,7 +30,7 @@ var searchData=
   ['animstate_27',['AnimState',['../structZenitUI_1_1AnimState.html',1,'ZenitUI']]],
   ['any_28',['Any',['../structZenitUI_1_1SimpleSelector.html#a32a6fc6da798b9ad87f285add3249940aed36a1ef76a59ee3f15180e0441188ad',1,'ZenitUI::SimpleSelector']]],
   ['api_20reference_29',['ZenitUI 1.0 — Guide &amp;amp; API Reference',['../index.html',1,'']]],
-  ['apply_30',['apply',['../structZenitUI_1_1UIAnimation_1_1TrackBase.html#a412036480d3701fd62eaec29caa4e679',1,'ZenitUI::UIAnimation::TrackBase::apply()'],['../structZenitUI_1_1UIAnimation_1_1Track.html#ad7889c5dbd01e8e0dbd92cd733f5794a',1,'ZenitUI::UIAnimation::Track::apply()']]],
+  ['apply_30',['apply',['../structZenitUI_1_1PropSpec.html#a8e49864e1e4d559f22a26063b779f3d0',1,'ZenitUI::PropSpec::apply'],['../structZenitUI_1_1UIAnimation_1_1TrackBase.html#a412036480d3701fd62eaec29caa4e679',1,'ZenitUI::UIAnimation::TrackBase::apply()'],['../structZenitUI_1_1UIAnimation_1_1Track.html#ad7889c5dbd01e8e0dbd92cd733f5794a',1,'ZenitUI::UIAnimation::Track::apply()']]],
   ['applycsstopart_31',['applyCssToPart',['../structZenitUI_1_1AnimationPlayer.html#a597b891f7cb6e7df64da83d572ceade3',1,'ZenitUI::AnimationPlayer']]],
   ['applycursor_32',['applyCursor',['../structZenitUI_1_1UIContext.html#a5f949811133736ee9826f83594d754d0',1,'ZenitUI::UIContext']]],
   ['applyfilter_33',['applyFilter',['../group__grp__anim.html#gaed0b14487dc7622a4348a6aa1b55c343',1,'ZenitUI']]],
@@ -52,7 +52,13 @@ var searchData=
   ['attachcontext_49',['attachContext',['../classZenitUI_1_1Layout.html#a31ae7f47ab7b202e341b2ddffb3e6086',1,'ZenitUI::Layout']]],
   ['attr_50',['attr',['../structZenitUI_1_1ZMarkup_1_1Element.html#a26dda51061e7e55d7669c77e14fb55dd',1,'ZenitUI::ZMarkup::Element']]],
   ['attrbool_51',['attrBool',['../structZenitUI_1_1ZMarkup_1_1Element.html#acb61965ccd8df3464c8aa4bd6b1e13d2',1,'ZenitUI::ZMarkup::Element']]],
-  ['attrfloat_52',['attrFloat',['../structZenitUI_1_1ZMarkup_1_1Element.html#a7d104ff0a29ab1369b7b4c15bb07c208',1,'ZenitUI::ZMarkup::Element']]],
-  ['auto_53',['Auto',['../group__grp__core.html#gga0f6a074d868a17d846a8e99282b084a5a06b9281e396db002010bde1de57262eb',1,'AutoZenitUI'],['../group__grp__core.html#ggaf524a64f20c77d932214bfed383b3289a06b9281e396db002010bde1de57262eb',1,'AutoZenitUI'],['../group__grp__core.html#ggac28fa96e54442ae1067808809aa83e9fa06b9281e396db002010bde1de57262eb',1,'AutoZenitUI']]],
-  ['available_20backends_54',['Available Backends',['../page_available_backends.html',1,'page_custom_backends']]]
+  ['attrdoc_52',['AttrDoc',['../structZenitUI_1_1ZMarkup_1_1AttrDoc.html',1,'ZenitUI::ZMarkup']]],
+  ['attrfloat_53',['attrFloat',['../structZenitUI_1_1ZMarkup_1_1Element.html#a7d104ff0a29ab1369b7b4c15bb07c208',1,'ZenitUI::ZMarkup::Element']]],
+  ['attributes_20valid_20on_20every_20tag_54',['Attributes Valid on Every Tag',['../page_zmarkup_reference.html#zm_universal',1,'']]],
+  ['attrs_55',['Attrs',['../classZenitUI_1_1ZMarkup_1_1Attrs.html',1,'ZenitUI::ZMarkup']]],
+  ['attrspans_56',['attrSpans',['../structZenitUI_1_1ZMarkup_1_1Element.html#a4607ca404087db82ad1966be39ae9dd4',1,'ZenitUI::ZMarkup::Element']]],
+  ['attrtype_57',['AttrType',['../group__grp__zmarkup.html#ga5d44216273202f8867aca8f35cdd6862',1,'ZenitUI::ZMarkup']]],
+  ['attrvalue_58',['AttrValue',['../group__grp__zmarkup.html#gab8643eb16bb14661d8f24ecedf2b4a01',1,'ZenitUI::ZMarkup']]],
+  ['auto_59',['Auto',['../group__grp__core.html#gga0f6a074d868a17d846a8e99282b084a5a06b9281e396db002010bde1de57262eb',1,'AutoZenitUI'],['../group__grp__core.html#ggaf524a64f20c77d932214bfed383b3289a06b9281e396db002010bde1de57262eb',1,'AutoZenitUI'],['../group__grp__core.html#ggac28fa96e54442ae1067808809aa83e9fa06b9281e396db002010bde1de57262eb',1,'AutoZenitUI']]],
+  ['available_20backends_60',['Available Backends',['../page_available_backends.html',1,'page_custom_backends']]]
 ];

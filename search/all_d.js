@@ -3,7 +3,7 @@ var searchData=
   ['generalsibling_0',['GeneralSibling',['../group__grp__zstyle.html#gga61465d725d3a5ae91642a3f0e01aa113a246f6efc07b6640438db830af1708935',1,'ZenitUI']]],
   ['generation_1',['generation',['../classZenitUI_1_1TargetPool.html#a3564dea1979714f26eb6a0dda673ade3',1,'ZenitUI::TargetPool']]],
   ['geometry2d_2ehpp_2',['Geometry2D.hpp',['../Geometry2D_8hpp.html',1,'']]],
-  ['get_3',['get',['../classZenitUI_1_1Bindable.html#a27e8c70be01a9616da546261cf9959eb',1,'ZenitUI::Bindable::get()'],['../classZenitUI_1_1Logger.html#adc7a9c7a5cb05e32423a77f447201a94',1,'ZenitUI::Logger::get()']]],
+  ['get_3',['get',['../classZenitUI_1_1Bindable.html#a27e8c70be01a9616da546261cf9959eb',1,'ZenitUI::Bindable::get()'],['../classZenitUI_1_1Logger.html#adc7a9c7a5cb05e32423a77f447201a94',1,'ZenitUI::Logger::get()'],['../classZenitUI_1_1ZMarkup_1_1Attrs.html#a30d7baf30b474cc9fe26c1db97717dbe',1,'ZenitUI::ZMarkup::Attrs::get()']]],
   ['getbufferrows_4',['getBufferRows',['../classZenitUI_1_1UI_1_1VirtualList.html#af54e457f67d3173d22e5f9344be25959',1,'ZenitUI::UI::VirtualList']]],
   ['getclipboardtext_5',['getClipboardText',['../classZenitUI_1_1IPlatform.html#a6780ffc6f400eb052db184399b802876',1,'ZenitUI::IPlatform::getClipboardText()'],['../classZenitUI_1_1Test_1_1MockPlatform.html#ada2549d7121e4217290dd15caf6d230e',1,'ZenitUI::Test::MockPlatform::getClipboardText()'],['../classZenitUI_1_1RaylibPlatform.html#aa7e18c9c3453416f208a504a51ab8abe',1,'ZenitUI::RaylibPlatform::getClipboardText()'],['../classZenitUI_1_1SDL3Platform.html#a65cbe815fcf4a8fb47c56e538c8da8a9',1,'ZenitUI::SDL3Platform::getClipboardText()']]],
   ['getcliprect_6',['getClipRect',['../classZenitUI_1_1IRenderer.html#a372926a078b1767d0fda229c0ddaf9dc',1,'ZenitUI::IRenderer::getClipRect()'],['../classZenitUI_1_1Test_1_1MockRenderer.html#ac822987dc1bf9c5aeba616fb436af11c',1,'ZenitUI::Test::MockRenderer::getClipRect()'],['../classZenitUI_1_1RaylibRenderer.html#af047d6f93697860ac47c47a65471063a',1,'ZenitUI::RaylibRenderer::getClipRect()'],['../classZenitUI_1_1SDL3Renderer.html#ad70cdf697ee009923a9d8a52be69b7cd',1,'ZenitUI::SDL3Renderer::getClipRect()']]],
@@ -42,6 +42,7 @@ var searchData=
   ['grab_39',['Grab',['../group__grp__core.html#ggaf524a64f20c77d932214bfed383b3289ab635ceb01a10e96cdbefa95d72b25750',1,'ZenitUI']]],
   ['grabbing_40',['Grabbing',['../group__grp__core.html#ggaf524a64f20c77d932214bfed383b3289a7048249bf8d51be67349b047afb66807',1,'ZenitUI']]],
   ['greek_41',['greek',['../classZenitUI_1_1CodepointSet.html#a843a8785590a41d013879cc3079445e9',1,'ZenitUI::CodepointSet']]],
-  ['guide_20api_20reference_42',['ZenitUI 1.0 — Guide &amp;amp; API Reference',['../index.html',1,'']]],
-  ['guides_43',['Topic Guides',['../index.html#sec_guides',1,'']]]
+  ['group_42',['group',['../structZenitUI_1_1PropSpec.html#a1fb5f39703dc2e66549d70aa57bf5609',1,'ZenitUI::PropSpec']]],
+  ['guide_20api_20reference_43',['ZenitUI 1.0 — Guide &amp;amp; API Reference',['../index.html',1,'']]],
+  ['guides_44',['Topic Guides',['../index.html#sec_guides',1,'']]]
 ];

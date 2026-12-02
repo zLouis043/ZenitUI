@@ -1,7 +1,7 @@
 var searchData=
 [
   ['pan_0',['Pan',['../group__grp__widgets.html#gade891996e631c54421125e8266398f5c',1,'ZenitUI::UI']]],
-  ['parse_1',['parse',['../classZenitUI_1_1ZMarkup_1_1StyleParser.html#ad9d09d17776a5950465f3115fa636b64',1,'ZenitUI::ZMarkup::StyleParser::parse()'],['../group__grp__zmarkup.html#ga31ee8a66397a4e3c8c1cc9ade0e0df70',1,'ZenitUI::ZMarkup::parse()']]],
+  ['parse_1',['parse',['../classZenitUI_1_1ZMarkup_1_1StyleParser.html#ad9d09d17776a5950465f3115fa636b64',1,'ZenitUI::ZMarkup::StyleParser::parse()'],['../group__grp__zmarkup.html#gac9043f2bea97cf5471a931956829d621',1,'ZenitUI::ZMarkup::parse()']]],
   ['parsecolortoken_2',['parseColorToken',['../group__grp__zstyle.html#ga4537b617f98ad1b66be2c8de9d7cbbb5',1,'ZenitUI']]],
   ['parsedurationsec_3',['parseDurationSec',['../group__grp__zstyle.html#gacc8bcdb6a2ff82cf38a8a5e6b8b125df',1,'ZenitUI::ZMarkup']]],
   ['parseeasing_4',['parseEasing',['../group__grp__anim.html#ga93a6d4f8c090c992bad60eb2df15356d',1,'ZenitUI']]],

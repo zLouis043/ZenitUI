@@ -1,5 +1,4 @@
 var searchData=
 [
-  ['factory_0',['Factory',['../classZenitUI_1_1ZMarkup_1_1Registry.html#a13bf232f0125020865e07a227aad5aeb',1,'ZenitUI::ZMarkup::Registry']]],
-  ['filtercustomfn_1',['FilterCustomFn',['../group__grp__anim.html#ga6570fbd7db66e40ff381990a1c46e318',1,'ZenitUI']]]
+  ['attrvalue_0',['AttrValue',['../group__grp__zmarkup.html#gab8643eb16bb14661d8f24ecedf2b4a01',1,'ZenitUI::ZMarkup']]]
 ];

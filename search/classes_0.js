@@ -4,5 +4,7 @@ var searchData=
   ['activedrag_1',['ActiveDrag',['../structZenitUI_1_1ActiveDrag.html',1,'ZenitUI']]],
   ['animationplayer_2',['AnimationPlayer',['../structZenitUI_1_1AnimationPlayer.html',1,'ZenitUI']]],
   ['animationref_3',['AnimationRef',['../structZenitUI_1_1AnimationRef.html',1,'ZenitUI']]],
-  ['animstate_4',['AnimState',['../structZenitUI_1_1AnimState.html',1,'ZenitUI']]]
+  ['animstate_4',['AnimState',['../structZenitUI_1_1AnimState.html',1,'ZenitUI']]],
+  ['attrdoc_5',['AttrDoc',['../structZenitUI_1_1ZMarkup_1_1AttrDoc.html',1,'ZenitUI::ZMarkup']]],
+  ['attrs_6',['Attrs',['../classZenitUI_1_1ZMarkup_1_1Attrs.html',1,'ZenitUI::ZMarkup']]]
 ];

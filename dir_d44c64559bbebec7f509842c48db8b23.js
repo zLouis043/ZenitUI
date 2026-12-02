@@ -24,6 +24,7 @@ var dir_d44c64559bbebec7f509842c48db8b23 =
     [ "StyleAttr.hpp", "StyleAttr_8hpp.html", "StyleAttr_8hpp" ],
     [ "StyleParser.hpp", "StyleParser_8hpp.html", "StyleParser_8hpp" ],
     [ "StyleResolver.hpp", "StyleResolver_8hpp.html", "StyleResolver_8hpp" ],
+    [ "StyleSpecs.hpp", "StyleSpecs_8hpp.html", "StyleSpecs_8hpp" ],
     [ "TextEngine.hpp", "TextEngine_8hpp.html", null ],
     [ "Theme.hpp", "Theme_8hpp.html", "Theme_8hpp" ],
     [ "UIContext.hpp", "UIContext_8hpp.html", "UIContext_8hpp" ],
@@ -32,5 +33,6 @@ var dir_d44c64559bbebec7f509842c48db8b23 =
     [ "Utf8.hpp", "Utf8_8hpp.html", "Utf8_8hpp" ],
     [ "ZenitUI.hpp", "ZenitUI_8hpp.html", null ],
     [ "ZenitUIComponents.hpp", "ZenitUIComponents_8hpp.html", null ],
-    [ "ZMarkup.hpp", "ZMarkup_8hpp.html", "ZMarkup_8hpp" ]
+    [ "ZMarkup.hpp", "ZMarkup_8hpp.html", "ZMarkup_8hpp" ],
+    [ "ZMarkupDocs.hpp", "ZMarkupDocs_8hpp.html", "ZMarkupDocs_8hpp" ]
 ];

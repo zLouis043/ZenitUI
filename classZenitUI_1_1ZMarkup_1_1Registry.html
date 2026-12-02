@@ -115,8 +115,22 @@ using&#160;</td><td class="memItemRight" valign="bottom"><b>Factory</b> = std::f
 <tr class="heading"><td colspan="2"><h2 id="header-pub-methods" class="groupheader"><a id="pub-methods" name="pub-methods"></a>
 Public Member Functions</h2></td></tr>
 <tr class="memitem:ac21b3fd27f876aa788e14c4b4fc7edb4" id="r_ac21b3fd27f876aa788e14c4b4fc7edb4"><td class="memItemLeft" align="right" valign="top"><a id="ac21b3fd27f876aa788e14c4b4fc7edb4" name="ac21b3fd27f876aa788e14c4b4fc7edb4"></a>
-void&#160;</td><td class="memItemRight" valign="bottom"><b>reg</b> (const std::string &amp;tag, <a class="el" href="#a13bf232f0125020865e07a227aad5aeb">Factory</a> f)</td></tr>
+void&#160;</td><td class="memItemRight" valign="bottom"><b>reg</b> (const std::string &amp;<a class="el" href="#a9830ed761a66abf22d1859d806f13691">tag</a>, <a class="el" href="#a13bf232f0125020865e07a227aad5aeb">Factory</a> f)</td></tr>
 <tr class="memdesc:ac21b3fd27f876aa788e14c4b4fc7edb4"><td class="mdescLeft">&#160;</td><td class="mdescRight">Register or replace a tag factory. <br /></td></tr>
+<tr class="memitem:a9830ed761a66abf22d1859d806f13691" id="r_a9830ed761a66abf22d1859d806f13691"><td class="memItemLeft" align="right" valign="top"><a id="a9830ed761a66abf22d1859d806f13691" name="a9830ed761a66abf22d1859d806f13691"></a>
+<a class="el" href="classZenitUI_1_1ZMarkup_1_1TagBuilder.html">TagBuilder</a>&#160;</td><td class="memItemRight" valign="bottom"><b>tag</b> (std::string_view name)</td></tr>
+<tr class="memdesc:a9830ed761a66abf22d1859d806f13691"><td class="mdescLeft">&#160;</td><td class="mdescRight">Fluent typed registration builder (drives parsing, defaults, validation, and docs). <br /></td></tr>
+<tr class="memitem:a70c70c47e57575d5ae1c438fb6564e4b" id="r_a70c70c47e57575d5ae1c438fb6564e4b"><td class="memItemLeft" align="right" valign="top"><a id="a70c70c47e57575d5ae1c438fb6564e4b" name="a70c70c47e57575d5ae1c438fb6564e4b"></a>
+void&#160;</td><td class="memItemRight" valign="bottom"><b>reg</b> (<a class="el" href="structZenitUI_1_1ZMarkup_1_1TagDoc.html">TagDoc</a> doc, <a class="el" href="#a13bf232f0125020865e07a227aad5aeb">Factory</a> f)</td></tr>
+<tr class="memdesc:a70c70c47e57575d5ae1c438fb6564e4b"><td class="mdescLeft">&#160;</td><td class="mdescRight">Register or replace a tag together with its <span class="tt"><a class="el" href="structZenitUI_1_1ZMarkup_1_1TagDoc.html" title="Metadata of one ZMarkup tag (only tag-specific attributes live in attrs).">TagDoc</a></span> metadata. <br /></td></tr>
+<tr class="memitem:a1d62a76ffdd9226aa7bd54593efbae82" id="r_a1d62a76ffdd9226aa7bd54593efbae82"><td class="memItemLeft" align="right" valign="top"><a id="a1d62a76ffdd9226aa7bd54593efbae82" name="a1d62a76ffdd9226aa7bd54593efbae82"></a>
+const std::vector&lt; <a class="el" href="structZenitUI_1_1ZMarkup_1_1TagDoc.html">TagDoc</a> &gt; &amp;&#160;</td><td class="memItemRight" valign="bottom"><b>tagDocs</b> () const</td></tr>
+<tr class="memdesc:a1d62a76ffdd9226aa7bd54593efbae82"><td class="mdescLeft">&#160;</td><td class="mdescRight">Metadata of every tag registered with a <span class="tt"><a class="el" href="structZenitUI_1_1ZMarkup_1_1TagDoc.html" title="Metadata of one ZMarkup tag (only tag-specific attributes live in attrs).">TagDoc</a></span>, in registration order. <br /></td></tr>
+<tr class="memitem:ac32876079697bd2144ca0ad28ffd3fba" id="r_ac32876079697bd2144ca0ad28ffd3fba"><td class="memItemLeft" align="right" valign="top"><a id="ac32876079697bd2144ca0ad28ffd3fba" name="ac32876079697bd2144ca0ad28ffd3fba"></a>
+const <a class="el" href="structZenitUI_1_1ZMarkup_1_1TagDoc.html">TagDoc</a> *&#160;</td><td class="memItemRight" valign="bottom"><b>findTagDoc</b> (std::string_view name) const</td></tr>
+<tr class="memdesc:ac32876079697bd2144ca0ad28ffd3fba"><td class="mdescLeft">&#160;</td><td class="mdescRight">Lookup metadata for <code class="param">name</code>, or <span class="tt">nullptr</span> if unregistered/undocumented. <br /></td></tr>
+<tr class="memitem:a76a3c8f0a4839741afac4dbb5ddb5fd5" id="r_a76a3c8f0a4839741afac4dbb5ddb5fd5"><td class="memItemLeft" align="right" valign="top">std::vector&lt; <a class="el" href="structZenitUI_1_1ZStyleDiagnostic.html">ZStyleDiagnostic</a> &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a76a3c8f0a4839741afac4dbb5ddb5fd5">validate</a> (const <a class="el" href="structZenitUI_1_1ZMarkup_1_1Element.html">Element</a> &amp;root) const</td></tr>
+<tr class="memdesc:a76a3c8f0a4839741afac4dbb5ddb5fd5"><td class="mdescLeft">&#160;</td><td class="mdescRight">Static validation of a parsed tree against registered metadata.  <br /></td></tr>
 <tr class="memitem:ad1110f198a0309ebe32c57a15cc28af7" id="r_ad1110f198a0309ebe32c57a15cc28af7"><td class="memItemLeft" align="right" valign="top"><a id="ad1110f198a0309ebe32c57a15cc28af7" name="ad1110f198a0309ebe32c57a15cc28af7"></a>
 bool&#160;</td><td class="memItemRight" valign="bottom"><b>hasTag</b> (const std::string &amp;tagName) const</td></tr>
 <tr class="memdesc:ad1110f198a0309ebe32c57a15cc28af7"><td class="mdescLeft">&#160;</td><td class="mdescRight"><span class="tt">true</span> if a tag factory is registered under <code class="param">tagName</code>. <br /></td></tr>
@@ -138,12 +152,12 @@ std::vector&lt; std::shared_ptr&lt; <a class="el" href="classZenitUI_1_1Layout.h
 <tr class="memdesc:a07ef31339ca0718244dc5f87cb52b664"><td class="mdescLeft">&#160;</td><td class="mdescRight">Build one or more nodes from <code class="param">el</code>. <br /></td></tr>
 <tr class="memitem:a0ff5034e849978c2e91ce39a7e89451d" id="r_a0ff5034e849978c2e91ce39a7e89451d"><td class="memItemLeft" align="right" valign="top">std::shared_ptr&lt; <a class="el" href="classZenitUI_1_1Layout.html">Layout</a> &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a0ff5034e849978c2e91ce39a7e89451d">create</a> (const <a class="el" href="structZenitUI_1_1ZMarkup_1_1Element.html">Element</a> &amp;el, <a class="el" href="structZenitUI_1_1ZMarkup_1_1BuildContext.html">BuildContext</a> &amp;ctx) const</td></tr>
 <tr class="memdesc:a0ff5034e849978c2e91ce39a7e89451d"><td class="mdescLeft">&#160;</td><td class="mdescRight">Convenience wrapper: build exactly one root node from <code class="param">el</code>.  <br /></td></tr>
-<tr class="memitem:abb8791b5f0de58ca627816632c4d1fbd" id="r_abb8791b5f0de58ca627816632c4d1fbd"><td class="memItemLeft" align="right" valign="top"><a id="abb8791b5f0de58ca627816632c4d1fbd" name="abb8791b5f0de58ca627816632c4d1fbd"></a>
-<a class="el" href="classZenitUI_1_1ZMarkup_1_1UINode.html">UINode</a>&#160;</td><td class="memItemRight" valign="bottom"><b>build</b> (std::string_view source) const</td></tr>
-<tr class="memdesc:abb8791b5f0de58ca627816632c4d1fbd"><td class="mdescLeft">&#160;</td><td class="mdescRight">Parse and build a <span class="tt"><a class="el" href="classZenitUI_1_1ZMarkup_1_1UINode.html" title="Root handle returned by build / instantiate: root node + build context + wiring helpers.">UINode</a></span> from inline markup <code class="param">source</code> using this registry. <br /></td></tr>
-<tr class="memitem:a8e703ff5543300794bd23f365bc39243" id="r_a8e703ff5543300794bd23f365bc39243"><td class="memItemLeft" align="right" valign="top"><a id="a8e703ff5543300794bd23f365bc39243" name="a8e703ff5543300794bd23f365bc39243"></a>
-<a class="el" href="classZenitUI_1_1ZMarkup_1_1UINode.html">UINode</a>&#160;</td><td class="memItemRight" valign="bottom"><b>loadMarkupFile</b> (const std::filesystem::path &amp;path) const</td></tr>
-<tr class="memdesc:a8e703ff5543300794bd23f365bc39243"><td class="mdescLeft">&#160;</td><td class="mdescRight">Load, parse, and build a <span class="tt"><a class="el" href="classZenitUI_1_1ZMarkup_1_1UINode.html" title="Root handle returned by build / instantiate: root node + build context + wiring helpers.">UINode</a></span> from <code class="param">path</code> using this registry. <br /></td></tr>
+<tr class="memitem:ad699d6aa53e389f4f9204f70a0cbbcf9" id="r_ad699d6aa53e389f4f9204f70a0cbbcf9"><td class="memItemLeft" align="right" valign="top"><a id="ad699d6aa53e389f4f9204f70a0cbbcf9" name="ad699d6aa53e389f4f9204f70a0cbbcf9"></a>
+<a class="el" href="classZenitUI_1_1ZMarkup_1_1UINode.html">UINode</a>&#160;</td><td class="memItemRight" valign="bottom"><b>build</b> (std::string_view source, <a class="el" href="classZenitUI_1_1DiagnosticSink.html">DiagnosticSink</a> *sink=nullptr) const</td></tr>
+<tr class="memdesc:ad699d6aa53e389f4f9204f70a0cbbcf9"><td class="mdescLeft">&#160;</td><td class="mdescRight">Parse and build a <span class="tt"><a class="el" href="classZenitUI_1_1ZMarkup_1_1UINode.html" title="Root handle returned by build / instantiate: root node + build context + wiring helpers.">UINode</a></span> from inline markup <code class="param">source</code> using this registry. <br /></td></tr>
+<tr class="memitem:a292b7e8bbbf774e428d65a74c1e0ccc2" id="r_a292b7e8bbbf774e428d65a74c1e0ccc2"><td class="memItemLeft" align="right" valign="top"><a id="a292b7e8bbbf774e428d65a74c1e0ccc2" name="a292b7e8bbbf774e428d65a74c1e0ccc2"></a>
+<a class="el" href="classZenitUI_1_1ZMarkup_1_1UINode.html">UINode</a>&#160;</td><td class="memItemRight" valign="bottom"><b>loadMarkupFile</b> (const std::filesystem::path &amp;path, <a class="el" href="classZenitUI_1_1DiagnosticSink.html">DiagnosticSink</a> *sink=nullptr) const</td></tr>
+<tr class="memdesc:a292b7e8bbbf774e428d65a74c1e0ccc2"><td class="mdescLeft">&#160;</td><td class="mdescRight">Load, parse, and build a <span class="tt"><a class="el" href="classZenitUI_1_1ZMarkup_1_1UINode.html" title="Root handle returned by build / instantiate: root node + build context + wiring helpers.">UINode</a></span> from <code class="param">path</code> using this registry. <br /></td></tr>
 <tr class="memitem:ac633f7dec3d0a142d4de7347447fa844" id="r_ac633f7dec3d0a142d4de7347447fa844"><td class="memItemLeft" align="right" valign="top"><a id="ac633f7dec3d0a142d4de7347447fa844" name="ac633f7dec3d0a142d4de7347447fa844"></a>
 <a class="el" href="classZenitUI_1_1ZMarkup_1_1UINode.html">UINode</a>&#160;</td><td class="memItemRight" valign="bottom"><b>instantiate</b> (const std::string &amp;tagName, const std::vector&lt; std::string &gt; &amp;extraClasses={}, const std::string &amp;id=&quot;&quot;, const std::string &amp;ref=&quot;&quot;) const</td></tr>
 <tr class="memdesc:ac633f7dec3d0a142d4de7347447fa844"><td class="mdescLeft">&#160;</td><td class="mdescRight">Directly instantiate a registered prefab without invoking the parser. <br /></td></tr>
@@ -222,6 +236,34 @@ static <a class="el" href="classZenitUI_1_1ZMarkup_1_1Registry.html">Registry</a
 
 <p>Remove a previously registered prefab. </p>
 <dl class="section return"><dt>Returns</dt><dd><span class="tt">true</span> if a prefab named <code class="param">tagName</code> existed and was removed. </dd></dl>
+
+</div>
+</div>
+<a id="a76a3c8f0a4839741afac4dbb5ddb5fd5" name="a76a3c8f0a4839741afac4dbb5ddb5fd5"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a76a3c8f0a4839741afac4dbb5ddb5fd5">&#9670;&#160;</a></span>validate()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">std::vector&lt; <a class="el" href="structZenitUI_1_1ZStyleDiagnostic.html">ZStyleDiagnostic</a> &gt; ZenitUI::ZMarkup::Registry::validate </td>
+          <td>(</td>
+          <td class="paramtype">const <a class="el" href="structZenitUI_1_1ZMarkup_1_1Element.html">Element</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>root</em></span></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel nodiscard">nodiscard</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Static validation of a parsed tree against registered metadata. </p>
+<p>Reports <span class="tt">UnknownTag</span>, <span class="tt">UnknownAttribute</span> (with "did you mean" hints), and <span class="tt">InvalidValue</span>. Tags registered without a <span class="tt"><a class="el" href="structZenitUI_1_1ZMarkup_1_1TagDoc.html" title="Metadata of one ZMarkup tag (only tag-specific attributes live in attrs).">TagDoc</a></span> (custom user tags) are skipped. </p>
 
 </div>
 </div>

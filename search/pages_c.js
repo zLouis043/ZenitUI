@@ -1,8 +1,5 @@
 var searchData=
 [
-  ['implementations_0',['5. Built-in Reference Implementations',['../page_custom_backends.html#sec_backend_refs',1,'']]],
-  ['in_20cmake_1',['4. Registering a New Backend in CMake',['../page_custom_backends.html#sec_backend_registration',1,'']]],
-  ['in_20reference_20implementations_2',['5. Built-in Reference Implementations',['../page_custom_backends.html#sec_backend_refs',1,'']]],
-  ['into_20uicontext_3',['1. Wiring a Backend into UIContext',['../page_custom_backends.html#sec_backend_wiring',1,'']]],
-  ['invariants_4',['3. Critical Behavioral Invariants',['../page_custom_backends.html#sec_backend_invariants',1,'']]]
+  ['guide_20api_20reference_0',['ZenitUI 1.0 — Guide &amp;amp; API Reference',['../index.html',1,'']]],
+  ['guides_1',['Topic Guides',['../index.html#sec_guides',1,'']]]
 ];

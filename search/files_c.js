@@ -9,5 +9,6 @@ var searchData=
   ['style_2ehpp_6',['Style.hpp',['../Style_8hpp.html',1,'']]],
   ['styleattr_2ehpp_7',['StyleAttr.hpp',['../StyleAttr_8hpp.html',1,'']]],
   ['styleparser_2ehpp_8',['StyleParser.hpp',['../StyleParser_8hpp.html',1,'']]],
-  ['styleresolver_2ehpp_9',['StyleResolver.hpp',['../StyleResolver_8hpp.html',1,'']]]
+  ['styleresolver_2ehpp_9',['StyleResolver.hpp',['../StyleResolver_8hpp.html',1,'']]],
+  ['stylespecs_2ehpp_10',['StyleSpecs.hpp',['../StyleSpecs_8hpp.html',1,'']]]
 ];

@@ -35,7 +35,12 @@ var annotated_dup =
         [ "KeyedStore", "structZenitUI_1_1ZMarkup_1_1KeyedStore.html", "structZenitUI_1_1ZMarkup_1_1KeyedStore" ],
         [ "Registry", "classZenitUI_1_1ZMarkup_1_1Registry.html", "classZenitUI_1_1ZMarkup_1_1Registry" ],
         [ "UINode", "classZenitUI_1_1ZMarkup_1_1UINode.html", "classZenitUI_1_1ZMarkup_1_1UINode" ],
-        [ "WeakUINode", "classZenitUI_1_1ZMarkup_1_1WeakUINode.html", null ]
+        [ "WeakUINode", "classZenitUI_1_1ZMarkup_1_1WeakUINode.html", null ],
+        [ "AttrDoc", "structZenitUI_1_1ZMarkup_1_1AttrDoc.html", "structZenitUI_1_1ZMarkup_1_1AttrDoc" ],
+        [ "TagDoc", "structZenitUI_1_1ZMarkup_1_1TagDoc.html", "structZenitUI_1_1ZMarkup_1_1TagDoc" ],
+        [ "MarkupSyntaxDoc", "structZenitUI_1_1ZMarkup_1_1MarkupSyntaxDoc.html", null ],
+        [ "Attrs", "classZenitUI_1_1ZMarkup_1_1Attrs.html", "classZenitUI_1_1ZMarkup_1_1Attrs" ],
+        [ "TagBuilder", "classZenitUI_1_1ZMarkup_1_1TagBuilder.html", "classZenitUI_1_1ZMarkup_1_1TagBuilder" ]
       ] ],
       [ "Geometry2D", null, [
         [ "StaticMesh", "structZenitUI_1_1Geometry2D_1_1StaticMesh.html", null ],
@@ -112,8 +117,13 @@ var annotated_dup =
       [ "BoxShadow", "structZenitUI_1_1BoxShadow.html", null ],
       [ "Style", "structZenitUI_1_1Style.html", "structZenitUI_1_1Style" ],
       [ "ComputedStyle", "structZenitUI_1_1ComputedStyle.html", "structZenitUI_1_1ComputedStyle" ],
-      [ "PropDesc", "structZenitUI_1_1PropDesc.html", null ],
+      [ "PropDesc", "structZenitUI_1_1PropDesc.html", "structZenitUI_1_1PropDesc" ],
       [ "StyleResolver", "structZenitUI_1_1StyleResolver.html", "structZenitUI_1_1StyleResolver" ],
+      [ "ParseCtx", "structZenitUI_1_1ParseCtx.html", null ],
+      [ "PropSpec", "structZenitUI_1_1PropSpec.html", "structZenitUI_1_1PropSpec" ],
+      [ "StyleNameDoc", "structZenitUI_1_1StyleNameDoc.html", "structZenitUI_1_1StyleNameDoc" ],
+      [ "PseudoClassSpec", "structZenitUI_1_1PseudoClassSpec.html", null ],
+      [ "MediaFeatureSpec", "structZenitUI_1_1MediaFeatureSpec.html", null ],
       [ "FontMetrics", "structZenitUI_1_1FontMetrics.html", "structZenitUI_1_1FontMetrics" ],
       [ "TextMeasureSpec", "structZenitUI_1_1TextMeasureSpec.html", "structZenitUI_1_1TextMeasureSpec" ],
       [ "TextLayoutOptions", "structZenitUI_1_1TextLayoutOptions.html", "structZenitUI_1_1TextLayoutOptions" ],
