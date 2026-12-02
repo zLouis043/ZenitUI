@@ -1,6 +1,7 @@
 #include "StyleParser.hpp"
 #include "StyleAttr.hpp"
 #include "Easing.hpp"
+#include "StyleSpecs.hpp"
 #include "Logger.hpp"
 
 #include <algorithm>
@@ -210,594 +211,59 @@ namespace ZenitUI::ZMarkup
         if (!st.unresolvedProps.empty())
             st.unresolvedProps.erase(std::string(k));
 
-        if (k == "wrap")
-        {
-            st.wrap = (v == "true" || v == "1" || v == "wrap");
-            return;
-        }
+        const DiagnosticSeverity sev =
+            strict ? DiagnosticSeverity::Error : DiagnosticSeverity::Warning;
 
-        if (k == "transition")
+        if (const PropSpec *spec = findStylePropSpec(k))
         {
-            std::vector<TransitionSpec> specs;
-            for (auto &part : splitBy(v, ','))
+            if (spec->apply)
             {
-                auto tokens = splitWs(part);
-                if (tokens.empty())
-                    continue;
-                TransitionSpec spec;
-                std::string normProp;
-                normProp.reserve(tokens[0].size());
-                bool upperNext = false;
-                for (char c : tokens[0])
+                ParseCtx ctx{loc, sink, strict};
+                const ParseResult res = spec->apply(st, v, ctx);
+                if (res == ParseResult::Invalid)
                 {
-                    if (c == '-')
-                        upperNext = true;
+                    std::string msg = "invalid value '" + std::string(v) +
+                                      "' for property '" + std::string(k) + "'";
+                    if (sink)
+                        sink->report(makeDiagnostic(DiagnosticCode::InvalidValue, sev, loc, std::move(msg)));
                     else
-                    {
-                        normProp.push_back(upperNext
-                                               ? static_cast<char>(std::toupper(static_cast<unsigned char>(c)))
-                                               : c);
-                        upperNext = false;
-                    }
-                }
-                spec.prop = std::move(normProp);
-                for (size_t i = 1; i < tokens.size(); ++i)
-                {
-                    const auto &t = tokens[i];
-                    TransitionFunction tf;
-                    if (parseEasing(t, tf))
-                    {
-                        spec.ease = tf;
-                        continue;
-                    }
-                    if (!t.empty() && (t.back() == 's'))
-                    {
-                        try
-                        {
-                            spec.duration = parseDurationSec(t);
-                        }
-                        catch (...)
-                        {
-                        }
-                    }
-                }
-                specs.push_back(std::move(spec));
-            }
-            st.transitions = specs;
-            return;
-        }
-        if (k == "transition-delay")
-        {
-            if (!st.transitions.is_set)
-            {
-                if (sink)
-                {
-                    sink->report(makeDiagnostic(DiagnosticCode::UnexpectedToken, DiagnosticSeverity::Warning, loc, "'transition-delay' used without a preceding 'transition:' block. Ignored."));
-                }
-                else
-                {
-                    logWarn("StyleParser", loc.file, loc.line, loc.column,
-                            "'transition-delay' used without a 'transition:' block previously. Ignored.");
+                        logWarn("StyleParser", loc.file, loc.line, loc.column, msg);
                 }
                 return;
             }
-            float d = 0.0f;
-            try
-            {
-                d = parseDurationSec(v);
-            }
-            catch (...)
-            {
-                return;
-            }
-            for (auto &s : st.transitions.value)
-                s.delay = d;
-            return;
-        }
-        if (k == "transition-duration")
-        {
-            if (!st.transitions.is_set)
-            {
-                if (sink)
-                {
-                    sink->report(makeDiagnostic(DiagnosticCode::UnexpectedToken, DiagnosticSeverity::Warning, loc, "'transition-duration' used without a preceding 'transition:' block. Ignored."));
-                }
-                else
-                {
-                    logWarn("StyleParser", loc.file, loc.line, loc.column,
-                            "'transition-duration' used without a 'transition:' block previously. Ignored.");
-                }
-                return;
-            }
-            float d = 0.0f;
-            try
-            {
-                d = parseDurationSec(v);
-            }
-            catch (...)
-            {
-                return;
-            }
-            for (auto &s : st.transitions.value)
-                s.duration = d;
-            return;
-        }
-        if (k == "transition-timing-function")
-        {
-            if (!st.transitions.is_set)
-            {
-                if (sink)
-                {
-                    sink->report(makeDiagnostic(DiagnosticCode::UnexpectedToken, DiagnosticSeverity::Warning, loc, "'transition-timing-function' used without a preceding 'transition:' block. Ignored."));
-                }
-                else
-                {
-                    logWarn("StyleParser", loc.file, loc.line, loc.column,
-                            "'transition-timing-function'used without a 'transition:' block previously. Ignored.");
-                }
-                return;
-            }
-            TransitionFunction tf;
-            if (parseEasing(v, tf))
-                for (auto &s : st.transitions.value)
-                    s.ease = tf;
-            return;
         }
 
-        if (k == "animation")
+        if (sink)
         {
-            std::vector<AnimationRef> anims;
-            for (auto &part : splitBy(v, ','))
-            {
-                auto tokens = splitWs(part);
-                if (tokens.empty())
-                    continue;
-                AnimationRef a;
-                a.name = tokens[0];
-                bool durSet = false, delaySet = false;
-                for (size_t i = 1; i < tokens.size(); ++i)
+            auto d = makeDiagnostic(
+                DiagnosticCode::UnknownProperty,
+                sev,
+                loc,
+                "unknown property '" + std::string(k) + "'",
+                [&]
                 {
-                    const auto &t = tokens[i];
-                    if (t == "infinite")
+                    auto sugg = suggestSimilar(k, getKnownStyleProperties());
+                    if (sugg.empty())
+                        return std::string{};
+                    if (sugg.size() == 1)
+                        return "did you mean '" + sugg[0] + "'?";
+                    std::string s = "did you mean one of: ";
+                    for (std::size_t i = 0; i < sugg.size(); ++i)
                     {
-                        a.iterations = -1;
-                        continue;
+                        if (i)
+                            s += ", ";
+                        s += "'" + sugg[i] + "'";
                     }
-                    if (t == "alternate")
-                    {
-                        a.alternate = true;
-                        continue;
-                    }
-                    if (t == "forwards")
-                    {
-                        a.fillForwards = true;
-                        continue;
-                    }
-                    if (t == "none" || t == "running")
-                        continue;
-                    TransitionFunction tf;
-                    if (parseEasing(t, tf))
-                    {
-                        a.ease = tf;
-                        continue;
-                    }
-                    if (!t.empty() && (t.back() == 's'))
-                    {
-                        try
-                        {
-                            float d = parseDurationSec(t);
-                            if (!durSet)
-                            {
-                                a.duration = d;
-                                durSet = true;
-                            }
-                            else if (!delaySet)
-                            {
-                                a.delay = d;
-                                delaySet = true;
-                            }
-                        }
-                        catch (...)
-                        {
-                        }
-                        continue;
-                    }
-                    int n = 0;
-                    if (std::from_chars(t.data(), t.data() + t.size(), n).ec == std::errc())
-                    {
-                        a.iterations = n;
-                        continue;
-                    }
-                }
-                anims.push_back(std::move(a));
-            }
-            st.animations = anims;
-            return;
+                    return s + "?";
+                }());
+            sink->report(std::move(d));
         }
-        if (k == "animation-delay")
+        else
         {
-            if (!st.animations.is_set)
-            {
-                if (sink)
-                {
-                    sink->report(makeDiagnostic(DiagnosticCode::UnexpectedToken, DiagnosticSeverity::Warning, loc, "'animation-delay' used without a preceding 'animation:' block. Ignored."));
-                }
-                else
-                {
-                    logWarn("StyleParser", loc.file, loc.line, loc.column,
-                            "'animation-delay' used without a 'animation:' previously. Ignored.");
-                }
-                return;
-            }
-            float d = 0.0f;
-            try
-            {
-                d = parseDurationSec(v);
-            }
-            catch (...)
-            {
-                return;
-            }
-            for (auto &a : st.animations.value)
-                a.delay = d;
-            return;
-        }
-        if (k == "animation-duration")
-        {
-            if (!st.animations.is_set)
-            {
-                if (sink)
-                {
-                    sink->report(makeDiagnostic(DiagnosticCode::UnexpectedToken, DiagnosticSeverity::Warning, loc, "'animation-duration' used without a preceding 'animation:' block. Ignored."));
-                }
-                else
-                {
-                    logWarn("StyleParser", loc.file, loc.line, loc.column,
-                            "'animation-duration' used without a 'animation:' block previously. Ignored.");
-                }
-                return;
-            }
-            float d = 0.0f;
-            try
-            {
-                d = parseDurationSec(v);
-            }
-            catch (...)
-            {
-                return;
-            }
-            for (auto &a : st.animations.value)
-                a.duration = d;
-            return;
-        }
-        if (k == "animation-timing-function")
-        {
-            if (!st.animations.is_set)
-            {
-                if (sink)
-                {
-                    sink->report(makeDiagnostic(DiagnosticCode::UnexpectedToken, DiagnosticSeverity::Warning, loc, "'animation-timing-function' used without a preceding 'animation:' block. Ignored."));
-                }
-                else
-                {
-                    logWarn("StyleParser", loc.file, loc.line, loc.column,
-                            "'animation-timing-function' used without a 'animation:' block previously. Ignored.");
-                }
-                return;
-            }
-            TransitionFunction tf;
-            if (parseEasing(v, tf))
-                for (auto &a : st.animations.value)
-                    a.ease = tf;
-            return;
-        }
-        if (k == "animation-iteration-count")
-        {
-            if (!st.animations.is_set)
-            {
-                if (sink)
-                {
-                    sink->report(makeDiagnostic(DiagnosticCode::UnexpectedToken, DiagnosticSeverity::Warning, loc, "'animation-iteration-count' used without a preceding 'animation:' block. Ignored."));
-                }
-                else
-                {
-                    logWarn("StyleParser", loc.file, loc.line, loc.column,
-                            "'animation-iteration-count' used without a 'animation:' block previously. Ignored.");
-                }
-                return;
-            }
-            int n = 1;
-            if (v == "infinite")
-            {
-                n = -1;
-            }
-            else if (std::from_chars(v.data(), v.data() + v.size(), n).ec != std::errc())
-            {
-                return;
-            }
-            for (auto &a : st.animations.value)
-                a.iterations = n;
-            return;
-        }
-        if (k == "animation-direction")
-        {
-            if (!st.animations.is_set)
-            {
-                if (sink)
-                {
-                    sink->report(makeDiagnostic(DiagnosticCode::UnexpectedToken, DiagnosticSeverity::Warning, loc, "'animation-direction' used without a preceding 'animation:' block. Ignored."));
-                }
-                else
-                {
-                    logWarn("StyleParser", loc.file, loc.line, loc.column,
-                            "'animation-direction' used without a 'animation:' block previously. Ignored.");
-                }
-                return;
-            }
-            bool alt = (v == "alternate");
-            for (auto &a : st.animations.value)
-                a.alternate = alt;
-            return;
-        }
-        if (k == "animation-fill-mode")
-        {
-            if (!st.animations.is_set)
-            {
-                if (sink)
-                {
-                    sink->report(makeDiagnostic(DiagnosticCode::UnexpectedToken, DiagnosticSeverity::Warning, loc, "'animation-fill-mode' used without a preceding 'animation:' block. Ignored."));
-                }
-                else
-                {
-                    logWarn("StyleParser", loc.file, loc.line, loc.column,
-                            "'animation-fill-mode' used without a 'animation:' block previously. Ignored.");
-                }
-                return;
-            }
-            bool fwd = (v == "forwards" || v == "both");
-            for (auto &a : st.animations.value)
-                a.fillForwards = fwd;
-            return;
-        }
-
-        if (k == "filter")
-        {
-            std::vector<FilterRef> refs;
-            std::string cur(v);
-            size_t pos = 0;
-            while (pos < cur.size())
-            {
-                size_t comma = pos;
-                int depth = 0;
-                while (comma < cur.size())
-                {
-                    char c = cur[comma];
-                    if (c == '(')
-                        depth++;
-                    else if (c == ')')
-                        depth--;
-                    else if (c == ',' && depth == 0)
-                        break;
-                    comma++;
-                }
-                std::string part = std::string(trim(std::string_view(cur).substr(pos, comma - pos)));
-                pos = (comma < cur.size()) ? comma + 1 : cur.size();
-                if (part.empty())
-                    continue;
-
-                FilterRef ref;
-                size_t lparen = part.find('(');
-                if (lparen == std::string::npos)
-                {
-                    ref.name = std::string(trim(part));
-                }
-                else
-                {
-                    size_t rparen = part.find(')', lparen);
-                    ref.name = std::string(trim(std::string_view(part).substr(0, lparen)));
-                    std::string args = (rparen == std::string::npos)
-                                           ? part.substr(lparen + 1)
-                                           : part.substr(lparen + 1, rparen - lparen - 1);
-
-                    std::string curArg;
-                    int argDepth = 0;
-                    for (char c : args)
-                    {
-                        if (c == '(')
-                            argDepth++;
-                        else if (c == ')')
-                            argDepth--;
-                        if (c == ',' && argDepth == 0)
-                        {
-                            ref.args.push_back(std::string(trim(curArg)));
-                            curArg.clear();
-                        }
-                        else
-                        {
-                            curArg.push_back(c);
-                        }
-                    }
-                    if (!curArg.empty())
-                        ref.args.push_back(std::string(trim(curArg)));
-                }
-                refs.push_back(std::move(ref));
-            }
-            st.filters = refs;
-            return;
-        }
-
-        if (k == "box-shadow")
-        {
-            auto tokens = splitWs(v);
-            if (tokens.size() >= 3)
-            {
-                BoxShadow s;
-                s.enabled = true;
-                if (auto x = parseValueToken(tokens[0]))
-                    s.x = *x;
-                if (auto y = parseValueToken(tokens[1]))
-                    s.y = *y;
-                if (auto b = parseValueToken(tokens[2]))
-                    s.blur = *b;
-                if (tokens.size() >= 4)
-                {
-                    if (auto c = parseColorToken(tokens[3]))
-                        s.color = *c;
-                    else
-                        s.color = Color{0, 0, 0, 128};
-                }
-                else
-                {
-                    s.color = Color{0, 0, 0, 128};
-                }
-                st.boxShadow = s;
-            }
-            return;
-        }
-
-        auto parseOverflowValue = [](std::string_view val, Overflow &out) -> bool
-        {
-            if (val == "visible")
-            {
-                out = Overflow::Visible;
-                return true;
-            }
-            if (val == "hidden")
-            {
-                out = Overflow::Hidden;
-                return true;
-            }
-            if (val == "scroll")
-            {
-                out = Overflow::Scroll;
-                return true;
-            }
-            if (val == "auto")
-            {
-                out = Overflow::Auto;
-                return true;
-            }
-            return false;
-        };
-
-        if (k == "overflow")
-        {
-            Overflow o;
-            if (parseOverflowValue(v, o))
-            {
-                st.overflowX = o;
-                st.overflowY = o;
-            }
-            else
-            {
-                if (sink)
-                {
-                    sink->report(makeDiagnostic(DiagnosticCode::InvalidValue, DiagnosticSeverity::Warning, loc, "overflow value not recognized: '" + std::string(v) + "'"));
-                }
-                else
-                {
-                    logWarn("StyleParser", loc.file, loc.line, loc.column,
-                            "overflow value not recognized: '" + std::string(v) + "'. Ignored.");
-                }
-            }
-            return;
-        }
-        if (k == "overflow-x")
-        {
-            Overflow o;
-            if (parseOverflowValue(v, o))
-                st.overflowX = o;
-            else
-            {
-                if (sink)
-                {
-                    sink->report(makeDiagnostic(DiagnosticCode::InvalidValue, DiagnosticSeverity::Warning, loc, "overflow-x value not recognized: '" + std::string(v) + "'"));
-                }
-                else
-                {
-                    logWarn("StyleParser", loc.file, loc.line, loc.column,
-                            "overflow-x value not recognized: '" + std::string(v) + "'. Ignored.");
-                }
-            }
-            return;
-        }
-        if (k == "overflow-y")
-        {
-            Overflow o;
-            if (parseOverflowValue(v, o))
-                st.overflowY = o;
-            else
-            {
-                if (sink)
-                {
-                    sink->report(makeDiagnostic(DiagnosticCode::InvalidValue, DiagnosticSeverity::Warning, loc, "overflow-y value not recognized: '" + std::string(v) + "'"));
-                }
-                else
-                {
-                    logWarn("StyleParser", loc.file, loc.line, loc.column,
-                            "overflow-y value not recognized: '" + std::string(v) + "'. Ignored.");
-                }
-            }
-            return;
-        }
-        if (k == "cursor")
-        {
-            if (auto shape = parseCursorToken(v))
-            {
-                st.cursor = *shape;
-            }
-            else if (sink)
-            {
-                sink->report(makeDiagnostic(
-                    DiagnosticCode::InvalidValue,
-                    DiagnosticSeverity::Warning,
-                    loc,
-                    "cursor value not recognized: '" + std::string(v) + "'"));
-            }
-            else
-            {
-                logWarn("StyleParser", loc.file, loc.line, loc.column,
-                        "cursor value not recognized: '" + std::string(v) + "'. Ignored.");
-            }
-            return;
-        }
-
-        if (!applyStyleAttr(st, k, v))
-        {
-            if (sink)
-            {
-                DiagnosticSeverity sev = strict ? DiagnosticSeverity::Error : DiagnosticSeverity::Warning;
-                auto d = makeDiagnostic(
-                    DiagnosticCode::UnknownProperty,
-                    sev,
-                    loc,
-                    "unknown property '" + std::string(k) + "'",
-                    [&]
-                    {
-                        auto sugg = suggestSimilar(k, getKnownStyleProperties());
-                        if (sugg.empty())
-                            return std::string{};
-                        if (sugg.size() == 1)
-                            return "did you mean '" + sugg[0] + "'?";
-                        std::string s = "did you mean one of: ";
-                        for (std::size_t i = 0; i < sugg.size(); ++i)
-                        {
-                            if (i)
-                                s += ", ";
-                            s += "'" + sugg[i] + "'";
-                        }
-                        return s + "?";
-                    }());
-                sink->report(std::move(d));
-            }
-            else
-            {
-                logWarn("StyleParser", loc.file, loc.line, loc.column,
-                        "unknown property '" + std::string(k) + "'. Ignored.");
-            }
+            logWarn("StyleParser", loc.file, loc.line, loc.column,
+                    "unknown property '" + std::string(k) + "'. Ignored.");
         }
     }
-
     // ---- StyleParser ----
 
     StyleParser::StyleParser(std::string_view srcIn, std::string fileNameIn)
