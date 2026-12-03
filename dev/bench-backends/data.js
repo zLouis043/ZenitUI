@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1796331147877,
+  "lastUpdate": 1796332512344,
   "repoUrl": "https://github.com/zLouis043/ZenitUI",
   "entries": {
     "ZenitUI backend benchmarks (Raylib & SDL3)": [
@@ -3329,6 +3329,80 @@ window.BENCHMARK_DATA = {
           {
             "name": "sdl3.frame.filters_10",
             "value": 2790.89,
+            "unit": "us"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "louis.003.lt@gmail.com",
+            "name": "zLouis043",
+            "username": "zLouis043"
+          },
+          "committer": {
+            "email": "louis.003.lt@gmail.com",
+            "name": "zLouis043",
+            "username": "zLouis043"
+          },
+          "distinct": true,
+          "id": "1de36a29734aa79ff131ece5abba70a755d15047",
+          "message": "feat(widgets): add sourceRect cropping and ObjectFit modes to ImageContainer\n\n- ImageContainer: add ObjectFit (Fill, Contain, Cover, None, ScaleDown), sourceRect sub-rectangle cropping, and pure computeFitRects() math\n- ZMarkup: expose 'fit' attribute on ImageContainer via TagBuilder\n- Tests: verify all ObjectFit modes, sourceRect API, and ZMarkup fit parsing",
+          "timestamp": "2026-12-03T21:57:49+01:00",
+          "tree_id": "0693a5e38b337ec0299944e212a8900d52229eb1",
+          "url": "https://github.com/zLouis043/ZenitUI/commit/1de36a29734aa79ff131ece5abba70a755d15047"
+        },
+        "date": 1796332510265,
+        "tool": "customSmallerIsBetter",
+        "benches": [
+          {
+            "name": "raylib.frame.static_dashboard",
+            "value": 5304.28,
+            "unit": "us"
+          },
+          {
+            "name": "raylib.render.static_dashboard",
+            "value": 5215,
+            "unit": "us"
+          },
+          {
+            "name": "raylib.frame.rounded_cards_200",
+            "value": 10609.4,
+            "unit": "us"
+          },
+          {
+            "name": "raylib.frame.virtual_scroll_10k",
+            "value": 5283.44,
+            "unit": "us"
+          },
+          {
+            "name": "raylib.frame.filters_10",
+            "value": 2956.23,
+            "unit": "us"
+          },
+          {
+            "name": "sdl3.frame.static_dashboard",
+            "value": 5748.3,
+            "unit": "us"
+          },
+          {
+            "name": "sdl3.render.static_dashboard",
+            "value": 5709.9,
+            "unit": "us"
+          },
+          {
+            "name": "sdl3.frame.rounded_cards_200",
+            "value": 11123.7,
+            "unit": "us"
+          },
+          {
+            "name": "sdl3.frame.virtual_scroll_10k",
+            "value": 5118.59,
+            "unit": "us"
+          },
+          {
+            "name": "sdl3.frame.filters_10",
+            "value": 2749.27,
             "unit": "us"
           }
         ]
