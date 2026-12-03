@@ -36,7 +36,7 @@ namespace
 TEST(ZMarkupDocs, every_builtin_tag_has_valid_metadata_and_builds)
 {
     auto reg = ZMarkup::Registry::withBuiltins();
-    CHECK(reg.tagDocs().size() == 24);
+    CHECK(reg.tagDocs().size() == 25);
 
     for (const auto &t : reg.tagDocs())
     {

@@ -21,6 +21,7 @@
 #include "components/TextArea.hpp"
 
 #include "components/ScrollView.hpp"
+#include "components/SplitPane.hpp"
 #include "components/Dropdown.hpp"
 #include "components/Canvas.hpp"
 #include "components/Modal.hpp"

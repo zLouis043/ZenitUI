@@ -1037,6 +1037,28 @@ namespace ZenitUI::ZMarkup
             .create([](const Attrs &)
                     { return ScrollView::create(); });
 
+        r.tag("SplitPane")
+         .widget("ZenitUI::UI::SplitPane")
+         .describe("Two-pane resizable split container with a draggable divider.")
+         .attr<std::string>("orientation", "horizontal", "vertical",
+                            "Split direction: `horizontal` (left/right) or `vertical` (top/bottom).")
+         .attr<float>("ratio", 0.5f, "0.35", "Initial split ratio in `[0, 1]` for the first pane.")
+         .attr<float>("splitter-size", 6.0f, "8", "Divider thickness in pixels.")
+         .attr<float>("min-pane-size", 40.0f, "80", "Minimum size in pixels for each pane.")
+         .part(SplitPane::PART_SPLITTER)
+         .create([](const Attrs &a)
+                 {
+                     SplitOrientation ori = SplitOrientation::Horizontal;
+                     if (a.has("orientation"))
+                         SplitPane::parseOrientation(a.get<std::string>("orientation"), ori);
+                     auto sp = SplitPane::create(ori, a.get<float>("ratio"));
+                     if (a.has("splitter-size"))
+                         sp->setSplitterSize(a.get<float>("splitter-size"));
+                     if (a.has("min-pane-size"))
+                         sp->setMinPaneSize(a.get<float>("min-pane-size"));
+                     return sp;
+                 });
+
         r.tag("VirtualList")
             .widget("ZenitUI::UI::VirtualList")
             .describe("Virtualized list that recycles prefab instances.")
