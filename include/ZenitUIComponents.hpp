@@ -22,6 +22,7 @@
 
 #include "components/ScrollView.hpp"
 #include "components/SplitPane.hpp"
+#include "components/TabView.hpp"
 #include "components/Dropdown.hpp"
 #include "components/Canvas.hpp"
 #include "components/Modal.hpp"

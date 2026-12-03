@@ -1059,6 +1059,33 @@ namespace ZenitUI::ZMarkup
                      return sp;
                  });
 
+        r.tag("TabView")
+         .widget("ZenitUI::UI::TabView")
+         .describe("Tabbed container displaying a strip of tab buttons and one active `Tab` page at a time.")
+         .attr<int>("selected", 0, "0", "Initial 0-based active tab index.")
+         .attr<std::string>("position", "top", "bottom",
+                            "Tab bar placement: `top` or `bottom`.")
+         .create([](const Attrs &a)
+                 {
+                     TabBarPosition pos = TabBarPosition::Top;
+                     if (a.has("position"))
+                         TabView::parseTabBarPosition(a.get<std::string>("position"), pos);
+                     return TabView::create(std::max(0, a.get<int>("selected")), pos);
+                 });
+
+     r.tag("Tab")
+         .widget("ZenitUI::UI::Tab")
+         .describe("Single page inside a `TabView`.")
+         .attr<std::string>("title", "", "General", "Label shown on the corresponding tab button.")
+         .attr<bool>("disabled", false, "false", "When `true`, the tab cannot be selected.")
+         .create([](const Attrs &a)
+                 {
+                     auto tab = Tab::create(a.get<std::string>("title"));
+                     if (a.has("disabled") && a.get<bool>("disabled"))
+                         tab->setEnabled(false);
+                     return tab;
+                 });
+
         r.tag("VirtualList")
             .widget("ZenitUI::UI::VirtualList")
             .describe("Virtualized list that recycles prefab instances.")
