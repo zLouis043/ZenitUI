@@ -41,6 +41,7 @@ namespace ZenitUI::ZMarkup
         std::vector<std::pair<std::string, std::string>> attrs;
         std::vector<SourceSpan> attrSpans; ///< Parallel to `attrs` (source location of each attribute key).
         SourceSpan span{};                 ///< Source location of the element tag.
+        std::vector<ZStyleDiagnostic> parseErrors; ///< Lexical/syntax diagnostics recorded while parsing.
         std::vector<Element> children;
 
         /** \brief Return the value of attribute \p k, or \p d if absent. */
@@ -72,6 +73,7 @@ namespace ZenitUI::ZMarkup
         size_t p{0};
         std::uint32_t line_{1};
         std::uint32_t col_{1};
+        std::vector<ZStyleDiagnostic> errors_;
 
         bool eof() const { return p >= s.size(); }
         char peek() const { return eof() ? '\0' : s[p]; }
@@ -86,6 +88,7 @@ namespace ZenitUI::ZMarkup
 
         void skipWs();
         void skipInlineWs();
+        void skipBlockComment();
         std::string readIdent();
         std::string readQuoted();
         std::string readBareToken();

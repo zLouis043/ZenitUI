@@ -390,6 +390,12 @@ namespace ZenitUI::ZMarkup
 
         std::function<void(const Element &)> walk = [&](const Element &el)
         {
+            for (const auto &err : el.parseErrors)
+                out.push_back(err);
+
+            if (el.tag.empty())
+                return;
+                
             const TagDoc *structural = nullptr;
             for (const auto &d : structuralTagDocs())
             {

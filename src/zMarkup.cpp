@@ -78,6 +78,29 @@ namespace ZenitUI::ZMarkup
         return isIdentStart(c) || (c >= '0' && c <= '9') || c == '-';
     }
 
+    void Parser::skipBlockComment()
+    {
+        const std::uint32_t openLine = line_;
+        const std::uint32_t openCol = col_;
+        (void)get(); // '/'
+        (void)get(); // '*'
+        while (!eof())
+        {
+            if (peek() == '*' && p + 1 < s.size() && s[p + 1] == '/')
+            {
+                (void)get();
+                (void)get();
+                return;
+            }
+            (void)get();
+        }
+        errors_.push_back(makeDiagnostic(
+            DiagnosticCode::UnexpectedToken,
+            DiagnosticSeverity::Error,
+            spanAt(openLine, openCol, 2),
+            "unterminated block comment"));
+    }
+
     void Parser::skipWs()
     {
         while (!eof())
@@ -94,14 +117,32 @@ namespace ZenitUI::ZMarkup
                     (void)get();
                 continue;
             }
+            if (c == '/' && p + 1 < s.size() && s[p + 1] == '*')
+            {
+                skipBlockComment();
+                continue;
+            }
             break;
         }
     }
 
     void Parser::skipInlineWs()
     {
-        while (!eof() && (peek() == ' ' || peek() == '\t'))
-            (void)get();
+        while (!eof())
+        {
+            char c = peek();
+            if (c == ' ' || c == '\t')
+            {
+                (void)get();
+                continue;
+            }
+            if (c == '/' && p + 1 < s.size() && s[p + 1] == '*')
+            {
+                skipBlockComment();
+                continue;
+            }
+            break;
+        }
     }
 
     std::string Parser::readIdent()
@@ -117,6 +158,8 @@ namespace ZenitUI::ZMarkup
         std::string out;
         if (peek() != '"')
             return out;
+        const std::uint32_t strLine = line_;
+        const std::uint32_t strCol = col_;
         (void)get();
         while (!eof() && peek() != '"')
         {
@@ -136,8 +179,18 @@ namespace ZenitUI::ZMarkup
                 out.push_back(get());
             }
         }
-        if (!eof())
+        if (eof())
+        {
+            errors_.push_back(makeDiagnostic(
+                DiagnosticCode::UnterminatedString,
+                DiagnosticSeverity::Error,
+                spanAt(strLine, strCol, 1),
+                "unterminated string literal"));
+        }
+        else
+        {
             (void)get();
+        }
         return out;
     }
 
@@ -229,6 +282,8 @@ namespace ZenitUI::ZMarkup
         skipInlineWs();
         if (peek() == '{')
         {
+            const std::uint32_t openLine = line_;
+            const std::uint32_t openCol = col_;
             (void)get();
             while (true)
             {
@@ -238,7 +293,17 @@ namespace ZenitUI::ZMarkup
                 e.children.push_back(parseElement());
             }
             if (peek() == '}')
+            {
                 (void)get();
+            }
+            else
+            {
+                errors_.push_back(makeDiagnostic(
+                    DiagnosticCode::UnbalancedBrace,
+                    DiagnosticSeverity::Error,
+                    spanAt(openLine, openCol, 1),
+                    "missing closing '}' for '" + e.tag + "'"));
+            }
         }
         return e;
     }
@@ -246,9 +311,20 @@ namespace ZenitUI::ZMarkup
     Element Parser::parseRoot()
     {
         skipWs();
-        return parseElement();
+        Element root = eof() ? Element{} : parseElement();
+        skipWs();
+        if (!eof() && peek() == '}')
+        {
+            errors_.push_back(makeDiagnostic(
+                DiagnosticCode::UnbalancedBrace,
+                DiagnosticSeverity::Error,
+                spanAt(line_, col_, 1),
+                "unexpected closing '}'"));
+        }
+        root.parseErrors = std::move(errors_);
+        return root;
     }
-
+    
     Element parse(std::string_view src, std::string fileName)
     {
         Parser p(src, std::move(fileName));

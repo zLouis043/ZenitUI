@@ -12,6 +12,7 @@
 #include <fstream>
 #include <set>
 #include <sstream>
+#include <deque>
 
 namespace ZenitUI::ZMarkup
 {
@@ -58,6 +59,8 @@ namespace ZenitUI::ZMarkup
                     i += 2;
                     continue;
                 }
+                if (c == '\n')
+                    out.push_back('\n');
                 i++;
                 continue;
             }
@@ -1155,7 +1158,8 @@ namespace ZenitUI::ZMarkup
                 const auto &target = rule.chain.back();
                 if (target.kind == SimpleSelector::Kind::Tag)
                 {
-                    const TagDoc *doc = getGlobalRegistry().findTagDoc(target.name);
+                    const Registry &reg = registry_ ? *registry_ : getGlobalRegistry();
+                    const TagDoc *doc = reg.findTagDoc(target.name);
                     if (doc && !doc->parts.empty())
                     {
                         bool found = std::find(doc->parts.begin(), doc->parts.end(), rule.part) != doc->parts.end();
@@ -1290,17 +1294,305 @@ namespace ZenitUI::ZMarkup
         }
     }
 
+    namespace
+    {
+        std::vector<std::string> extractVarRefs(std::string_view val)
+        {
+            std::vector<std::string> refs;
+            size_t pos = 0;
+            while ((pos = val.find("var(", pos)) != std::string_view::npos)
+            {
+                size_t close = val.find(')', pos + 4);
+                if (close == std::string_view::npos)
+                    break;
+                std::string_view inner = val.substr(pos + 4, close - (pos + 4));
+                if (size_t comma = inner.find(','); comma != std::string_view::npos)
+                    inner = inner.substr(0, comma);
+                inner = trim(inner);
+                if (inner.rfind("--", 0) == 0)
+                    refs.emplace_back(inner);
+                pos = close + 1;
+            }
+            return refs;
+        }
+
+        struct LintElemNode
+        {
+            const Element *el{nullptr};
+            const LintElemNode *parent{nullptr};
+            std::vector<const LintElemNode *> children;
+            size_t siblingIndex{0};
+        };
+
+        void buildLintTree(const Element &el,
+                           const LintElemNode *parent,
+                           size_t sibIdx,
+                           std::deque<LintElemNode> &pool,
+                           std::vector<const LintElemNode *> *parentChildren)
+        {
+            pool.push_back(LintElemNode{&el, parent, {}, sibIdx});
+            LintElemNode *cur = &pool.back();
+            if (parentChildren)
+                parentChildren->push_back(cur);
+            cur->children.reserve(el.children.size());
+            for (size_t i = 0; i < el.children.size(); ++i)
+                buildLintTree(el.children[i], cur, i, pool, &cur->children);
+        }
+
+        bool matchesElementComponent(const Element &el, SimpleSelector::Kind kind, const std::string &name)
+        {
+            switch (kind)
+            {
+            case SimpleSelector::Kind::Any:
+                return true;
+            case SimpleSelector::Kind::Tag:
+                if (el.tag == name)
+                    return true;
+                // Label is an alias for Text in ZMarkup (its runtime style tag is "Text").
+                if (el.tag == "Label" && name == "Text")
+                    return true;
+                return false;
+            case SimpleSelector::Kind::Id:
+                return el.id == name;
+            case SimpleSelector::Kind::Class:
+                return std::find(el.classes.begin(), el.classes.end(), name) != el.classes.end();
+            }
+            return false;
+        }
+
+        bool matchesSimpleSelectorStatic(const Element &el, const SimpleSelector &ss)
+        {
+            if (!matchesElementComponent(el, ss.kind, ss.name))
+                return false;
+            for (const auto &[k, n] : ss.extras)
+            {
+                if (!matchesElementComponent(el, k, n))
+                    return false;
+            }
+            for (const auto &neg : ss.negations)
+            {
+                for (const auto &item : neg.items)
+                {
+                    if (item.requireHover || item.requirePressed || item.requireFocus ||
+                        item.requireDisabled || item.requireChecked)
+                        continue;
+                    bool itemMatches = matchesElementComponent(el, item.kind, item.name);
+                    if (itemMatches)
+                    {
+                        for (const auto &[k, n] : item.extras)
+                        {
+                            if (!matchesElementComponent(el, k, n))
+                            {
+                                itemMatches = false;
+                                break;
+                            }
+                        }
+                    }
+                    if (itemMatches)
+                        return false;
+                }
+            }
+            return true;
+        }
+
+        bool matchesChainStatic(const LintElemNode *node, const std::vector<SimpleSelector> &chain, size_t idx)
+        {
+            if (!node || !matchesSimpleSelectorStatic(*node->el, chain[idx]))
+                return false;
+            if (idx == 0)
+                return true;
+
+            const SelectorCombinator comb = chain[idx].combinator;
+            switch (comb)
+            {
+            case SelectorCombinator::Child:
+                return node->parent && matchesChainStatic(node->parent, chain, idx - 1);
+            case SelectorCombinator::Descendant:
+                for (const LintElemNode *anc = node->parent; anc; anc = anc->parent)
+                {
+                    if (matchesChainStatic(anc, chain, idx - 1))
+                        return true;
+                }
+                return false;
+            case SelectorCombinator::AdjacentSibling:
+                if (!node->parent || node->siblingIndex == 0)
+                    return false;
+                return matchesChainStatic(node->parent->children[node->siblingIndex - 1], chain, idx - 1);
+            case SelectorCombinator::GeneralSibling:
+                if (!node->parent)
+                    return false;
+                for (size_t i = node->siblingIndex; i-- > 0;)
+                {
+                    if (matchesChainStatic(node->parent->children[i], chain, idx - 1))
+                        return true;
+                }
+                return false;
+            }
+            return false;
+        }
+    } // namespace
+
+    void lintStyleSheet(const StyleSheet &sheet,
+                        DiagnosticSink &sink,
+                        const StyleLintOptions &opts)
+    {
+        const DiagnosticSeverity sev =
+            opts.strict ? DiagnosticSeverity::Error : DiagnosticSeverity::Warning;
+
+        // 1. UnresolvedVariable & UnusedVariable
+        if (opts.checkVariables)
+        {
+            std::unordered_map<std::string, SourceSpan> defined;
+            std::vector<std::string> definedOrder;
+            std::set<std::string> referencedSet;
+            std::vector<std::pair<std::string, SourceSpan>> refOccurrences;
+
+            auto scanDecl = [&](const Declaration &d)
+            {
+                if (d.prop.rfind("--", 0) == 0)
+                {
+                    if (defined.emplace(d.prop, d.loc).second)
+                        definedOrder.push_back(d.prop);
+                }
+                for (auto &varName : extractVarRefs(d.value))
+                {
+                    referencedSet.insert(varName);
+                    refOccurrences.emplace_back(std::move(varName), d.loc);
+                }
+            };
+
+            for (const auto &d : sheet.rootDecls)
+                scanDecl(d);
+            for (const auto &r : sheet.rules)
+                for (const auto &d : r.decls)
+                    scanDecl(d);
+            for (const auto &kf : sheet.keyframes)
+                for (const auto &f : kf.frames)
+                    for (const auto &d : f.decls)
+                        scanDecl(d);
+
+            std::vector<std::string_view> definedNames;
+            definedNames.reserve(definedOrder.size());
+            for (const auto &n : definedOrder)
+                definedNames.push_back(n);
+
+            for (const auto &[varName, loc] : refOccurrences)
+            {
+                if (!defined.count(varName))
+                {
+                    sink.report(makeDiagnostic(
+                        DiagnosticCode::UnresolvedVariable,
+                        sev,
+                        loc,
+                        "unresolved custom property '" + varName + "'",
+                        formatHint(varName, definedNames)));
+                }
+            }
+
+            for (const auto &varName : definedOrder)
+            {
+                if (!referencedSet.count(varName))
+                {
+                    sink.report(makeDiagnostic(
+                        DiagnosticCode::UnusedVariable,
+                        sev,
+                        defined[varName],
+                        "unused custom property '" + varName + "'"));
+                }
+            }
+        }
+
+        // 2. UnknownSelectorTag
+        if (opts.checkSelectorTags)
+        {
+            const Registry &reg = opts.registry ? *opts.registry : getGlobalRegistry();
+            std::vector<std::string_view> knownTags;
+            knownTags.reserve(reg.tagDocs().size() + structuralTagDocs().size());
+            for (const auto &td : reg.tagDocs())
+                knownTags.push_back(td.name);
+            for (const auto &sd : structuralTagDocs())
+                knownTags.push_back(sd.name);
+
+            auto isKnownTag = [&](const std::string &tag) -> bool
+            {
+                if (reg.hasTag(tag) || reg.hasPrefab(tag))
+                    return true;
+                for (const auto &sd : structuralTagDocs())
+                    if (sd.name == tag)
+                        return true;
+                return false;
+            };
+
+            auto checkTag = [&](const std::string &tag, const SourceSpan &loc)
+            {
+                if (tag.empty() || isKnownTag(tag))
+                    return;
+                sink.report(makeDiagnostic(
+                    DiagnosticCode::UnknownSelectorTag,
+                    sev,
+                    loc,
+                    "unknown selector tag '" + tag + "'",
+                    formatHint(tag, knownTags)));
+            };
+
+            for (const auto &r : sheet.rules)
+            {
+                for (const auto &ss : r.chain)
+                {
+                    if (ss.kind == SimpleSelector::Kind::Tag)
+                        checkTag(ss.name, r.loc);
+                    for (const auto &neg : ss.negations)
+                        for (const auto &item : neg.items)
+                            if (item.kind == SimpleSelector::Kind::Tag)
+                                checkTag(item.name, r.loc);
+                }
+            }
+        }
+
+        // 3. SelectorMatchesNothing (against optional ZMarkup AST)
+        if (opts.checkSelectorMatches && opts.markupRoot && !opts.markupRoot->tag.empty())
+        {
+            std::deque<LintElemNode> pool;
+            buildLintTree(*opts.markupRoot, nullptr, 0, pool, nullptr);
+
+            for (const auto &r : sheet.rules)
+            {
+                if (r.chain.empty())
+                    continue;
+                bool matched = false;
+                for (const auto &node : pool)
+                {
+                    if (matchesChainStatic(&node, r.chain, r.chain.size() - 1))
+                    {
+                        matched = true;
+                        break;
+                    }
+                }
+                if (!matched)
+                {
+                    sink.report(makeDiagnostic(
+                        DiagnosticCode::SelectorMatchesNothing,
+                        sev,
+                        r.loc,
+                        "selector matches no element in markup tree"));
+                }
+            }
+        }
+    }
+
     bool loadStyleString(std::string_view src,
                          Theme &theme,
                          const std::string &fileName,
                          DiagnosticSink *sink,
-                         bool strict)
+                         bool strict,
+                         const Registry *registry)
     {
         NullDiagnosticSink nullSink;
         DiagnosticSink &actualSink = sink ? *sink : nullSink;
 
         StyleParser parser(src, fileName, actualSink);
         parser.setStrict(strict);
+        parser.setRegistry(registry);
         applyStyleSheet(parser.parse(), theme, &actualSink, strict);
         return !actualSink.hasErrors();
     }
@@ -1308,7 +1600,8 @@ namespace ZenitUI::ZMarkup
     bool loadStyleFile(const std::filesystem::path &path,
                        Theme &theme,
                        DiagnosticSink *sink,
-                       bool strict)
+                       bool strict,
+                       const Registry *registry)
     {
         std::ifstream f(path, std::ios::binary);
         if (!f)
@@ -1318,7 +1611,7 @@ namespace ZenitUI::ZMarkup
         }
         std::stringstream ss;
         ss << f.rdbuf();
-        return loadStyleString(ss.str(), theme, path.string(), sink, strict);
+        return loadStyleString(ss.str(), theme, path.string(), sink, strict, registry);
     }
 
 } // namespace ZenitUI::ZMarkup

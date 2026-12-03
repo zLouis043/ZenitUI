@@ -194,3 +194,34 @@ TEST(ZMarkupDocs, validate_reports_accurate_source_spans)
     CHECK(diags[2].span.column == 10);
     CHECK(diags[2].span.length == 5);
 }
+
+TEST(ZMarkupDocs, block_comments_and_syntax_errors)
+{
+    auto reg = ZMarkup::Registry::withBuiltins();
+
+    // Multi-line and inline block comments are skipped cleanly without breaking spans.
+    const char *withComments =
+        "/* header\n"
+        "   comment */\n"
+        "VStack /* inline */ {\n"
+        "  Button \"Ok\"\n"
+        "}\n";
+    auto cleanDiags = reg.validate(ZMarkup::parse(withComments, "c.zm"));
+    CHECK(cleanDiags.empty());
+
+    // Missing closing brace
+    auto dBrace = reg.validate(ZMarkup::parse("VStack {\n  Button \"Ok\"\n", "b.zm"));
+    CHECK(hasCode(dBrace, DiagnosticCode::UnbalancedBrace));
+    CHECK(dBrace.front().span.line == 1);
+
+    // Extra closing brace
+    auto dExtra = reg.validate(ZMarkup::parse("VStack {\n  Button \"Ok\"\n}\n}", "e.zm"));
+    CHECK(hasCode(dExtra, DiagnosticCode::UnbalancedBrace));
+    CHECK(dExtra.front().span.line == 4);
+
+    // Unterminated string
+    auto dStr = reg.validate(ZMarkup::parse("Button \"Hello", "s.zm"));
+    CHECK(hasCode(dStr, DiagnosticCode::UnterminatedString));
+    CHECK(dStr.front().span.line == 1);
+    CHECK(dStr.front().span.column == 8);
+}

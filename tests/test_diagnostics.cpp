@@ -2,6 +2,7 @@
 #include "Mocks.hpp"
 #include "StyleParser.hpp"
 #include "Diagnostics.hpp"
+#include "ZMarkup.hpp"
 
 using namespace ZenitUI;
 using namespace ZenitUI::ZMarkup;
@@ -98,4 +99,103 @@ TEST(Diagnostics, unterminated_string_emits_error) {
     loadStyleString("Button { font: \"Inter; }", t, "test.zstyle", &sink, false);
     CHECK(sink.hasErrors());
     CHECK(sink.diagnostics().front().code == DiagnosticCode::UnterminatedString);
+}
+
+TEST(Diagnostics, custom_registry_validates_custom_widget_parts) {
+    ZMarkup::Registry localReg = ZMarkup::Registry::withBuiltins();
+    localReg.tag("CustomKnob")
+        .describe("Custom widget with parts.")
+        .part("ring")
+        .part("needle")
+        .create([](const ZMarkup::Attrs &) {
+            return std::make_shared<Layout>(LayoutType::Stack);
+        });
+
+    {
+        CollectingDiagnosticSink sink;
+        Theme t;
+        loadStyleString("CustomKnob::ring { color: red; }", t, "custom.zstyle", &sink, false, &localReg);
+        CHECK(sink.diagnostics().empty());
+    }
+    {
+        CollectingDiagnosticSink sink;
+        Theme t;
+        loadStyleString("CustomKnob::needl { color: red; }", t, "custom.zstyle", &sink, false, &localReg);
+        CHECK(sink.diagnostics().size() == 1);
+        CHECK(sink.diagnostics()[0].code == DiagnosticCode::UnknownPart);
+        CHECK(sink.diagnostics()[0].hint.find("needle") != std::string::npos);
+    }
+}
+
+TEST(Diagnostics, lint_unresolved_and_unused_variables) {
+    CollectingDiagnosticSink parseSink;
+    StyleParser parser(R"(
+        :root {
+            --primary: #4a90e2;
+            --unused-token: 12px;
+        }
+        Button {
+            background: var(--primary);
+            color: var(--primry);
+        }
+    )", "theme.zstyle", parseSink);
+    StyleSheet sheet = parser.parse();
+    CHECK(parseSink.diagnostics().empty());
+
+    CollectingDiagnosticSink lintSink;
+    lintStyleSheet(sheet, lintSink);
+
+    bool foundUnresolved = false;
+    bool foundUnused = false;
+    for (const auto &d : lintSink.diagnostics())
+    {
+        if (d.code == DiagnosticCode::UnresolvedVariable)
+        {
+            foundUnresolved = true;
+            CHECK(d.hint.find("--primary") != std::string::npos);
+        }
+        if (d.code == DiagnosticCode::UnusedVariable)
+        {
+            foundUnused = true;
+            CHECK(d.message.find("--unused-token") != std::string::npos);
+        }
+    }
+    CHECK(foundUnresolved);
+    CHECK(foundUnused);
+}
+
+TEST(Diagnostics, lint_unknown_selector_tag_and_matches_nothing) {
+    auto markup = ZMarkup::parse(R"(
+        VStack#app {
+            Button.primary "Save"
+        }
+    )", "app.zm");
+
+    CollectingDiagnosticSink parseSink;
+    StyleParser parser(R"(
+        VStack#app > Button.primary { color: white; }
+        Buton { color: red; }
+        VStack > Text.ghost { color: gray; }
+    )", "app.zstyle", parseSink);
+    StyleSheet sheet = parser.parse();
+
+    CollectingDiagnosticSink lintSink;
+    StyleLintOptions opts;
+    opts.markupRoot = &markup;
+    lintStyleSheet(sheet, lintSink, opts);
+
+    int unknownTagCount = 0;
+    int matchesNothingCount = 0;
+    for (const auto &d : lintSink.diagnostics())
+    {
+        if (d.code == DiagnosticCode::UnknownSelectorTag)
+        {
+            ++unknownTagCount;
+            CHECK(d.hint.find("Button") != std::string::npos);
+        }
+        if (d.code == DiagnosticCode::SelectorMatchesNothing)
+            ++matchesNothingCount;
+    }
+    CHECK(unknownTagCount == 1);
+    CHECK(matchesNothingCount == 2); // Buton + VStack > Text.ghost
 }

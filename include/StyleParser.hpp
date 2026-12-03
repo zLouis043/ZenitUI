@@ -73,6 +73,9 @@ namespace ZenitUI::ZMarkup
      *  @{
      */
 
+    class Registry;
+    struct Element;
+
     /** \brief Trim leading and trailing ASCII whitespace. */
     std::string_view trim(std::string_view s);
 
@@ -196,6 +199,9 @@ namespace ZenitUI::ZMarkup
         /** \brief Enable strict mode: unknown properties and pseudo-classes become errors. */
         void setStrict(bool s) noexcept { strict_ = s; }
 
+        /** \brief Use a specific `Registry` for `::part` validation (defaults to global registry). */
+        void setRegistry(const Registry *reg) noexcept { registry_ = reg; }
+
         /** \brief Parse the whole source into a `StyleSheet`. */
         StyleSheet parse();
 
@@ -204,6 +210,8 @@ namespace ZenitUI::ZMarkup
         std::string fileName;
         DiagnosticSink *sink_ = nullptr;
         bool strict_ = false;
+
+        const Registry *registry_ = nullptr;
 
         size_t p{0};
         int line{1};
@@ -262,6 +270,27 @@ namespace ZenitUI::ZMarkup
                          DiagnosticSink *sink = nullptr,
                          bool strict = false);
 
+    /** \brief Options controlling static semantic linting in `lintStyleSheet()`. */
+    struct StyleLintOptions
+    {
+        const Registry *registry{nullptr};  ///< Registry for `UnknownSelectorTag` (defaults to global registry).
+        const Element *markupRoot{nullptr}; ///< Optional parsed ZMarkup AST for `SelectorMatchesNothing`.
+        bool checkVariables{true};          ///< Emit `UnresolvedVariable` and `UnusedVariable`.
+        bool checkSelectorTags{true};       ///< Emit `UnknownSelectorTag` with suggestions.
+        bool checkSelectorMatches{true};    ///< Emit `SelectorMatchesNothing` when `markupRoot != nullptr`.
+        bool strict{false};                 ///< Report findings as `Error` instead of `Warning`.
+    };
+
+    /**
+     * \brief Run static semantic checks on a parsed `StyleSheet`.
+     *
+     * Emits `UnresolvedVariable`, `UnusedVariable`, `UnknownSelectorTag`, and
+     * (when `opts.markupRoot` is provided) `SelectorMatchesNothing`.
+     */
+    void lintStyleSheet(const StyleSheet &sheet,
+                        DiagnosticSink &sink,
+                        const StyleLintOptions &opts = {});
+
     /**
      * \brief Parse \p src and apply it to \p theme.
      * \return `false` if the sink reported any error.
@@ -270,7 +299,8 @@ namespace ZenitUI::ZMarkup
                          Theme &theme,
                          const std::string &fileName = "<string>",
                          DiagnosticSink *sink = nullptr,
-                         bool strict = false);
+                         bool strict = false,
+                         const Registry *registry = nullptr);
 
     /**
      * \brief Load a stylesheet from a file and apply it to \p theme.
@@ -279,6 +309,7 @@ namespace ZenitUI::ZMarkup
     bool loadStyleFile(const std::filesystem::path &path,
                        Theme &theme,
                        DiagnosticSink *sink = nullptr,
-                       bool strict = false);
+                       bool strict = false,
+                       const Registry *registry = nullptr);
         /** @} */
 } // namespace ZenitUI::ZMarkup
