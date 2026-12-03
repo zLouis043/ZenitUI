@@ -1070,8 +1070,19 @@ namespace ZenitUI::ZMarkup
         r.tag("ImageContainer")
             .widget("ZenitUI::UI::ImageContainer")
             .describe("Single-texture image node (bind texture from C++ via `setTexture`).")
-            .create([](const Attrs &)
-                    { return ImageContainer::create(TextureHandle{}); });
+            .attr<std::string>("fit", "fill", "contain",
+                               "Fit mode: `fill`, `contain`, `cover`, `none`, or `scale-down`.")
+            .create([](const Attrs &a)
+                    {
+                        auto img = ImageContainer::create(TextureHandle{});
+                        if (a.has("fit"))
+                        {
+                            ObjectFit mode = ObjectFit::Fill;
+                            if (ImageContainer::parseObjectFit(a.get<std::string>("fit"), mode))
+                                img->setObjectFit(mode);
+                        }
+                        return img;
+                    });
 
         r.tag("Tooltip")
             .widget("ZenitUI::UI::Tooltip")

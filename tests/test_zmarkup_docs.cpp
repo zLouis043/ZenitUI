@@ -225,3 +225,74 @@ TEST(ZMarkupDocs, block_comments_and_syntax_errors)
     CHECK(dStr.front().span.line == 1);
     CHECK(dStr.front().span.column == 8);
 }
+
+TEST(ImageContainer, object_fit_and_source_rect_math)
+{
+    const Rect src{0.0f, 0.0f, 200.0f, 100.0f}; // 2:1
+    const Rect dst{10.0f, 20.0f, 100.0f, 100.0f}; // 1:1
+
+    // Fill: stretches full source to full destination
+    {
+        auto [s, d] = UI::ImageContainer::computeFitRects(src, dst, UI::ObjectFit::Fill);
+        CHECK_NEAR(s.width, 200.0f, 1e-4f);
+        CHECK_NEAR(d.x, 10.0f, 1e-4f);
+        CHECK_NEAR(d.width, 100.0f, 1e-4f);
+        CHECK_NEAR(d.height, 100.0f, 1e-4f);
+    }
+
+    // Contain: 100x50 centered vertically inside 100x100
+    {
+        auto [s, d] = UI::ImageContainer::computeFitRects(src, dst, UI::ObjectFit::Contain);
+        CHECK_NEAR(s.width, 200.0f, 1e-4f);
+        CHECK_NEAR(d.x, 10.0f, 1e-4f);
+        CHECK_NEAR(d.y, 45.0f, 1e-4f);
+        CHECK_NEAR(d.width, 100.0f, 1e-4f);
+        CHECK_NEAR(d.height, 50.0f, 1e-4f);
+    }
+
+    // Cover: crops center 100x100 from 200x100 source
+    {
+        auto [s, d] = UI::ImageContainer::computeFitRects(src, dst, UI::ObjectFit::Cover);
+        CHECK_NEAR(s.x, 50.0f, 1e-4f);
+        CHECK_NEAR(s.y, 0.0f, 1e-4f);
+        CHECK_NEAR(s.width, 100.0f, 1e-4f);
+        CHECK_NEAR(s.height, 100.0f, 1e-4f);
+        CHECK_NEAR(d.width, 100.0f, 1e-4f);
+        CHECK_NEAR(d.height, 100.0f, 1e-4f);
+    }
+
+    // None (smaller source): centered unscaled
+    {
+        const Rect smallSrc{16.0f, 16.0f, 40.0f, 20.0f};
+        auto [s, d] = UI::ImageContainer::computeFitRects(smallSrc, dst, UI::ObjectFit::None);
+        CHECK_NEAR(s.x, 16.0f, 1e-4f);
+        CHECK_NEAR(s.width, 40.0f, 1e-4f);
+        CHECK_NEAR(d.x, 40.0f, 1e-4f);
+        CHECK_NEAR(d.y, 60.0f, 1e-4f);
+        CHECK_NEAR(d.width, 40.0f, 1e-4f);
+        CHECK_NEAR(d.height, 20.0f, 1e-4f);
+    }
+
+    // ScaleDown: unscaled when smaller, Contain when larger
+    {
+        const Rect smallSrc{0.0f, 0.0f, 40.0f, 20.0f};
+        auto [sSmall, dSmall] = UI::ImageContainer::computeFitRects(smallSrc, dst, UI::ObjectFit::ScaleDown);
+        CHECK_NEAR(dSmall.width, 40.0f, 1e-4f);
+        CHECK_NEAR(dSmall.height, 20.0f, 1e-4f);
+
+        auto [sLarge, dLarge] = UI::ImageContainer::computeFitRects(src, dst, UI::ObjectFit::ScaleDown);
+        CHECK_NEAR(dLarge.width, 100.0f, 1e-4f);
+        CHECK_NEAR(dLarge.height, 50.0f, 1e-4f);
+    }
+
+    // ZMarkup fit attribute + sourceRect API
+    auto ui = ZMarkup::build("ImageContainer@img fit=\"cover\"");
+    auto img = ui.ref<UI::ImageContainer>("img");
+    CHECK(img != nullptr);
+    CHECK(img->getObjectFit() == UI::ObjectFit::Cover);
+    img->setSourceRect({8.0f, 8.0f, 32.0f, 32.0f});
+    CHECK(img->getSourceRect().has_value());
+    CHECK_NEAR(img->getSourceRect()->width, 32.0f, 1e-4f);
+    img->clearSourceRect();
+    CHECK(!img->getSourceRect().has_value());
+}

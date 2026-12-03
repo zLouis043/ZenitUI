@@ -2,7 +2,7 @@
 
 /**
  * \file ImageContainer.hpp
- * \brief A node that draws a single texture into its rect.
+ * \brief A node that draws a single texture into its rect with optional cropping and fit modes.
  *
  * Uses the style's `tint` colour to modulate the texture alpha; the renderer
  * receives the resulting colour. The intrinsic size is zero — the caller
@@ -12,6 +12,11 @@
 #include "Common.hpp"
 #include "Layout.hpp"
 
+#include <algorithm>
+#include <optional>
+#include <string_view>
+#include <utility>
+
 namespace ZenitUI::UI
 {
 
@@ -19,9 +24,19 @@ namespace ZenitUI::UI
      *  @{
      */
 
+    /** \brief How `ImageContainer` fits the source texture into its layout rect. */
+    enum class ObjectFit
+    {
+        Fill,      ///< Stretch to fill the box (ignores aspect ratio).
+        Contain,   ///< Scale uniformly to fit entirely inside the box, centered.
+        Cover,     ///< Scale uniformly to cover the entire box, centered and cropped.
+        None,      ///< Draw at 1:1 source pixels, centered and cropped if larger than the box.
+        ScaleDown  ///< Like `None` if smaller than the box, otherwise `Contain`.
+    };
+
     /**
      * \class ImageContainer
-     * \brief A single-texture node.
+     * \brief A single-texture node supporting sub-rect cropping (`sourceRect`) and `ObjectFit`.
      *
      * \note Unlike most components, `ImageContainer` does not participate in
      *       hit-testing (`setInteractive(false)`): an image is treated as purely
@@ -35,7 +50,8 @@ namespace ZenitUI::UI
          * \brief Construct with a texture.
          * \param tex Texture handle; may be invalid until `setTexture` is called.
          */
-        ImageContainer(TextureHandle tex) : TLayout<ImageContainer>(LayoutType::Stack), tex(tex)
+        explicit ImageContainer(TextureHandle tex = {})
+            : TLayout<ImageContainer>(LayoutType::Stack), tex(tex)
         {
             setInteractive(false);
             setStyleTag("ImageContainer");
@@ -50,30 +66,148 @@ namespace ZenitUI::UI
             invalidateLayerCache();
         }
 
-    protected:
+        /** \brief Current texture handle. */
+        TextureHandle getTexture() const noexcept { return tex; }
+
+        /** \brief Set an explicit source sub-rectangle in texture pixels (for sprite sheets / cropping). */
+        void setSourceRect(Rect r)
+        {
+            if (sourceRect_ &&
+                sourceRect_->x == r.x && sourceRect_->y == r.y &&
+                sourceRect_->width == r.width && sourceRect_->height == r.height)
+                return;
+            sourceRect_ = r;
+            invalidateLayerCache();
+        }
+
+        /** \brief Reset to drawing the full texture. */
+        void clearSourceRect()
+        {
+            if (!sourceRect_)
+                return;
+            sourceRect_.reset();
+            invalidateLayerCache();
+        }
+
+        /** \brief Current source sub-rectangle, or `nullopt` if using the full texture. */
+        const std::optional<Rect> &getSourceRect() const noexcept { return sourceRect_; }
+
+        /** \brief Set how the texture fits inside the node rect (default: `ObjectFit::Fill`). */
+        void setObjectFit(ObjectFit fit)
+        {
+            if (fit_ == fit)
+                return;
+            fit_ = fit;
+            invalidateLayerCache();
+        }
+
+        /** \brief Current fit mode. */
+        ObjectFit getObjectFit() const noexcept { return fit_; }
+
+        /** \brief Parse a fit keyword (`"fill"`, `"contain"`, `"cover"`, `"none"`, `"scale-down"`). */
+        static bool parseObjectFit(std::string_view s, ObjectFit &out) noexcept
+        {
+            if (s == "fill") { out = ObjectFit::Fill; return true; }
+            if (s == "contain") { out = ObjectFit::Contain; return true; }
+            if (s == "cover") { out = ObjectFit::Cover; return true; }
+            if (s == "none") { out = ObjectFit::None; return true; }
+            if (s == "scale-down") { out = ObjectFit::ScaleDown; return true; }
+            return false;
+        }
+
         /**
-         * \brief Draw the texture into `rect`, modulated by the style's `tint` and
-         *        the current opacity `op`.
+         * \brief Compute the final `(srcRect, dstRect)` pair for \p src drawn into \p dst.
          *
-         * The source rectangle is the full texture (no crop support yet). If the
-         * texture handle is invalid, nothing is drawn — useful for lazy loading.
+         * Handles cropping mathematically on `srcRect` for `Cover` and `None`, so
+         * the draw stays strictly inside \p dst without requiring extra clip pushes.
          */
+        static std::pair<Rect, Rect> computeFitRects(Rect src, Rect dst, ObjectFit fit) noexcept
+        {
+            if (src.width <= 0.0f || src.height <= 0.0f || dst.width <= 0.0f || dst.height <= 0.0f)
+                return {src, dst};
+
+            ObjectFit effective = fit;
+            if (effective == ObjectFit::ScaleDown)
+            {
+                effective = (src.width <= dst.width && src.height <= dst.height)
+                                ? ObjectFit::None
+                                : ObjectFit::Contain;
+            }
+
+            switch (effective)
+            {
+            case ObjectFit::Fill:
+                return {src, dst};
+
+            case ObjectFit::Contain:
+            {
+                const float scale = std::min(dst.width / src.width, dst.height / src.height);
+                const float w = src.width * scale;
+                const float h = src.height * scale;
+                Rect outDst{
+                    dst.x + (dst.width - w) * 0.5f,
+                    dst.y + (dst.height - h) * 0.5f,
+                    w,
+                    h};
+                return {src, outDst};
+            }
+
+            case ObjectFit::Cover:
+            {
+                const float scale = std::max(dst.width / src.width, dst.height / src.height);
+                const float visW = dst.width / scale;
+                const float visH = dst.height / scale;
+                Rect outSrc{
+                    src.x + (src.width - visW) * 0.5f,
+                    src.y + (src.height - visH) * 0.5f,
+                    visW,
+                    visH};
+                return {outSrc, dst};
+            }
+
+            case ObjectFit::None:
+            {
+                const float drawW = std::min(src.width, dst.width);
+                const float drawH = std::min(src.height, dst.height);
+                Rect outSrc{
+                    src.x + (src.width - drawW) * 0.5f,
+                    src.y + (src.height - drawH) * 0.5f,
+                    drawW,
+                    drawH};
+                Rect outDst{
+                    dst.x + (dst.width - drawW) * 0.5f,
+                    dst.y + (dst.height - drawH) * 0.5f,
+                    drawW,
+                    drawH};
+                return {outSrc, outDst};
+            }
+
+            case ObjectFit::ScaleDown:
+                break;
+            }
+            return {src, dst};
+        }
+
+    protected:
         void renderContent(float op, const ComputedStyle &style) override
         {
             auto *ctx = context();
             auto *r = ctx ? ctx->renderer : nullptr;
-            if (!r)
+            if (!r || !tex.valid() || rect.width <= 0.0f || rect.height <= 0.0f)
                 return;
-            if (tex.valid())
-                r->drawTexture(
-                    tex,
-                    {0, 0, (float)tex.width, (float)tex.height},
-                    rect,
-                    style.tint.withAlpha(op));
+
+            const Rect baseSrc = (sourceRect_ && sourceRect_->width > 0.0f && sourceRect_->height > 0.0f)
+                                     ? *sourceRect_
+                                     : Rect{0.0f, 0.0f, static_cast<float>(tex.width), static_cast<float>(tex.height)};
+
+            const auto [drawSrc, drawDst] = computeFitRects(baseSrc, rect, fit_);
+            r->drawTexture(tex, drawSrc, drawDst, style.tint.withAlpha(op));
         }
 
     private:
         TextureHandle tex;
+        std::optional<Rect> sourceRect_;
+        ObjectFit fit_{ObjectFit::Fill};
     };
     /** @} */
 } // namespace ZenitUI::UI
