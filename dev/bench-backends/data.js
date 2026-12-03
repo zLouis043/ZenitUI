@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1796332512344,
+  "lastUpdate": 1796332856640,
   "repoUrl": "https://github.com/zLouis043/ZenitUI",
   "entries": {
     "ZenitUI backend benchmarks (Raylib & SDL3)": [
@@ -3403,6 +3403,80 @@ window.BENCHMARK_DATA = {
           {
             "name": "sdl3.frame.filters_10",
             "value": 2749.27,
+            "unit": "us"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "louis.003.lt@gmail.com",
+            "name": "zLouis043",
+            "username": "zLouis043"
+          },
+          "committer": {
+            "email": "louis.003.lt@gmail.com",
+            "name": "zLouis043",
+            "username": "zLouis043"
+          },
+          "distinct": true,
+          "id": "da841b43d2172c05fdc9995f752c8c89c4305f0a",
+          "message": "feat(widgets): add SplitPane resizable two-pane container\n\n- SplitPane: add horizontal/vertical two-pane layout with draggable divider, pointer capture, keyboard adjustment, min-pane-size clamping, resize cursor on hover, and PART_SPLITTER (::splitter) styling\n- ZMarkup: register SplitPane with orientation, ratio, splitter-size, and min-pane-size attributes via TagBuilder\n- Tests: add SplitPane math, arrange, keyboard, ZMarkup, and ::splitter diagnostic tests",
+          "timestamp": "2026-12-03T22:06:57+01:00",
+          "tree_id": "924501b5553574284905377d6783be4af95376e6",
+          "url": "https://github.com/zLouis043/ZenitUI/commit/da841b43d2172c05fdc9995f752c8c89c4305f0a"
+        },
+        "date": 1796332854542,
+        "tool": "customSmallerIsBetter",
+        "benches": [
+          {
+            "name": "raylib.frame.static_dashboard",
+            "value": 6202.8,
+            "unit": "us"
+          },
+          {
+            "name": "raylib.render.static_dashboard",
+            "value": 6013.03,
+            "unit": "us"
+          },
+          {
+            "name": "raylib.frame.rounded_cards_200",
+            "value": 12540.5,
+            "unit": "us"
+          },
+          {
+            "name": "raylib.frame.virtual_scroll_10k",
+            "value": 6166.89,
+            "unit": "us"
+          },
+          {
+            "name": "raylib.frame.filters_10",
+            "value": 3251.58,
+            "unit": "us"
+          },
+          {
+            "name": "sdl3.frame.static_dashboard",
+            "value": 6369.24,
+            "unit": "us"
+          },
+          {
+            "name": "sdl3.render.static_dashboard",
+            "value": 6319.95,
+            "unit": "us"
+          },
+          {
+            "name": "sdl3.frame.rounded_cards_200",
+            "value": 12260.3,
+            "unit": "us"
+          },
+          {
+            "name": "sdl3.frame.virtual_scroll_10k",
+            "value": 5509.13,
+            "unit": "us"
+          },
+          {
+            "name": "sdl3.frame.filters_10",
+            "value": 2889.63,
             "unit": "us"
           }
         ]
