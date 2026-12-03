@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1796248420322,
+  "lastUpdate": 1796330941439,
   "repoUrl": "https://github.com/zLouis043/ZenitUI",
   "entries": {
     "ZenitUI benchmarks": [
@@ -23112,6 +23112,170 @@ window.BENCHMARK_DATA = {
           {
             "name": "system.frame.filtered50.rotAnim",
             "value": 59.6862,
+            "unit": "us"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "louis.003.lt@gmail.com",
+            "name": "zLouis043",
+            "username": "zLouis043"
+          },
+          "committer": {
+            "email": "louis.003.lt@gmail.com",
+            "name": "zLouis043",
+            "username": "zLouis043"
+          },
+          "distinct": true,
+          "id": "51cb162ebb0a1b8c62df69671662ec42e3dc914f",
+          "message": "feat(parser,lint): decouple StyleParser registry, add ZMarkup block comments/syntax errors, and implement lintStyleSheet\n\n- StyleParser: accept optional const Registry* in StyleParser/loadStyleString/loadStyleFile (fallback to global registry) so ::part validation works with per-context custom widgets; preserve newlines in stripComments() block comments\n- StyleParser: implement lintStyleSheet() emitting UnresolvedVariable, UnusedVariable, UnknownSelectorTag, and SelectorMatchesNothing against an optional ZMarkup AST\n- ZMarkup: support /* ... */ block comments and record UnterminatedString, UnbalancedBrace, and unterminated comment diagnostics with accurate SourceSpans forwarded by Registry::validate()\n- Tests: add coverage for custom registry ::part checks, full stylesheet linting, and ZMarkup block comments/syntax errors",
+          "timestamp": "2026-12-03T21:45:44+01:00",
+          "tree_id": "3a42aecfb8d31d69f31d50e1b7ac11b583664b6f",
+          "url": "https://github.com/zLouis043/ZenitUI/commit/51cb162ebb0a1b8c62df69671662ec42e3dc914f"
+        },
+        "date": 1796330938834,
+        "tool": "customSmallerIsBetter",
+        "benches": [
+          {
+            "name": "parse.zstyle.200rules",
+            "value": 252.706,
+            "unit": "us"
+          },
+          {
+            "name": "parse.zmarkup.100elements",
+            "value": 1.02144,
+            "unit": "us"
+          },
+          {
+            "name": "micro.Value.construct_1term",
+            "value": 0.0036555,
+            "unit": "us"
+          },
+          {
+            "name": "micro.Value.construct_2term",
+            "value": 0.0206795,
+            "unit": "us"
+          },
+          {
+            "name": "micro.Value.lerp",
+            "value": 0.0196488,
+            "unit": "us"
+          },
+          {
+            "name": "micro.ComputedStyle.from",
+            "value": 0.552021,
+            "unit": "us"
+          },
+          {
+            "name": "micro.ComputedStyle.copy",
+            "value": 0.713621,
+            "unit": "us"
+          },
+          {
+            "name": "micro.ComputedStyle.from_with_parent",
+            "value": 0.636252,
+            "unit": "us"
+          },
+          {
+            "name": "micro.evaluateKeyframes",
+            "value": 0.340864,
+            "unit": "us"
+          },
+          {
+            "name": "micro.tickCss.100",
+            "value": 0.819047,
+            "unit": "us"
+          },
+          {
+            "name": "micro.tickCssAndOverlay.100",
+            "value": 35.8981,
+            "unit": "us"
+          },
+          {
+            "name": "micro.tickImperative.100",
+            "value": 30.1858,
+            "unit": "us"
+          },
+          {
+            "name": "micro.tree.addChild.1000",
+            "value": 8.94609,
+            "unit": "us"
+          },
+          {
+            "name": "micro.tree.removeAllChildren.1000",
+            "value": 0.941315,
+            "unit": "us"
+          },
+          {
+            "name": "micro.tree.drawChildren.500",
+            "value": 29.1232,
+            "unit": "us"
+          },
+          {
+            "name": "micro.SmallVector.push_back_inline",
+            "value": 0.00211122,
+            "unit": "us"
+          },
+          {
+            "name": "system.frame.static100",
+            "value": 40.6274,
+            "unit": "us"
+          },
+          {
+            "name": "system.frame.200rules",
+            "value": 91.9697,
+            "unit": "us"
+          },
+          {
+            "name": "system.frame.transitions100",
+            "value": 47.2962,
+            "unit": "us"
+          },
+          {
+            "name": "system.frame.animated100",
+            "value": 97.0419,
+            "unit": "us"
+          },
+          {
+            "name": "system.frame.wide200",
+            "value": 78.8519,
+            "unit": "us"
+          },
+          {
+            "name": "system.frame.layout_stress",
+            "value": 62.2651,
+            "unit": "us"
+          },
+          {
+            "name": "system.frame.mixed200",
+            "value": 88.6392,
+            "unit": "us"
+          },
+          {
+            "name": "system.frame.large1000",
+            "value": 504.998,
+            "unit": "us"
+          },
+          {
+            "name": "system.frame.classChange.1000",
+            "value": 517.031,
+            "unit": "us"
+          },
+          {
+            "name": "system.frame.filtered50.static",
+            "value": 39.3616,
+            "unit": "us"
+          },
+          {
+            "name": "system.frame.filtered50.scaleAnim",
+            "value": 69.0222,
+            "unit": "us"
+          },
+          {
+            "name": "system.frame.filtered50.rotAnim",
+            "value": 58.9345,
             "unit": "us"
           }
         ]
