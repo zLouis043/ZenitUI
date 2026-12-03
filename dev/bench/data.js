@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1796330941439,
+  "lastUpdate": 1796331628626,
   "repoUrl": "https://github.com/zLouis043/ZenitUI",
   "entries": {
     "ZenitUI benchmarks": [
@@ -23276,6 +23276,170 @@ window.BENCHMARK_DATA = {
           {
             "name": "system.frame.filtered50.rotAnim",
             "value": 58.9345,
+            "unit": "us"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "louis.003.lt@gmail.com",
+            "name": "zLouis043",
+            "username": "zLouis043"
+          },
+          "committer": {
+            "email": "louis.003.lt@gmail.com",
+            "name": "zLouis043",
+            "username": "zLouis043"
+          },
+          "distinct": true,
+          "id": "1de36a29734aa79ff131ece5abba70a755d15047",
+          "message": "feat(widgets): add sourceRect cropping and ObjectFit modes to ImageContainer\n\n- ImageContainer: add ObjectFit (Fill, Contain, Cover, None, ScaleDown), sourceRect sub-rectangle cropping, and pure computeFitRects() math\n- ZMarkup: expose 'fit' attribute on ImageContainer via TagBuilder\n- Tests: verify all ObjectFit modes, sourceRect API, and ZMarkup fit parsing",
+          "timestamp": "2026-12-03T21:57:49+01:00",
+          "tree_id": "0693a5e38b337ec0299944e212a8900d52229eb1",
+          "url": "https://github.com/zLouis043/ZenitUI/commit/1de36a29734aa79ff131ece5abba70a755d15047"
+        },
+        "date": 1796331626953,
+        "tool": "customSmallerIsBetter",
+        "benches": [
+          {
+            "name": "parse.zstyle.200rules",
+            "value": 277.508,
+            "unit": "us"
+          },
+          {
+            "name": "parse.zmarkup.100elements",
+            "value": 1.15951,
+            "unit": "us"
+          },
+          {
+            "name": "micro.Value.construct_1term",
+            "value": 0.00463732,
+            "unit": "us"
+          },
+          {
+            "name": "micro.Value.construct_2term",
+            "value": 0.0347964,
+            "unit": "us"
+          },
+          {
+            "name": "micro.Value.lerp",
+            "value": 0.0261081,
+            "unit": "us"
+          },
+          {
+            "name": "micro.ComputedStyle.from",
+            "value": 0.586541,
+            "unit": "us"
+          },
+          {
+            "name": "micro.ComputedStyle.copy",
+            "value": 0.762502,
+            "unit": "us"
+          },
+          {
+            "name": "micro.ComputedStyle.from_with_parent",
+            "value": 0.667352,
+            "unit": "us"
+          },
+          {
+            "name": "micro.evaluateKeyframes",
+            "value": 0.364217,
+            "unit": "us"
+          },
+          {
+            "name": "micro.tickCss.100",
+            "value": 0.986812,
+            "unit": "us"
+          },
+          {
+            "name": "micro.tickCssAndOverlay.100",
+            "value": 37.2663,
+            "unit": "us"
+          },
+          {
+            "name": "micro.tickImperative.100",
+            "value": 33.8656,
+            "unit": "us"
+          },
+          {
+            "name": "micro.tree.addChild.1000",
+            "value": 10.1031,
+            "unit": "us"
+          },
+          {
+            "name": "micro.tree.removeAllChildren.1000",
+            "value": 1.09871,
+            "unit": "us"
+          },
+          {
+            "name": "micro.tree.drawChildren.500",
+            "value": 31.7213,
+            "unit": "us"
+          },
+          {
+            "name": "micro.SmallVector.push_back_inline",
+            "value": 0.00326966,
+            "unit": "us"
+          },
+          {
+            "name": "system.frame.static100",
+            "value": 42.1549,
+            "unit": "us"
+          },
+          {
+            "name": "system.frame.200rules",
+            "value": 100.836,
+            "unit": "us"
+          },
+          {
+            "name": "system.frame.transitions100",
+            "value": 50.7551,
+            "unit": "us"
+          },
+          {
+            "name": "system.frame.animated100",
+            "value": 106.282,
+            "unit": "us"
+          },
+          {
+            "name": "system.frame.wide200",
+            "value": 87.9639,
+            "unit": "us"
+          },
+          {
+            "name": "system.frame.layout_stress",
+            "value": 65.1186,
+            "unit": "us"
+          },
+          {
+            "name": "system.frame.mixed200",
+            "value": 96.4966,
+            "unit": "us"
+          },
+          {
+            "name": "system.frame.large1000",
+            "value": 455.752,
+            "unit": "us"
+          },
+          {
+            "name": "system.frame.classChange.1000",
+            "value": 471.033,
+            "unit": "us"
+          },
+          {
+            "name": "system.frame.filtered50.static",
+            "value": 41.3637,
+            "unit": "us"
+          },
+          {
+            "name": "system.frame.filtered50.scaleAnim",
+            "value": 80.5236,
+            "unit": "us"
+          },
+          {
+            "name": "system.frame.filtered50.rotAnim",
+            "value": 66.9478,
             "unit": "us"
           }
         ]
