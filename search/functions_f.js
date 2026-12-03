@@ -46,7 +46,7 @@ var searchData=
   ['setportal_43',['setPortal',['../classZenitUI_1_1Layout.html#a401f00952548d2945f13edd53630a357',1,'ZenitUI::Layout']]],
   ['setprefab_44',['setPrefab',['../classZenitUI_1_1UI_1_1VirtualList.html#a5a7dfd4015d887573e10eb949ce0e399',1,'ZenitUI::UI::VirtualList']]],
   ['setref_45',['setRef',['../classZenitUI_1_1Layout.html#a186e9f088af0faaad8520b365361fd1a',1,'ZenitUI::Layout']]],
-  ['setregistry_46',['setRegistry',['../classZenitUI_1_1UI_1_1VirtualList.html#a250a1346e60d3fffe4a0e67207656465',1,'ZenitUI::UI::VirtualList']]],
+  ['setregistry_46',['setRegistry',['../classZenitUI_1_1UI_1_1VirtualList.html#a250a1346e60d3fffe4a0e67207656465',1,'ZenitUI::UI::VirtualList::setRegistry()'],['../classZenitUI_1_1ZMarkup_1_1StyleParser.html#a6107d7620f8018981f3f5f6d36f82caa',1,'ZenitUI::ZMarkup::StyleParser::setRegistry()']]],
   ['setrowheight_47',['setRowHeight',['../classZenitUI_1_1UI_1_1VirtualList.html#ab7e84a1e594d9674b7869c80f48fe63e',1,'ZenitUI::UI::VirtualList']]],
   ['setselected_48',['setSelected',['../classZenitUI_1_1UI_1_1Dropdown.html#aca132debcc4e66993f2e611094ea2efe',1,'ZenitUI::UI::Dropdown']]],
   ['setselectedbytext_49',['setSelectedByText',['../classZenitUI_1_1UI_1_1Dropdown.html#aa89b382fc37d61edb87665c8e990e7f1',1,'ZenitUI::UI::Dropdown']]],

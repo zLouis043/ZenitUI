@@ -144,6 +144,8 @@ Classes</h2></td></tr>
 <tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">Intermediate representation: parsed rules, keyframes and root vars.  <a href="structZenitUI_1_1ZMarkup_1_1StyleSheet.html#details">More...</a><br /></td></tr>
 <tr class="memitem:ZenitUI_3A_3AZMarkup_3A_3AStyleParser" id="r_ZenitUI_3A_3AZMarkup_3A_3AStyleParser"><td class="memItemLeft" align="right" valign="top">class &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classZenitUI_1_1ZMarkup_1_1StyleParser.html">ZenitUI::ZMarkup::StyleParser</a></td></tr>
 <tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">Hand-written recursive-descent CSS-like parser.  <a href="classZenitUI_1_1ZMarkup_1_1StyleParser.html#details">More...</a><br /></td></tr>
+<tr class="memitem:ZenitUI_3A_3AZMarkup_3A_3AStyleLintOptions" id="r_ZenitUI_3A_3AZMarkup_3A_3AStyleLintOptions"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structZenitUI_1_1ZMarkup_1_1StyleLintOptions.html">ZenitUI::ZMarkup::StyleLintOptions</a></td></tr>
+<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">Options controlling static semantic linting in <span class="tt"><a class="el" href="#ga6d52515e146d283d2f9254709ca6da87" title="Run static semantic checks on a parsed StyleSheet.">lintStyleSheet()</a></span>.  <a href="structZenitUI_1_1ZMarkup_1_1StyleLintOptions.html#details">More...</a><br /></td></tr>
 <tr class="memitem:ZenitUI_3A_3AStyleResolver" id="r_ZenitUI_3A_3AStyleResolver"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structZenitUI_1_1StyleResolver.html">ZenitUI::StyleResolver</a></td></tr>
 <tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">Resolves, caches, and transitions the style of a single node.  <a href="structZenitUI_1_1StyleResolver.html#details">More...</a><br /></td></tr>
 <tr class="memitem:ZenitUI_3A_3AParseCtx" id="r_ZenitUI_3A_3AParseCtx"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structZenitUI_1_1ParseCtx.html">ZenitUI::ParseCtx</a></td></tr>
@@ -385,10 +387,12 @@ std::string_view&#160;</td><td class="memItemRight" valign="bottom"><b>ZenitUI::
 <tr class="memdesc:ga77d30165c1ff680d89b64166035db1c1"><td class="mdescLeft">&#160;</td><td class="mdescRight">Fill missing properties in every keyframe from neighbouring frames.  <br /></td></tr>
 <tr class="memitem:ga31e7bcce043b4e53143199100a15eeb3" id="r_ga31e7bcce043b4e53143199100a15eeb3"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ga31e7bcce043b4e53143199100a15eeb3">ZenitUI::ZMarkup::applyStyleSheet</a> (const <a class="el" href="structZenitUI_1_1ZMarkup_1_1StyleSheet.html">StyleSheet</a> &amp;sheet, <a class="el" href="classZenitUI_1_1Theme.html">Theme</a> &amp;theme, <a class="el" href="classZenitUI_1_1DiagnosticSink.html">DiagnosticSink</a> *sink=nullptr, bool strict=false)</td></tr>
 <tr class="memdesc:ga31e7bcce043b4e53143199100a15eeb3"><td class="mdescLeft">&#160;</td><td class="mdescRight">Apply a parsed <span class="tt"><a class="el" href="structZenitUI_1_1ZMarkup_1_1StyleSheet.html" title="Intermediate representation: parsed rules, keyframes and root vars.">StyleSheet</a></span> to a <span class="tt"><a class="el" href="classZenitUI_1_1Theme.html" title="Per-context stylesheet: rules, keyframes, and root style.">Theme</a></span>.  <br /></td></tr>
-<tr class="memitem:gafe7c99c73e3ea499452731da8fcabcd9" id="r_gafe7c99c73e3ea499452731da8fcabcd9"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#gafe7c99c73e3ea499452731da8fcabcd9">ZenitUI::ZMarkup::loadStyleString</a> (std::string_view src, <a class="el" href="classZenitUI_1_1Theme.html">Theme</a> &amp;theme, const std::string &amp;fileName=&quot;&lt;string&gt;&quot;, DiagnosticSink *sink=nullptr, bool strict=false)</td></tr>
-<tr class="memdesc:gafe7c99c73e3ea499452731da8fcabcd9"><td class="mdescLeft">&#160;</td><td class="mdescRight">Parse <code class="param">src</code> and apply it to <code class="param">theme</code>.  <br /></td></tr>
-<tr class="memitem:gade664a5d3be01bd4f924caba5a3fc00d" id="r_gade664a5d3be01bd4f924caba5a3fc00d"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#gade664a5d3be01bd4f924caba5a3fc00d">ZenitUI::ZMarkup::loadStyleFile</a> (const std::filesystem::path &amp;path, <a class="el" href="classZenitUI_1_1Theme.html">Theme</a> &amp;theme, <a class="el" href="classZenitUI_1_1DiagnosticSink.html">DiagnosticSink</a> *sink=nullptr, bool strict=false)</td></tr>
-<tr class="memdesc:gade664a5d3be01bd4f924caba5a3fc00d"><td class="mdescLeft">&#160;</td><td class="mdescRight">Load a stylesheet from a file and apply it to <code class="param">theme</code>.  <br /></td></tr>
+<tr class="memitem:ga6d52515e146d283d2f9254709ca6da87" id="r_ga6d52515e146d283d2f9254709ca6da87"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ga6d52515e146d283d2f9254709ca6da87">ZenitUI::ZMarkup::lintStyleSheet</a> (const <a class="el" href="structZenitUI_1_1ZMarkup_1_1StyleSheet.html">StyleSheet</a> &amp;sheet, <a class="el" href="classZenitUI_1_1DiagnosticSink.html">DiagnosticSink</a> &amp;sink, const <a class="el" href="structZenitUI_1_1ZMarkup_1_1StyleLintOptions.html">StyleLintOptions</a> &amp;opts={})</td></tr>
+<tr class="memdesc:ga6d52515e146d283d2f9254709ca6da87"><td class="mdescLeft">&#160;</td><td class="mdescRight">Run static semantic checks on a parsed <span class="tt"><a class="el" href="structZenitUI_1_1ZMarkup_1_1StyleSheet.html" title="Intermediate representation: parsed rules, keyframes and root vars.">StyleSheet</a></span>.  <br /></td></tr>
+<tr class="memitem:ga041117c2a877511880c5eb55a5b23c39" id="r_ga041117c2a877511880c5eb55a5b23c39"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ga041117c2a877511880c5eb55a5b23c39">ZenitUI::ZMarkup::loadStyleString</a> (std::string_view src, <a class="el" href="classZenitUI_1_1Theme.html">Theme</a> &amp;theme, const std::string &amp;fileName=&quot;&lt;string&gt;&quot;, DiagnosticSink *sink=nullptr, bool strict=false, const <a class="el" href="classZenitUI_1_1ZMarkup_1_1Registry.html">Registry</a> *registry=nullptr)</td></tr>
+<tr class="memdesc:ga041117c2a877511880c5eb55a5b23c39"><td class="mdescLeft">&#160;</td><td class="mdescRight">Parse <code class="param">src</code> and apply it to <code class="param">theme</code>.  <br /></td></tr>
+<tr class="memitem:ga4b54effc3d0281f93d99b52d041fec87" id="r_ga4b54effc3d0281f93d99b52d041fec87"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ga4b54effc3d0281f93d99b52d041fec87">ZenitUI::ZMarkup::loadStyleFile</a> (const std::filesystem::path &amp;path, <a class="el" href="classZenitUI_1_1Theme.html">Theme</a> &amp;theme, <a class="el" href="classZenitUI_1_1DiagnosticSink.html">DiagnosticSink</a> *sink=nullptr, bool strict=false, const <a class="el" href="classZenitUI_1_1ZMarkup_1_1Registry.html">Registry</a> *registry=nullptr)</td></tr>
+<tr class="memdesc:ga4b54effc3d0281f93d99b52d041fec87"><td class="mdescLeft">&#160;</td><td class="mdescRight">Load a stylesheet from a file and apply it to <code class="param">theme</code>.  <br /></td></tr>
 <tr class="memitem:gab7a268e6decbd202190abfa264d0ec7f" id="r_gab7a268e6decbd202190abfa264d0ec7f"><td class="memItemLeft" align="right" valign="top"><a id="gab7a268e6decbd202190abfa264d0ec7f" name="gab7a268e6decbd202190abfa264d0ec7f"></a>
 const std::vector&lt; <a class="el" href="structZenitUI_1_1PropSpec.html">PropSpec</a> &gt; &amp;&#160;</td><td class="memItemRight" valign="bottom"><b>ZenitUI::stylePropSpecs</b> ()</td></tr>
 <tr class="memdesc:gab7a268e6decbd202190abfa264d0ec7f"><td class="mdescLeft">&#160;</td><td class="mdescRight">All documented &amp; executable ZStyle keys (properties, shorthands, aliases). <br /></td></tr>
@@ -429,7 +433,7 @@ const <a class="el" href="structZenitUI_1_1MediaFeatureSpec.html">MediaFeatureSp
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
 <p>CSS-like style cascade, <span class="tt">.zstyle</span> parser, custom properties, and media queries. </p>
-<p>Load stylesheets into a context's <span class="tt"><a class="el" href="structZenitUI_1_1UIContext.html#aa8fe195f9f296c28bf9e728b1a8a0e4d" title="Per-context stylesheet (rules, keyframes, and :root style).">UIContext::theme</a></span> via <span class="tt"><a class="el" href="#gade664a5d3be01bd4f924caba5a3fc00d" title="Load a stylesheet from a file and apply it to theme.">ZMarkup::loadStyleFile</a>(path, ctx.theme)</span> or <span class="tt"><a class="el" href="#gafe7c99c73e3ea499452731da8fcabcd9" title="Parse src and apply it to theme.">ZMarkup::loadStyleString</a>(src, ctx.theme)</span>. Resolution follows specificity (<span class="tt">#id</span> &gt; <span class="tt">.class</span> &gt; <span class="tt">Tag</span>), supports descendant (<span class="tt"> </span>), child (<span class="tt">&gt;</span>), adjacent sibling (<span class="tt">+</span>), and general sibling (<span class="tt">~</span>) combinators, <span class="tt">*</span> and <span class="tt">:not(...)</span>, interaction pseudo-classes (<span class="tt">:hover</span>, <span class="tt">:pressed</span>, <span class="tt">:focus</span>, <span class="tt">:checked</span>, <span class="tt">:disabled</span>), live custom properties (<span class="tt">--token</span> / <span class="tt">var(--token)</span>), <span class="tt">@media</span> queries, <span class="tt">dir:</span> / <span class="tt">cursor:</span>, and structured diagnostics with typo suggestions.</p>
+<p>Load stylesheets into a context's <span class="tt"><a class="el" href="structZenitUI_1_1UIContext.html#aa8fe195f9f296c28bf9e728b1a8a0e4d" title="Per-context stylesheet (rules, keyframes, and :root style).">UIContext::theme</a></span> via <span class="tt"><a class="el" href="#ga4b54effc3d0281f93d99b52d041fec87" title="Load a stylesheet from a file and apply it to theme.">ZMarkup::loadStyleFile</a>(path, ctx.theme)</span> or <span class="tt"><a class="el" href="#ga041117c2a877511880c5eb55a5b23c39" title="Parse src and apply it to theme.">ZMarkup::loadStyleString</a>(src, ctx.theme)</span>. Resolution follows specificity (<span class="tt">#id</span> &gt; <span class="tt">.class</span> &gt; <span class="tt">Tag</span>), supports descendant (<span class="tt"> </span>), child (<span class="tt">&gt;</span>), adjacent sibling (<span class="tt">+</span>), and general sibling (<span class="tt">~</span>) combinators, <span class="tt">*</span> and <span class="tt">:not(...)</span>, interaction pseudo-classes (<span class="tt">:hover</span>, <span class="tt">:pressed</span>, <span class="tt">:focus</span>, <span class="tt">:checked</span>, <span class="tt">:disabled</span>), live custom properties (<span class="tt">--token</span> / <span class="tt">var(--token)</span>), <span class="tt">@media</span> queries, <span class="tt">dir:</span> / <span class="tt">cursor:</span>, and structured diagnostics with typo suggestions.</p>
 <p><b>Live examples:</b> <a class="el" href="03_selectors_theme_2main_8cpp-example.html">03_selectors_theme</a> · <a class="el" href="02_layout_flex_2main_8cpp-example.html">02_layout_flex</a> · <a class="el" href="13_i18n_rtl_2main_8cpp-example.html">13_i18n_rtl</a> <b>Full reference:</b> <a class="el" href="page_zstyle_reference.html">ZStyle Reference</a></p>
 <dl class="section user"><dt>Live examples</dt><dd><ul>
 <li><a class="el" href="00_demo_2main_8cpp-example.html">00_demo</a> — Flagship ZenitUI showcase: live Dark/Light theming, ZMarkup prefabs &amp; keyed Each, <a class="el" href="classZenitUI_1_1Bindable.html" title="Observable single-value container.">Bindable&lt;T&gt;</a>, UTF-8 TextArea, 10k-row VirtualView, portals, filters, and CanvasLayout. </li>
@@ -872,8 +876,37 @@ mean" hints; strings of length &gt; 100 are rare in this codebase. </p>
 
 </div>
 </div>
-<a id="gade664a5d3be01bd4f924caba5a3fc00d" name="gade664a5d3be01bd4f924caba5a3fc00d"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#gade664a5d3be01bd4f924caba5a3fc00d">&#9670;&#160;</a></span>loadStyleFile()</h2>
+<a id="ga6d52515e146d283d2f9254709ca6da87" name="ga6d52515e146d283d2f9254709ca6da87"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ga6d52515e146d283d2f9254709ca6da87">&#9670;&#160;</a></span>lintStyleSheet()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">void ZenitUI::ZMarkup::lintStyleSheet </td>
+          <td>(</td>
+          <td class="paramtype">const <a class="el" href="structZenitUI_1_1ZMarkup_1_1StyleSheet.html">StyleSheet</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>sheet</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"><a class="el" href="classZenitUI_1_1DiagnosticSink.html">DiagnosticSink</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>sink</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const <a class="el" href="structZenitUI_1_1ZMarkup_1_1StyleLintOptions.html">StyleLintOptions</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>opts</em></span><span class="paramdefsep"> = </span><span class="paramdefval">{}</span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Run static semantic checks on a parsed <span class="tt"><a class="el" href="structZenitUI_1_1ZMarkup_1_1StyleSheet.html" title="Intermediate representation: parsed rules, keyframes and root vars.">StyleSheet</a></span>. </p>
+<p>Emits <span class="tt">UnresolvedVariable</span>, <span class="tt">UnusedVariable</span>, <span class="tt">UnknownSelectorTag</span>, and (when <span class="tt">opts.markupRoot</span> is provided) <span class="tt">SelectorMatchesNothing</span>. </p>
+
+</div>
+</div>
+<a id="ga4b54effc3d0281f93d99b52d041fec87" name="ga4b54effc3d0281f93d99b52d041fec87"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ga4b54effc3d0281f93d99b52d041fec87">&#9670;&#160;</a></span>loadStyleFile()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -896,7 +929,12 @@ mean" hints; strings of length &gt; 100 are rare in this codebase. </p>
         <tr>
           <td class="paramkey"></td>
           <td></td>
-          <td class="paramtype">bool</td>          <td class="paramname"><span class="paramname"><em>strict</em></span><span class="paramdefsep"> = </span><span class="paramdefval">false</span>&#160;)</td>
+          <td class="paramtype">bool</td>          <td class="paramname"><span class="paramname"><em>strict</em></span><span class="paramdefsep"> = </span><span class="paramdefval">false</span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const <a class="el" href="classZenitUI_1_1ZMarkup_1_1Registry.html">Registry</a> *</td>          <td class="paramname"><span class="paramname"><em>registry</em></span><span class="paramdefsep"> = </span><span class="paramdefval">nullptr</span>&#160;)</td>
         </tr>
       </table>
 </div><div class="memdoc">
@@ -908,8 +946,8 @@ mean" hints; strings of length &gt; 100 are rare in this codebase. </p>
 
 </div>
 </div>
-<a id="gafe7c99c73e3ea499452731da8fcabcd9" name="gafe7c99c73e3ea499452731da8fcabcd9"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#gafe7c99c73e3ea499452731da8fcabcd9">&#9670;&#160;</a></span>loadStyleString()</h2>
+<a id="ga041117c2a877511880c5eb55a5b23c39" name="ga041117c2a877511880c5eb55a5b23c39"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ga041117c2a877511880c5eb55a5b23c39">&#9670;&#160;</a></span>loadStyleString()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -937,7 +975,12 @@ mean" hints; strings of length &gt; 100 are rare in this codebase. </p>
         <tr>
           <td class="paramkey"></td>
           <td></td>
-          <td class="paramtype">bool</td>          <td class="paramname"><span class="paramname"><em>strict</em></span><span class="paramdefsep"> = </span><span class="paramdefval">false</span>&#160;)</td>
+          <td class="paramtype">bool</td>          <td class="paramname"><span class="paramname"><em>strict</em></span><span class="paramdefsep"> = </span><span class="paramdefval">false</span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const <a class="el" href="classZenitUI_1_1ZMarkup_1_1Registry.html">Registry</a> *</td>          <td class="paramname"><span class="paramname"><em>registry</em></span><span class="paramdefsep"> = </span><span class="paramdefval">nullptr</span>&#160;)</td>
         </tr>
       </table>
 </div><div class="memdoc">

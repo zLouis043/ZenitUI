@@ -25,6 +25,7 @@ var annotated_dup =
         [ "Declaration", "structZenitUI_1_1ZMarkup_1_1Declaration.html", null ],
         [ "StyleSheet", "structZenitUI_1_1ZMarkup_1_1StyleSheet.html", "structZenitUI_1_1ZMarkup_1_1StyleSheet" ],
         [ "StyleParser", "classZenitUI_1_1ZMarkup_1_1StyleParser.html", "classZenitUI_1_1ZMarkup_1_1StyleParser" ],
+        [ "StyleLintOptions", "structZenitUI_1_1ZMarkup_1_1StyleLintOptions.html", "structZenitUI_1_1ZMarkup_1_1StyleLintOptions" ],
         [ "Element", "structZenitUI_1_1ZMarkup_1_1Element.html", "structZenitUI_1_1ZMarkup_1_1Element" ],
         [ "Parser", "classZenitUI_1_1ZMarkup_1_1Parser.html", "classZenitUI_1_1ZMarkup_1_1Parser" ],
         [ "SlotFrame", "structZenitUI_1_1ZMarkup_1_1SlotFrame.html", null ],

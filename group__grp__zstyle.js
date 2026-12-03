@@ -43,7 +43,16 @@ var group__grp__zstyle =
       [ "StyleParser", "classZenitUI_1_1ZMarkup_1_1StyleParser.html#ae5bcf6f4ed334ae3c600b65779ff3efe", null ],
       [ "StyleParser", "classZenitUI_1_1ZMarkup_1_1StyleParser.html#a5a85b7fb61b1464c5b5882cf8fadd61d", null ],
       [ "parse", "classZenitUI_1_1ZMarkup_1_1StyleParser.html#ad9d09d17776a5950465f3115fa636b64", null ],
+      [ "setRegistry", "classZenitUI_1_1ZMarkup_1_1StyleParser.html#a6107d7620f8018981f3f5f6d36f82caa", null ],
       [ "setStrict", "classZenitUI_1_1ZMarkup_1_1StyleParser.html#afbcd0984a297efc504d75639f309b019", null ]
+    ] ],
+    [ "ZenitUI::ZMarkup::StyleLintOptions", "structZenitUI_1_1ZMarkup_1_1StyleLintOptions.html", [
+      [ "checkSelectorMatches", "structZenitUI_1_1ZMarkup_1_1StyleLintOptions.html#a95aeabb76027471795a46c9cff028a02", null ],
+      [ "checkSelectorTags", "structZenitUI_1_1ZMarkup_1_1StyleLintOptions.html#a0ff1d22189f6d1a3349c5eb12a575d16", null ],
+      [ "checkVariables", "structZenitUI_1_1ZMarkup_1_1StyleLintOptions.html#a457439ae2fab28780b88844d86075b8c", null ],
+      [ "markupRoot", "structZenitUI_1_1ZMarkup_1_1StyleLintOptions.html#a610302a61456b72d539b5736daa5f907", null ],
+      [ "registry", "structZenitUI_1_1ZMarkup_1_1StyleLintOptions.html#adaf4f9fad27878c4e6cf69ea51ebc2db", null ],
+      [ "strict", "structZenitUI_1_1ZMarkup_1_1StyleLintOptions.html#a6aa1f2a2770055bafb0172409cab0b40", null ]
     ] ],
     [ "ZenitUI::StyleResolver", "structZenitUI_1_1StyleResolver.html", [
       [ "InlineStateStyles", "structZenitUI_1_1StyleResolver_1_1InlineStateStyles.html", [
@@ -135,8 +144,9 @@ var group__grp__zstyle =
     [ "ZenitUI::isInheritedProp", "group__grp__zstyle.html#gab7c403369c75e598e59e5cc6898b6344", null ],
     [ "ZenitUI::lerpStyle", "group__grp__zstyle.html#gab9004245831dea5272eddf65d174a15f", null ],
     [ "ZenitUI::lerpStyleTimed", "group__grp__zstyle.html#ga3a7892a2012328b31f68e60cb9ff691f", null ],
-    [ "ZenitUI::ZMarkup::loadStyleFile", "group__grp__zstyle.html#gade664a5d3be01bd4f924caba5a3fc00d", null ],
-    [ "ZenitUI::ZMarkup::loadStyleString", "group__grp__zstyle.html#gafe7c99c73e3ea499452731da8fcabcd9", null ],
+    [ "ZenitUI::ZMarkup::lintStyleSheet", "group__grp__zstyle.html#ga6d52515e146d283d2f9254709ca6da87", null ],
+    [ "ZenitUI::ZMarkup::loadStyleFile", "group__grp__zstyle.html#ga4b54effc3d0281f93d99b52d041fec87", null ],
+    [ "ZenitUI::ZMarkup::loadStyleString", "group__grp__zstyle.html#ga041117c2a877511880c5eb55a5b23c39", null ],
     [ "ZenitUI::makeDiagnostic", "group__grp__zstyle.html#gac36fae417b5e1911cd3e1b3a6f4af72a", null ],
     [ "ZenitUI::ZMarkup::normalizeKeyframes", "group__grp__zstyle.html#ga77d30165c1ff680d89b64166035db1c1", null ],
     [ "ZenitUI::operator<<", "group__grp__zstyle.html#ga53324f6e27109570911e0e8f4d1e25f4", null ],

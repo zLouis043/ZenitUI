@@ -176,6 +176,7 @@ var hierarchy =
     [ "ZenitUI::Specificity", "structZenitUI_1_1Specificity.html", null ],
     [ "ZenitUI::Geometry2D::StaticMesh&lt; MaxVertices, MaxIndices &gt;", "structZenitUI_1_1Geometry2D_1_1StaticMesh.html", null ],
     [ "ZenitUI::Style", "structZenitUI_1_1Style.html", null ],
+    [ "ZenitUI::ZMarkup::StyleLintOptions", "structZenitUI_1_1ZMarkup_1_1StyleLintOptions.html", null ],
     [ "ZenitUI::StyleNameDoc", "structZenitUI_1_1StyleNameDoc.html", null ],
     [ "ZenitUI::ZMarkup::StyleParser", "classZenitUI_1_1ZMarkup_1_1StyleParser.html", null ],
     [ "ZenitUI::StyleResolver", "structZenitUI_1_1StyleResolver.html", null ],
