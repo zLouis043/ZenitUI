@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1796248640428,
+  "lastUpdate": 1796331147877,
   "repoUrl": "https://github.com/zLouis043/ZenitUI",
   "entries": {
     "ZenitUI backend benchmarks (Raylib & SDL3)": [
@@ -3255,6 +3255,80 @@ window.BENCHMARK_DATA = {
           {
             "name": "sdl3.frame.filters_10",
             "value": 3328.2,
+            "unit": "us"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "louis.003.lt@gmail.com",
+            "name": "zLouis043",
+            "username": "zLouis043"
+          },
+          "committer": {
+            "email": "louis.003.lt@gmail.com",
+            "name": "zLouis043",
+            "username": "zLouis043"
+          },
+          "distinct": true,
+          "id": "51cb162ebb0a1b8c62df69671662ec42e3dc914f",
+          "message": "feat(parser,lint): decouple StyleParser registry, add ZMarkup block comments/syntax errors, and implement lintStyleSheet\n\n- StyleParser: accept optional const Registry* in StyleParser/loadStyleString/loadStyleFile (fallback to global registry) so ::part validation works with per-context custom widgets; preserve newlines in stripComments() block comments\n- StyleParser: implement lintStyleSheet() emitting UnresolvedVariable, UnusedVariable, UnknownSelectorTag, and SelectorMatchesNothing against an optional ZMarkup AST\n- ZMarkup: support /* ... */ block comments and record UnterminatedString, UnbalancedBrace, and unterminated comment diagnostics with accurate SourceSpans forwarded by Registry::validate()\n- Tests: add coverage for custom registry ::part checks, full stylesheet linting, and ZMarkup block comments/syntax errors",
+          "timestamp": "2026-12-03T21:45:44+01:00",
+          "tree_id": "3a42aecfb8d31d69f31d50e1b7ac11b583664b6f",
+          "url": "https://github.com/zLouis043/ZenitUI/commit/51cb162ebb0a1b8c62df69671662ec42e3dc914f"
+        },
+        "date": 1796331146340,
+        "tool": "customSmallerIsBetter",
+        "benches": [
+          {
+            "name": "raylib.frame.static_dashboard",
+            "value": 5563.16,
+            "unit": "us"
+          },
+          {
+            "name": "raylib.render.static_dashboard",
+            "value": 5498.41,
+            "unit": "us"
+          },
+          {
+            "name": "raylib.frame.rounded_cards_200",
+            "value": 10737.4,
+            "unit": "us"
+          },
+          {
+            "name": "raylib.frame.virtual_scroll_10k",
+            "value": 5542.12,
+            "unit": "us"
+          },
+          {
+            "name": "raylib.frame.filters_10",
+            "value": 3047.05,
+            "unit": "us"
+          },
+          {
+            "name": "sdl3.frame.static_dashboard",
+            "value": 5957.05,
+            "unit": "us"
+          },
+          {
+            "name": "sdl3.render.static_dashboard",
+            "value": 5872.37,
+            "unit": "us"
+          },
+          {
+            "name": "sdl3.frame.rounded_cards_200",
+            "value": 10936,
+            "unit": "us"
+          },
+          {
+            "name": "sdl3.frame.virtual_scroll_10k",
+            "value": 5163.48,
+            "unit": "us"
+          },
+          {
+            "name": "sdl3.frame.filters_10",
+            "value": 2790.89,
             "unit": "us"
           }
         ]
