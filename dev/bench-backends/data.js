@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1796388439105,
+  "lastUpdate": 1796390731006,
   "repoUrl": "https://github.com/zLouis043/ZenitUI",
   "entries": {
     "ZenitUI backend benchmarks (Raylib & SDL3)": [
@@ -3699,6 +3699,80 @@ window.BENCHMARK_DATA = {
           {
             "name": "sdl3.frame.filters_10",
             "value": 2822.14,
+            "unit": "us"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "louis.003.lt@gmail.com",
+            "name": "zLouis043",
+            "username": "zLouis043"
+          },
+          "committer": {
+            "email": "louis.003.lt@gmail.com",
+            "name": "zLouis043",
+            "username": "zLouis043"
+          },
+          "distinct": true,
+          "id": "f2875e0b0265a1b66781d7323b99db41f9ebc3bf",
+          "message": "feat(layout): add native 2D CSS-style Grid layout engine and ZStyle properties\n\n- Core/Layout: add LayoutType::Grid, GridTrack (px/%/fr/auto/repeat), GridPlacement (line/span/auto), and 2D placement/track-sizing solver in Measure.cpp with RTL mirroring and ScrollView support\n- ZStyle: add column-gap, row-gap, grid-template-columns, grid-template-rows, grid-column, and grid-row to BUBBLE_STYLE_PROPS, StyleSpecs, and Debug::toString\n- ZMarkup: register Grid container tag (34 built-in tags)\n- Tests: add Grid track sizing, spans/auto-flow, @media responsiveness, RTL mirroring, and invalid ZStyle diagnostic tests",
+          "timestamp": "2026-12-04T14:16:01+01:00",
+          "tree_id": "37edcda6ce1b28161bb0364d76aa5f088519d271",
+          "url": "https://github.com/zLouis043/ZenitUI/commit/f2875e0b0265a1b66781d7323b99db41f9ebc3bf"
+        },
+        "date": 1796390729179,
+        "tool": "customSmallerIsBetter",
+        "benches": [
+          {
+            "name": "raylib.frame.static_dashboard",
+            "value": 5595.57,
+            "unit": "us"
+          },
+          {
+            "name": "raylib.render.static_dashboard",
+            "value": 5520.54,
+            "unit": "us"
+          },
+          {
+            "name": "raylib.frame.rounded_cards_200",
+            "value": 11660.6,
+            "unit": "us"
+          },
+          {
+            "name": "raylib.frame.virtual_scroll_10k",
+            "value": 5719.58,
+            "unit": "us"
+          },
+          {
+            "name": "raylib.frame.filters_10",
+            "value": 3154.65,
+            "unit": "us"
+          },
+          {
+            "name": "sdl3.frame.static_dashboard",
+            "value": 5982.92,
+            "unit": "us"
+          },
+          {
+            "name": "sdl3.render.static_dashboard",
+            "value": 5893.59,
+            "unit": "us"
+          },
+          {
+            "name": "sdl3.frame.rounded_cards_200",
+            "value": 11739.5,
+            "unit": "us"
+          },
+          {
+            "name": "sdl3.frame.virtual_scroll_10k",
+            "value": 5399.18,
+            "unit": "us"
+          },
+          {
+            "name": "sdl3.frame.filters_10",
+            "value": 2768.88,
             "unit": "us"
           }
         ]
