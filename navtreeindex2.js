@@ -1,5 +1,6 @@
 var NAVTREEINDEX2 =
 {
+"classZenitUI_1_1SDL3Renderer.html#ab80972b95a6cfeaf90e2e48ee71db478":[1,5,22,7],
 "classZenitUI_1_1SDL3Renderer.html#abc3b24398685c3e8f2596062cb4ea1e0":[1,5,22,3],
 "classZenitUI_1_1SDL3Renderer.html#ac0b34db221e9ea546b0ffc69d607feaa":[1,5,22,13],
 "classZenitUI_1_1SDL3Renderer.html#ac7182c8264135ecda7cff8b687d39dea":[1,5,22,17],
@@ -248,6 +249,5 @@ var NAVTREEINDEX2 =
 "classZenitUI_1_1UI_1_1Popup.html#a98164c274a260c9746efde8d12322634":[1,1,14,10],
 "classZenitUI_1_1UI_1_1Popup.html#aa485e715276a31a89b7bc183d6ea0fba":[1,1,14,6],
 "classZenitUI_1_1UI_1_1Popup.html#aa6738619d8a2d244070e04a0333f3b35":[1,1,14,11],
-"classZenitUI_1_1UI_1_1Popup.html#ac57abeac434932e4dc717248b27dbb64":[1,1,14,3],
-"classZenitUI_1_1UI_1_1Popup.html#ade83e23bcdaa5ec496e4cf93cc532033":[1,1,14,1]
+"classZenitUI_1_1UI_1_1Popup.html#ac57abeac434932e4dc717248b27dbb64":[1,1,14,3]
 };

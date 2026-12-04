@@ -13,5 +13,6 @@ var examples =
     [ "10_overlays_cursors/main.cpp", "10_overlays_cursors_2main_8cpp-example.html", null ],
     [ "11_animations/main.cpp", "11_animations_2main_8cpp-example.html", null ],
     [ "12_effects_canvas/main.cpp", "12_effects_canvas_2main_8cpp-example.html", null ],
-    [ "13_i18n_rtl/main.cpp", "13_i18n_rtl_2main_8cpp-example.html", null ]
+    [ "13_i18n_rtl/main.cpp", "13_i18n_rtl_2main_8cpp-example.html", null ],
+    [ "14_desktop_workspace/main.cpp", "14_desktop_workspace_2main_8cpp-example.html", null ]
 ];

@@ -14,6 +14,7 @@ var NAVTREEINDEX0 =
 "11_animations_2main_8cpp-example.html":[5,11],
 "12_effects_canvas_2main_8cpp-example.html":[5,12],
 "13_i18n_rtl_2main_8cpp-example.html":[5,13],
+"14_desktop_workspace_2main_8cpp-example.html":[5,14],
 "AnimPrimitives_8hpp.html":[4,0,1,2],
 "AnimPrimitives_8hpp_source.html":[4,0,1,2],
 "AnimationPlayer_8hpp.html":[4,0,1,1],
@@ -248,6 +249,5 @@ var NAVTREEINDEX0 =
 "classZenitUI_1_1IRenderer.html#aa6a9b004b4cf25d27c806f222e49eff9":[1,0,38,39],
 "classZenitUI_1_1IRenderer.html#aaf7bcdb058f642332c4b715cbdfbbd42":[1,0,38,34],
 "classZenitUI_1_1IRenderer.html#ab3128b62fe468f8c70c49e38531a7cc1":[1,0,38,33],
-"classZenitUI_1_1IRenderer.html#ab5bb0606807cd1eef5b464920425aaac":[1,0,38,36],
-"classZenitUI_1_1IRenderer.html#ab76054196e33d8c4cc80201ba4ddd287":[1,0,38,16]
+"classZenitUI_1_1IRenderer.html#ab5bb0606807cd1eef5b464920425aaac":[1,0,38,36]
 };

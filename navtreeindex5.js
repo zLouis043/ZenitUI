@@ -1,5 +1,6 @@
 var NAVTREEINDEX5 =
 {
+"index.html#sec_quickstart":[0,1],
 "namespaceZenitUI_1_1Anim.html":[1,4,0],
 "namespaceZenitUI_1_1Anim.html#a11b4cb8768a260c958c56c2909573d8e":[2,0,0,0,1],
 "namespaceZenitUI_1_1Anim.html#a5583d64023f0b7e84b60d510cea905dc":[2,0,0,0,3],
@@ -248,6 +249,5 @@ var NAVTREEINDEX5 =
 "structZenitUI_1_1Style.html":[1,3,16],
 "structZenitUI_1_1Style.html#ab93fb70c50e12da29a5cf577491f2933":[1,3,16,0],
 "structZenitUI_1_1StyleNameDoc.html":[1,3,26],
-"structZenitUI_1_1StyleNameDoc.html#a15f7446a3f535e835dc826b51c0edbe4":[1,3,26,0],
-"structZenitUI_1_1StyleResolver.html":[1,3,23]
+"structZenitUI_1_1StyleNameDoc.html#a15f7446a3f535e835dc826b51c0edbe4":[1,3,26,0]
 };

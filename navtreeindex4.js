@@ -1,5 +1,6 @@
 var NAVTREEINDEX4 =
 {
+"functions_func_i.html":[3,3,1,8],
 "functions_func_l.html":[3,3,1,9],
 "functions_func_m.html":[3,3,1,10],
 "functions_func_n.html":[3,3,1,11],
@@ -248,6 +249,5 @@ var NAVTREEINDEX4 =
 "index.html#sec_guides":[0,4],
 "index.html#sec_learning_path":[0,3],
 "index.html#sec_mental_model":[0,0],
-"index.html#sec_modules":[0,2],
-"index.html#sec_quickstart":[0,1]
+"index.html#sec_modules":[0,2]
 };

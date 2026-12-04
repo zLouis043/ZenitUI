@@ -1,5 +1,6 @@
 var NAVTREEINDEX6 =
 {
+"structZenitUI_1_1StyleResolver.html":[1,3,23],
 "structZenitUI_1_1StyleResolver.html#a0a42294178066f94415958aea6551849":[1,3,23,9],
 "structZenitUI_1_1StyleResolver.html#a153844c3bc1bf7e2e2435d35fb590580":[1,3,23,7],
 "structZenitUI_1_1StyleResolver.html#a25e820af891eab5be02707dc07b4362b":[1,3,23,18],
