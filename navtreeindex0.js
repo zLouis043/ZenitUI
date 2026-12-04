@@ -186,6 +186,7 @@ var NAVTREEINDEX0 =
 "classZenitUI_1_1FilterRegistry.html#a994aa5930be4bc4ea28f1506e36b3103":[1,4,10,6],
 "classZenitUI_1_1FilterRegistry.html#af48215bf1d9a2155ab8d0cd874343bea":[1,4,10,2],
 "classZenitUI_1_1FilterRegistry.html#afcb92b95979164c621df176e30fe1872":[1,4,10,4],
+"classZenitUI_1_1FontStack.html":[1,0,15],
 "classZenitUI_1_1IAssetProvider.html":[1,0,40],
 "classZenitUI_1_1IAssetProvider.html#a0b279ae7e528c6fbf3ac60fe7a503ba9":[1,0,40,5],
 "classZenitUI_1_1IAssetProvider.html#a2c1a8337a23b157719e4804d9a744158":[1,0,40,7],
@@ -248,6 +249,5 @@ var NAVTREEINDEX0 =
 "classZenitUI_1_1IRenderer.html#a886cea810324dd6ba7c26cbe157648b1":[1,0,38,9],
 "classZenitUI_1_1IRenderer.html#a8ce877d4bad538b62df8d32177a7e9c2":[1,0,38,27],
 "classZenitUI_1_1IRenderer.html#a90f600e6be49e6f4735a3b97dcedb32d":[1,0,38,7],
-"classZenitUI_1_1IRenderer.html#a9a081c5c757acd806f9473e16701cb7e":[1,0,38,30],
-"classZenitUI_1_1IRenderer.html#aa40df2c3b70f02e44c7cb13044f9a371":[1,0,38,24]
+"classZenitUI_1_1IRenderer.html#a9a081c5c757acd806f9473e16701cb7e":[1,0,38,30]
 };

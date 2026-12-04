@@ -32,7 +32,7 @@ var namespaces_dup =
       [ "TargetHandle", "structZenitUI_1_1TargetHandle.html", null ],
       [ "NineSlice", "structZenitUI_1_1NineSlice.html", null ],
       [ "Transform2D", "structZenitUI_1_1Transform2D.html", null ],
-      [ "FontStack", "structZenitUI_1_1FontStack.html", null ],
+      [ "FontStack", "classZenitUI_1_1FontStack.html", null ],
       [ "ButtonState", "structZenitUI_1_1ButtonState.html", "structZenitUI_1_1ButtonState" ],
       [ "PointerState", "structZenitUI_1_1PointerState.html", null ],
       [ "ModifierState", "structZenitUI_1_1ModifierState.html", null ],
@@ -64,6 +64,8 @@ var namespaces_dup =
       [ "ScrollState", "structZenitUI_1_1ScrollState.html", "structZenitUI_1_1ScrollState" ],
       [ "SmallVector", "classZenitUI_1_1SmallVector.html", "classZenitUI_1_1SmallVector" ],
       [ "Opt", "structZenitUI_1_1Opt.html", null ],
+      [ "SharedPropMap", "classZenitUI_1_1SharedPropMap.html", null ],
+      [ "SharedVector", "classZenitUI_1_1SharedVector.html", null ],
       [ "Spacing", "structZenitUI_1_1Spacing.html", null ],
       [ "TransitionSpec", "structZenitUI_1_1TransitionSpec.html", null ],
       [ "AnimationRef", "structZenitUI_1_1AnimationRef.html", null ],
@@ -113,33 +115,33 @@ var namespaces_dup =
       [ "SDL3Platform", "classZenitUI_1_1SDL3Platform.html", "classZenitUI_1_1SDL3Platform" ],
       [ "SDL3Renderer", "classZenitUI_1_1SDL3Renderer.html", "classZenitUI_1_1SDL3Renderer" ],
       [ "FilterCustomFn", "group__grp__anim.html#ga6570fbd7db66e40ff381990a1c46e318", null ],
-      [ "Align", "group__grp__core.html#ga0f6a074d868a17d846a8e99282b084a5", [
-        [ "Auto", "group__grp__core.html#gga0f6a074d868a17d846a8e99282b084a5a06b9281e396db002010bde1de57262eb", null ],
-        [ "Start", "group__grp__core.html#gga0f6a074d868a17d846a8e99282b084a5aa6122a65eaa676f700ae68d393054a37", null ],
-        [ "Center", "group__grp__core.html#gga0f6a074d868a17d846a8e99282b084a5a4f1f6016fc9f3f2353c0cc7c67b292bd", null ],
-        [ "End", "group__grp__core.html#gga0f6a074d868a17d846a8e99282b084a5a87557f11575c0ad78e4e28abedc13b6e", null ],
-        [ "Stretch", "group__grp__core.html#gga0f6a074d868a17d846a8e99282b084a5afbb09a82eafab60150d0996e8fe46560", null ]
+      [ "Align", "group__grp__core.html#ga59d40980a993cf2d0d0b16579dfdde6a", [
+        [ "Auto", "group__grp__core.html#gga59d40980a993cf2d0d0b16579dfdde6aa06b9281e396db002010bde1de57262eb", null ],
+        [ "Start", "group__grp__core.html#gga59d40980a993cf2d0d0b16579dfdde6aaa6122a65eaa676f700ae68d393054a37", null ],
+        [ "Center", "group__grp__core.html#gga59d40980a993cf2d0d0b16579dfdde6aa4f1f6016fc9f3f2353c0cc7c67b292bd", null ],
+        [ "End", "group__grp__core.html#gga59d40980a993cf2d0d0b16579dfdde6aa87557f11575c0ad78e4e28abedc13b6e", null ],
+        [ "Stretch", "group__grp__core.html#gga59d40980a993cf2d0d0b16579dfdde6aafbb09a82eafab60150d0996e8fe46560", null ]
       ] ],
       [ "BlendMode", "group__grp__core.html#gab862907ee575802a8271da3923d1f76c", [
         [ "Alpha", "group__grp__core.html#ggab862907ee575802a8271da3923d1f76ca6132295fcf5570fb8b0a944ef322a598", null ],
         [ "Premultiplied", "group__grp__core.html#ggab862907ee575802a8271da3923d1f76ca39a960b9c0fdfe58f8963d9ee2399459", null ],
         [ "Replace", "group__grp__core.html#ggab862907ee575802a8271da3923d1f76ca0ebe6df8a3ac338e0512acc741823fdb", null ]
       ] ],
-      [ "CursorShape", "group__grp__core.html#gaf524a64f20c77d932214bfed383b3289", [
-        [ "Auto", "group__grp__core.html#ggaf524a64f20c77d932214bfed383b3289a06b9281e396db002010bde1de57262eb", null ],
-        [ "Default", "group__grp__core.html#ggaf524a64f20c77d932214bfed383b3289a7a1920d61156abc05a60135aefe8bc67", null ],
-        [ "Pointer", "group__grp__core.html#ggaf524a64f20c77d932214bfed383b3289a61cf8510205077b6f5491d38cd44c0f7", null ],
-        [ "Text", "group__grp__core.html#ggaf524a64f20c77d932214bfed383b3289a9dffbf69ffba8bc38bc4e01abf4b1675", null ],
-        [ "Move", "group__grp__core.html#ggaf524a64f20c77d932214bfed383b3289a6bc362dbf494c61ea117fe3c71ca48a5", null ],
-        [ "Grab", "group__grp__core.html#ggaf524a64f20c77d932214bfed383b3289ab635ceb01a10e96cdbefa95d72b25750", null ],
-        [ "Grabbing", "group__grp__core.html#ggaf524a64f20c77d932214bfed383b3289a7048249bf8d51be67349b047afb66807", null ],
-        [ "ResizeEW", "group__grp__core.html#ggaf524a64f20c77d932214bfed383b3289a1c774820a9997d2322eca68045103c13", null ],
-        [ "ResizeNS", "group__grp__core.html#ggaf524a64f20c77d932214bfed383b3289a3d53ca4deee33f45422d3ba300b44cfc", null ],
-        [ "ResizeNESW", "group__grp__core.html#ggaf524a64f20c77d932214bfed383b3289a6a35f5e44232500f7618a18415c0ac2d", null ],
-        [ "ResizeNWSE", "group__grp__core.html#ggaf524a64f20c77d932214bfed383b3289a9492bef766271e3ea549bbf6c01cb762", null ],
-        [ "NotAllowed", "group__grp__core.html#ggaf524a64f20c77d932214bfed383b3289afa89fcc81e9dcfd52671c968fe4e6ddf", null ],
-        [ "Crosshair", "group__grp__core.html#ggaf524a64f20c77d932214bfed383b3289a0a7ad1fc7e1bda1d661fc937c4e6eedd", null ],
-        [ "Wait", "group__grp__core.html#ggaf524a64f20c77d932214bfed383b3289a0f68101772bd5397ef8eb1b632798652", null ]
+      [ "CursorShape", "group__grp__core.html#gac7381a394932a6d9ab7b3a01aa984a8b", [
+        [ "Auto", "group__grp__core.html#ggac7381a394932a6d9ab7b3a01aa984a8ba06b9281e396db002010bde1de57262eb", null ],
+        [ "Default", "group__grp__core.html#ggac7381a394932a6d9ab7b3a01aa984a8ba7a1920d61156abc05a60135aefe8bc67", null ],
+        [ "Pointer", "group__grp__core.html#ggac7381a394932a6d9ab7b3a01aa984a8ba61cf8510205077b6f5491d38cd44c0f7", null ],
+        [ "Text", "group__grp__core.html#ggac7381a394932a6d9ab7b3a01aa984a8ba9dffbf69ffba8bc38bc4e01abf4b1675", null ],
+        [ "Move", "group__grp__core.html#ggac7381a394932a6d9ab7b3a01aa984a8ba6bc362dbf494c61ea117fe3c71ca48a5", null ],
+        [ "Grab", "group__grp__core.html#ggac7381a394932a6d9ab7b3a01aa984a8bab635ceb01a10e96cdbefa95d72b25750", null ],
+        [ "Grabbing", "group__grp__core.html#ggac7381a394932a6d9ab7b3a01aa984a8ba7048249bf8d51be67349b047afb66807", null ],
+        [ "ResizeEW", "group__grp__core.html#ggac7381a394932a6d9ab7b3a01aa984a8ba1c774820a9997d2322eca68045103c13", null ],
+        [ "ResizeNS", "group__grp__core.html#ggac7381a394932a6d9ab7b3a01aa984a8ba3d53ca4deee33f45422d3ba300b44cfc", null ],
+        [ "ResizeNESW", "group__grp__core.html#ggac7381a394932a6d9ab7b3a01aa984a8ba6a35f5e44232500f7618a18415c0ac2d", null ],
+        [ "ResizeNWSE", "group__grp__core.html#ggac7381a394932a6d9ab7b3a01aa984a8ba9492bef766271e3ea549bbf6c01cb762", null ],
+        [ "NotAllowed", "group__grp__core.html#ggac7381a394932a6d9ab7b3a01aa984a8bafa89fcc81e9dcfd52671c968fe4e6ddf", null ],
+        [ "Crosshair", "group__grp__core.html#ggac7381a394932a6d9ab7b3a01aa984a8ba0a7ad1fc7e1bda1d661fc937c4e6eedd", null ],
+        [ "Wait", "group__grp__core.html#ggac7381a394932a6d9ab7b3a01aa984a8ba0f68101772bd5397ef8eb1b632798652", null ]
       ] ],
       [ "DiagnosticCode", "group__grp__zstyle.html#gadfc0f636085619f9baa90bebd758bf71", null ],
       [ "DiagnosticSeverity", "group__grp__zstyle.html#ga33499078caccb3f383cf6da856c7a7dc", null ],
@@ -155,33 +157,33 @@ var namespaces_dup =
         [ "Silhouette", "group__grp__anim.html#ggaef504487c3a2b15a5acb476bbacba4faad1b62f6f4bba8a77ff028a6a3d348bcb", null ],
         [ "Custom", "group__grp__anim.html#ggaef504487c3a2b15a5acb476bbacba4faa90589c47f06eb971d548591f23c285af", null ]
       ] ],
-      [ "Justify", "group__grp__core.html#ga89eb7866ba43696b07adaac980a2a5b0", [
-        [ "Start", "group__grp__core.html#gga89eb7866ba43696b07adaac980a2a5b0aa6122a65eaa676f700ae68d393054a37", null ],
-        [ "Center", "group__grp__core.html#gga89eb7866ba43696b07adaac980a2a5b0a4f1f6016fc9f3f2353c0cc7c67b292bd", null ],
-        [ "End", "group__grp__core.html#gga89eb7866ba43696b07adaac980a2a5b0a87557f11575c0ad78e4e28abedc13b6e", null ],
-        [ "SpaceBetween", "group__grp__core.html#gga89eb7866ba43696b07adaac980a2a5b0afa2f3f8f296dcb6e5c287d69eae1c119", null ]
+      [ "Justify", "group__grp__core.html#ga5966a02cd13c9189b3d96de00023ae74", [
+        [ "Start", "group__grp__core.html#gga5966a02cd13c9189b3d96de00023ae74aa6122a65eaa676f700ae68d393054a37", null ],
+        [ "Center", "group__grp__core.html#gga5966a02cd13c9189b3d96de00023ae74a4f1f6016fc9f3f2353c0cc7c67b292bd", null ],
+        [ "End", "group__grp__core.html#gga5966a02cd13c9189b3d96de00023ae74a87557f11575c0ad78e4e28abedc13b6e", null ],
+        [ "SpaceBetween", "group__grp__core.html#gga5966a02cd13c9189b3d96de00023ae74afa2f3f8f296dcb6e5c287d69eae1c119", null ]
       ] ],
-      [ "LayoutType", "group__grp__core.html#gaa4d6ce73648fe3085851e0e7bfd42f32", [
-        [ "Stack", "group__grp__core.html#ggaa4d6ce73648fe3085851e0e7bfd42f32a2187e1021a911b3807cc1bea2eb1a9ca", null ],
-        [ "Vertical", "group__grp__core.html#ggaa4d6ce73648fe3085851e0e7bfd42f32a06ce2a25e5d12c166a36f654dbea6012", null ],
-        [ "Horizontal", "group__grp__core.html#ggaa4d6ce73648fe3085851e0e7bfd42f32ac1b5fa03ecdb95d4a45dd1c40b02527f", null ],
-        [ "Grid", "group__grp__core.html#ggaa4d6ce73648fe3085851e0e7bfd42f32a5174d1309f275ba6f275db3af9eb3e18", null ]
+      [ "LayoutType", "group__grp__core.html#ga77a5f90f8994cfc7161ace78d995c309", [
+        [ "Stack", "group__grp__core.html#gga77a5f90f8994cfc7161ace78d995c309a2187e1021a911b3807cc1bea2eb1a9ca", null ],
+        [ "Vertical", "group__grp__core.html#gga77a5f90f8994cfc7161ace78d995c309a06ce2a25e5d12c166a36f654dbea6012", null ],
+        [ "Horizontal", "group__grp__core.html#gga77a5f90f8994cfc7161ace78d995c309ac1b5fa03ecdb95d4a45dd1c40b02527f", null ],
+        [ "Grid", "group__grp__core.html#gga77a5f90f8994cfc7161ace78d995c309a5174d1309f275ba6f275db3af9eb3e18", null ]
       ] ],
       [ "LogLevel", "group__grp__backends.html#gab65de980c193bb23cf24aa29c1881402", null ],
       [ "MediaFeatureId", "group__grp__zstyle.html#ga979959ed9f6cb6230d71eb4fee6fb6b9", null ],
       [ "MouseButton", "group__grp__core.html#ga83c77986199d7a5f4201d6a3d1482b75", null ],
-      [ "Overflow", "group__grp__zstyle.html#gada49a5d270525bd8ccc73cd680f9dc5d", null ],
+      [ "Overflow", "group__grp__zstyle.html#ga71f124ffa17d76ecdeada49fa51364c5", null ],
       [ "ParseResult", "group__grp__zstyle.html#gac18da32a0bb66fa3e9b3eb9e0dc86cea", [
         [ "Ok", "group__grp__zstyle.html#ggac18da32a0bb66fa3e9b3eb9e0dc86ceaaa60852f204ed8028c1c58808b746d115", null ],
         [ "Invalid", "group__grp__zstyle.html#ggac18da32a0bb66fa3e9b3eb9e0dc86ceaa4bbb8f967da6d1a610596d7257179c2b", null ],
         [ "Reported", "group__grp__zstyle.html#ggac18da32a0bb66fa3e9b3eb9e0dc86ceaa56e03c50d58521dfcdbb193b9bac4774", null ]
       ] ],
-      [ "Position", "group__grp__zstyle.html#gad1c0d7e8bd09eeea85e1f3acd4e1e678", null ],
-      [ "SelectorCombinator", "group__grp__zstyle.html#ga61465d725d3a5ae91642a3f0e01aa113", [
-        [ "Descendant", "group__grp__zstyle.html#gga61465d725d3a5ae91642a3f0e01aa113a66cfc6d3293129634b681bc5476cc895", null ],
-        [ "Child", "group__grp__zstyle.html#gga61465d725d3a5ae91642a3f0e01aa113aa82fea383f121c803741f8de1c209734", null ],
-        [ "AdjacentSibling", "group__grp__zstyle.html#gga61465d725d3a5ae91642a3f0e01aa113a55519b6dc789225fff048f33a3ded0ab", null ],
-        [ "GeneralSibling", "group__grp__zstyle.html#gga61465d725d3a5ae91642a3f0e01aa113a246f6efc07b6640438db830af1708935", null ]
+      [ "Position", "group__grp__zstyle.html#gaf2b8ed2739741135dc214341a8ed8c56", null ],
+      [ "SelectorCombinator", "group__grp__zstyle.html#ga1e94c9e3ede7978b49aecf7d05c96e21", [
+        [ "Descendant", "group__grp__zstyle.html#gga1e94c9e3ede7978b49aecf7d05c96e21a66cfc6d3293129634b681bc5476cc895", null ],
+        [ "Child", "group__grp__zstyle.html#gga1e94c9e3ede7978b49aecf7d05c96e21aa82fea383f121c803741f8de1c209734", null ],
+        [ "AdjacentSibling", "group__grp__zstyle.html#gga1e94c9e3ede7978b49aecf7d05c96e21a55519b6dc789225fff048f33a3ded0ab", null ],
+        [ "GeneralSibling", "group__grp__zstyle.html#gga1e94c9e3ede7978b49aecf7d05c96e21a246f6efc07b6640438db830af1708935", null ]
       ] ],
       [ "ShaderLanguage", "group__grp__core.html#ga544be25d4522a6a93f8e7a6300def03e", [
         [ "None", "group__grp__core.html#gga544be25d4522a6a93f8e7a6300def03ea6adf97f83acf6453d4a6a4b1070f3754", null ],
@@ -197,17 +199,15 @@ var namespaces_dup =
         [ "LTR", "group__grp__core.html#ggac28fa96e54442ae1067808809aa83e9fa3e35661f311d49f66eccb1bc2ea4de46", null ],
         [ "RTL", "group__grp__core.html#ggac28fa96e54442ae1067808809aa83e9faefe01da942ed68b700b911f5a1b131a7", null ]
       ] ],
-      [ "TextOverflow", "group__grp__zstyle.html#ga1b3a2c403488abdad1ad1118fbd38d86", null ],
+      [ "TextOverflow", "group__grp__zstyle.html#ga2dd627b11ba3b67e21485a9e819ade62", null ],
       [ "TransitionFunction", "group__grp__anim.html#gae27ff9cac1e9b8ddc267881d389bcdf8", null ],
-      [ "UIState", "group__grp__core.html#ga84d5f553430837fc0d9c2c026ee04665", [
-        [ "Idle", "group__grp__core.html#gga84d5f553430837fc0d9c2c026ee04665ae599161956d626eda4cb0a5ffb85271c", null ],
-        [ "Hover", "group__grp__core.html#gga84d5f553430837fc0d9c2c026ee04665aeee0168be69b854c20621fc6f01cc3fc", null ],
-        [ "Pressed", "group__grp__core.html#gga84d5f553430837fc0d9c2c026ee04665ad78a68f6a85421ae121c2cb5b73a1040", null ],
-        [ "Disabled", "group__grp__core.html#gga84d5f553430837fc0d9c2c026ee04665ab9f5c797ebbf55adccdd8539a65a0241", null ]
+      [ "UIState", "group__grp__core.html#gacb7b732cdbb119e2e85a6d39dad99c23", [
+        [ "Idle", "group__grp__core.html#ggacb7b732cdbb119e2e85a6d39dad99c23ae599161956d626eda4cb0a5ffb85271c", null ],
+        [ "Hover", "group__grp__core.html#ggacb7b732cdbb119e2e85a6d39dad99c23aeee0168be69b854c20621fc6f01cc3fc", null ],
+        [ "Pressed", "group__grp__core.html#ggacb7b732cdbb119e2e85a6d39dad99c23ad78a68f6a85421ae121c2cb5b73a1040", null ],
+        [ "Disabled", "group__grp__core.html#ggacb7b732cdbb119e2e85a6d39dad99c23ab9f5c797ebbf55adccdd8539a65a0241", null ]
       ] ],
-      [ "Unit", "group__grp__core.html#gaea8bb614f7738e80744d4addc44c59bd", null ],
-      [ "ValueOp", "group__grp__core.html#ga7270344976b8b1f0aa88eb2bfe4fe1e5", null ],
-      [ "WhiteSpace", "group__grp__zstyle.html#gaa130abd7bfd76fae4452d5c8acd586de", null ],
+      [ "WhiteSpace", "group__grp__zstyle.html#gae295a4683d154b9d3dbb42d583bdeeb6", null ],
       [ "applyFilter", "group__grp__anim.html#gaed0b14487dc7622a4348a6aa1b55c343", null ],
       [ "applyInverseTransform", "group__grp__core.html#gaa0a5aa40122e6e04d83da4ba6adadb31", null ],
       [ "applyStyleAttr", "group__grp__zstyle.html#ga3b08ecc67b418b732b266b107fff1578", null ],

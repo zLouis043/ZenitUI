@@ -40,13 +40,11 @@ var searchData=
   ['arrangeinto_37',['arrangeInto',['../classZenitUI_1_1Layout.html#a10d1aa92b372d3414760aab602df3e0e',1,'ZenitUI::Layout']]],
   ['as_38',['as',['../classZenitUI_1_1Layout.html#a13dbe53bd966876d080defca39a5d505',1,'ZenitUI::Layout']]],
   ['ascii_39',['ascii',['../classZenitUI_1_1CodepointSet.html#a4829317b7ed53ce88898e36fd8fcf640',1,'ZenitUI::CodepointSet']]],
-  ['asnumber_40',['asNumber',['../structZenitUI_1_1Value.html#ad1862b47292942fe142f4d82f3fc3f37',1,'ZenitUI::Value']]],
-  ['assets_41',['assets',['../classZenitUI_1_1IBackend.html#ac31915ab3ac1b1b45449f48c5caf6f34',1,'ZenitUI::IBackend::assets()'],['../classZenitUI_1_1Test_1_1MockBackend.html#a20004f1d00d447f1433cb50ff12f1608',1,'ZenitUI::Test::MockBackend::assets()'],['../classZenitUI_1_1RaylibBackend.html#a30ee0dfe1878252877e9486f567974ec',1,'ZenitUI::RaylibBackend::assets()'],['../classZenitUI_1_1SDL3Backend.html#a37f256af263f105af2a5740d45602d8d',1,'ZenitUI::SDL3Backend::assets()']]],
-  ['astargs_42',['astArgs',['../structZenitUI_1_1Value.html#a967c754c0d6051b893ef412cdf8c2ee6',1,'ZenitUI::Value']]],
-  ['attach_43',['attach',['../classZenitUI_1_1UI_1_1Tooltip.html#a24c527c7f0d69ac9823dc43524e09378',1,'ZenitUI::UI::Tooltip']]],
-  ['attachbackend_44',['attachBackend',['../structZenitUI_1_1UIContext.html#a74fa4dface75bab1e6a3e9c274939c7f',1,'ZenitUI::UIContext']]],
-  ['attachcontext_45',['attachContext',['../classZenitUI_1_1Layout.html#a31ae7f47ab7b202e341b2ddffb3e6086',1,'ZenitUI::Layout']]],
-  ['attr_46',['attr',['../structZenitUI_1_1ZMarkup_1_1Element.html#a26dda51061e7e55d7669c77e14fb55dd',1,'ZenitUI::ZMarkup::Element']]],
-  ['attrbool_47',['attrBool',['../structZenitUI_1_1ZMarkup_1_1Element.html#acb61965ccd8df3464c8aa4bd6b1e13d2',1,'ZenitUI::ZMarkup::Element']]],
-  ['attrfloat_48',['attrFloat',['../structZenitUI_1_1ZMarkup_1_1Element.html#a7d104ff0a29ab1369b7b4c15bb07c208',1,'ZenitUI::ZMarkup::Element']]]
+  ['assets_40',['assets',['../classZenitUI_1_1IBackend.html#ac31915ab3ac1b1b45449f48c5caf6f34',1,'ZenitUI::IBackend::assets()'],['../classZenitUI_1_1Test_1_1MockBackend.html#a20004f1d00d447f1433cb50ff12f1608',1,'ZenitUI::Test::MockBackend::assets()'],['../classZenitUI_1_1RaylibBackend.html#a30ee0dfe1878252877e9486f567974ec',1,'ZenitUI::RaylibBackend::assets()'],['../classZenitUI_1_1SDL3Backend.html#a37f256af263f105af2a5740d45602d8d',1,'ZenitUI::SDL3Backend::assets()']]],
+  ['attach_41',['attach',['../classZenitUI_1_1UI_1_1Tooltip.html#a24c527c7f0d69ac9823dc43524e09378',1,'ZenitUI::UI::Tooltip']]],
+  ['attachbackend_42',['attachBackend',['../structZenitUI_1_1UIContext.html#a74fa4dface75bab1e6a3e9c274939c7f',1,'ZenitUI::UIContext']]],
+  ['attachcontext_43',['attachContext',['../classZenitUI_1_1Layout.html#a31ae7f47ab7b202e341b2ddffb3e6086',1,'ZenitUI::Layout']]],
+  ['attr_44',['attr',['../structZenitUI_1_1ZMarkup_1_1Element.html#a26dda51061e7e55d7669c77e14fb55dd',1,'ZenitUI::ZMarkup::Element']]],
+  ['attrbool_45',['attrBool',['../structZenitUI_1_1ZMarkup_1_1Element.html#acb61965ccd8df3464c8aa4bd6b1e13d2',1,'ZenitUI::ZMarkup::Element']]],
+  ['attrfloat_46',['attrFloat',['../structZenitUI_1_1ZMarkup_1_1Element.html#a7d104ff0a29ab1369b7b4c15bb07c208',1,'ZenitUI::ZMarkup::Element']]]
 ];

@@ -103,6 +103,9 @@ $(function(){initNavTree('Style_8hpp.html','',''); });
 <code>#include &quot;<a class="el" href="Unit_8hpp_source.html">Unit.hpp</a>&quot;</code><br />
 <code>#include &quot;<a class="el" href="UIEnums_8hpp_source.html">UIEnums.hpp</a>&quot;</code><br />
 <code>#include &lt;ostream&gt;</code><br />
+<code>#include &lt;atomic&gt;</code><br />
+<code>#include &lt;cstdint&gt;</code><br />
+<code>#include &lt;initializer_list&gt;</code><br />
 </div>
 <p><a href="Style_8hpp_source.html">Go to the source code of this file.</a></p>
 <table class="memberdecls">
@@ -110,8 +113,12 @@ $(function(){initNavTree('Style_8hpp.html','',''); });
 Classes</h2></td></tr>
 <tr class="memitem:ZenitUI_3A_3AOpt_3C_20T_20_3E" id="r_ZenitUI_3A_3AOpt_3C_20T_20_3E"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structZenitUI_1_1Opt.html">ZenitUI::Opt&lt; T &gt;</a></td></tr>
 <tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">Optional wrapper with value semantics used for all style fields.  <a href="structZenitUI_1_1Opt.html#details">More...</a><br /></td></tr>
+<tr class="memitem:ZenitUI_3A_3ASharedPropMap" id="r_ZenitUI_3A_3ASharedPropMap"><td class="memItemLeft" align="right" valign="top">class &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classZenitUI_1_1SharedPropMap.html">ZenitUI::SharedPropMap</a></td></tr>
+<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">8-byte Copy-on-Write wrapper around <span class="tt">std::unordered_map&lt;std::string, std::string&gt;</span>.  <a href="classZenitUI_1_1SharedPropMap.html#details">More...</a><br /></td></tr>
+<tr class="memitem:ZenitUI_3A_3ASharedVector_3C_20T_20_3E" id="r_ZenitUI_3A_3ASharedVector_3C_20T_20_3E"><td class="memItemLeft" align="right" valign="top">class &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classZenitUI_1_1SharedVector.html">ZenitUI::SharedVector&lt; T &gt;</a></td></tr>
+<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">8-byte Copy-on-Write wrapper around <span class="tt">std::vector&lt;T&gt;</span> for cold style arrays.  <a href="classZenitUI_1_1SharedVector.html#details">More...</a><br /></td></tr>
 <tr class="memitem:ZenitUI_3A_3ASpacing" id="r_ZenitUI_3A_3ASpacing"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structZenitUI_1_1Spacing.html">ZenitUI::Spacing</a></td></tr>
-<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">Four-sided <span class="tt"><a class="el" href="structZenitUI_1_1Value.html" title="A compact (16-byte) length expression: inline fast-path for auto and single-term values,...">Value</a></span> tuple used for padding, margin and border-width.  <a href="structZenitUI_1_1Spacing.html#details">More...</a><br /></td></tr>
+<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">Four-sided <span class="tt"><a class="el" href="structZenitUI_1_1Value.html" title="8-byte tagged length expression:">Value</a></span> tuple used for padding, margin and border-width.  <a href="structZenitUI_1_1Spacing.html#details">More...</a><br /></td></tr>
 <tr class="memitem:ZenitUI_3A_3ATransitionSpec" id="r_ZenitUI_3A_3ATransitionSpec"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structZenitUI_1_1TransitionSpec.html">ZenitUI::TransitionSpec</a></td></tr>
 <tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">One entry in the <span class="tt">transitions</span> list of a <span class="tt"><a class="el" href="structZenitUI_1_1Style.html" title="Sparse style: every property is Opt&lt;T&gt;, unset by default.">Style</a></span>.  <a href="structZenitUI_1_1TransitionSpec.html#details">More...</a><br /></td></tr>
 <tr class="memitem:ZenitUI_3A_3AAnimationRef" id="r_ZenitUI_3A_3AAnimationRef"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structZenitUI_1_1AnimationRef.html">ZenitUI::AnimationRef</a></td></tr>
@@ -162,36 +169,36 @@ Macros</h2></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-typedef-members" class="groupheader"><a id="typedef-members" name="typedef-members"></a>
 Typedefs</h2></td></tr>
-<tr class="memitem:gae696b99d3aa755ebde35fae18890fc09" id="r_gae696b99d3aa755ebde35fae18890fc09"><td class="memItemLeft" align="right" valign="top">using&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group__grp__zstyle.html#gae696b99d3aa755ebde35fae18890fc09">ZenitUI::PropValue</a></td></tr>
+<tr class="memitem:ga5139ebfab953ca87629b46a114d92bfa" id="r_ga5139ebfab953ca87629b46a114d92bfa"><td class="memItemLeft" align="right" valign="top">using&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group__grp__zstyle.html#ga5139ebfab953ca87629b46a114d92bfa">ZenitUI::PropValue</a></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-enum-members" class="groupheader"><a id="enum-members" name="enum-members"></a>
 Enumerations</h2></td></tr>
-<tr class="memitem:gad1c0d7e8bd09eeea85e1f3acd4e1e678" id="r_gad1c0d7e8bd09eeea85e1f3acd4e1e678"><td class="memItemLeft" align="right" valign="top"><a id="gad1c0d7e8bd09eeea85e1f3acd4e1e678" name="gad1c0d7e8bd09eeea85e1f3acd4e1e678"></a>enum class &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group__grp__zstyle.html#gad1c0d7e8bd09eeea85e1f3acd4e1e678">ZenitUI::Position</a> { <b>Static</b>
+<tr class="memitem:gaf2b8ed2739741135dc214341a8ed8c56" id="r_gaf2b8ed2739741135dc214341a8ed8c56"><td class="memItemLeft" align="right" valign="top"><a id="gaf2b8ed2739741135dc214341a8ed8c56" name="gaf2b8ed2739741135dc214341a8ed8c56"></a>enum class &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group__grp__zstyle.html#gaf2b8ed2739741135dc214341a8ed8c56">ZenitUI::Position</a> : uint8_t { <b>Static</b>
 , <b>Relative</b>
 , <b>Absolute</b>
  }</td></tr>
-<tr class="memdesc:gad1c0d7e8bd09eeea85e1f3acd4e1e678"><td class="mdescLeft">&#160;</td><td class="mdescRight">CSS-style <span class="tt">position</span> modes supported by the layout system. <br /></td></tr>
-<tr class="memitem:gada49a5d270525bd8ccc73cd680f9dc5d" id="r_gada49a5d270525bd8ccc73cd680f9dc5d"><td class="memItemLeft" align="right" valign="top"><a id="gada49a5d270525bd8ccc73cd680f9dc5d" name="gada49a5d270525bd8ccc73cd680f9dc5d"></a>enum class &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group__grp__zstyle.html#gada49a5d270525bd8ccc73cd680f9dc5d">ZenitUI::Overflow</a> { <b>Visible</b>
+<tr class="memdesc:gaf2b8ed2739741135dc214341a8ed8c56"><td class="mdescLeft">&#160;</td><td class="mdescRight">CSS-style <span class="tt">position</span> modes supported by the layout system. <br /></td></tr>
+<tr class="memitem:ga71f124ffa17d76ecdeada49fa51364c5" id="r_ga71f124ffa17d76ecdeada49fa51364c5"><td class="memItemLeft" align="right" valign="top"><a id="ga71f124ffa17d76ecdeada49fa51364c5" name="ga71f124ffa17d76ecdeada49fa51364c5"></a>enum class &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group__grp__zstyle.html#ga71f124ffa17d76ecdeada49fa51364c5">ZenitUI::Overflow</a> : uint8_t { <b>Visible</b>
 , <b>Hidden</b>
 , <b>Scroll</b>
 , <b>Auto</b>
  }</td></tr>
-<tr class="memdesc:gada49a5d270525bd8ccc73cd680f9dc5d"><td class="mdescLeft">&#160;</td><td class="mdescRight">CSS <span class="tt">overflow</span> modes for one axis. <br /></td></tr>
-<tr class="memitem:gaa130abd7bfd76fae4452d5c8acd586de" id="r_gaa130abd7bfd76fae4452d5c8acd586de"><td class="memItemLeft" align="right" valign="top"><a id="gaa130abd7bfd76fae4452d5c8acd586de" name="gaa130abd7bfd76fae4452d5c8acd586de"></a>enum class &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group__grp__zstyle.html#gaa130abd7bfd76fae4452d5c8acd586de">ZenitUI::WhiteSpace</a> { <b>Normal</b>
+<tr class="memdesc:ga71f124ffa17d76ecdeada49fa51364c5"><td class="mdescLeft">&#160;</td><td class="mdescRight">CSS <span class="tt">overflow</span> modes for one axis. <br /></td></tr>
+<tr class="memitem:gae295a4683d154b9d3dbb42d583bdeeb6" id="r_gae295a4683d154b9d3dbb42d583bdeeb6"><td class="memItemLeft" align="right" valign="top"><a id="gae295a4683d154b9d3dbb42d583bdeeb6" name="gae295a4683d154b9d3dbb42d583bdeeb6"></a>enum class &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group__grp__zstyle.html#gae295a4683d154b9d3dbb42d583bdeeb6">ZenitUI::WhiteSpace</a> : uint8_t { <b>Normal</b>
 , <b>Nowrap</b>
  }</td></tr>
-<tr class="memdesc:gaa130abd7bfd76fae4452d5c8acd586de"><td class="mdescLeft">&#160;</td><td class="mdescRight">CSS <span class="tt">white-space</span> values relevant to text layout. <br /></td></tr>
-<tr class="memitem:ga1b3a2c403488abdad1ad1118fbd38d86" id="r_ga1b3a2c403488abdad1ad1118fbd38d86"><td class="memItemLeft" align="right" valign="top"><a id="ga1b3a2c403488abdad1ad1118fbd38d86" name="ga1b3a2c403488abdad1ad1118fbd38d86"></a>enum class &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group__grp__zstyle.html#ga1b3a2c403488abdad1ad1118fbd38d86">ZenitUI::TextOverflow</a> { <b>Visible</b>
+<tr class="memdesc:gae295a4683d154b9d3dbb42d583bdeeb6"><td class="mdescLeft">&#160;</td><td class="mdescRight">CSS <span class="tt">white-space</span> values relevant to text layout. <br /></td></tr>
+<tr class="memitem:ga2dd627b11ba3b67e21485a9e819ade62" id="r_ga2dd627b11ba3b67e21485a9e819ade62"><td class="memItemLeft" align="right" valign="top"><a id="ga2dd627b11ba3b67e21485a9e819ade62" name="ga2dd627b11ba3b67e21485a9e819ade62"></a>enum class &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group__grp__zstyle.html#ga2dd627b11ba3b67e21485a9e819ade62">ZenitUI::TextOverflow</a> : uint8_t { <b>Visible</b>
 , <b>Ellipsis</b>
  }</td></tr>
-<tr class="memdesc:ga1b3a2c403488abdad1ad1118fbd38d86"><td class="mdescLeft">&#160;</td><td class="mdescRight">CSS <span class="tt">text-overflow</span> modes supported by the text renderer. <br /></td></tr>
-<tr class="memitem:ga61465d725d3a5ae91642a3f0e01aa113" id="r_ga61465d725d3a5ae91642a3f0e01aa113"><td class="memItemLeft" align="right" valign="top">enum class &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group__grp__zstyle.html#ga61465d725d3a5ae91642a3f0e01aa113">ZenitUI::SelectorCombinator</a> { <a class="el" href="group__grp__zstyle.html#gga61465d725d3a5ae91642a3f0e01aa113a66cfc6d3293129634b681bc5476cc895">SelectorCombinator::Descendant</a>
-, <a class="el" href="group__grp__zstyle.html#gga61465d725d3a5ae91642a3f0e01aa113aa82fea383f121c803741f8de1c209734">SelectorCombinator::Child</a>
-, <a class="el" href="group__grp__zstyle.html#gga61465d725d3a5ae91642a3f0e01aa113a55519b6dc789225fff048f33a3ded0ab">SelectorCombinator::AdjacentSibling</a>
-, <a class="el" href="group__grp__zstyle.html#gga61465d725d3a5ae91642a3f0e01aa113a246f6efc07b6640438db830af1708935">SelectorCombinator::GeneralSibling</a>
+<tr class="memdesc:ga2dd627b11ba3b67e21485a9e819ade62"><td class="mdescLeft">&#160;</td><td class="mdescRight">CSS <span class="tt">text-overflow</span> modes supported by the text renderer. <br /></td></tr>
+<tr class="memitem:ga1e94c9e3ede7978b49aecf7d05c96e21" id="r_ga1e94c9e3ede7978b49aecf7d05c96e21"><td class="memItemLeft" align="right" valign="top">enum class &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group__grp__zstyle.html#ga1e94c9e3ede7978b49aecf7d05c96e21">ZenitUI::SelectorCombinator</a> : uint8_t { <a class="el" href="group__grp__zstyle.html#gga1e94c9e3ede7978b49aecf7d05c96e21a66cfc6d3293129634b681bc5476cc895">SelectorCombinator::Descendant</a>
+, <a class="el" href="group__grp__zstyle.html#gga1e94c9e3ede7978b49aecf7d05c96e21aa82fea383f121c803741f8de1c209734">SelectorCombinator::Child</a>
+, <a class="el" href="group__grp__zstyle.html#gga1e94c9e3ede7978b49aecf7d05c96e21a55519b6dc789225fff048f33a3ded0ab">SelectorCombinator::AdjacentSibling</a>
+, <a class="el" href="group__grp__zstyle.html#gga1e94c9e3ede7978b49aecf7d05c96e21a246f6efc07b6640438db830af1708935">SelectorCombinator::GeneralSibling</a>
  }</td></tr>
-<tr class="memdesc:ga61465d725d3a5ae91642a3f0e01aa113"><td class="mdescLeft">&#160;</td><td class="mdescRight">Relationship between a selector and the preceding selector in a chain.  <a href="group__grp__zstyle.html#ga61465d725d3a5ae91642a3f0e01aa113">More...</a><br /></td></tr>
-<tr class="memitem:gad3dc3d3980af141d7d971b54deca0c16" id="r_gad3dc3d3980af141d7d971b54deca0c16"><td class="memItemLeft" align="right" valign="top"><a id="gad3dc3d3980af141d7d971b54deca0c16" name="gad3dc3d3980af141d7d971b54deca0c16"></a>enum class &#160;</td><td class="memItemRight" valign="bottom"><b>Direction</b> { <b>Auto</b>
+<tr class="memdesc:ga1e94c9e3ede7978b49aecf7d05c96e21"><td class="mdescLeft">&#160;</td><td class="mdescRight">Relationship between a selector and the preceding selector in a chain.  <a href="group__grp__zstyle.html#ga1e94c9e3ede7978b49aecf7d05c96e21">More...</a><br /></td></tr>
+<tr class="memitem:ga1ef6837e1569d878404c49322ab9f03f" id="r_ga1ef6837e1569d878404c49322ab9f03f"><td class="memItemLeft" align="right" valign="top"><a id="ga1ef6837e1569d878404c49322ab9f03f" name="ga1ef6837e1569d878404c49322ab9f03f"></a>enum class &#160;</td><td class="memItemRight" valign="bottom"><b>Direction</b> : uint8_t { <b>Auto</b>
 , <b>Row</b>
 , <b>Column</b>
  }</td></tr>
@@ -199,8 +206,8 @@ Enumerations</h2></td></tr>
 <tr class="heading"><td colspan="2"><h2 id="header-func-members" class="groupheader"><a id="func-members" name="func-members"></a>
 Functions</h2></td></tr>
 <tr class="memitem:ga53324f6e27109570911e0e8f4d1e25f4" id="r_ga53324f6e27109570911e0e8f4d1e25f4"><td class="memItemLeft" align="right" valign="top">
-std::ostream &amp;&#160;</td><td class="memItemRight" valign="bottom"><b>ZenitUI::operator&lt;&lt;</b> (std::ostream &amp;os, const <a class="el" href="structZenitUI_1_1FontStack.html">FontStack</a> &amp;stack)</td></tr>
-<tr class="memdesc:ga53324f6e27109570911e0e8f4d1e25f4"><td class="mdescLeft">&#160;</td><td class="mdescRight"><span class="tt">std::ostream</span> operator for <span class="tt"><a class="el" href="structZenitUI_1_1FontStack.html" title="Ordered list of font family names to try, first match wins.">FontStack</a></span>, used by debug output. <br /></td></tr>
+std::ostream &amp;&#160;</td><td class="memItemRight" valign="bottom"><b>ZenitUI::operator&lt;&lt;</b> (std::ostream &amp;os, const <a class="el" href="classZenitUI_1_1FontStack.html">FontStack</a> &amp;stack)</td></tr>
+<tr class="memdesc:ga53324f6e27109570911e0e8f4d1e25f4"><td class="mdescLeft">&#160;</td><td class="mdescRight"><span class="tt">std::ostream</span> operator for <span class="tt"><a class="el" href="classZenitUI_1_1FontStack.html" title="Ordered list of font family names to try, first match wins.">FontStack</a></span>, used by debug output. <br /></td></tr>
 <tr class="memitem:ga3c9ff69b9bd4184f08b97a239047a697" id="r_ga3c9ff69b9bd4184f08b97a239047a697"><td class="memItemLeft" align="right" valign="top">
 bool&#160;</td><td class="memItemRight" valign="bottom"><b>ZenitUI::operator==</b> (const std::vector&lt; <a class="el" href="structZenitUI_1_1FilterRef.html">FilterRef</a> &gt; &amp;a, const std::vector&lt; <a class="el" href="structZenitUI_1_1FilterRef.html">FilterRef</a> &gt; &amp;b)</td></tr>
 <tr class="memitem:ga3be83b24ba7dada1607f5a76a433d793" id="r_ga3be83b24ba7dada1607f5a76a433d793"><td class="memItemLeft" align="right" valign="top">
@@ -228,7 +235,7 @@ float&#160;</td><td class="memItemRight" valign="bottom"><b>ZenitUI::lerpProp</b
 <tr class="memitem:ga0d7c0d301f60f1a94f95e40c41940957" id="r_ga0d7c0d301f60f1a94f95e40c41940957"><td class="memItemLeft" align="right" valign="top">
 <a class="el" href="structZenitUI_1_1Color.html">Color</a>&#160;</td><td class="memItemRight" valign="bottom"><b>ZenitUI::lerpProp</b> (const <a class="el" href="structZenitUI_1_1Color.html">Color</a> &amp;a, const <a class="el" href="structZenitUI_1_1Color.html">Color</a> &amp;b, float t)</td></tr>
 <tr class="memitem:gae533cfccf7ae4ce2e27451aca31e94d2" id="r_gae533cfccf7ae4ce2e27451aca31e94d2"><td class="memItemLeft" align="right" valign="top">
-<a class="el" href="structZenitUI_1_1FontStack.html">FontStack</a>&#160;</td><td class="memItemRight" valign="bottom"><b>ZenitUI::lerpProp</b> (const <a class="el" href="structZenitUI_1_1FontStack.html">FontStack</a> &amp;a, const <a class="el" href="structZenitUI_1_1FontStack.html">FontStack</a> &amp;b, float t)</td></tr>
+<a class="el" href="classZenitUI_1_1FontStack.html">FontStack</a>&#160;</td><td class="memItemRight" valign="bottom"><b>ZenitUI::lerpProp</b> (const <a class="el" href="classZenitUI_1_1FontStack.html">FontStack</a> &amp;a, const <a class="el" href="classZenitUI_1_1FontStack.html">FontStack</a> &amp;b, float t)</td></tr>
 <tr class="memitem:ga51d4311fabf99dfe01cad5d571f6591b" id="r_ga51d4311fabf99dfe01cad5d571f6591b"><td class="memItemLeft" align="right" valign="top">
 <a class="el" href="structZenitUI_1_1Value.html">Value</a>&#160;</td><td class="memItemRight" valign="bottom"><b>ZenitUI::lerpProp</b> (const <a class="el" href="structZenitUI_1_1Value.html">Value</a> &amp;a, const <a class="el" href="structZenitUI_1_1Value.html">Value</a> &amp;b, float t)</td></tr>
 <tr class="memitem:ga20be7a6472534e37fc33738aaf9dc504" id="r_ga20be7a6472534e37fc33738aaf9dc504"><td class="memItemLeft" align="right" valign="top">
@@ -240,14 +247,14 @@ template&lt;typename E, typename = std::enable_if_t&lt;std::is_enum_v&lt;E&gt;&g
 <a class="el" href="structZenitUI_1_1ZIndex.html">ZIndex</a>&#160;</td><td class="memItemRight" valign="bottom"><b>ZenitUI::lerpProp</b> (const <a class="el" href="structZenitUI_1_1ZIndex.html">ZIndex</a> &amp;a, const <a class="el" href="structZenitUI_1_1ZIndex.html">ZIndex</a> &amp;b, float t)</td></tr>
 <tr class="memitem:ga866a24eb25260812625eb05960c7acfb" id="r_ga866a24eb25260812625eb05960c7acfb"><td class="memItemLeft" align="right" valign="top">
 std::string&#160;</td><td class="memItemRight" valign="bottom"><b>ZenitUI::lerpProp</b> (const std::string &amp;a, const std::string &amp;b, float t)</td></tr>
-<tr class="memitem:ga0ddb97084ad2be048164edd9ee2f5b9a" id="r_ga0ddb97084ad2be048164edd9ee2f5b9a"><td class="memItemLeft" align="right" valign="top">
-std::vector&lt; <a class="el" href="structZenitUI_1_1FilterRef.html">FilterRef</a> &gt;&#160;</td><td class="memItemRight" valign="bottom"><b>ZenitUI::lerpProp</b> (const std::vector&lt; <a class="el" href="structZenitUI_1_1FilterRef.html">FilterRef</a> &gt; &amp;a, const std::vector&lt; <a class="el" href="structZenitUI_1_1FilterRef.html">FilterRef</a> &gt; &amp;b, float t)</td></tr>
+<tr class="memitem:gaeadc20687e86e7339a0aaa8eca79b08d" id="r_gaeadc20687e86e7339a0aaa8eca79b08d"><td class="memItemLeft" align="right" valign="top">
+<a class="el" href="classZenitUI_1_1SharedVector.html">SharedVector</a>&lt; <a class="el" href="structZenitUI_1_1FilterRef.html">FilterRef</a> &gt;&#160;</td><td class="memItemRight" valign="bottom"><b>ZenitUI::lerpProp</b> (const <a class="el" href="classZenitUI_1_1SharedVector.html">SharedVector</a>&lt; <a class="el" href="structZenitUI_1_1FilterRef.html">FilterRef</a> &gt; &amp;a, const <a class="el" href="classZenitUI_1_1SharedVector.html">SharedVector</a>&lt; <a class="el" href="structZenitUI_1_1FilterRef.html">FilterRef</a> &gt; &amp;b, float t)</td></tr>
 <tr class="memitem:ga6bfa13d456cf719b837d10642d72ea90" id="r_ga6bfa13d456cf719b837d10642d72ea90"><td class="memItemLeft" align="right" valign="top">
 <a class="el" href="structZenitUI_1_1TextureRef.html">TextureRef</a>&#160;</td><td class="memItemRight" valign="bottom"><b>ZenitUI::lerpProp</b> (const <a class="el" href="structZenitUI_1_1TextureRef.html">TextureRef</a> &amp;a, const <a class="el" href="structZenitUI_1_1TextureRef.html">TextureRef</a> &amp;b, float t)</td></tr>
 <tr class="memitem:ga28ea542cb140e6c59affcf4ceb850beb" id="r_ga28ea542cb140e6c59affcf4ceb850beb"><td class="memItemLeft" align="right" valign="top">
 <a class="el" href="structZenitUI_1_1BoxShadow.html">BoxShadow</a>&#160;</td><td class="memItemRight" valign="bottom"><b>ZenitUI::lerpProp</b> (const <a class="el" href="structZenitUI_1_1BoxShadow.html">BoxShadow</a> &amp;a, const <a class="el" href="structZenitUI_1_1BoxShadow.html">BoxShadow</a> &amp;b, float t)</td></tr>
-<tr class="memitem:gae4039241b9f94bc643102c015302a2c8" id="r_gae4039241b9f94bc643102c015302a2c8"><td class="memItemLeft" align="right" valign="top">
-std::vector&lt; <a class="el" href="structZenitUI_1_1GridTrack.html">GridTrack</a> &gt;&#160;</td><td class="memItemRight" valign="bottom"><b>ZenitUI::lerpProp</b> (const std::vector&lt; <a class="el" href="structZenitUI_1_1GridTrack.html">GridTrack</a> &gt; &amp;a, const std::vector&lt; <a class="el" href="structZenitUI_1_1GridTrack.html">GridTrack</a> &gt; &amp;b, float t)</td></tr>
+<tr class="memitem:gad2b42618b638774887d3edcbe019bc4c" id="r_gad2b42618b638774887d3edcbe019bc4c"><td class="memItemLeft" align="right" valign="top">
+<a class="el" href="classZenitUI_1_1SharedVector.html">SharedVector</a>&lt; <a class="el" href="structZenitUI_1_1GridTrack.html">GridTrack</a> &gt;&#160;</td><td class="memItemRight" valign="bottom"><b>ZenitUI::lerpProp</b> (const <a class="el" href="classZenitUI_1_1SharedVector.html">SharedVector</a>&lt; <a class="el" href="structZenitUI_1_1GridTrack.html">GridTrack</a> &gt; &amp;a, const <a class="el" href="classZenitUI_1_1SharedVector.html">SharedVector</a>&lt; <a class="el" href="structZenitUI_1_1GridTrack.html">GridTrack</a> &gt; &amp;b, float t)</td></tr>
 <tr class="memitem:ga740ced0b5c3e92036774e288e8ec6d69" id="r_ga740ced0b5c3e92036774e288e8ec6d69"><td class="memItemLeft" align="right" valign="top">
 <a class="el" href="structZenitUI_1_1GridPlacement.html">GridPlacement</a>&#160;</td><td class="memItemRight" valign="bottom"><b>ZenitUI::lerpProp</b> (const <a class="el" href="structZenitUI_1_1GridPlacement.html">GridPlacement</a> &amp;a, const <a class="el" href="structZenitUI_1_1GridPlacement.html">GridPlacement</a> &amp;b, float t)</td></tr>
 <tr class="memitem:gab9004245831dea5272eddf65d174a15f" id="r_gab9004245831dea5272eddf65d174a15f"><td class="memItemLeft" align="right" valign="top">

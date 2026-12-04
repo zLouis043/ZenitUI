@@ -42,13 +42,12 @@ var searchData=
   ['fontmetrics_39',['FontMetrics',['../structZenitUI_1_1FontMetrics.html',1,'ZenitUI']]],
   ['fontmetrics_40',['fontMetrics',['../classZenitUI_1_1TextEngine.html#af0a740e0bb33ecbb73534bea4324b37c',1,'ZenitUI::TextEngine']]],
   ['fontsize_41',['fontSize',['../structZenitUI_1_1TextMeasureSpec.html#ae806d1cd0ef84f9ccdd756452bf74ca2',1,'ZenitUI::TextMeasureSpec']]],
-  ['fontstack_42',['FontStack',['../structZenitUI_1_1FontStack.html',1,'ZenitUI']]],
+  ['fontstack_42',['FontStack',['../classZenitUI_1_1FontStack.html',1,'ZenitUI']]],
   ['fontstack_43',['fontStack',['../structZenitUI_1_1TextMeasureSpec.html#a9500692631bed662250157b2382f6c59',1,'ZenitUI::TextMeasureSpec']]],
   ['formatdiagnostic_44',['formatDiagnostic',['../group__grp__zstyle.html#gaf55ddf295107f5af3151fd38ba624d05',1,'ZenitUI']]],
   ['fr_45',['fr',['../structZenitUI_1_1GridTrack.html#a818fe0cf4d5d8024817df5622aa41d31',1,'ZenitUI::GridTrack']]],
   ['frameindex_46',['frameIndex',['../classZenitUI_1_1TargetPool.html#ada1033d9539a4fdeac0f46b4fa5f1e01',1,'ZenitUI::TargetPool']]],
   ['from_47',['from',['../structZenitUI_1_1ComputedStyle.html#a5e12447215f93ec4dc6b155549612a7d',1,'ZenitUI::ComputedStyle']]],
   ['fromelement_48',['fromElement',['../classZenitUI_1_1ZMarkup_1_1Attrs.html#ab902b7d959ac71847a3f7e8f1bbb02c0',1,'ZenitUI::ZMarkup::Attrs']]],
-  ['fromentries_49',['fromEntries',['../classZenitUI_1_1UI_1_1Menu.html#acf6b017fc2799ac9c6eca058322e07f9',1,'ZenitUI::UI::Menu']]],
-  ['fromlinearterms_50',['fromLinearTerms',['../structZenitUI_1_1Value.html#a76e66a2bf9652d61261b4ec1ba3aef6f',1,'ZenitUI::Value']]]
+  ['fromentries_49',['fromEntries',['../classZenitUI_1_1UI_1_1Menu.html#acf6b017fc2799ac9c6eca058322e07f9',1,'ZenitUI::UI::Menu']]]
 ];

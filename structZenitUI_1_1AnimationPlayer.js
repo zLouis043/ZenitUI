@@ -1,5 +1,6 @@
 var structZenitUI_1_1AnimationPlayer =
 [
+    [ "State", "structZenitUI_1_1AnimationPlayer_1_1State.html", null ],
     [ "applyCssToPart", "structZenitUI_1_1AnimationPlayer.html#a597b891f7cb6e7df64da83d572ceade3", null ],
     [ "hasActive", "structZenitUI_1_1AnimationPlayer.html#a91fbdb006d6166d00440ae6241f58f2c", null ],
     [ "hasActiveImperative", "structZenitUI_1_1AnimationPlayer.html#a96249070236737bbe0b5567a74d70240", null ],

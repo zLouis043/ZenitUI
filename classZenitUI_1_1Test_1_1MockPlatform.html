@@ -121,7 +121,7 @@ void&#160;</td><td class="memItemRight" valign="bottom"><b>reset</b> ()</td></tr
 <tr class="memdesc:a348b5e820eb4d894ed7271ceb3b25e24"><td class="mdescLeft">&#160;</td><td class="mdescRight">Return screen safe-area insets in logical pixels (notches, rounded corners, system bars).  <br /></td></tr>
 <tr class="memitem:a1069dbe52aaefb93bc30fa9f383f852d" id="r_a1069dbe52aaefb93bc30fa9f383f852d"><td class="memItemLeft" align="right" valign="top"><a class="el" href="structZenitUI_1_1ModifierState.html">ModifierState</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a1069dbe52aaefb93bc30fa9f383f852d">modifiers</a> () override</td></tr>
 <tr class="memdesc:a1069dbe52aaefb93bc30fa9f383f852d"><td class="mdescLeft">&#160;</td><td class="mdescRight">Return the current state of modifier keys (<span class="tt">shift</span>, <span class="tt">ctrl</span>, <span class="tt">alt</span>, <span class="tt">super</span>).  <br /></td></tr>
-<tr class="memitem:aeaf6356207535aee28d60a8955e6fd4e" id="r_aeaf6356207535aee28d60a8955e6fd4e"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aeaf6356207535aee28d60a8955e6fd4e">setCursor</a> (<a class="el" href="group__grp__core.html#gaf524a64f20c77d932214bfed383b3289">CursorShape</a> cursor) override</td></tr>
+<tr class="memitem:aeaf6356207535aee28d60a8955e6fd4e" id="r_aeaf6356207535aee28d60a8955e6fd4e"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aeaf6356207535aee28d60a8955e6fd4e">setCursor</a> (<a class="el" href="group__grp__core.html#gac7381a394932a6d9ab7b3a01aa984a8b">CursorShape</a> cursor) override</td></tr>
 <tr class="memdesc:aeaf6356207535aee28d60a8955e6fd4e"><td class="mdescLeft">&#160;</td><td class="mdescRight">Request the OS/windowing system to display the given cursor shape.  <br /></td></tr>
 <tr class="memitem:a40af875c58211b52919407a1c94dfc75" id="r_a40af875c58211b52919407a1c94dfc75"><td class="memItemLeft" align="right" valign="top"><a class="el" href="structZenitUI_1_1PointerState.html">PointerState</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a40af875c58211b52919407a1c94dfc75">pointer</a> () override</td></tr>
 <tr class="memdesc:a40af875c58211b52919407a1c94dfc75"><td class="mdescLeft">&#160;</td><td class="mdescRight">Return the current pointer position (logical pixels), scroll wheel delta, and button states.  <br /></td></tr>
@@ -184,7 +184,7 @@ double&#160;</td><td class="memItemRight" valign="bottom"><b>currentTime</b> {0.
 <tr class="memitem:a0c31a82575670d4557562cf825b06cda" id="r_a0c31a82575670d4557562cf825b06cda"><td class="memItemLeft" align="right" valign="top"><a id="a0c31a82575670d4557562cf825b06cda" name="a0c31a82575670d4557562cf825b06cda"></a>
 std::string&#160;</td><td class="memItemRight" valign="bottom"><b>clipboardData</b></td></tr>
 <tr class="memitem:a41a4c4e34f5913b733cb88e1b223c822" id="r_a41a4c4e34f5913b733cb88e1b223c822"><td class="memItemLeft" align="right" valign="top"><a id="a41a4c4e34f5913b733cb88e1b223c822" name="a41a4c4e34f5913b733cb88e1b223c822"></a>
-<a class="el" href="group__grp__core.html#gaf524a64f20c77d932214bfed383b3289">CursorShape</a>&#160;</td><td class="memItemRight" valign="bottom"><b>currentCursor</b> {<a class="el" href="group__grp__core.html#ggaf524a64f20c77d932214bfed383b3289a7a1920d61156abc05a60135aefe8bc67">CursorShape::Default</a>}</td></tr>
+<a class="el" href="group__grp__core.html#gac7381a394932a6d9ab7b3a01aa984a8b">CursorShape</a>&#160;</td><td class="memItemRight" valign="bottom"><b>currentCursor</b> {<a class="el" href="group__grp__core.html#ggac7381a394932a6d9ab7b3a01aa984a8ba7a1920d61156abc05a60135aefe8bc67">CursorShape::Default</a>}</td></tr>
 <tr class="memitem:af5e21322e449c6170792301a4d6c435b" id="r_af5e21322e449c6170792301a4d6c435b"><td class="memItemLeft" align="right" valign="top"><a id="af5e21322e449c6170792301a4d6c435b" name="af5e21322e449c6170792301a4d6c435b"></a>
 int&#160;</td><td class="memItemRight" valign="bottom"><b>setCursorCount</b> {0}</td></tr>
 <tr class="memitem:a766ed534cd8ac71de5b65bc0c5a7d2e4" id="r_a766ed534cd8ac71de5b65bc0c5a7d2e4"><td class="memItemLeft" align="right" valign="top"><a id="a766ed534cd8ac71de5b65bc0c5a7d2e4" name="a766ed534cd8ac71de5b65bc0c5a7d2e4"></a>
@@ -415,7 +415,7 @@ int&#160;</td><td class="memItemRight" valign="bottom"><b>setTextInputRectCount<
         <tr>
           <td class="memname">void ZenitUI::Test::MockPlatform::setCursor </td>
           <td>(</td>
-          <td class="paramtype"><a class="el" href="group__grp__core.html#gaf524a64f20c77d932214bfed383b3289">CursorShape</a></td>          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td class="paramtype"><a class="el" href="group__grp__core.html#gac7381a394932a6d9ab7b3a01aa984a8b">CursorShape</a></td>          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
           <td></td>
         </tr>
       </table>

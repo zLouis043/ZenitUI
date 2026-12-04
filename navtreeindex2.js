@@ -1,5 +1,6 @@
 var NAVTREEINDEX2 =
 {
+"classZenitUI_1_1SDL3Renderer.html#a8acbf9bf5a542148bfe4823e6cdb6fc9":[1,5,22,18],
 "classZenitUI_1_1SDL3Renderer.html#a963adffe75e82d80c42f476f9bb9fb1a":[1,5,22,14],
 "classZenitUI_1_1SDL3Renderer.html#a9aaa10c6354704bb613c36ec961571da":[1,5,22,23],
 "classZenitUI_1_1SDL3Renderer.html#aa45f3921bcef0060c10625614b8cb8c3":[1,5,22,0],
@@ -13,6 +14,8 @@ var NAVTREEINDEX2 =
 "classZenitUI_1_1SDL3Renderer.html#ae58cd70271da1080649039640cff38a8":[1,5,22,9],
 "classZenitUI_1_1SDL3Renderer.html#aeab04fadafe092a7adf016b2dfa672c4":[1,5,22,8],
 "classZenitUI_1_1SDL3Renderer.html#af60bfa8d36b6d7355bf19613cae28622":[1,5,22,1],
+"classZenitUI_1_1SharedPropMap.html":[1,3,8],
+"classZenitUI_1_1SharedVector.html":[1,3,9],
 "classZenitUI_1_1SmallVector.html":[1,0,29],
 "classZenitUI_1_1SmallVector.html#a2e2852f7f4595aaec684ea3b08742ffd":[1,0,29,6],
 "classZenitUI_1_1SmallVector.html#a75a9d4b19cd3e0671a26d8757bbcf26f":[1,0,29,2],
@@ -133,10 +136,10 @@ var NAVTREEINDEX2 =
 "classZenitUI_1_1TextEngine.html#aeec6fac82d127f9fd18f702877d2220f":[1,0,37,18],
 "classZenitUI_1_1TextEngine.html#af0a740e0bb33ecbb73534bea4324b37c":[1,0,37,8],
 "classZenitUI_1_1TextEngine.html#afc8f58517eb7c6783a3acfc9517afa4f":[1,0,37,9],
-"classZenitUI_1_1Theme.html":[1,3,33],
-"classZenitUI_1_1Theme.html#a0d0d9645a498d38fe61c6de979cf96f7":[1,3,33,3],
-"classZenitUI_1_1Theme.html#a0df0dfbbb75ad9c1d6a2353c62f550b7":[1,3,33,2],
-"classZenitUI_1_1Theme.html#ae9eb2a8fb4f501da96b923654e81ee2f":[1,3,33,4],
+"classZenitUI_1_1Theme.html":[1,3,35],
+"classZenitUI_1_1Theme.html#a0d0d9645a498d38fe61c6de979cf96f7":[1,3,35,3],
+"classZenitUI_1_1Theme.html#a0df0dfbbb75ad9c1d6a2353c62f550b7":[1,3,35,2],
+"classZenitUI_1_1Theme.html#ae9eb2a8fb4f501da96b923654e81ee2f":[1,3,35,4],
 "classZenitUI_1_1UIAnimation.html":[1,4,2],
 "classZenitUI_1_1UIAnimation.html#a4cd26376de3308907443cc7a63e4169d":[1,4,2,2],
 "classZenitUI_1_1UI_1_1Button.html":[1,1,0],
@@ -246,8 +249,5 @@ var NAVTREEINDEX2 =
 "classZenitUI_1_1UI_1_1Popup.html":[1,1,14],
 "classZenitUI_1_1UI_1_1Popup.html#a1534982406f877da3f6be892f63f0def":[1,1,14,7],
 "classZenitUI_1_1UI_1_1Popup.html#a1e9e87f46d967b3b199c5b92b8fd9e76":[1,1,14,5],
-"classZenitUI_1_1UI_1_1Popup.html#a620e48fdf10883061e2bfce65a5343bf":[1,1,14,12],
-"classZenitUI_1_1UI_1_1Popup.html#a887151502baa1fe56318bf59d6bc5020":[1,1,14,2],
-"classZenitUI_1_1UI_1_1Popup.html#a946a967ea6ee7609e6a013da3bcf5548":[1,1,14,0],
-"classZenitUI_1_1UI_1_1Popup.html#a97335dc0fcd18011ac3a2d3051a52f86":[1,1,14,4]
+"classZenitUI_1_1UI_1_1Popup.html#a620e48fdf10883061e2bfce65a5343bf":[1,1,14,12]
 };

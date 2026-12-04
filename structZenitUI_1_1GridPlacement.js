@@ -1,5 +1,5 @@
 var structZenitUI_1_1GridPlacement =
 [
-    [ "span", "structZenitUI_1_1GridPlacement.html#aba43c6921cb76abd4d41981a12f19787", null ],
-    [ "start", "structZenitUI_1_1GridPlacement.html#a312e1088b01b5983effa53d4cdcfb3d2", null ]
+    [ "span", "structZenitUI_1_1GridPlacement.html#afc40331ae83c364983fe730f7d62fb9c", null ],
+    [ "start", "structZenitUI_1_1GridPlacement.html#a1505aa817240bbeb5e1a86bce6583e85", null ]
 ];

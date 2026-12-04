@@ -96,7 +96,7 @@ $(function(){initNavTree('structZenitUI_1_1Value.html','','structZenitUI_1_1Valu
 </div><!--header-->
 <div class="contents">
 
-<p>A compact (16-byte) length expression: inline fast-path for <span class="tt">auto</span> and single-term values, ref-counted heap payload for linear sums (<span class="tt">50% - 10px</span>) and AST functions (<span class="tt">clamp(...)</span>, <span class="tt">min(...)</span>, ...).  
+<p>8-byte tagged length expression:  
  <a href="#details">More...</a></p>
 
 <p><code>#include &lt;<a class="el" href="Unit_8hpp_source.html">Unit.hpp</a>&gt;</code></p>
@@ -104,16 +104,13 @@ $(function(){initNavTree('structZenitUI_1_1Value.html','','structZenitUI_1_1Valu
 <tr class="heading"><td colspan="2"><h2 id="header-nested-classes" class="groupheader"><a id="nested-classes" name="nested-classes"></a>
 Classes</h2></td></tr>
 <tr class="memitem:Term" id="r_Term"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structZenitUI_1_1Value_1_1Term.html">Term</a></td></tr>
-<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">One contribution to a linear <span class="tt"><a class="el" href="structZenitUI_1_1Value.html" title="A compact (16-byte) length expression: inline fast-path for auto and single-term values,...">Value</a></span>.  <a href="structZenitUI_1_1Value_1_1Term.html#details">More...</a><br /></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pub-methods" class="groupheader"><a id="pub-methods" name="pub-methods"></a>
 Public Member Functions</h2></td></tr>
 <tr class="memitem:a2cd10a757082b9c951a8332baf21b6b4" id="r_a2cd10a757082b9c951a8332baf21b6b4"><td class="memItemLeft" align="right" valign="top"><a id="a2cd10a757082b9c951a8332baf21b6b4" name="a2cd10a757082b9c951a8332baf21b6b4"></a>
 &#160;</td><td class="memItemRight" valign="bottom"><b>Value</b> (float pixels) noexcept</td></tr>
-<tr class="memdesc:a2cd10a757082b9c951a8332baf21b6b4"><td class="mdescLeft">&#160;</td><td class="mdescRight">Construct a pixel value. <br /></td></tr>
 <tr class="memitem:ab1bb7f06d9784e86c8ec5eb99a9479a1" id="r_ab1bb7f06d9784e86c8ec5eb99a9479a1"><td class="memItemLeft" align="right" valign="top"><a id="ab1bb7f06d9784e86c8ec5eb99a9479a1" name="ab1bb7f06d9784e86c8ec5eb99a9479a1"></a>
-&#160;</td><td class="memItemRight" valign="bottom"><b>Value</b> (float amount, <a class="el" href="group__grp__core.html#gaea8bb614f7738e80744d4addc44c59bd">Unit</a> u) noexcept</td></tr>
-<tr class="memdesc:ab1bb7f06d9784e86c8ec5eb99a9479a1"><td class="mdescLeft">&#160;</td><td class="mdescRight">Construct from an amount and a unit. <br /></td></tr>
+&#160;</td><td class="memItemRight" valign="bottom"><b>Value</b> (float amount, Unit u) noexcept</td></tr>
 <tr class="memitem:aaba25e7552446b75a1b72db290f65ea7" id="r_aaba25e7552446b75a1b72db290f65ea7"><td class="memItemLeft" align="right" valign="top"><a id="aaba25e7552446b75a1b72db290f65ea7" name="aaba25e7552446b75a1b72db290f65ea7"></a>
 &#160;</td><td class="memItemRight" valign="bottom"><b>Value</b> (const Value &amp;o) noexcept</td></tr>
 <tr class="memitem:a7ac6f6031ef4c1f8e9191ab0c78d151e" id="r_a7ac6f6031ef4c1f8e9191ab0c78d151e"><td class="memItemLeft" align="right" valign="top"><a id="a7ac6f6031ef4c1f8e9191ab0c78d151e" name="a7ac6f6031ef4c1f8e9191ab0c78d151e"></a>
@@ -124,37 +121,26 @@ Value &amp;&#160;</td><td class="memItemRight" valign="bottom"><b>operator=</b> 
 Value &amp;&#160;</td><td class="memItemRight" valign="bottom"><b>operator=</b> (Value &amp;&amp;o) noexcept</td></tr>
 <tr class="memitem:a491f388c6bb34455c91a6e88b0d6ae35" id="r_a491f388c6bb34455c91a6e88b0d6ae35"><td class="memItemLeft" align="right" valign="top"><a id="a491f388c6bb34455c91a6e88b0d6ae35" name="a491f388c6bb34455c91a6e88b0d6ae35"></a>
 bool&#160;</td><td class="memItemRight" valign="bottom"><b>isAuto</b> () const noexcept</td></tr>
-<tr class="memdesc:a491f388c6bb34455c91a6e88b0d6ae35"><td class="mdescLeft">&#160;</td><td class="mdescRight"><span class="tt">true</span> if the value represents CSS <span class="tt">auto</span>. <br /></td></tr>
-<tr class="memitem:ad9ec7e7f7305edf40c35cda974bf292b" id="r_ad9ec7e7f7305edf40c35cda974bf292b"><td class="memItemLeft" align="right" valign="top"><a id="ad9ec7e7f7305edf40c35cda974bf292b" name="ad9ec7e7f7305edf40c35cda974bf292b"></a>
-bool&#160;</td><td class="memItemRight" valign="bottom"><b>isSimple</b> () const noexcept</td></tr>
-<tr class="memdesc:ad9ec7e7f7305edf40c35cda974bf292b"><td class="mdescLeft">&#160;</td><td class="mdescRight"><span class="tt">true</span> if the value is a single inline term. <br /></td></tr>
 <tr class="memitem:a625e76b520d4ba9ad205472550c80ba4" id="r_a625e76b520d4ba9ad205472550c80ba4"><td class="memItemLeft" align="right" valign="top"><a id="a625e76b520d4ba9ad205472550c80ba4" name="a625e76b520d4ba9ad205472550c80ba4"></a>
 bool&#160;</td><td class="memItemRight" valign="bottom"><b>isComplex</b> () const noexcept</td></tr>
-<tr class="memdesc:a625e76b520d4ba9ad205472550c80ba4"><td class="mdescLeft">&#160;</td><td class="mdescRight"><span class="tt">true</span> if the value uses heap storage (multi-term sum or AST expression). <br /></td></tr>
+<tr class="memitem:ad9ec7e7f7305edf40c35cda974bf292b" id="r_ad9ec7e7f7305edf40c35cda974bf292b"><td class="memItemLeft" align="right" valign="top"><a id="ad9ec7e7f7305edf40c35cda974bf292b" name="ad9ec7e7f7305edf40c35cda974bf292b"></a>
+bool&#160;</td><td class="memItemRight" valign="bottom"><b>isSimple</b> () const noexcept</td></tr>
 <tr class="memitem:a82707eeab4c57467737073bd9b7dd17a" id="r_a82707eeab4c57467737073bd9b7dd17a"><td class="memItemLeft" align="right" valign="top"><a id="a82707eeab4c57467737073bd9b7dd17a" name="a82707eeab4c57467737073bd9b7dd17a"></a>
 bool&#160;</td><td class="memItemRight" valign="bottom"><b>isNumber</b> () const noexcept</td></tr>
-<tr class="memdesc:a82707eeab4c57467737073bd9b7dd17a"><td class="mdescLeft">&#160;</td><td class="mdescRight"><span class="tt">true</span> if the value is a unitless number. <br /></td></tr>
 <tr class="memitem:ad1862b47292942fe142f4d82f3fc3f37" id="r_ad1862b47292942fe142f4d82f3fc3f37"><td class="memItemLeft" align="right" valign="top"><a id="ad1862b47292942fe142f4d82f3fc3f37" name="ad1862b47292942fe142f4d82f3fc3f37"></a>
 float&#160;</td><td class="memItemRight" valign="bottom"><b>asNumber</b> () const noexcept</td></tr>
-<tr class="memdesc:ad1862b47292942fe142f4d82f3fc3f37"><td class="mdescLeft">&#160;</td><td class="mdescRight">Return the scalar coefficient, or 0 if not a number. <br /></td></tr>
 <tr class="memitem:a99116e497dbc9adb8cb86d246b846a3b" id="r_a99116e497dbc9adb8cb86d246b846a3b"><td class="memItemLeft" align="right" valign="top"><a id="a99116e497dbc9adb8cb86d246b846a3b" name="a99116e497dbc9adb8cb86d246b846a3b"></a>
 float&#160;</td><td class="memItemRight" valign="bottom"><b>scalar</b> () const noexcept</td></tr>
-<tr class="memdesc:a99116e497dbc9adb8cb86d246b846a3b"><td class="mdescLeft">&#160;</td><td class="mdescRight">Inline scalar coefficient (valid when <span class="tt"><a class="el" href="#ad9ec7e7f7305edf40c35cda974bf292b" title="true if the value is a single inline term.">isSimple()</a></span>). <br /></td></tr>
 <tr class="memitem:ad99f87f9256a65c7315bf9a9e144a77e" id="r_ad99f87f9256a65c7315bf9a9e144a77e"><td class="memItemLeft" align="right" valign="top"><a id="ad99f87f9256a65c7315bf9a9e144a77e" name="ad99f87f9256a65c7315bf9a9e144a77e"></a>
-<a class="el" href="group__grp__core.html#gaea8bb614f7738e80744d4addc44c59bd">Unit</a>&#160;</td><td class="memItemRight" valign="bottom"><b>unit</b> () const noexcept</td></tr>
-<tr class="memdesc:ad99f87f9256a65c7315bf9a9e144a77e"><td class="mdescLeft">&#160;</td><td class="mdescRight">Inline unit (valid when <span class="tt">!isComplex()</span>). <br /></td></tr>
+Unit&#160;</td><td class="memItemRight" valign="bottom"><b>unit</b> () const noexcept</td></tr>
 <tr class="memitem:ad30c2616ac3a7aff598dadfb5a0b0ee7" id="r_ad30c2616ac3a7aff598dadfb5a0b0ee7"><td class="memItemLeft" align="right" valign="top"><a id="ad30c2616ac3a7aff598dadfb5a0b0ee7" name="ad30c2616ac3a7aff598dadfb5a0b0ee7"></a>
-<a class="el" href="group__grp__core.html#ga7270344976b8b1f0aa88eb2bfe4fe1e5">ValueOp</a>&#160;</td><td class="memItemRight" valign="bottom"><b>getOp</b> () const noexcept</td></tr>
-<tr class="memdesc:ad30c2616ac3a7aff598dadfb5a0b0ee7"><td class="mdescLeft">&#160;</td><td class="mdescRight">AST operator, or <span class="tt">ValueOp::None</span> for <span class="tt">auto</span> and linear values. <br /></td></tr>
+ValueOp&#160;</td><td class="memItemRight" valign="bottom"><b>getOp</b> () const noexcept</td></tr>
 <tr class="memitem:a967c754c0d6051b893ef412cdf8c2ee6" id="r_a967c754c0d6051b893ef412cdf8c2ee6"><td class="memItemLeft" align="right" valign="top"><a id="a967c754c0d6051b893ef412cdf8c2ee6" name="a967c754c0d6051b893ef412cdf8c2ee6"></a>
 const std::vector&lt; Value &gt; *&#160;</td><td class="memItemRight" valign="bottom"><b>astArgs</b> () const noexcept</td></tr>
-<tr class="memdesc:a967c754c0d6051b893ef412cdf8c2ee6"><td class="mdescLeft">&#160;</td><td class="mdescRight">Pointer to AST operands when <span class="tt"><a class="el" href="#ad30c2616ac3a7aff598dadfb5a0b0ee7" title="AST operator, or ValueOp::None for auto and linear values.">getOp()</a> != ValueOp::None</span>, else <span class="tt">nullptr</span>. <br /></td></tr>
 <tr class="memitem:a28630a0c0861167eb3efbc6c79099e22" id="r_a28630a0c0861167eb3efbc6c79099e22"><td class="memItemLeft" align="right" valign="top"><a id="a28630a0c0861167eb3efbc6c79099e22" name="a28630a0c0861167eb3efbc6c79099e22"></a>
 size_t&#160;</td><td class="memItemRight" valign="bottom"><b>termCount</b> () const noexcept</td></tr>
-<tr class="memdesc:a28630a0c0861167eb3efbc6c79099e22"><td class="mdescLeft">&#160;</td><td class="mdescRight">Number of linear terms (<span class="tt">0</span> for <span class="tt">auto</span> or AST expressions). <br /></td></tr>
 <tr class="memitem:ae9676c1a192550b0a26f10585879a9cf" id="r_ae9676c1a192550b0a26f10585879a9cf"><td class="memItemLeft" align="right" valign="top"><a id="ae9676c1a192550b0a26f10585879a9cf" name="ae9676c1a192550b0a26f10585879a9cf"></a>
 <a class="el" href="structZenitUI_1_1Value_1_1Term.html">Term</a>&#160;</td><td class="memItemRight" valign="bottom"><b>termAt</b> (size_t idx) const noexcept</td></tr>
-<tr class="memdesc:ae9676c1a192550b0a26f10585879a9cf"><td class="mdescLeft">&#160;</td><td class="mdescRight">Read the <code class="param">idx-th</code> linear term (<span class="tt">idx &lt; <a class="el" href="#a28630a0c0861167eb3efbc6c79099e22" title="Number of linear terms (0 for auto or AST expressions).">termCount()</a></span>). <br /></td></tr>
 <tr class="memitem:a91d0c64361d391c6e333a276901849bc" id="r_a91d0c64361d391c6e333a276901849bc"><td class="memItemLeft" align="right" valign="top"><a id="a91d0c64361d391c6e333a276901849bc" name="a91d0c64361d391c6e333a276901849bc"></a>
 float&#160;</td><td class="memItemRight" valign="bottom"><b>resolveH</b> (float parentW, float parentH, <a class="el" href="structZenitUI_1_1Vec2.html">Vec2</a> viewport, float autoValue=0.0f) const</td></tr>
 <tr class="memitem:aae62774a8ee82bf7443c7b5a0b96465d" id="r_aae62774a8ee82bf7443c7b5a0b96465d"><td class="memItemLeft" align="right" valign="top"><a id="aae62774a8ee82bf7443c7b5a0b96465d" name="aae62774a8ee82bf7443c7b5a0b96465d"></a>
@@ -183,7 +169,6 @@ bool&#160;</td><td class="memItemRight" valign="bottom"><b>operator==</b> (const
 bool&#160;</td><td class="memItemRight" valign="bottom"><b>operator!=</b> (const Value &amp;o) const noexcept</td></tr>
 <tr class="memitem:a2edf2bdf6939fc31e78c1371123db93c" id="r_a2edf2bdf6939fc31e78c1371123db93c"><td class="memItemLeft" align="right" valign="top"><a id="a2edf2bdf6939fc31e78c1371123db93c" name="a2edf2bdf6939fc31e78c1371123db93c"></a>
 void&#160;</td><td class="memItemRight" valign="bottom"><b>normalize</b> ()</td></tr>
-<tr class="memdesc:a2edf2bdf6939fc31e78c1371123db93c"><td class="mdescLeft">&#160;</td><td class="mdescRight">Collapse duplicate unit terms into one coefficient per unit. <br /></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pub-static-methods" class="groupheader"><a id="pub-static-methods" name="pub-static-methods"></a>
 Static Public Member Functions</h2></td></tr>
@@ -204,14 +189,17 @@ static Value&#160;</td><td class="memItemRight" valign="bottom"><b>pw</b> (float
 <tr class="memitem:a9fe49c3c77944d76f94eb7ad3e047529" id="r_a9fe49c3c77944d76f94eb7ad3e047529"><td class="memItemLeft" align="right" valign="top"><a id="a9fe49c3c77944d76f94eb7ad3e047529" name="a9fe49c3c77944d76f94eb7ad3e047529"></a>
 static Value&#160;</td><td class="memItemRight" valign="bottom"><b>ph</b> (float p) noexcept</td></tr>
 <tr class="memitem:a47e4a2c13b14420927bae37539e245da" id="r_a47e4a2c13b14420927bae37539e245da"><td class="memItemLeft" align="right" valign="top"><a id="a47e4a2c13b14420927bae37539e245da" name="a47e4a2c13b14420927bae37539e245da"></a>
-static Value&#160;</td><td class="memItemRight" valign="bottom"><b>makeOp</b> (<a class="el" href="group__grp__core.html#ga7270344976b8b1f0aa88eb2bfe4fe1e5">ValueOp</a> op, std::vector&lt; Value &gt; args)</td></tr>
-<tr class="memdesc:a47e4a2c13b14420927bae37539e245da"><td class="mdescLeft">&#160;</td><td class="mdescRight">Construct an AST node with operator <code class="param">op</code> and operand list <code class="param">args</code>. <br /></td></tr>
+static Value&#160;</td><td class="memItemRight" valign="bottom"><b>makeOp</b> (ValueOp op, std::vector&lt; Value &gt; args)</td></tr>
 <tr class="memitem:a76e66a2bf9652d61261b4ec1ba3aef6f" id="r_a76e66a2bf9652d61261b4ec1ba3aef6f"><td class="memItemLeft" align="right" valign="top"><a id="a76e66a2bf9652d61261b4ec1ba3aef6f" name="a76e66a2bf9652d61261b4ec1ba3aef6f"></a>
 static Value&#160;</td><td class="memItemRight" valign="bottom"><b>fromLinearTerms</b> (const <a class="el" href="structZenitUI_1_1Value_1_1Term.html">Term</a> *data, size_t count)</td></tr>
-<tr class="memdesc:a76e66a2bf9652d61261b4ec1ba3aef6f"><td class="mdescLeft">&#160;</td><td class="mdescRight">Construct a linear <span class="tt"><a class="el" href="structZenitUI_1_1Value.html" title="A compact (16-byte) length expression: inline fast-path for auto and single-term values,...">Value</a></span> from a sequence of <span class="tt"><a class="el" href="structZenitUI_1_1Value_1_1Term.html" title="One contribution to a linear Value.">Term</a></span>s (collapsing 0/1 terms inline). <br /></td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
-<div class="textblock"><p>A compact (16-byte) length expression: inline fast-path for <span class="tt">auto</span> and single-term values, ref-counted heap payload for linear sums (<span class="tt">50% - 10px</span>) and AST functions (<span class="tt">clamp(...)</span>, <span class="tt">min(...)</span>, ...). </p>
+<div class="textblock"><p>8-byte tagged length expression: </p>
+<ul>
+<li><span class="tt">bits_ == 1</span>: CSS <span class="tt">auto</span></li>
+<li><span class="tt">(bits_ &amp; 1) == 1</span>: inline single term (<span class="tt">float</span> in high 32 bits, <span class="tt">Unit</span> in bits 1..7)</li>
+<li><span class="tt">(bits_ &amp; 1) == 0</span>: non-null pointer to ref-counted <span class="tt">ComplexData</span> (linear sums / AST) </li>
+</ul>
 <dl class="section examples"><dt>Examples</dt><dd><a class="el" href="00_demo_2main_8cpp-example.html#_a24">00_demo/main.cpp</a>, and <a class="el" href="11_animations_2main_8cpp-example.html#_a15">11_animations/main.cpp</a>.</dd>
 </dl>
 </div><hr/>The documentation for this struct was generated from the following file:<ul>

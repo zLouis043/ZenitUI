@@ -112,6 +112,7 @@ var hierarchy =
     [ "ZenitUI::UI::FlatTreeRow&lt; NodeT, KeyT &gt;", "structZenitUI_1_1UI_1_1FlatTreeRow.html", null ],
     [ "ZenitUI::FontHandle", "structZenitUI_1_1FontHandle.html", null ],
     [ "ZenitUI::FontMetrics", "structZenitUI_1_1FontMetrics.html", null ],
+    [ "ZenitUI::FontStack", "classZenitUI_1_1FontStack.html", null ],
     [ "ZenitUI::GridPlacement", "structZenitUI_1_1GridPlacement.html", null ],
     [ "ZenitUI::GridTrack", "structZenitUI_1_1GridTrack.html", null ],
     [ "ZenitUI::IAssetProvider", "classZenitUI_1_1IAssetProvider.html", [
@@ -206,15 +207,15 @@ var hierarchy =
       ] ]
     ] ],
     [ "ZenitUI::ShapedGlyph", "structZenitUI_1_1ShapedGlyph.html", null ],
+    [ "ZenitUI::SharedPropMap", "classZenitUI_1_1SharedPropMap.html", null ],
+    [ "ZenitUI::SharedVector&lt; T &gt;", "classZenitUI_1_1SharedVector.html", null ],
     [ "ZenitUI::SimpleSelector", "structZenitUI_1_1SimpleSelector.html", null ],
     [ "ZenitUI::ZMarkup::SlotFrame", "structZenitUI_1_1ZMarkup_1_1SlotFrame.html", null ],
     [ "ZenitUI::SmallVector&lt; T, N &gt;", "classZenitUI_1_1SmallVector.html", null ],
-    [ "ZenitUI::SmallVector&lt; std::string, 3 &gt;", "classZenitUI_1_1SmallVector.html", [
-      [ "ZenitUI::FontStack", "structZenitUI_1_1FontStack.html", null ]
-    ] ],
     [ "ZenitUI::SourceSpan", "structZenitUI_1_1SourceSpan.html", null ],
     [ "ZenitUI::Spacing", "structZenitUI_1_1Spacing.html", null ],
     [ "ZenitUI::Specificity", "structZenitUI_1_1Specificity.html", null ],
+    [ "ZenitUI::AnimationPlayer::State", "structZenitUI_1_1AnimationPlayer_1_1State.html", null ],
     [ "ZenitUI::Geometry2D::StaticMesh&lt; MaxVertices, MaxIndices &gt;", "structZenitUI_1_1Geometry2D_1_1StaticMesh.html", null ],
     [ "ZenitUI::Style", "structZenitUI_1_1Style.html", null ],
     [ "ZenitUI::ZMarkup::StyleLintOptions", "structZenitUI_1_1ZMarkup_1_1StyleLintOptions.html", null ],

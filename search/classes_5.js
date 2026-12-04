@@ -9,5 +9,5 @@ var searchData=
   ['flattreerow_6',['FlatTreeRow',['../structZenitUI_1_1UI_1_1FlatTreeRow.html',1,'ZenitUI::UI']]],
   ['fonthandle_7',['FontHandle',['../structZenitUI_1_1FontHandle.html',1,'ZenitUI']]],
   ['fontmetrics_8',['FontMetrics',['../structZenitUI_1_1FontMetrics.html',1,'ZenitUI']]],
-  ['fontstack_9',['FontStack',['../structZenitUI_1_1FontStack.html',1,'ZenitUI']]]
+  ['fontstack_9',['FontStack',['../classZenitUI_1_1FontStack.html',1,'ZenitUI']]]
 ];

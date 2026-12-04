@@ -101,8 +101,14 @@ $(function(){initNavTree('structZenitUI_1_1AnimationPlayer.html','','structZenit
 
 <p><code>#include &lt;<a class="el" href="AnimationPlayer_8hpp_source.html">AnimationPlayer.hpp</a>&gt;</code></p>
 <table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 id="header-nested-classes" class="groupheader"><a id="nested-classes" name="nested-classes"></a>
+Classes</h2></td></tr>
+<tr class="memitem:State" id="r_State"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structZenitUI_1_1AnimationPlayer_1_1State.html">State</a></td></tr>
+</table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pub-methods" class="groupheader"><a id="pub-methods" name="pub-methods"></a>
 Public Member Functions</h2></td></tr>
+<tr class="memitem:aa9033059ca3b2a8e2917cd95ccd3b4f5" id="r_aa9033059ca3b2a8e2917cd95ccd3b4f5"><td class="memItemLeft" align="right" valign="top"><a id="aa9033059ca3b2a8e2917cd95ccd3b4f5" name="aa9033059ca3b2a8e2917cd95ccd3b4f5"></a>
+void&#160;</td><td class="memItemRight" valign="bottom"><b>addImperative</b> (const std::string &amp;name, std::shared_ptr&lt; <a class="el" href="classZenitUI_1_1UIAnimation.html">UIAnimation</a> &gt; anim)</td></tr>
 <tr class="memitem:aee2591d41d0b98fe8e4e140acc288782" id="r_aee2591d41d0b98fe8e4e140acc288782"><td class="memItemLeft" align="right" valign="top"><a id="aee2591d41d0b98fe8e4e140acc288782" name="aee2591d41d0b98fe8e4e140acc288782"></a>
 void&#160;</td><td class="memItemRight" valign="bottom"><b>play</b> (<a class="el" href="classZenitUI_1_1Layout.html">Layout</a> &amp;node, const std::string &amp;name, bool reverse)</td></tr>
 <tr class="memdesc:aee2591d41d0b98fe8e4e140acc288782"><td class="mdescLeft">&#160;</td><td class="mdescRight">Start (or restart) the imperative animation named <code class="param">name</code>. <br /></td></tr>
@@ -111,6 +117,14 @@ bool&#160;</td><td class="memItemRight" valign="bottom"><b>hasActive</b> (const 
 <tr class="memdesc:a91fbdb006d6166d00440ae6241f58f2c"><td class="mdescLeft">&#160;</td><td class="mdescRight"><span class="tt">true</span> if this node or any descendant has an active animation. <br /></td></tr>
 <tr class="memitem:a5b73e0725b0a349769afe87975c68081" id="r_a5b73e0725b0a349769afe87975c68081"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a5b73e0725b0a349769afe87975c68081">tickImperative</a> (<a class="el" href="classZenitUI_1_1Layout.html">Layout</a> &amp;node, float dt)</td></tr>
 <tr class="memdesc:a5b73e0725b0a349769afe87975c68081"><td class="mdescLeft">&#160;</td><td class="mdescRight">Advance imperative animations by <code class="param">dt</code> seconds.  <br /></td></tr>
+<tr class="memitem:a0a1134f48aa87162e9b92d270c067a33" id="r_a0a1134f48aa87162e9b92d270c067a33"><td class="memItemLeft" align="right" valign="top"><a id="a0a1134f48aa87162e9b92d270c067a33" name="a0a1134f48aa87162e9b92d270c067a33"></a>
+void&#160;</td><td class="memItemRight" valign="bottom"><b>addCss</b> (const std::string &amp;name, double startTime)</td></tr>
+<tr class="memitem:a132d71218d2efb1618a44578886badc9" id="r_a132d71218d2efb1618a44578886badc9"><td class="memItemLeft" align="right" valign="top"><a id="a132d71218d2efb1618a44578886badc9" name="a132d71218d2efb1618a44578886badc9"></a>
+void&#160;</td><td class="memItemRight" valign="bottom"><b>stopCss</b> (const std::string &amp;name)</td></tr>
+<tr class="memitem:ad5c492d8e209f2eb2f12e1f08598f5de" id="r_ad5c492d8e209f2eb2f12e1f08598f5de"><td class="memItemLeft" align="right" valign="top"><a id="ad5c492d8e209f2eb2f12e1f08598f5de" name="ad5c492d8e209f2eb2f12e1f08598f5de"></a>
+bool&#160;</td><td class="memItemRight" valign="bottom"><b>hasCss</b> () const noexcept</td></tr>
+<tr class="memitem:a909ddcea2f85266ab252bf6eb324c16d" id="r_a909ddcea2f85266ab252bf6eb324c16d"><td class="memItemLeft" align="right" valign="top"><a id="a909ddcea2f85266ab252bf6eb324c16d" name="a909ddcea2f85266ab252bf6eb324c16d"></a>
+void&#160;</td><td class="memItemRight" valign="bottom"><b>overlayCssComputed</b> (<a class="el" href="structZenitUI_1_1ComputedStyle.html">ComputedStyle</a> &amp;out, const <a class="el" href="classZenitUI_1_1Theme.html">Theme</a> &amp;theme) const</td></tr>
 <tr class="memitem:a313e9920a858adb1573c7faffb16883c" id="r_a313e9920a858adb1573c7faffb16883c"><td class="memItemLeft" align="right" valign="top"><a id="a313e9920a858adb1573c7faffb16883c" name="a313e9920a858adb1573c7faffb16883c"></a>
 void&#160;</td><td class="memItemRight" valign="bottom"><b>syncCss</b> (<a class="el" href="classZenitUI_1_1Layout.html">Layout</a> &amp;node)</td></tr>
 <tr class="memdesc:a313e9920a858adb1573c7faffb16883c"><td class="mdescLeft">&#160;</td><td class="mdescRight">Sync <span class="tt">css</span> with <span class="tt">node.style_.targetStyle.animations</span>. <br /></td></tr>
@@ -129,15 +143,6 @@ bool&#160;</td><td class="memItemRight" valign="bottom"><b>hasActiveLocal</b> ()
 <tr class="memitem:a96249070236737bbe0b5567a74d70240" id="r_a96249070236737bbe0b5567a74d70240"><td class="memItemLeft" align="right" valign="top"><a id="a96249070236737bbe0b5567a74d70240" name="a96249070236737bbe0b5567a74d70240"></a>
 bool&#160;</td><td class="memItemRight" valign="bottom"><b>hasActiveImperative</b> () const</td></tr>
 <tr class="memdesc:a96249070236737bbe0b5567a74d70240"><td class="mdescLeft">&#160;</td><td class="mdescRight"><span class="tt">true</span> if any imperative animation is currently playing. <br /></td></tr>
-</table><table class="memberdecls">
-<tr class="heading"><td colspan="2"><h2 id="header-pub-attribs" class="groupheader"><a id="pub-attribs" name="pub-attribs"></a>
-Public Attributes</h2></td></tr>
-<tr class="memitem:a13c63443b785351e80d6ecc89b948b2d" id="r_a13c63443b785351e80d6ecc89b948b2d"><td class="memItemLeft" align="right" valign="top"><a id="a13c63443b785351e80d6ecc89b948b2d" name="a13c63443b785351e80d6ecc89b948b2d"></a>
-std::unordered_map&lt; std::string, <a class="el" href="structZenitUI_1_1AnimState.html">AnimState</a> &gt;&#160;</td><td class="memItemRight" valign="bottom"><b>imperative</b></td></tr>
-<tr class="memitem:aaad6b5c4272198bcdde8383b8479fa92" id="r_aaad6b5c4272198bcdde8383b8479fa92"><td class="memItemLeft" align="right" valign="top"><a id="aaad6b5c4272198bcdde8383b8479fa92" name="aaad6b5c4272198bcdde8383b8479fa92"></a>
-std::vector&lt; <a class="el" href="structZenitUI_1_1ActiveCssAnimation.html">ActiveCssAnimation</a> &gt;&#160;</td><td class="memItemRight" valign="bottom"><b>css</b></td></tr>
-<tr class="memitem:a0f9392b2f9850506b85e0f60a2f8a729" id="r_a0f9392b2f9850506b85e0f60a2f8a729"><td class="memItemLeft" align="right" valign="top"><a id="a0f9392b2f9850506b85e0f60a2f8a729" name="a0f9392b2f9850506b85e0f60a2f8a729"></a>
-std::unordered_map&lt; std::string, std::vector&lt; <a class="el" href="structZenitUI_1_1ActiveCssAnimation.html">ActiveCssAnimation</a> &gt; &gt;&#160;</td><td class="memItemRight" valign="bottom"><b>parts</b></td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
 <div class="textblock"><p>Per-node animation state and operations. </p>

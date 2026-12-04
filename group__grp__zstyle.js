@@ -8,6 +8,8 @@ var group__grp__zstyle =
     [ "ZenitUI::MediaCondition", "structZenitUI_1_1MediaCondition.html", null ],
     [ "ZenitUI::MediaQuery", "structZenitUI_1_1MediaQuery.html", null ],
     [ "ZenitUI::Opt&lt; T &gt;", "structZenitUI_1_1Opt.html", null ],
+    [ "ZenitUI::SharedPropMap", "classZenitUI_1_1SharedPropMap.html", null ],
+    [ "ZenitUI::SharedVector&lt; T &gt;", "classZenitUI_1_1SharedVector.html", null ],
     [ "ZenitUI::Spacing", "structZenitUI_1_1Spacing.html", null ],
     [ "ZenitUI::TransitionSpec", "structZenitUI_1_1TransitionSpec.html", null ],
     [ "ZenitUI::AnimationRef", "structZenitUI_1_1AnimationRef.html", null ],
@@ -16,8 +18,8 @@ var group__grp__zstyle =
     [ "ZenitUI::SimpleSelector", "structZenitUI_1_1SimpleSelector.html", [
       [ "NegatedItem", "structZenitUI_1_1SimpleSelector_1_1NegatedItem.html", null ],
       [ "Negation", "structZenitUI_1_1SimpleSelector_1_1Negation.html", null ],
-      [ "Kind", "structZenitUI_1_1SimpleSelector.html#a32a6fc6da798b9ad87f285add3249940", [
-        [ "Any", "structZenitUI_1_1SimpleSelector.html#a32a6fc6da798b9ad87f285add3249940aed36a1ef76a59ee3f15180e0441188ad", null ]
+      [ "Kind", "structZenitUI_1_1SimpleSelector.html#a084cf5d7373661fef15f76c79c95837b", [
+        [ "Any", "structZenitUI_1_1SimpleSelector.html#a084cf5d7373661fef15f76c79c95837baed36a1ef76a59ee3f15180e0441188ad", null ]
       ] ]
     ] ],
     [ "ZenitUI::FilterRef", "structZenitUI_1_1FilterRef.html", null ],
@@ -32,8 +34,8 @@ var group__grp__zstyle =
       [ "size", "structZenitUI_1_1GridTrack.html#afbadfa762246b8fbb242a0e757bcbc79", null ]
     ] ],
     [ "ZenitUI::GridPlacement", "structZenitUI_1_1GridPlacement.html", [
-      [ "span", "structZenitUI_1_1GridPlacement.html#aba43c6921cb76abd4d41981a12f19787", null ],
-      [ "start", "structZenitUI_1_1GridPlacement.html#a312e1088b01b5983effa53d4cdcfb3d2", null ]
+      [ "span", "structZenitUI_1_1GridPlacement.html#afc40331ae83c364983fe730f7d62fb9c", null ],
+      [ "start", "structZenitUI_1_1GridPlacement.html#a1505aa817240bbeb5e1a86bce6583e85", null ]
     ] ],
     [ "ZenitUI::Style", "structZenitUI_1_1Style.html", [
       [ "overlay", "structZenitUI_1_1Style.html#ab93fb70c50e12da29a5cf577491f2933", null ]
@@ -128,21 +130,21 @@ var group__grp__zstyle =
     [ "ZenitUI::DiagnosticCode", "group__grp__zstyle.html#gadfc0f636085619f9baa90bebd758bf71", null ],
     [ "ZenitUI::DiagnosticSeverity", "group__grp__zstyle.html#ga33499078caccb3f383cf6da856c7a7dc", null ],
     [ "ZenitUI::MediaFeatureId", "group__grp__zstyle.html#ga979959ed9f6cb6230d71eb4fee6fb6b9", null ],
-    [ "ZenitUI::Overflow", "group__grp__zstyle.html#gada49a5d270525bd8ccc73cd680f9dc5d", null ],
+    [ "ZenitUI::Overflow", "group__grp__zstyle.html#ga71f124ffa17d76ecdeada49fa51364c5", null ],
     [ "ZenitUI::ParseResult", "group__grp__zstyle.html#gac18da32a0bb66fa3e9b3eb9e0dc86cea", [
       [ "ZenitUI::ParseResult::Ok", "group__grp__zstyle.html#ggac18da32a0bb66fa3e9b3eb9e0dc86ceaaa60852f204ed8028c1c58808b746d115", null ],
       [ "ZenitUI::ParseResult::Invalid", "group__grp__zstyle.html#ggac18da32a0bb66fa3e9b3eb9e0dc86ceaa4bbb8f967da6d1a610596d7257179c2b", null ],
       [ "ZenitUI::ParseResult::Reported", "group__grp__zstyle.html#ggac18da32a0bb66fa3e9b3eb9e0dc86ceaa56e03c50d58521dfcdbb193b9bac4774", null ]
     ] ],
-    [ "ZenitUI::Position", "group__grp__zstyle.html#gad1c0d7e8bd09eeea85e1f3acd4e1e678", null ],
-    [ "ZenitUI::SelectorCombinator", "group__grp__zstyle.html#ga61465d725d3a5ae91642a3f0e01aa113", [
-      [ "ZenitUI::SelectorCombinator::Descendant", "group__grp__zstyle.html#gga61465d725d3a5ae91642a3f0e01aa113a66cfc6d3293129634b681bc5476cc895", null ],
-      [ "ZenitUI::SelectorCombinator::Child", "group__grp__zstyle.html#gga61465d725d3a5ae91642a3f0e01aa113aa82fea383f121c803741f8de1c209734", null ],
-      [ "ZenitUI::SelectorCombinator::AdjacentSibling", "group__grp__zstyle.html#gga61465d725d3a5ae91642a3f0e01aa113a55519b6dc789225fff048f33a3ded0ab", null ],
-      [ "ZenitUI::SelectorCombinator::GeneralSibling", "group__grp__zstyle.html#gga61465d725d3a5ae91642a3f0e01aa113a246f6efc07b6640438db830af1708935", null ]
+    [ "ZenitUI::Position", "group__grp__zstyle.html#gaf2b8ed2739741135dc214341a8ed8c56", null ],
+    [ "ZenitUI::SelectorCombinator", "group__grp__zstyle.html#ga1e94c9e3ede7978b49aecf7d05c96e21", [
+      [ "ZenitUI::SelectorCombinator::Descendant", "group__grp__zstyle.html#gga1e94c9e3ede7978b49aecf7d05c96e21a66cfc6d3293129634b681bc5476cc895", null ],
+      [ "ZenitUI::SelectorCombinator::Child", "group__grp__zstyle.html#gga1e94c9e3ede7978b49aecf7d05c96e21aa82fea383f121c803741f8de1c209734", null ],
+      [ "ZenitUI::SelectorCombinator::AdjacentSibling", "group__grp__zstyle.html#gga1e94c9e3ede7978b49aecf7d05c96e21a55519b6dc789225fff048f33a3ded0ab", null ],
+      [ "ZenitUI::SelectorCombinator::GeneralSibling", "group__grp__zstyle.html#gga1e94c9e3ede7978b49aecf7d05c96e21a246f6efc07b6640438db830af1708935", null ]
     ] ],
-    [ "ZenitUI::TextOverflow", "group__grp__zstyle.html#ga1b3a2c403488abdad1ad1118fbd38d86", null ],
-    [ "ZenitUI::WhiteSpace", "group__grp__zstyle.html#gaa130abd7bfd76fae4452d5c8acd586de", null ],
+    [ "ZenitUI::TextOverflow", "group__grp__zstyle.html#ga2dd627b11ba3b67e21485a9e819ade62", null ],
+    [ "ZenitUI::WhiteSpace", "group__grp__zstyle.html#gae295a4683d154b9d3dbb42d583bdeeb6", null ],
     [ "ZenitUI::applyStyleAttr", "group__grp__zstyle.html#ga3b08ecc67b418b732b266b107fff1578", null ],
     [ "ZenitUI::ZMarkup::applyStyleDeclaration", "group__grp__zstyle.html#gadfd7f10051f78e5245c78adb0000d355", null ],
     [ "ZenitUI::ZMarkup::applyStyleSheet", "group__grp__zstyle.html#ga31e7bcce043b4e53143199100a15eeb3", null ],

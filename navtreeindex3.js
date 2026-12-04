@@ -1,5 +1,8 @@
 var NAVTREEINDEX3 =
 {
+"classZenitUI_1_1UI_1_1Popup.html#a887151502baa1fe56318bf59d6bc5020":[1,1,14,2],
+"classZenitUI_1_1UI_1_1Popup.html#a946a967ea6ee7609e6a013da3bcf5548":[1,1,14,0],
+"classZenitUI_1_1UI_1_1Popup.html#a97335dc0fcd18011ac3a2d3051a52f86":[1,1,14,4],
 "classZenitUI_1_1UI_1_1Popup.html#a98164c274a260c9746efde8d12322634":[1,1,14,10],
 "classZenitUI_1_1UI_1_1Popup.html#aa485e715276a31a89b7bc183d6ea0fba":[1,1,14,6],
 "classZenitUI_1_1UI_1_1Popup.html#aa6738619d8a2d244070e04a0333f3b35":[1,1,14,11],
@@ -223,12 +226,12 @@ var NAVTREEINDEX3 =
 "classZenitUI_1_1ZMarkup_1_1Registry.html#ac633f7dec3d0a142d4de7347447fa844":[1,2,9,8],
 "classZenitUI_1_1ZMarkup_1_1Registry.html#ad1110f198a0309ebe32c57a15cc28af7":[1,2,9,7],
 "classZenitUI_1_1ZMarkup_1_1Registry.html#ad699d6aa53e389f4f9204f70a0cbbcf9":[1,2,9,1],
-"classZenitUI_1_1ZMarkup_1_1StyleParser.html":[1,3,23],
-"classZenitUI_1_1ZMarkup_1_1StyleParser.html#a5a85b7fb61b1464c5b5882cf8fadd61d":[1,3,23,1],
-"classZenitUI_1_1ZMarkup_1_1StyleParser.html#a6107d7620f8018981f3f5f6d36f82caa":[1,3,23,3],
-"classZenitUI_1_1ZMarkup_1_1StyleParser.html#ad9d09d17776a5950465f3115fa636b64":[1,3,23,2],
-"classZenitUI_1_1ZMarkup_1_1StyleParser.html#ae5bcf6f4ed334ae3c600b65779ff3efe":[1,3,23,0],
-"classZenitUI_1_1ZMarkup_1_1StyleParser.html#afbcd0984a297efc504d75639f309b019":[1,3,23,4],
+"classZenitUI_1_1ZMarkup_1_1StyleParser.html":[1,3,25],
+"classZenitUI_1_1ZMarkup_1_1StyleParser.html#a5a85b7fb61b1464c5b5882cf8fadd61d":[1,3,25,1],
+"classZenitUI_1_1ZMarkup_1_1StyleParser.html#a6107d7620f8018981f3f5f6d36f82caa":[1,3,25,3],
+"classZenitUI_1_1ZMarkup_1_1StyleParser.html#ad9d09d17776a5950465f3115fa636b64":[1,3,25,2],
+"classZenitUI_1_1ZMarkup_1_1StyleParser.html#ae5bcf6f4ed334ae3c600b65779ff3efe":[1,3,25,0],
+"classZenitUI_1_1ZMarkup_1_1StyleParser.html#afbcd0984a297efc504d75639f309b019":[1,3,25,4],
 "classZenitUI_1_1ZMarkup_1_1TagBuilder.html":[1,2,16],
 "classZenitUI_1_1ZMarkup_1_1TagBuilder.html#a29d7d0d154f00aabe36a3816712268f2":[1,2,16,0],
 "classZenitUI_1_1ZMarkup_1_1UINode.html":[1,2,10],
@@ -246,8 +249,5 @@ var NAVTREEINDEX3 =
 "dir_d66e8d5a7776834ccee339fd5fd3e729.html":[4,0,1,0],
 "dir_dec21994cd756836ecefab773235960a.html":[4,0,0],
 "examples.html":[5],
-"files.html":[4,0],
-"functions.html":[3,3,0],
-"functions.html":[3,3,0,0],
-"functions_b.html":[3,3,0,1]
+"files.html":[4,0]
 };

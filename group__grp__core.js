@@ -21,7 +21,7 @@ var group__grp__core =
     [ "ZenitUI::TargetHandle", "structZenitUI_1_1TargetHandle.html", null ],
     [ "ZenitUI::NineSlice", "structZenitUI_1_1NineSlice.html", null ],
     [ "ZenitUI::Transform2D", "structZenitUI_1_1Transform2D.html", null ],
-    [ "ZenitUI::FontStack", "structZenitUI_1_1FontStack.html", null ],
+    [ "ZenitUI::FontStack", "classZenitUI_1_1FontStack.html", null ],
     [ "ZenitUI::ButtonState", "structZenitUI_1_1ButtonState.html", [
       [ "down", "structZenitUI_1_1ButtonState.html#a1a0338234a9b14cb58ec78af31eeb341", null ],
       [ "pressed", "structZenitUI_1_1ButtonState.html#acd77bb542f265c9b91e02eb9f318153a", null ],
@@ -414,68 +414,52 @@ var group__grp__core =
       [ "viewport", "structZenitUI_1_1UIContext.html#a9169b6dd2baa66f81ac2c41ede5bc0c4", null ]
     ] ],
     [ "ZenitUI::Value", "structZenitUI_1_1Value.html", [
-      [ "Term", "structZenitUI_1_1Value_1_1Term.html", null ],
-      [ "Value", "structZenitUI_1_1Value.html#a2cd10a757082b9c951a8332baf21b6b4", null ],
-      [ "Value", "structZenitUI_1_1Value.html#ab1bb7f06d9784e86c8ec5eb99a9479a1", null ],
-      [ "asNumber", "structZenitUI_1_1Value.html#ad1862b47292942fe142f4d82f3fc3f37", null ],
-      [ "astArgs", "structZenitUI_1_1Value.html#a967c754c0d6051b893ef412cdf8c2ee6", null ],
-      [ "fromLinearTerms", "structZenitUI_1_1Value.html#a76e66a2bf9652d61261b4ec1ba3aef6f", null ],
-      [ "getOp", "structZenitUI_1_1Value.html#ad30c2616ac3a7aff598dadfb5a0b0ee7", null ],
-      [ "isAuto", "structZenitUI_1_1Value.html#a491f388c6bb34455c91a6e88b0d6ae35", null ],
-      [ "isComplex", "structZenitUI_1_1Value.html#a625e76b520d4ba9ad205472550c80ba4", null ],
-      [ "isNumber", "structZenitUI_1_1Value.html#a82707eeab4c57467737073bd9b7dd17a", null ],
-      [ "isSimple", "structZenitUI_1_1Value.html#ad9ec7e7f7305edf40c35cda974bf292b", null ],
-      [ "makeOp", "structZenitUI_1_1Value.html#a47e4a2c13b14420927bae37539e245da", null ],
-      [ "normalize", "structZenitUI_1_1Value.html#a2edf2bdf6939fc31e78c1371123db93c", null ],
-      [ "scalar", "structZenitUI_1_1Value.html#a99116e497dbc9adb8cb86d246b846a3b", null ],
-      [ "termAt", "structZenitUI_1_1Value.html#ae9676c1a192550b0a26f10585879a9cf", null ],
-      [ "termCount", "structZenitUI_1_1Value.html#a28630a0c0861167eb3efbc6c79099e22", null ],
-      [ "unit", "structZenitUI_1_1Value.html#ad99f87f9256a65c7315bf9a9e144a77e", null ]
+      [ "Term", "structZenitUI_1_1Value_1_1Term.html", null ]
     ] ],
-    [ "ZenitUI::Align", "group__grp__core.html#ga0f6a074d868a17d846a8e99282b084a5", [
-      [ "ZenitUI::Align::Auto", "group__grp__core.html#gga0f6a074d868a17d846a8e99282b084a5a06b9281e396db002010bde1de57262eb", null ],
-      [ "ZenitUI::Align::Start", "group__grp__core.html#gga0f6a074d868a17d846a8e99282b084a5aa6122a65eaa676f700ae68d393054a37", null ],
-      [ "ZenitUI::Align::Center", "group__grp__core.html#gga0f6a074d868a17d846a8e99282b084a5a4f1f6016fc9f3f2353c0cc7c67b292bd", null ],
-      [ "ZenitUI::Align::End", "group__grp__core.html#gga0f6a074d868a17d846a8e99282b084a5a87557f11575c0ad78e4e28abedc13b6e", null ],
-      [ "ZenitUI::Align::Stretch", "group__grp__core.html#gga0f6a074d868a17d846a8e99282b084a5afbb09a82eafab60150d0996e8fe46560", null ]
+    [ "ZenitUI::Align", "group__grp__core.html#ga59d40980a993cf2d0d0b16579dfdde6a", [
+      [ "ZenitUI::Align::Auto", "group__grp__core.html#gga59d40980a993cf2d0d0b16579dfdde6aa06b9281e396db002010bde1de57262eb", null ],
+      [ "ZenitUI::Align::Start", "group__grp__core.html#gga59d40980a993cf2d0d0b16579dfdde6aaa6122a65eaa676f700ae68d393054a37", null ],
+      [ "ZenitUI::Align::Center", "group__grp__core.html#gga59d40980a993cf2d0d0b16579dfdde6aa4f1f6016fc9f3f2353c0cc7c67b292bd", null ],
+      [ "ZenitUI::Align::End", "group__grp__core.html#gga59d40980a993cf2d0d0b16579dfdde6aa87557f11575c0ad78e4e28abedc13b6e", null ],
+      [ "ZenitUI::Align::Stretch", "group__grp__core.html#gga59d40980a993cf2d0d0b16579dfdde6aafbb09a82eafab60150d0996e8fe46560", null ]
     ] ],
     [ "ZenitUI::BlendMode", "group__grp__core.html#gab862907ee575802a8271da3923d1f76c", [
       [ "ZenitUI::BlendMode::Alpha", "group__grp__core.html#ggab862907ee575802a8271da3923d1f76ca6132295fcf5570fb8b0a944ef322a598", null ],
       [ "ZenitUI::BlendMode::Premultiplied", "group__grp__core.html#ggab862907ee575802a8271da3923d1f76ca39a960b9c0fdfe58f8963d9ee2399459", null ],
       [ "ZenitUI::BlendMode::Replace", "group__grp__core.html#ggab862907ee575802a8271da3923d1f76ca0ebe6df8a3ac338e0512acc741823fdb", null ]
     ] ],
-    [ "ZenitUI::CursorShape", "group__grp__core.html#gaf524a64f20c77d932214bfed383b3289", [
-      [ "ZenitUI::CursorShape::Auto", "group__grp__core.html#ggaf524a64f20c77d932214bfed383b3289a06b9281e396db002010bde1de57262eb", null ],
-      [ "ZenitUI::CursorShape::Default", "group__grp__core.html#ggaf524a64f20c77d932214bfed383b3289a7a1920d61156abc05a60135aefe8bc67", null ],
-      [ "ZenitUI::CursorShape::Pointer", "group__grp__core.html#ggaf524a64f20c77d932214bfed383b3289a61cf8510205077b6f5491d38cd44c0f7", null ],
-      [ "ZenitUI::CursorShape::Text", "group__grp__core.html#ggaf524a64f20c77d932214bfed383b3289a9dffbf69ffba8bc38bc4e01abf4b1675", null ],
-      [ "ZenitUI::CursorShape::Move", "group__grp__core.html#ggaf524a64f20c77d932214bfed383b3289a6bc362dbf494c61ea117fe3c71ca48a5", null ],
-      [ "ZenitUI::CursorShape::Grab", "group__grp__core.html#ggaf524a64f20c77d932214bfed383b3289ab635ceb01a10e96cdbefa95d72b25750", null ],
-      [ "ZenitUI::CursorShape::Grabbing", "group__grp__core.html#ggaf524a64f20c77d932214bfed383b3289a7048249bf8d51be67349b047afb66807", null ],
-      [ "ZenitUI::CursorShape::ResizeEW", "group__grp__core.html#ggaf524a64f20c77d932214bfed383b3289a1c774820a9997d2322eca68045103c13", null ],
-      [ "ZenitUI::CursorShape::ResizeNS", "group__grp__core.html#ggaf524a64f20c77d932214bfed383b3289a3d53ca4deee33f45422d3ba300b44cfc", null ],
-      [ "ZenitUI::CursorShape::ResizeNESW", "group__grp__core.html#ggaf524a64f20c77d932214bfed383b3289a6a35f5e44232500f7618a18415c0ac2d", null ],
-      [ "ZenitUI::CursorShape::ResizeNWSE", "group__grp__core.html#ggaf524a64f20c77d932214bfed383b3289a9492bef766271e3ea549bbf6c01cb762", null ],
-      [ "ZenitUI::CursorShape::NotAllowed", "group__grp__core.html#ggaf524a64f20c77d932214bfed383b3289afa89fcc81e9dcfd52671c968fe4e6ddf", null ],
-      [ "ZenitUI::CursorShape::Crosshair", "group__grp__core.html#ggaf524a64f20c77d932214bfed383b3289a0a7ad1fc7e1bda1d661fc937c4e6eedd", null ],
-      [ "ZenitUI::CursorShape::Wait", "group__grp__core.html#ggaf524a64f20c77d932214bfed383b3289a0f68101772bd5397ef8eb1b632798652", null ]
+    [ "ZenitUI::CursorShape", "group__grp__core.html#gac7381a394932a6d9ab7b3a01aa984a8b", [
+      [ "ZenitUI::CursorShape::Auto", "group__grp__core.html#ggac7381a394932a6d9ab7b3a01aa984a8ba06b9281e396db002010bde1de57262eb", null ],
+      [ "ZenitUI::CursorShape::Default", "group__grp__core.html#ggac7381a394932a6d9ab7b3a01aa984a8ba7a1920d61156abc05a60135aefe8bc67", null ],
+      [ "ZenitUI::CursorShape::Pointer", "group__grp__core.html#ggac7381a394932a6d9ab7b3a01aa984a8ba61cf8510205077b6f5491d38cd44c0f7", null ],
+      [ "ZenitUI::CursorShape::Text", "group__grp__core.html#ggac7381a394932a6d9ab7b3a01aa984a8ba9dffbf69ffba8bc38bc4e01abf4b1675", null ],
+      [ "ZenitUI::CursorShape::Move", "group__grp__core.html#ggac7381a394932a6d9ab7b3a01aa984a8ba6bc362dbf494c61ea117fe3c71ca48a5", null ],
+      [ "ZenitUI::CursorShape::Grab", "group__grp__core.html#ggac7381a394932a6d9ab7b3a01aa984a8bab635ceb01a10e96cdbefa95d72b25750", null ],
+      [ "ZenitUI::CursorShape::Grabbing", "group__grp__core.html#ggac7381a394932a6d9ab7b3a01aa984a8ba7048249bf8d51be67349b047afb66807", null ],
+      [ "ZenitUI::CursorShape::ResizeEW", "group__grp__core.html#ggac7381a394932a6d9ab7b3a01aa984a8ba1c774820a9997d2322eca68045103c13", null ],
+      [ "ZenitUI::CursorShape::ResizeNS", "group__grp__core.html#ggac7381a394932a6d9ab7b3a01aa984a8ba3d53ca4deee33f45422d3ba300b44cfc", null ],
+      [ "ZenitUI::CursorShape::ResizeNESW", "group__grp__core.html#ggac7381a394932a6d9ab7b3a01aa984a8ba6a35f5e44232500f7618a18415c0ac2d", null ],
+      [ "ZenitUI::CursorShape::ResizeNWSE", "group__grp__core.html#ggac7381a394932a6d9ab7b3a01aa984a8ba9492bef766271e3ea549bbf6c01cb762", null ],
+      [ "ZenitUI::CursorShape::NotAllowed", "group__grp__core.html#ggac7381a394932a6d9ab7b3a01aa984a8bafa89fcc81e9dcfd52671c968fe4e6ddf", null ],
+      [ "ZenitUI::CursorShape::Crosshair", "group__grp__core.html#ggac7381a394932a6d9ab7b3a01aa984a8ba0a7ad1fc7e1bda1d661fc937c4e6eedd", null ],
+      [ "ZenitUI::CursorShape::Wait", "group__grp__core.html#ggac7381a394932a6d9ab7b3a01aa984a8ba0f68101772bd5397ef8eb1b632798652", null ]
     ] ],
     [ "ZenitUI::Feature", "group__grp__core.html#gada7f34c1ace3e7a57e6c0b00b86505ce", [
       [ "ZenitUI::Feature::Effects", "group__grp__core.html#ggada7f34c1ace3e7a57e6c0b00b86505cea527e4752a2eecd45e2d54bad52433916", null ],
       [ "ZenitUI::Feature::NestedTargets", "group__grp__core.html#ggada7f34c1ace3e7a57e6c0b00b86505cea1bee6f1687595d13d1ff7531bd1f3688", null ],
       [ "ZenitUI::Feature::TargetSubRect", "group__grp__core.html#ggada7f34c1ace3e7a57e6c0b00b86505cea480459aab8fdf1febfb3ab869480a7cf", null ]
     ] ],
-    [ "ZenitUI::Justify", "group__grp__core.html#ga89eb7866ba43696b07adaac980a2a5b0", [
-      [ "ZenitUI::Justify::Start", "group__grp__core.html#gga89eb7866ba43696b07adaac980a2a5b0aa6122a65eaa676f700ae68d393054a37", null ],
-      [ "ZenitUI::Justify::Center", "group__grp__core.html#gga89eb7866ba43696b07adaac980a2a5b0a4f1f6016fc9f3f2353c0cc7c67b292bd", null ],
-      [ "ZenitUI::Justify::End", "group__grp__core.html#gga89eb7866ba43696b07adaac980a2a5b0a87557f11575c0ad78e4e28abedc13b6e", null ],
-      [ "ZenitUI::Justify::SpaceBetween", "group__grp__core.html#gga89eb7866ba43696b07adaac980a2a5b0afa2f3f8f296dcb6e5c287d69eae1c119", null ]
+    [ "ZenitUI::Justify", "group__grp__core.html#ga5966a02cd13c9189b3d96de00023ae74", [
+      [ "ZenitUI::Justify::Start", "group__grp__core.html#gga5966a02cd13c9189b3d96de00023ae74aa6122a65eaa676f700ae68d393054a37", null ],
+      [ "ZenitUI::Justify::Center", "group__grp__core.html#gga5966a02cd13c9189b3d96de00023ae74a4f1f6016fc9f3f2353c0cc7c67b292bd", null ],
+      [ "ZenitUI::Justify::End", "group__grp__core.html#gga5966a02cd13c9189b3d96de00023ae74a87557f11575c0ad78e4e28abedc13b6e", null ],
+      [ "ZenitUI::Justify::SpaceBetween", "group__grp__core.html#gga5966a02cd13c9189b3d96de00023ae74afa2f3f8f296dcb6e5c287d69eae1c119", null ]
     ] ],
-    [ "ZenitUI::LayoutType", "group__grp__core.html#gaa4d6ce73648fe3085851e0e7bfd42f32", [
-      [ "ZenitUI::LayoutType::Stack", "group__grp__core.html#ggaa4d6ce73648fe3085851e0e7bfd42f32a2187e1021a911b3807cc1bea2eb1a9ca", null ],
-      [ "ZenitUI::LayoutType::Vertical", "group__grp__core.html#ggaa4d6ce73648fe3085851e0e7bfd42f32a06ce2a25e5d12c166a36f654dbea6012", null ],
-      [ "ZenitUI::LayoutType::Horizontal", "group__grp__core.html#ggaa4d6ce73648fe3085851e0e7bfd42f32ac1b5fa03ecdb95d4a45dd1c40b02527f", null ],
-      [ "ZenitUI::LayoutType::Grid", "group__grp__core.html#ggaa4d6ce73648fe3085851e0e7bfd42f32a5174d1309f275ba6f275db3af9eb3e18", null ]
+    [ "ZenitUI::LayoutType", "group__grp__core.html#ga77a5f90f8994cfc7161ace78d995c309", [
+      [ "ZenitUI::LayoutType::Stack", "group__grp__core.html#gga77a5f90f8994cfc7161ace78d995c309a2187e1021a911b3807cc1bea2eb1a9ca", null ],
+      [ "ZenitUI::LayoutType::Vertical", "group__grp__core.html#gga77a5f90f8994cfc7161ace78d995c309a06ce2a25e5d12c166a36f654dbea6012", null ],
+      [ "ZenitUI::LayoutType::Horizontal", "group__grp__core.html#gga77a5f90f8994cfc7161ace78d995c309ac1b5fa03ecdb95d4a45dd1c40b02527f", null ],
+      [ "ZenitUI::LayoutType::Grid", "group__grp__core.html#gga77a5f90f8994cfc7161ace78d995c309a5174d1309f275ba6f275db3af9eb3e18", null ]
     ] ],
     [ "ZenitUI::MouseButton", "group__grp__core.html#ga83c77986199d7a5f4201d6a3d1482b75", null ],
     [ "ZenitUI::ShaderLanguage", "group__grp__core.html#ga544be25d4522a6a93f8e7a6300def03e", [
@@ -492,14 +476,12 @@ var group__grp__core =
       [ "ZenitUI::TextDirection::LTR", "group__grp__core.html#ggac28fa96e54442ae1067808809aa83e9fa3e35661f311d49f66eccb1bc2ea4de46", null ],
       [ "ZenitUI::TextDirection::RTL", "group__grp__core.html#ggac28fa96e54442ae1067808809aa83e9faefe01da942ed68b700b911f5a1b131a7", null ]
     ] ],
-    [ "ZenitUI::UIState", "group__grp__core.html#ga84d5f553430837fc0d9c2c026ee04665", [
-      [ "ZenitUI::UIState::Idle", "group__grp__core.html#gga84d5f553430837fc0d9c2c026ee04665ae599161956d626eda4cb0a5ffb85271c", null ],
-      [ "ZenitUI::UIState::Hover", "group__grp__core.html#gga84d5f553430837fc0d9c2c026ee04665aeee0168be69b854c20621fc6f01cc3fc", null ],
-      [ "ZenitUI::UIState::Pressed", "group__grp__core.html#gga84d5f553430837fc0d9c2c026ee04665ad78a68f6a85421ae121c2cb5b73a1040", null ],
-      [ "ZenitUI::UIState::Disabled", "group__grp__core.html#gga84d5f553430837fc0d9c2c026ee04665ab9f5c797ebbf55adccdd8539a65a0241", null ]
+    [ "ZenitUI::UIState", "group__grp__core.html#gacb7b732cdbb119e2e85a6d39dad99c23", [
+      [ "ZenitUI::UIState::Idle", "group__grp__core.html#ggacb7b732cdbb119e2e85a6d39dad99c23ae599161956d626eda4cb0a5ffb85271c", null ],
+      [ "ZenitUI::UIState::Hover", "group__grp__core.html#ggacb7b732cdbb119e2e85a6d39dad99c23aeee0168be69b854c20621fc6f01cc3fc", null ],
+      [ "ZenitUI::UIState::Pressed", "group__grp__core.html#ggacb7b732cdbb119e2e85a6d39dad99c23ad78a68f6a85421ae121c2cb5b73a1040", null ],
+      [ "ZenitUI::UIState::Disabled", "group__grp__core.html#ggacb7b732cdbb119e2e85a6d39dad99c23ab9f5c797ebbf55adccdd8539a65a0241", null ]
     ] ],
-    [ "ZenitUI::Unit", "group__grp__core.html#gaea8bb614f7738e80744d4addc44c59bd", null ],
-    [ "ZenitUI::ValueOp", "group__grp__core.html#ga7270344976b8b1f0aa88eb2bfe4fe1e5", null ],
     [ "ZenitUI::applyInverseTransform", "group__grp__core.html#gaa0a5aa40122e6e04d83da4ba6adadb31", null ],
     [ "ZenitUI::applyTransform", "group__grp__core.html#gaed05b39d9355d400bb04a40e87845ccf", null ],
     [ "ZenitUI::nodeMatchesSimple", "group__grp__core.html#ga2589cc2fb5af6f324e0567ede1affa4e", null ],
