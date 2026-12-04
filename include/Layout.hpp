@@ -1024,15 +1024,18 @@ namespace ZenitUI
 		std::vector<std::string> styleClasses;
 		StyleResolver style_;
 		std::vector<std::pair<SimpleSelector::Kind, std::string_view>> relevantSymbols_;
-		
+
+#if defined(_MSC_VER)
+		[[msvc::no_unique_address]] InputController input_;
+#else
 		[[no_unique_address]] InputController input_;
+#endif
 
 		TextureHandle bgTexture;
 		NineSlice bgPatchInfo;
 		EffectHandle customEffect;
 		std::unique_ptr<std::string> effectName_;
 		EffectHandle currentEffect_;
-		
 
 		AnimationPlayer anim_;
 

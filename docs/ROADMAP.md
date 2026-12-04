@@ -1140,6 +1140,15 @@ large non-hot `Layout` methods into `src/layout/Layout.cpp`.
 - [x] Move heavy non-inline `Layout` methods (`renderChrome`, class/id helpers) into `src/layout/Layout.cpp`
 - [x] Verify clean build on GCC, Clang, Apple Clang, MinGW, and MSVC
 
+### 4.12 Compact `Value`, COW style containers & lean `Layout`
+
+**Status:** 🟢 done.
+
+- [x] Tag-pack `Value` to 8 bytes (`Spacing` → 32 B) with inline single-term fast-path and ref-counted heap payload for linear sums/ASTs
+- [x] Convert `customProps`, `unresolvedProps`, `transitions`, `animations`, `filters`, `gridTemplate*`, and `FontStack` to 8-byte Copy-on-Write containers (`SharedPropMap`, `SharedVector`, `FontStack`) and keep `ThemeCache` active with `:root` custom properties
+- [x] Narrow style enums to `uint8_t`, pack `BUBBLE_STYLE_PROPS` by alignment, allocate `AnimationPlayer` and `effectName_` lazily, and replace per-node `drawChildren` scratch vectors with a zero-alloc fast path
+- [x] Add `tests/test_memory_footprint.cpp` (`ComputedStyle`: 488 B, `Style`: 800 B, `StyleResolver`: 552 B, `Layout`: 1296 B on GCC; -32% to -51% across system frame benchmarks)
+
 ---
 
 ## Phase 5 — Feature completion
@@ -2767,6 +2776,14 @@ impossible without extra helper classes.
 - [x] Add zero-overhead-when-unused sibling cache key & invalidation (`Theme::hasSiblingCombinators`) in `StyleResolver` and `Layout`
 - [x] Add unit tests for all combinators, `:not()`, specificity, dynamic invalidation, and diagnostics in `tests/test_selectors.cpp`
 
+### 5.47 Desktop widgets, `Grid` / `Table` & parser diagnostics parity
+
+**Status:** 🟢 done.
+
+- [x] `LayoutType::Grid` 2D grid layout + virtualized `Table` widget (`examples/15_grid_dashboard`, `examples/16_data_table`)
+- [x] Desktop widgets: `TabView`, `SplitPane`, `TreeView` (+ `FlatTreeModel`), `MenuBar`, and `ImageContainer` (`sourceRect` + `object-fit`) (`examples/14_desktop_workspace`)
+- [x] `StyleParser` optional per-context `Registry*`, ZMarkup block comments (`/* ... */`) + structured syntax diagnostics, and linter diagnostics (`UnresolvedVariable`, `UnusedVariable`, `UnknownSelectorTag`, `SelectorMatchesNothing`)
+
 ---
 
 ## Phase 6 — Internationalization
@@ -3054,7 +3071,7 @@ canonical artifact for downstream use. No breaking API changes.
 
 ### 7.7a — Packaging `dist/` with external system dependencies
 
-**Status:** 🟡 planned — depends on §7.7.
+**Status:** 🟢 done
 
 **Problem:** when ZenitUI is installed via `make dist` with
 `-DZENITUI_FIND_PACKAGES=ON`, `ZenitUIConfig.cmake` does not emit
@@ -3082,7 +3099,7 @@ Long-term ideas, not committed.
       integration)
 - [ ] A visual editor for `.zmarkup` + `.zstyle`
 - [ ] Modern GPU backend (`SDL_GPU` / Vulkan / Metal) to supersede OpenGL 3.3 Core (deprecated on macOS)
-- [ ] `GridLayout` (2D CSS Grid-inspired container)
+- [x] `GridLayout` (2D CSS Grid-inspired container)
 - [ ] **Off-screen Layer & Filter Rendering Fidelity (`Render.cpp`, `FilterRegistry.cpp`, `TextEngine.cpp`)**
   - **Symptom:** When a subtree renders through the off-screen layer pipeline (`Layout::drawLayer()`, e.g. `filter: drop-shadow(...)` or `sepia(...)`), text glyphs and rounded borders appear slightly harsher/aliased compared to direct inline rendering (`drawInline()`). The issue is backend-agnostic and reproduces consistently across applications regardless of the chosen backend.
   - **Completed so far:** Premultiplied-alpha compositing in `Render.cpp` / `FilterRegistry.cpp`, premultiplied clamping in `sepia.fs`, `0.25x` continuous sampling step in `blur.fs`, HiDPI `targetDpiScale` propagation to `TextEngine`, and dynamic margins for `Separable` filters.

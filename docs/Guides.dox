@@ -1,7 +1,7 @@
 /**
  * \mainpage ZenitUI 1.0 — Guide & API Reference
  *
- * **ZenitUI** is a retained-mode C++20 UI framework with a Flexbox-inspired
+ * **ZenitUI** is a retained-mode C++20 UI framework with a Flexbox & 2D Grid
  * layout engine, a CSS-like styling language (**ZStyle**), a declarative UI DSL
  * (**ZMarkup**), full Unicode/Bidi text shaping, and pluggable
  * rendering/platform backends.
@@ -37,10 +37,10 @@
  *
  * | Module | Contents | Recommended Examples |
  * |--------|----------|----------------------|
- * | \ref grp_core | `Layout`, `TLayout`, frame lifecycle, `UIContext`, units, Drag & Drop, cursors, scroll | \ref 02_layout_flex/main.cpp "02_layout_flex", \ref 09_drag_drop/main.cpp "09_drag_drop", \ref 10_overlays_cursors/main.cpp "10_overlays_cursors", \ref 13_i18n_rtl/main.cpp "13_i18n_rtl" |
- * | \ref grp_widgets | Built-in widgets (`Text`, `Button`, `TextInput`, `TextArea`, `Dropdown`, `Modal`, `VirtualList`, `CanvasLayout`, …) | \ref 04_widget_forms/main.cpp "04_widget_forms", \ref 08_virtual_list/main.cpp "08_virtual_list", \ref 10_overlays_cursors/main.cpp "10_overlays_cursors", \ref 12_effects_canvas/main.cpp "12_effects_canvas" |
+ * | \ref grp_core | `Layout`, `TLayout`, Flexbox & 2D `Grid`, frame lifecycle, `UIContext`, compact `Value` units, Drag & Drop, cursors, scroll | \ref 02_layout_flex/main.cpp "02_layout_flex", \ref 15_grid_dashboard/main.cpp "15_grid_dashboard", \ref 09_drag_drop/main.cpp "09_drag_drop", \ref 10_overlays_cursors/main.cpp "10_overlays_cursors", \ref 13_i18n_rtl/main.cpp "13_i18n_rtl" |
+ * | \ref grp_widgets | Built-in widgets (`Text`, `Button`, `TextInput`, `TextArea`, `Dropdown`, `Modal`, `VirtualList`, `Table`, `TabView`, `SplitPane`, `TreeView`, `MenuBar`, `ImageContainer`, `CanvasLayout`, …) | \ref 04_widget_forms/main.cpp "04_widget_forms", \ref 08_virtual_list/main.cpp "08_virtual_list", \ref 14_desktop_workspace/main.cpp "14_desktop_workspace", \ref 16_data_table/main.cpp "16_data_table", \ref 10_overlays_cursors/main.cpp "10_overlays_cursors", \ref 12_effects_canvas/main.cpp "12_effects_canvas" |
  * | \ref grp_zmarkup | Per-context ZMarkup DSL, `UINode` / `WeakUINode`, Prefabs & `<Slot>`, `If` / `Each` (keyed), `Bindable<T>` | \ref 01_hello_markup/main.cpp "01_hello_markup", \ref 05_data_binding/main.cpp "05_data_binding", \ref 06_prefabs_slots/main.cpp "06_prefabs_slots", \ref 07_dynamic_lists/main.cpp "07_dynamic_lists" |
- * | \ref grp_zstyle | `.zstyle` cascade, `>`, `+`, `~`, `*`, `:not()`, `Theme`, custom properties, `@media`, `dir:`, diagnostics | \ref 03_selectors_theme/main.cpp "03_selectors_theme", \ref 02_layout_flex/main.cpp "02_layout_flex", \ref 13_i18n_rtl/main.cpp "13_i18n_rtl" |
+ * | \ref grp_zstyle | `.zstyle` cascade, `>`, `+`, `~`, `*`, `:not()`, `Theme`, custom properties, `@media`, `dir:`, linting & diagnostics | \ref 03_selectors_theme/main.cpp "03_selectors_theme", \ref 02_layout_flex/main.cpp "02_layout_flex", \ref 15_grid_dashboard/main.cpp "15_grid_dashboard", \ref 13_i18n_rtl/main.cpp "13_i18n_rtl" |
  * | \ref grp_anim | Transitions, `@keyframes`, imperative `UIAnimation`, `FilterRegistry`, `LayerCache` & shaders | \ref 11_animations/main.cpp "11_animations", \ref 12_effects_canvas/main.cpp "12_effects_canvas" |
  * | \ref grp_backends | Pluggable backends (`IBackend`, `IRenderer`, `IPlatform`, `IAssetProvider`), `TextEngine` (FreeType/HarfBuzz/SheenBidi), `Utf8`, `Debug` | \ref 01_hello_markup/main.cpp "01_hello_markup", \ref 12_effects_canvas/main.cpp "12_effects_canvas", \ref 13_i18n_rtl/main.cpp "13_i18n_rtl", \ref 00_demo/main.cpp "00_demo" |
  *
@@ -51,9 +51,10 @@
  * 2. \ref 03_selectors_theme/main.cpp "03_selectors_theme" & \ref 04_widget_forms/main.cpp "04_widget_forms" — live CSS variable themes, combinators, and built-in form widgets.
  * 3. \ref 05_data_binding/main.cpp "05_data_binding", \ref 06_prefabs_slots/main.cpp "06_prefabs_slots", \ref 07_dynamic_lists/main.cpp "07_dynamic_lists" & \ref 08_virtual_list/main.cpp "08_virtual_list" — `Bindable<T>`, reusable prefabs/slots, keyed `Each`, and 50k-row virtualization.
  * 4. \ref 09_drag_drop/main.cpp "09_drag_drop", \ref 10_overlays_cursors/main.cpp "10_overlays_cursors", \ref 11_animations/main.cpp "11_animations", \ref 12_effects_canvas/main.cpp "12_effects_canvas" & \ref 13_i18n_rtl/main.cpp "13_i18n_rtl" — Drag & Drop, portals, cursors, animations, shaders/filters, and RTL/Bidi/CJK i18n.
- * 5. \ref 00_demo/main.cpp "00_demo" — complete multi-tab end-to-end showcase.
+ * 5. \ref 14_desktop_workspace/main.cpp "14_desktop_workspace", \ref 15_grid_dashboard/main.cpp "15_grid_dashboard" & \ref 16_data_table/main.cpp "16_data_table" — desktop workspace shell (`MenuBar`, `SplitPane`, `TabView`, `TreeView`, `FlatTreeModel`, `ImageContainer`), responsive 2D Grid layouts, and 10k-row virtualized data tables.
+ * 6. \ref 00_demo/main.cpp "00_demo" — complete multi-tab end-to-end showcase.
  *
-* \section sec_guides Topic Guides
+ * \section sec_guides Topic Guides
  *
  * - \subpage page_zstyle_reference — Auto-generated reference of all ZStyle
  *   properties, value types, selectors, pseudo-classes, and `@media` features.
@@ -74,11 +75,14 @@
  * `shared_from_this()` is valid.
  *
  * Key concepts:
- * - **Layout strategies:** `LayoutType::Stack`, `LayoutType::Vertical`, and
- *   `LayoutType::Horizontal` with `gap`, `grow`, `shrink`, `wrap` (with
- *   `min-width` clamping), `align-items`, `justify`, `margin: auto`, RTL
- *   mirroring (`dir: rtl`), and `setVisible(false)` (`display: none`).
- * - **Units:** `px`, `%`, `vw`, `vh`, `pw`, `ph`, `auto`, and `calc()` expressions.
+ * - **Layout strategies:** `LayoutType::Stack`, `LayoutType::Vertical`,
+ *   `LayoutType::Horizontal`, and 2D `LayoutType::Grid` (`grid-template-columns`,
+ *   `grid-template-rows`, `grid-column`, `grid-row`, `column-gap`, `row-gap`)
+ *   with `gap`, `grow`, `shrink`, `wrap` (with `min-width` clamping),
+ *   `align-items`, `justify`, `margin: auto`, RTL mirroring (`dir: rtl`), and
+ *   `setVisible(false)` (`display: none`).
+ * - **Units:** compact 8-byte `Value` supporting `px`, `%`, `vw`, `vh`, `pw`,
+ *   `ph`, `auto`, and `calc()` / `min()` / `max()` / `clamp()` expressions.
  * - **Portals & stacking:** `setPortal(true)` renders and hit-tests above
  *   ancestor clip rects; `position` + `z-index` create stacking contexts.
  * - **Drag & Drop and Cursors:** opt-in `draggable` / `droppable` nodes with
@@ -87,6 +91,7 @@
  *   `onBuild()`, `computeIntrinsicSize()`, `onUpdate()`, or `renderContent()`.
  *
  * **Live examples:** \ref 02_layout_flex/main.cpp "02_layout_flex" ·
+ * \ref 15_grid_dashboard/main.cpp "15_grid_dashboard" ·
  * \ref 09_drag_drop/main.cpp "09_drag_drop" ·
  * \ref 10_overlays_cursors/main.cpp "10_overlays_cursors" ·
  * \ref 13_i18n_rtl/main.cpp "13_i18n_rtl"
@@ -97,13 +102,16 @@
  * \brief Ready-to-use UI components in `ZenitUI::UI`.
  *
  * Built-in widgets expose a style tag matching their class name (`Button`,
- * `TextInput`, `TextArea`, `Slider`, `Dropdown`, `VirtualList`, `Canvas`, …)
+ * `TextInput`, `TextArea`, `Slider`, `Dropdown`, `VirtualList`, `Table`,
+ * `TabView`, `SplitPane`, `TreeView`, `MenuBar`, `Canvas`, `ImageContainer`, …)
  * and optional pseudo-element parts (`::box`, `::mark`, `::track`, `::fill`,
- * `::knob`, `::cursor`, `::selection`, `::placeholder`) that can be themed
- * from `.zstyle` without subclassing.
+ * `::knob`, `::cursor`, `::selection`, `::placeholder`, `::splitter`, …) that
+ * can be themed from `.zstyle` without subclassing.
  *
  * **Live examples:** \ref 04_widget_forms/main.cpp "04_widget_forms" ·
  * \ref 08_virtual_list/main.cpp "08_virtual_list" ·
+ * \ref 14_desktop_workspace/main.cpp "14_desktop_workspace" ·
+ * \ref 16_data_table/main.cpp "16_data_table" ·
  * \ref 10_overlays_cursors/main.cpp "10_overlays_cursors" ·
  * \ref 12_effects_canvas/main.cpp "12_effects_canvas"
  */
@@ -115,7 +123,8 @@
  * Key concepts:
  * - **Building trees:** parse inline strings with `ZMarkup::build(src, ctx)` or
  *   files with `ZMarkup::loadMarkupFile(path, ctx)` using the context's
- *   isolated `UIContext::markupRegistry()`.
+ *   isolated `UIContext::markupRegistry()` (with `//` and `/* ... */` comments
+ *   and structured syntax diagnostics).
  * - **Addressing nodes:** prefer `@ref` local template handles (`UINode::ref`,
  *   `UINode::refAll`, `onClickRef`, `setTextRef`, `onToggleRef`) over `#id`
  *   global selectors.
@@ -139,15 +148,18 @@
  *
  * Load stylesheets into a context's `UIContext::theme` via
  * `ZMarkup::loadStyleFile(path, ctx.theme)` or
- * `ZMarkup::loadStyleString(src, ctx.theme)`. Resolution follows specificity
- * (`#id` > `.class` > `Tag`), supports descendant (` `), child (`>`), adjacent
- * sibling (`+`), and general sibling (`~`) combinators, `*` and `:not(...)`,
- * interaction pseudo-classes (`:hover`, `:pressed`, `:focus`, `:checked`,
- * `:disabled`), live custom properties (`--token` / `var(--token)`), `@media`
- * queries, `dir:` / `cursor:`, and structured diagnostics with typo suggestions.
+ * `ZMarkup::loadStyleString(src, ctx.theme)` (optionally passing
+ * `&ctx.markupRegistry()` to validate custom widget `::part` names). Resolution
+ * follows specificity (`#id` > `.class` > `Tag`), supports descendant (` `),
+ * child (`>`), adjacent sibling (`+`), and general sibling (`~`) combinators,
+ * `*` and `:not(...)`, interaction pseudo-classes (`:hover`, `:pressed`,
+ * `:focus`, `:checked`, `:disabled`), live Copy-on-Write custom properties
+ * (`--token` / `var(--token)`), `@media` queries, `dir:` / `cursor:`, and
+ * structured parse + lint diagnostics with typo suggestions.
  *
  * **Live examples:** \ref 03_selectors_theme/main.cpp "03_selectors_theme" ·
  * \ref 02_layout_flex/main.cpp "02_layout_flex" ·
+ * \ref 15_grid_dashboard/main.cpp "15_grid_dashboard" ·
  * \ref 13_i18n_rtl/main.cpp "13_i18n_rtl"
  * **Full reference:** \ref page_zstyle_reference
  */

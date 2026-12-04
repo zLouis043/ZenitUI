@@ -21,7 +21,13 @@ TEST(MemoryFootprint, report_sizes)
     CHECK(sizeof(AnimationPlayer) == sizeof(void *));
     CHECK(sizeof(ComputedStyle) <= 520);
     CHECK(sizeof(Style) <= 840);
-    CHECK(sizeof(Layout) <= 1360);
+    const size_t layoutBudget =
+        sizeof(StyleResolver) +
+        10 * sizeof(std::function<void()>) +
+        3 * sizeof(std::string) +
+        3 * sizeof(std::vector<void *>) +
+        304;
+    CHECK(sizeof(Layout) <= layoutBudget);
     CHECK(sizeof(SharedPropMap) == sizeof(void *));
     CHECK(sizeof(FontStack) == sizeof(void *));
     CHECK(sizeof(SharedVector<TransitionSpec>) == sizeof(void *));

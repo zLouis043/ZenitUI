@@ -641,9 +641,9 @@ namespace ZenitUI::UI
                     cur->setExpanded(false, /*notify=*/true);
                     vis = visibleItems();
                 }
-                else if (auto parent = cur->parentItem(); parent && parent->getEnabled())
+                else if (auto parentNode = cur->parentItem(); parentNode && parentNode->getEnabled())
                 {
-                    moveFocusAndScroll(parent);
+                    moveFocusAndScroll(parentNode);
                 }
             }
             else if (k == Key::Enter && cur && cur->getEnabled())
