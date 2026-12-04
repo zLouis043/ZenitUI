@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1796386515637,
+  "lastUpdate": 1796388200653,
   "repoUrl": "https://github.com/zLouis043/ZenitUI",
   "entries": {
     "ZenitUI benchmarks": [
@@ -23932,6 +23932,170 @@ window.BENCHMARK_DATA = {
           {
             "name": "system.frame.filtered50.rotAnim",
             "value": 39.1222,
+            "unit": "us"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "louis.003.lt@gmail.com",
+            "name": "zLouis043",
+            "username": "zLouis043"
+          },
+          "committer": {
+            "email": "louis.003.lt@gmail.com",
+            "name": "zLouis043",
+            "username": "zLouis043"
+          },
+          "distinct": true,
+          "id": "96c458aaf7363deeb43918def0c6dc62e88e5ba1",
+          "message": "fix(SplitPane): invalidate style cache when toggling splitter resize cursor\n\n- SplitPane: call style_.invalidateCache() and sync currentStyle.cursor in updateSplitterCursor() so ew-resize/ns-resize applies immediately on hover and resets cleanly on exit even while SplitPane retains focus\n- Tests: add regression test SplitPane.cursor_updates_on_hover_and_resets_while_focused",
+          "timestamp": "2026-12-04T13:38:49+01:00",
+          "tree_id": "c551ae2f223db96b59ba89978f5cc6f7b8863491",
+          "url": "https://github.com/zLouis043/ZenitUI/commit/96c458aaf7363deeb43918def0c6dc62e88e5ba1"
+        },
+        "date": 1796388198520,
+        "tool": "customSmallerIsBetter",
+        "benches": [
+          {
+            "name": "parse.zstyle.200rules",
+            "value": 277.441,
+            "unit": "us"
+          },
+          {
+            "name": "parse.zmarkup.100elements",
+            "value": 1.15926,
+            "unit": "us"
+          },
+          {
+            "name": "micro.Value.construct_1term",
+            "value": 0.00463746,
+            "unit": "us"
+          },
+          {
+            "name": "micro.Value.construct_2term",
+            "value": 0.0350544,
+            "unit": "us"
+          },
+          {
+            "name": "micro.Value.lerp",
+            "value": 0.0259943,
+            "unit": "us"
+          },
+          {
+            "name": "micro.ComputedStyle.from",
+            "value": 0.583353,
+            "unit": "us"
+          },
+          {
+            "name": "micro.ComputedStyle.copy",
+            "value": 0.766086,
+            "unit": "us"
+          },
+          {
+            "name": "micro.ComputedStyle.from_with_parent",
+            "value": 0.674258,
+            "unit": "us"
+          },
+          {
+            "name": "micro.evaluateKeyframes",
+            "value": 0.363672,
+            "unit": "us"
+          },
+          {
+            "name": "micro.tickCss.100",
+            "value": 0.994022,
+            "unit": "us"
+          },
+          {
+            "name": "micro.tickCssAndOverlay.100",
+            "value": 37.3759,
+            "unit": "us"
+          },
+          {
+            "name": "micro.tickImperative.100",
+            "value": 33.1156,
+            "unit": "us"
+          },
+          {
+            "name": "micro.tree.addChild.1000",
+            "value": 10.0763,
+            "unit": "us"
+          },
+          {
+            "name": "micro.tree.removeAllChildren.1000",
+            "value": 1.02086,
+            "unit": "us"
+          },
+          {
+            "name": "micro.tree.drawChildren.500",
+            "value": 31.4564,
+            "unit": "us"
+          },
+          {
+            "name": "micro.SmallVector.push_back_inline",
+            "value": 0.00328315,
+            "unit": "us"
+          },
+          {
+            "name": "system.frame.static100",
+            "value": 41.6508,
+            "unit": "us"
+          },
+          {
+            "name": "system.frame.200rules",
+            "value": 100.083,
+            "unit": "us"
+          },
+          {
+            "name": "system.frame.transitions100",
+            "value": 50.7299,
+            "unit": "us"
+          },
+          {
+            "name": "system.frame.animated100",
+            "value": 104.276,
+            "unit": "us"
+          },
+          {
+            "name": "system.frame.wide200",
+            "value": 85.9223,
+            "unit": "us"
+          },
+          {
+            "name": "system.frame.layout_stress",
+            "value": 64.8296,
+            "unit": "us"
+          },
+          {
+            "name": "system.frame.mixed200",
+            "value": 96.4953,
+            "unit": "us"
+          },
+          {
+            "name": "system.frame.large1000",
+            "value": 462.108,
+            "unit": "us"
+          },
+          {
+            "name": "system.frame.classChange.1000",
+            "value": 469.481,
+            "unit": "us"
+          },
+          {
+            "name": "system.frame.filtered50.static",
+            "value": 41.5334,
+            "unit": "us"
+          },
+          {
+            "name": "system.frame.filtered50.scaleAnim",
+            "value": 74.3972,
+            "unit": "us"
+          },
+          {
+            "name": "system.frame.filtered50.rotAnim",
+            "value": 64.224,
             "unit": "us"
           }
         ]
