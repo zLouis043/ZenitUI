@@ -254,20 +254,25 @@ namespace ZenitUI::UI
 
     void SplitPane::updateSplitterCursor(bool active)
     {
+        auto &defs = getInlineDefaults();
         if (active)
         {
             ZenitUI::applyStyleAttr(
-                getInlineDefaults(),
+                defs,
                 "cursor",
                 orientation_ == SplitOrientation::Horizontal ? "ew-resize" : "ns-resize");
+            if (defs.cursor.is_set)
+                style_.currentStyle.cursor = defs.cursor.value;
         }
         else
         {
-            getInlineDefaults().cursor.is_set = false;
-            internal_.pendingTransition = 1;
+            defs.cursor.is_set = false;
+            style_.currentStyle.cursor = ComputedStyle{}.cursor;
         }
+        style_.invalidateCache();
+        internal_.pendingTransition = 1;
     }
-
+    
     void SplitPane::onEnabledChanged(bool nowEnabled)
     {
         if (!nowEnabled)

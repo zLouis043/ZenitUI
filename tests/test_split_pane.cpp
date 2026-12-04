@@ -148,3 +148,35 @@ TEST(SplitPane, zmarkup_and_part_diagnostics)
         CHECK(s2.diagnostics()[0].hint.find("splitter") != std::string::npos);
     }
 }
+
+TEST(SplitPane, cursor_updates_on_hover_and_resets_while_focused)
+{
+    UIContext ctx;
+    ctx.viewport = {406.0f, 200.0f};
+
+    auto split = UI::SplitPane::create(UI::SplitOrientation::Horizontal, 0.5f);
+    split->setSplitterSize(6.0f);
+    split->setSize(Px(406.0f), Px(200.0f));
+    split->setPanes(UI::Box(), UI::Box());
+
+    ctx.mount(split);
+    ctx.runFrame(0.016f);
+
+    const auto defaultCursor = ComputedStyle{}.cursor;
+    CHECK(split->getStyle().cursor == defaultCursor);
+
+    // Hovering over the splitter (x in [200, 206]) switches cursor immediately without clicking
+    ctx.pointer.pos = {203.0f, 100.0f};
+    ctx.runFrame(0.016f);
+    CHECK(split->getStyle().cursor != defaultCursor);
+
+    // Even if SplitPane acquires focus, leaving the splitter resets the cursor cleanly
+    ctx.requestFocus(split);
+    ctx.runFrame(0.016f);
+    CHECK(split->getStyle().cursor != defaultCursor);
+
+    ctx.pointer.pos = {50.0f, 100.0f};
+    ctx.runFrame(0.016f);
+    ctx.runFrame(0.016f);
+    CHECK(split->getStyle().cursor == defaultCursor);
+}
