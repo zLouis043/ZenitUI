@@ -50,7 +50,10 @@ var searchData=
   ['grab_47',['Grab',['../group__grp__core.html#ggaf524a64f20c77d932214bfed383b3289ab635ceb01a10e96cdbefa95d72b25750',1,'ZenitUI']]],
   ['grabbing_48',['Grabbing',['../group__grp__core.html#ggaf524a64f20c77d932214bfed383b3289a7048249bf8d51be67349b047afb66807',1,'ZenitUI']]],
   ['greek_49',['greek',['../classZenitUI_1_1CodepointSet.html#a843a8785590a41d013879cc3079445e9',1,'ZenitUI::CodepointSet']]],
-  ['group_50',['group',['../structZenitUI_1_1PropSpec.html#a1fb5f39703dc2e66549d70aa57bf5609',1,'ZenitUI::PropSpec']]],
-  ['guide_20api_20reference_51',['ZenitUI 1.0 — Guide &amp;amp; API Reference',['../index.html',1,'']]],
-  ['guides_52',['Topic Guides',['../index.html#sec_guides',1,'']]]
+  ['grid_50',['Grid',['../group__grp__widgets.html#ga936334c8b968d2a0f77e6a3dea6f5f85',1,'ZenitUI::UI::Grid()'],['../group__grp__core.html#ggaa4d6ce73648fe3085851e0e7bfd42f32a5174d1309f275ba6f275db3af9eb3e18',1,'GridZenitUI'],['../page_zstyle_reference.html#zstyle_g_Grid',1,'Grid'],['../page_zmarkup_reference.html#zm_tag_Grid',1,'Grid']]],
+  ['gridplacement_51',['GridPlacement',['../structZenitUI_1_1GridPlacement.html',1,'ZenitUI']]],
+  ['gridtrack_52',['GridTrack',['../structZenitUI_1_1GridTrack.html',1,'ZenitUI']]],
+  ['group_53',['group',['../structZenitUI_1_1PropSpec.html#a1fb5f39703dc2e66549d70aa57bf5609',1,'ZenitUI::PropSpec']]],
+  ['guide_20api_20reference_54',['ZenitUI 1.0 — Guide &amp;amp; API Reference',['../index.html',1,'']]],
+  ['guides_55',['Topic Guides',['../index.html#sec_guides',1,'']]]
 ];

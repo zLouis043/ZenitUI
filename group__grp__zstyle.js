@@ -22,6 +22,19 @@ var group__grp__zstyle =
     ] ],
     [ "ZenitUI::FilterRef", "structZenitUI_1_1FilterRef.html", null ],
     [ "ZenitUI::BoxShadow", "structZenitUI_1_1BoxShadow.html", null ],
+    [ "ZenitUI::GridTrack", "structZenitUI_1_1GridTrack.html", [
+      [ "Kind", "structZenitUI_1_1GridTrack.html#a08d115f7c7132a4cc9e6c9b047395576", [
+        [ "Auto", "structZenitUI_1_1GridTrack.html#a08d115f7c7132a4cc9e6c9b047395576a06b9281e396db002010bde1de57262eb", null ],
+        [ "Fixed", "structZenitUI_1_1GridTrack.html#a08d115f7c7132a4cc9e6c9b047395576a4457d440870ad6d42bab9082d9bf9b61", null ],
+        [ "Flex", "structZenitUI_1_1GridTrack.html#a08d115f7c7132a4cc9e6c9b047395576a09d2bd168181f1e64c2b1651a80a8aa8", null ]
+      ] ],
+      [ "fr", "structZenitUI_1_1GridTrack.html#a818fe0cf4d5d8024817df5622aa41d31", null ],
+      [ "size", "structZenitUI_1_1GridTrack.html#afbadfa762246b8fbb242a0e757bcbc79", null ]
+    ] ],
+    [ "ZenitUI::GridPlacement", "structZenitUI_1_1GridPlacement.html", [
+      [ "span", "structZenitUI_1_1GridPlacement.html#aba43c6921cb76abd4d41981a12f19787", null ],
+      [ "start", "structZenitUI_1_1GridPlacement.html#a312e1088b01b5983effa53d4cdcfb3d2", null ]
+    ] ],
     [ "ZenitUI::Style", "structZenitUI_1_1Style.html", [
       [ "overlay", "structZenitUI_1_1Style.html#ab93fb70c50e12da29a5cf577491f2933", null ]
     ] ],

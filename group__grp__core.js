@@ -476,7 +476,8 @@ var group__grp__core =
     [ "ZenitUI::LayoutType", "group__grp__core.html#gaa4d6ce73648fe3085851e0e7bfd42f32", [
       [ "ZenitUI::LayoutType::Stack", "group__grp__core.html#ggaa4d6ce73648fe3085851e0e7bfd42f32a2187e1021a911b3807cc1bea2eb1a9ca", null ],
       [ "ZenitUI::LayoutType::Vertical", "group__grp__core.html#ggaa4d6ce73648fe3085851e0e7bfd42f32a06ce2a25e5d12c166a36f654dbea6012", null ],
-      [ "ZenitUI::LayoutType::Horizontal", "group__grp__core.html#ggaa4d6ce73648fe3085851e0e7bfd42f32ac1b5fa03ecdb95d4a45dd1c40b02527f", null ]
+      [ "ZenitUI::LayoutType::Horizontal", "group__grp__core.html#ggaa4d6ce73648fe3085851e0e7bfd42f32ac1b5fa03ecdb95d4a45dd1c40b02527f", null ],
+      [ "ZenitUI::LayoutType::Grid", "group__grp__core.html#ggaa4d6ce73648fe3085851e0e7bfd42f32a5174d1309f275ba6f275db3af9eb3e18", null ]
     ] ],
     [ "ZenitUI::MouseButton", "group__grp__core.html#ga83c77986199d7a5f4201d6a3d1482b75", null ],
     [ "ZenitUI::ShaderLanguage", "group__grp__core.html#ga544be25d4522a6a93f8e7a6300def03e", [

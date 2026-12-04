@@ -11,6 +11,7 @@ var index =
       [ "Properties", "page_zstyle_reference.html#zstyle_props", [
         [ "Sizing", "page_zstyle_reference.html#zstyle_g_Sizing", null ],
         [ "Flex", "page_zstyle_reference.html#zstyle_g_Flex", null ],
+        [ "Grid", "page_zstyle_reference.html#zstyle_g_Grid", null ],
         [ "Spacing", "page_zstyle_reference.html#zstyle_g_Spacing", null ],
         [ "Positioning", "page_zstyle_reference.html#zstyle_g_Positioning", null ],
         [ "Color", "page_zstyle_reference.html#zstyle_g_Color", null ],
@@ -38,6 +39,7 @@ var index =
         [ "VStack", "page_zmarkup_reference.html#zm_tag_VStack", null ],
         [ "HStack", "page_zmarkup_reference.html#zm_tag_HStack", null ],
         [ "Box", "page_zmarkup_reference.html#zm_tag_Box", null ],
+        [ "Grid", "page_zmarkup_reference.html#zm_tag_Grid", null ],
         [ "Text", "page_zmarkup_reference.html#zm_tag_Text", null ],
         [ "Label", "page_zmarkup_reference.html#zm_tag_Label", null ],
         [ "TextInput", "page_zmarkup_reference.html#zm_tag_TextInput", null ],

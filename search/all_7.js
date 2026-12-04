@@ -71,7 +71,7 @@ var searchData=
   ['attrspans_68',['attrSpans',['../structZenitUI_1_1ZMarkup_1_1Element.html#a4607ca404087db82ad1966be39ae9dd4',1,'ZenitUI::ZMarkup::Element']]],
   ['attrtype_69',['AttrType',['../group__grp__zmarkup.html#ga5d44216273202f8867aca8f35cdd6862',1,'ZenitUI::ZMarkup']]],
   ['attrvalue_70',['AttrValue',['../group__grp__zmarkup.html#gab8643eb16bb14661d8f24ecedf2b4a01',1,'ZenitUI::ZMarkup']]],
-  ['auto_71',['Auto',['../group__grp__core.html#gga0f6a074d868a17d846a8e99282b084a5a06b9281e396db002010bde1de57262eb',1,'AutoZenitUI'],['../group__grp__core.html#ggaf524a64f20c77d932214bfed383b3289a06b9281e396db002010bde1de57262eb',1,'AutoZenitUI'],['../group__grp__core.html#ggac28fa96e54442ae1067808809aa83e9fa06b9281e396db002010bde1de57262eb',1,'AutoZenitUI']]],
+  ['auto_71',['Auto',['../structZenitUI_1_1GridTrack.html#a08d115f7c7132a4cc9e6c9b047395576a06b9281e396db002010bde1de57262eb',1,'ZenitUI::GridTrack::Auto'],['../group__grp__core.html#gga0f6a074d868a17d846a8e99282b084a5a06b9281e396db002010bde1de57262eb',1,'AutoZenitUI'],['../group__grp__core.html#ggaf524a64f20c77d932214bfed383b3289a06b9281e396db002010bde1de57262eb',1,'AutoZenitUI'],['../group__grp__core.html#ggac28fa96e54442ae1067808809aa83e9fa06b9281e396db002010bde1de57262eb',1,'AutoZenitUI']]],
   ['available_20backends_72',['Available Backends',['../page_available_backends.html',1,'page_custom_backends']]],
   ['axislayout_73',['AxisLayout',['../structZenitUI_1_1UI_1_1SplitPane_1_1AxisLayout.html',1,'ZenitUI::UI::SplitPane']]]
 ];

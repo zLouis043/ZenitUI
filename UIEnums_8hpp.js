@@ -19,7 +19,8 @@ var UIEnums_8hpp =
     [ "ZenitUI::LayoutType", "group__grp__core.html#gaa4d6ce73648fe3085851e0e7bfd42f32", [
       [ "Stack", "UIEnums_8hpp.html#ggaa4d6ce73648fe3085851e0e7bfd42f32a2187e1021a911b3807cc1bea2eb1a9ca", null ],
       [ "Vertical", "UIEnums_8hpp.html#ggaa4d6ce73648fe3085851e0e7bfd42f32a06ce2a25e5d12c166a36f654dbea6012", null ],
-      [ "Horizontal", "UIEnums_8hpp.html#ggaa4d6ce73648fe3085851e0e7bfd42f32ac1b5fa03ecdb95d4a45dd1c40b02527f", null ]
+      [ "Horizontal", "UIEnums_8hpp.html#ggaa4d6ce73648fe3085851e0e7bfd42f32ac1b5fa03ecdb95d4a45dd1c40b02527f", null ],
+      [ "Grid", "UIEnums_8hpp.html#ggaa4d6ce73648fe3085851e0e7bfd42f32a5174d1309f275ba6f275db3af9eb3e18", null ]
     ] ],
     [ "ZenitUI::TextDirection", "group__grp__core.html#gac28fa96e54442ae1067808809aa83e9f", [
       [ "Auto", "UIEnums_8hpp.html#ggac28fa96e54442ae1067808809aa83e9fa06b9281e396db002010bde1de57262eb", null ],

@@ -106,6 +106,8 @@ var hierarchy =
     [ "ZenitUI::UI::FlatTreeRow&lt; NodeT, KeyT &gt;", "structZenitUI_1_1UI_1_1FlatTreeRow.html", null ],
     [ "ZenitUI::FontHandle", "structZenitUI_1_1FontHandle.html", null ],
     [ "ZenitUI::FontMetrics", "structZenitUI_1_1FontMetrics.html", null ],
+    [ "ZenitUI::GridPlacement", "structZenitUI_1_1GridPlacement.html", null ],
+    [ "ZenitUI::GridTrack", "structZenitUI_1_1GridTrack.html", null ],
     [ "ZenitUI::IAssetProvider", "classZenitUI_1_1IAssetProvider.html", [
       [ "ZenitUI::RaylibAssetProvider", "classZenitUI_1_1RaylibAssetProvider.html", null ],
       [ "ZenitUI::SDL3AssetProvider", "classZenitUI_1_1SDL3AssetProvider.html", null ],

@@ -72,6 +72,8 @@ var namespaces_dup =
       [ "SimpleSelector", "structZenitUI_1_1SimpleSelector.html", "structZenitUI_1_1SimpleSelector" ],
       [ "FilterRef", "structZenitUI_1_1FilterRef.html", null ],
       [ "BoxShadow", "structZenitUI_1_1BoxShadow.html", null ],
+      [ "GridTrack", "structZenitUI_1_1GridTrack.html", "structZenitUI_1_1GridTrack" ],
+      [ "GridPlacement", "structZenitUI_1_1GridPlacement.html", "structZenitUI_1_1GridPlacement" ],
       [ "Style", "structZenitUI_1_1Style.html", "structZenitUI_1_1Style" ],
       [ "ComputedStyle", "structZenitUI_1_1ComputedStyle.html", "structZenitUI_1_1ComputedStyle" ],
       [ "PropDesc", "structZenitUI_1_1PropDesc.html", "structZenitUI_1_1PropDesc" ],
@@ -162,7 +164,8 @@ var namespaces_dup =
       [ "LayoutType", "group__grp__core.html#gaa4d6ce73648fe3085851e0e7bfd42f32", [
         [ "Stack", "group__grp__core.html#ggaa4d6ce73648fe3085851e0e7bfd42f32a2187e1021a911b3807cc1bea2eb1a9ca", null ],
         [ "Vertical", "group__grp__core.html#ggaa4d6ce73648fe3085851e0e7bfd42f32a06ce2a25e5d12c166a36f654dbea6012", null ],
-        [ "Horizontal", "group__grp__core.html#ggaa4d6ce73648fe3085851e0e7bfd42f32ac1b5fa03ecdb95d4a45dd1c40b02527f", null ]
+        [ "Horizontal", "group__grp__core.html#ggaa4d6ce73648fe3085851e0e7bfd42f32ac1b5fa03ecdb95d4a45dd1c40b02527f", null ],
+        [ "Grid", "group__grp__core.html#ggaa4d6ce73648fe3085851e0e7bfd42f32a5174d1309f275ba6f275db3af9eb3e18", null ]
       ] ],
       [ "LogLevel", "group__grp__backends.html#gab65de980c193bb23cf24aa29c1881402", null ],
       [ "MediaFeatureId", "group__grp__zstyle.html#ga979959ed9f6cb6230d71eb4fee6fb6b9", null ],

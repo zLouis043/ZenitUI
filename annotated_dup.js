@@ -128,6 +128,8 @@ var annotated_dup =
       [ "SimpleSelector", "structZenitUI_1_1SimpleSelector.html", "structZenitUI_1_1SimpleSelector" ],
       [ "FilterRef", "structZenitUI_1_1FilterRef.html", null ],
       [ "BoxShadow", "structZenitUI_1_1BoxShadow.html", null ],
+      [ "GridTrack", "structZenitUI_1_1GridTrack.html", "structZenitUI_1_1GridTrack" ],
+      [ "GridPlacement", "structZenitUI_1_1GridPlacement.html", "structZenitUI_1_1GridPlacement" ],
       [ "Style", "structZenitUI_1_1Style.html", "structZenitUI_1_1Style" ],
       [ "ComputedStyle", "structZenitUI_1_1ComputedStyle.html", "structZenitUI_1_1ComputedStyle" ],
       [ "PropDesc", "structZenitUI_1_1PropDesc.html", "structZenitUI_1_1PropDesc" ],
