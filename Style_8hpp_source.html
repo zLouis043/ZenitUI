@@ -749,302 +749,306 @@ $(function(){initNavTree('Style_8hpp_source.html','',''); });
 <div class="line"><a id="l00692" name="l00692"></a><span class="lineno">  692</span>        <span class="keywordflow">if</span> (a.isAuto() || b.isAuto())</div>
 <div class="line"><a id="l00693" name="l00693"></a><span class="lineno">  693</span>            <span class="keywordflow">return</span> t &gt; 0.0f ? b : a;</div>
 <div class="line"><a id="l00694" name="l00694"></a><span class="lineno">  694</span> </div>
-<div class="line"><a id="l00695" name="l00695"></a><span class="lineno">  695</span>        <span class="keywordflow">if</span> (a.op != ValueOp::None || b.op != ValueOp::None)</div>
-<div class="line"><a id="l00696" name="l00696"></a><span class="lineno">  696</span>        {</div>
-<div class="line"><a id="l00697" name="l00697"></a><span class="lineno">  697</span>            <span class="keywordflow">return</span> a + (b - a).mulWith(Value::number(t));</div>
-<div class="line"><a id="l00698" name="l00698"></a><span class="lineno">  698</span>        }</div>
-<div class="line"><a id="l00699" name="l00699"></a><span class="lineno">  699</span> </div>
-<div class="line"><a id="l00700" name="l00700"></a><span class="lineno">  700</span>        <span class="keywordtype">float</span> ca[7] = {0}, cb[7] = {0};</div>
-<div class="line"><a id="l00701" name="l00701"></a><span class="lineno">  701</span>        <span class="keywordflow">for</span> (<span class="keyword">const</span> <span class="keyword">auto</span> &amp;term : a.terms)</div>
-<div class="line"><a id="l00702" name="l00702"></a><span class="lineno">  702</span>        {</div>
-<div class="line"><a id="l00703" name="l00703"></a><span class="lineno">  703</span>            <span class="keywordtype">int</span> i = <span class="keyword">static_cast&lt;</span><span class="keywordtype">int</span><span class="keyword">&gt;</span>(term.unit);</div>
-<div class="line"><a id="l00704" name="l00704"></a><span class="lineno">  704</span>            <span class="keywordflow">if</span> (i &gt;= 0 &amp;&amp; i &lt; 7)</div>
-<div class="line"><a id="l00705" name="l00705"></a><span class="lineno">  705</span>                ca[i] += term.coeff;</div>
-<div class="line"><a id="l00706" name="l00706"></a><span class="lineno">  706</span>        }</div>
-<div class="line"><a id="l00707" name="l00707"></a><span class="lineno">  707</span>        <span class="keywordflow">for</span> (<span class="keyword">const</span> <span class="keyword">auto</span> &amp;term : b.terms)</div>
-<div class="line"><a id="l00708" name="l00708"></a><span class="lineno">  708</span>        {</div>
-<div class="line"><a id="l00709" name="l00709"></a><span class="lineno">  709</span>            <span class="keywordtype">int</span> i = <span class="keyword">static_cast&lt;</span><span class="keywordtype">int</span><span class="keyword">&gt;</span>(term.unit);</div>
-<div class="line"><a id="l00710" name="l00710"></a><span class="lineno">  710</span>            <span class="keywordflow">if</span> (i &gt;= 0 &amp;&amp; i &lt; 7)</div>
-<div class="line"><a id="l00711" name="l00711"></a><span class="lineno">  711</span>                cb[i] += term.coeff;</div>
-<div class="line"><a id="l00712" name="l00712"></a><span class="lineno">  712</span>        }</div>
-<div class="line"><a id="l00713" name="l00713"></a><span class="lineno">  713</span> </div>
-<div class="line"><a id="l00714" name="l00714"></a><span class="lineno">  714</span>        <a class="code hl_struct" href="structZenitUI_1_1Value.html">Value</a> r;</div>
-<div class="line"><a id="l00715" name="l00715"></a><span class="lineno">  715</span>        <span class="keywordflow">for</span> (<span class="keywordtype">int</span> i = 0; i &lt; 7; ++i)</div>
-<div class="line"><a id="l00716" name="l00716"></a><span class="lineno">  716</span>        {</div>
-<div class="line"><a id="l00717" name="l00717"></a><span class="lineno">  717</span>            <span class="keywordtype">float</span> v = ca[i] + (cb[i] - ca[i]) * t;</div>
-<div class="line"><a id="l00718" name="l00718"></a><span class="lineno">  718</span>            <span class="keywordflow">if</span> (v != 0.0f)</div>
-<div class="line"><a id="l00719" name="l00719"></a><span class="lineno">  719</span>                r.terms.push_back({v, <span class="keyword">static_cast&lt;</span><a class="code hl_enumeration" href="group__grp__core.html#gab8695df1b5ab8660d25da4046f1b1262">Unit</a><span class="keyword">&gt;</span>(i)});</div>
-<div class="line"><a id="l00720" name="l00720"></a><span class="lineno">  720</span>        }</div>
-<div class="line"><a id="l00721" name="l00721"></a><span class="lineno">  721</span>        <span class="keywordflow">return</span> r;</div>
-<div class="line"><a id="l00722" name="l00722"></a><span class="lineno">  722</span>    }</div>
-<div class="line"><a id="l00723" name="l00723"></a><span class="lineno">  723</span> </div>
-<div class="line"><a id="l00724" name="l00724"></a><span class="lineno">  724</span>    <span class="keyword">inline</span> <a class="code hl_struct" href="structZenitUI_1_1Spacing.html">Spacing</a> lerpProp(<span class="keyword">const</span> <a class="code hl_struct" href="structZenitUI_1_1Spacing.html">Spacing</a> &amp;a, <span class="keyword">const</span> <a class="code hl_struct" href="structZenitUI_1_1Spacing.html">Spacing</a> &amp;b, <span class="keywordtype">float</span> t)</div>
-<div class="line"><a id="l00725" name="l00725"></a><span class="lineno">  725</span>    {</div>
-<div class="line"><a id="l00726" name="l00726"></a><span class="lineno">  726</span>        <span class="keywordflow">return</span> <a class="code hl_struct" href="structZenitUI_1_1Spacing.html">Spacing</a>(lerpProp(a.top, b.top, t), lerpProp(a.right, b.right, t),</div>
-<div class="line"><a id="l00727" name="l00727"></a><span class="lineno">  727</span>                       lerpProp(a.bottom, b.bottom, t), lerpProp(a.left, b.left, t));</div>
-<div class="line"><a id="l00728" name="l00728"></a><span class="lineno">  728</span>    }</div>
-<div class="line"><a id="l00729" name="l00729"></a><span class="lineno">  729</span> </div>
-<div class="line"><a id="l00730" name="l00730"></a><span class="lineno">  730</span>    <span class="keyword">template</span> &lt;<span class="keyword">typename</span> E, <span class="keyword">typename</span> = std::enable_if_t&lt;std::is_enum_v&lt;E&gt;&gt;&gt;</div>
-<div class="line"><a id="l00731" name="l00731"></a><span class="lineno">  731</span>    <span class="keyword">inline</span> E lerpProp(E a, E b, <span class="keywordtype">float</span> t) { <span class="keywordflow">return</span> t &gt; 0.0f ? b : a; }</div>
-<div class="line"><a id="l00732" name="l00732"></a><span class="lineno">  732</span> </div>
-<div class="line"><a id="l00733" name="l00733"></a><span class="lineno">  733</span>    <span class="keyword">inline</span> <a class="code hl_struct" href="structZenitUI_1_1ZIndex.html">ZIndex</a> lerpProp(<span class="keyword">const</span> <a class="code hl_struct" href="structZenitUI_1_1ZIndex.html">ZIndex</a> &amp;a, <span class="keyword">const</span> <a class="code hl_struct" href="structZenitUI_1_1ZIndex.html">ZIndex</a> &amp;b, <span class="keywordtype">float</span> t) { <span class="keywordflow">return</span> t &gt; 0.0f ? b : a; }</div>
-<div class="line"><a id="l00734" name="l00734"></a><span class="lineno">  734</span> </div>
-<div class="line"><a id="l00735" name="l00735"></a><span class="lineno">  735</span>    <span class="keyword">inline</span> std::string lerpProp(<span class="keyword">const</span> std::string &amp;a, <span class="keyword">const</span> std::string &amp;b, <span class="keywordtype">float</span> t)</div>
-<div class="line"><a id="l00736" name="l00736"></a><span class="lineno">  736</span>    {</div>
-<div class="line"><a id="l00737" name="l00737"></a><span class="lineno">  737</span>        <span class="keywordflow">return</span> t &gt; 0.0f ? b : a;</div>
-<div class="line"><a id="l00738" name="l00738"></a><span class="lineno">  738</span>    }</div>
-<div class="line"><a id="l00739" name="l00739"></a><span class="lineno">  739</span> </div>
-<div class="line"><a id="l00740" name="l00740"></a><span class="lineno">  740</span>    <span class="keyword">inline</span> std::vector&lt;FilterRef&gt; lerpProp(<span class="keyword">const</span> std::vector&lt;FilterRef&gt; &amp;a,</div>
-<div class="line"><a id="l00741" name="l00741"></a><span class="lineno">  741</span>                                           <span class="keyword">const</span> std::vector&lt;FilterRef&gt; &amp;b,</div>
-<div class="line"><a id="l00742" name="l00742"></a><span class="lineno">  742</span>                                           <span class="keywordtype">float</span> t)</div>
-<div class="line"><a id="l00743" name="l00743"></a><span class="lineno">  743</span>    {</div>
-<div class="line"><a id="l00744" name="l00744"></a><span class="lineno">  744</span>        <span class="keywordflow">return</span> t &gt; 0.0f ? b : a;</div>
-<div class="line"><a id="l00745" name="l00745"></a><span class="lineno">  745</span>    }</div>
-<div class="line"><a id="l00746" name="l00746"></a><span class="lineno">  746</span> </div>
-<div class="line"><a id="l00747" name="l00747"></a><span class="lineno">  747</span>    <span class="keyword">inline</span> <a class="code hl_struct" href="structZenitUI_1_1TextureRef.html">TextureRef</a> lerpProp(<span class="keyword">const</span> <a class="code hl_struct" href="structZenitUI_1_1TextureRef.html">TextureRef</a> &amp;a, <span class="keyword">const</span> <a class="code hl_struct" href="structZenitUI_1_1TextureRef.html">TextureRef</a> &amp;b, <span class="keywordtype">float</span> t)</div>
-<div class="line"><a id="l00748" name="l00748"></a><span class="lineno">  748</span>    {</div>
-<div class="line"><a id="l00749" name="l00749"></a><span class="lineno">  749</span>        <span class="keywordflow">return</span> t &gt; 0.0f ? b : a;</div>
-<div class="line"><a id="l00750" name="l00750"></a><span class="lineno">  750</span>    }</div>
-<div class="line"><a id="l00751" name="l00751"></a><span class="lineno">  751</span> </div>
-<div class="line"><a id="l00752" name="l00752"></a><span class="lineno">  752</span>    <span class="keyword">inline</span> <a class="code hl_struct" href="structZenitUI_1_1BoxShadow.html">BoxShadow</a> lerpProp(<span class="keyword">const</span> <a class="code hl_struct" href="structZenitUI_1_1BoxShadow.html">BoxShadow</a> &amp;a, <span class="keyword">const</span> <a class="code hl_struct" href="structZenitUI_1_1BoxShadow.html">BoxShadow</a> &amp;b, <span class="keywordtype">float</span> t)</div>
-<div class="line"><a id="l00753" name="l00753"></a><span class="lineno">  753</span>    {</div>
-<div class="line"><a id="l00754" name="l00754"></a><span class="lineno">  754</span>        <span class="keywordflow">return</span> t &gt; 0.0f ? b : a;</div>
-<div class="line"><a id="l00755" name="l00755"></a><span class="lineno">  755</span>    }</div>
-<div class="line"><a id="l00756" name="l00756"></a><span class="lineno">  756</span> </div>
-<div class="line"><a id="l00757" name="l00757"></a><span class="lineno">  757</span>    <span class="keyword">inline</span> std::vector&lt;GridTrack&gt; lerpProp(<span class="keyword">const</span> std::vector&lt;GridTrack&gt; &amp;a,</div>
-<div class="line"><a id="l00758" name="l00758"></a><span class="lineno">  758</span>                                           <span class="keyword">const</span> std::vector&lt;GridTrack&gt; &amp;b,</div>
-<div class="line"><a id="l00759" name="l00759"></a><span class="lineno">  759</span>                                           <span class="keywordtype">float</span> t)</div>
-<div class="line"><a id="l00760" name="l00760"></a><span class="lineno">  760</span>    {</div>
-<div class="line"><a id="l00761" name="l00761"></a><span class="lineno">  761</span>        <span class="keywordflow">return</span> t &gt; 0.0f ? b : a;</div>
-<div class="line"><a id="l00762" name="l00762"></a><span class="lineno">  762</span>    }</div>
-<div class="line"><a id="l00763" name="l00763"></a><span class="lineno">  763</span> </div>
-<div class="line"><a id="l00764" name="l00764"></a><span class="lineno">  764</span>    <span class="keyword">inline</span> <a class="code hl_struct" href="structZenitUI_1_1GridPlacement.html">GridPlacement</a> lerpProp(<span class="keyword">const</span> <a class="code hl_struct" href="structZenitUI_1_1GridPlacement.html">GridPlacement</a> &amp;a, <span class="keyword">const</span> <a class="code hl_struct" href="structZenitUI_1_1GridPlacement.html">GridPlacement</a> &amp;b, <span class="keywordtype">float</span> t)</div>
-<div class="line"><a id="l00765" name="l00765"></a><span class="lineno">  765</span>    {</div>
-<div class="line"><a id="l00766" name="l00766"></a><span class="lineno">  766</span>        <span class="keywordflow">return</span> t &gt; 0.0f ? b : a;</div>
-<div class="line"><a id="l00767" name="l00767"></a><span class="lineno">  767</span>    }</div>
-<div class="line"><a id="l00768" name="l00768"></a><span class="lineno">  768</span></div>
-<div class="foldopen" id="foldopen00770" data-start="{" data-end="}">
-<div class="line"><a id="l00770" name="l00770"></a><span class="lineno"><a class="line" href="group__grp__zstyle.html#gab9004245831dea5272eddf65d174a15f">  770</a></span>    <span class="keyword">inline</span> <a class="code hl_struct" href="structZenitUI_1_1ComputedStyle.html">ComputedStyle</a> <a class="code hl_function" href="group__grp__zstyle.html#gab9004245831dea5272eddf65d174a15f">lerpStyle</a>(<span class="keyword">const</span> <a class="code hl_struct" href="structZenitUI_1_1ComputedStyle.html">ComputedStyle</a> &amp;a, <span class="keyword">const</span> <a class="code hl_struct" href="structZenitUI_1_1ComputedStyle.html">ComputedStyle</a> &amp;b, <span class="keywordtype">float</span> t)</div>
-<div class="line"><a id="l00771" name="l00771"></a><span class="lineno">  771</span>    {</div>
-<div class="line"><a id="l00772" name="l00772"></a><span class="lineno">  772</span>        <a class="code hl_struct" href="structZenitUI_1_1ComputedStyle.html">ComputedStyle</a> r;</div>
-<div class="line"><a id="l00773" name="l00773"></a><span class="lineno">  773</span><span class="preprocessor">#define X(T, name, def) r.name = lerpProp(a.name, b.name, t);</span></div>
-<div class="line"><a id="l00774" name="l00774"></a><span class="lineno">  774</span>        BUBBLE_STYLE_PROPS(X)</div>
-<div class="line"><a id="l00775" name="l00775"></a><span class="lineno">  775</span><span class="preprocessor">#undef X</span></div>
-<div class="line"><a id="l00776" name="l00776"></a><span class="lineno">  776</span>        r.transitions = b.transitions;</div>
-<div class="line"><a id="l00777" name="l00777"></a><span class="lineno">  777</span>        r.customProps = b.customProps;</div>
-<div class="line"><a id="l00778" name="l00778"></a><span class="lineno">  778</span>        <span class="keywordflow">return</span> r;</div>
-<div class="line"><a id="l00779" name="l00779"></a><span class="lineno">  779</span>    }</div>
+<div class="line"><a id="l00695" name="l00695"></a><span class="lineno">  695</span>        <span class="keywordflow">if</span> (!a.isComplex() &amp;&amp; !b.isComplex() &amp;&amp; a.unit() == b.unit())</div>
+<div class="line"><a id="l00696" name="l00696"></a><span class="lineno">  696</span>            <span class="keywordflow">return</span> <a class="code hl_struct" href="structZenitUI_1_1Value.html">Value</a>(a.scalar() + (b.scalar() - a.scalar()) * t, a.unit());</div>
+<div class="line"><a id="l00697" name="l00697"></a><span class="lineno">  697</span> </div>
+<div class="line"><a id="l00698" name="l00698"></a><span class="lineno">  698</span>        <span class="keywordflow">if</span> (a.getOp() != ValueOp::None || b.getOp() != ValueOp::None)</div>
+<div class="line"><a id="l00699" name="l00699"></a><span class="lineno">  699</span>            <span class="keywordflow">return</span> a + (b - a).mulWith(Value::number(t));</div>
+<div class="line"><a id="l00700" name="l00700"></a><span class="lineno">  700</span> </div>
+<div class="line"><a id="l00701" name="l00701"></a><span class="lineno">  701</span>        <span class="keywordtype">float</span> ca[7] = {0}, cb[7] = {0};</div>
+<div class="line"><a id="l00702" name="l00702"></a><span class="lineno">  702</span>        <span class="keywordflow">for</span> (<span class="keywordtype">size_t</span> i = 0; i &lt; a.termCount(); ++i)</div>
+<div class="line"><a id="l00703" name="l00703"></a><span class="lineno">  703</span>        {</div>
+<div class="line"><a id="l00704" name="l00704"></a><span class="lineno">  704</span>            <span class="keyword">const</span> <span class="keyword">auto</span> term = a.termAt(i);</div>
+<div class="line"><a id="l00705" name="l00705"></a><span class="lineno">  705</span>            <span class="keywordtype">int</span> idx = <span class="keyword">static_cast&lt;</span><span class="keywordtype">int</span><span class="keyword">&gt;</span>(term.unit);</div>
+<div class="line"><a id="l00706" name="l00706"></a><span class="lineno">  706</span>            <span class="keywordflow">if</span> (idx &gt;= 0 &amp;&amp; idx &lt; 7)</div>
+<div class="line"><a id="l00707" name="l00707"></a><span class="lineno">  707</span>                ca[idx] += term.coeff;</div>
+<div class="line"><a id="l00708" name="l00708"></a><span class="lineno">  708</span>        }</div>
+<div class="line"><a id="l00709" name="l00709"></a><span class="lineno">  709</span>        <span class="keywordflow">for</span> (<span class="keywordtype">size_t</span> i = 0; i &lt; b.termCount(); ++i)</div>
+<div class="line"><a id="l00710" name="l00710"></a><span class="lineno">  710</span>        {</div>
+<div class="line"><a id="l00711" name="l00711"></a><span class="lineno">  711</span>            <span class="keyword">const</span> <span class="keyword">auto</span> term = b.termAt(i);</div>
+<div class="line"><a id="l00712" name="l00712"></a><span class="lineno">  712</span>            <span class="keywordtype">int</span> idx = <span class="keyword">static_cast&lt;</span><span class="keywordtype">int</span><span class="keyword">&gt;</span>(term.unit);</div>
+<div class="line"><a id="l00713" name="l00713"></a><span class="lineno">  713</span>            <span class="keywordflow">if</span> (idx &gt;= 0 &amp;&amp; idx &lt; 7)</div>
+<div class="line"><a id="l00714" name="l00714"></a><span class="lineno">  714</span>                cb[idx] += term.coeff;</div>
+<div class="line"><a id="l00715" name="l00715"></a><span class="lineno">  715</span>        }</div>
+<div class="line"><a id="l00716" name="l00716"></a><span class="lineno">  716</span> </div>
+<div class="line"><a id="l00717" name="l00717"></a><span class="lineno">  717</span>        <a class="code hl_struct" href="structZenitUI_1_1Value_1_1Term.html">Value::Term</a> buf[7];</div>
+<div class="line"><a id="l00718" name="l00718"></a><span class="lineno">  718</span>        <span class="keywordtype">size_t</span> count = 0;</div>
+<div class="line"><a id="l00719" name="l00719"></a><span class="lineno">  719</span>        <span class="keywordflow">for</span> (<span class="keywordtype">int</span> i = 0; i &lt; 7; ++i)</div>
+<div class="line"><a id="l00720" name="l00720"></a><span class="lineno">  720</span>        {</div>
+<div class="line"><a id="l00721" name="l00721"></a><span class="lineno">  721</span>            <span class="keywordtype">float</span> v = ca[i] + (cb[i] - ca[i]) * t;</div>
+<div class="line"><a id="l00722" name="l00722"></a><span class="lineno">  722</span>            <span class="keywordflow">if</span> (v != 0.0f)</div>
+<div class="line"><a id="l00723" name="l00723"></a><span class="lineno">  723</span>                buf[count++] = {v, <span class="keyword">static_cast&lt;</span><a class="code hl_enumeration" href="group__grp__core.html#gaea8bb614f7738e80744d4addc44c59bd">Unit</a><span class="keyword">&gt;</span>(i)};</div>
+<div class="line"><a id="l00724" name="l00724"></a><span class="lineno">  724</span>        }</div>
+<div class="line"><a id="l00725" name="l00725"></a><span class="lineno">  725</span>        <span class="keywordflow">return</span> <a class="code hl_function" href="structZenitUI_1_1Value.html#a76e66a2bf9652d61261b4ec1ba3aef6f">Value::fromLinearTerms</a>(buf, count);</div>
+<div class="line"><a id="l00726" name="l00726"></a><span class="lineno">  726</span>    }</div>
+<div class="line"><a id="l00727" name="l00727"></a><span class="lineno">  727</span> </div>
+<div class="line"><a id="l00728" name="l00728"></a><span class="lineno">  728</span>    <span class="keyword">inline</span> <a class="code hl_struct" href="structZenitUI_1_1Spacing.html">Spacing</a> lerpProp(<span class="keyword">const</span> <a class="code hl_struct" href="structZenitUI_1_1Spacing.html">Spacing</a> &amp;a, <span class="keyword">const</span> <a class="code hl_struct" href="structZenitUI_1_1Spacing.html">Spacing</a> &amp;b, <span class="keywordtype">float</span> t)</div>
+<div class="line"><a id="l00729" name="l00729"></a><span class="lineno">  729</span>    {</div>
+<div class="line"><a id="l00730" name="l00730"></a><span class="lineno">  730</span>        <span class="keywordflow">return</span> <a class="code hl_struct" href="structZenitUI_1_1Spacing.html">Spacing</a>(lerpProp(a.top, b.top, t), lerpProp(a.right, b.right, t),</div>
+<div class="line"><a id="l00731" name="l00731"></a><span class="lineno">  731</span>                       lerpProp(a.bottom, b.bottom, t), lerpProp(a.left, b.left, t));</div>
+<div class="line"><a id="l00732" name="l00732"></a><span class="lineno">  732</span>    }</div>
+<div class="line"><a id="l00733" name="l00733"></a><span class="lineno">  733</span> </div>
+<div class="line"><a id="l00734" name="l00734"></a><span class="lineno">  734</span>    <span class="keyword">template</span> &lt;<span class="keyword">typename</span> E, <span class="keyword">typename</span> = std::enable_if_t&lt;std::is_enum_v&lt;E&gt;&gt;&gt;</div>
+<div class="line"><a id="l00735" name="l00735"></a><span class="lineno">  735</span>    <span class="keyword">inline</span> E lerpProp(E a, E b, <span class="keywordtype">float</span> t) { <span class="keywordflow">return</span> t &gt; 0.0f ? b : a; }</div>
+<div class="line"><a id="l00736" name="l00736"></a><span class="lineno">  736</span> </div>
+<div class="line"><a id="l00737" name="l00737"></a><span class="lineno">  737</span>    <span class="keyword">inline</span> <a class="code hl_struct" href="structZenitUI_1_1ZIndex.html">ZIndex</a> lerpProp(<span class="keyword">const</span> <a class="code hl_struct" href="structZenitUI_1_1ZIndex.html">ZIndex</a> &amp;a, <span class="keyword">const</span> <a class="code hl_struct" href="structZenitUI_1_1ZIndex.html">ZIndex</a> &amp;b, <span class="keywordtype">float</span> t) { <span class="keywordflow">return</span> t &gt; 0.0f ? b : a; }</div>
+<div class="line"><a id="l00738" name="l00738"></a><span class="lineno">  738</span> </div>
+<div class="line"><a id="l00739" name="l00739"></a><span class="lineno">  739</span>    <span class="keyword">inline</span> std::string lerpProp(<span class="keyword">const</span> std::string &amp;a, <span class="keyword">const</span> std::string &amp;b, <span class="keywordtype">float</span> t)</div>
+<div class="line"><a id="l00740" name="l00740"></a><span class="lineno">  740</span>    {</div>
+<div class="line"><a id="l00741" name="l00741"></a><span class="lineno">  741</span>        <span class="keywordflow">return</span> t &gt; 0.0f ? b : a;</div>
+<div class="line"><a id="l00742" name="l00742"></a><span class="lineno">  742</span>    }</div>
+<div class="line"><a id="l00743" name="l00743"></a><span class="lineno">  743</span> </div>
+<div class="line"><a id="l00744" name="l00744"></a><span class="lineno">  744</span>    <span class="keyword">inline</span> std::vector&lt;FilterRef&gt; lerpProp(<span class="keyword">const</span> std::vector&lt;FilterRef&gt; &amp;a,</div>
+<div class="line"><a id="l00745" name="l00745"></a><span class="lineno">  745</span>                                           <span class="keyword">const</span> std::vector&lt;FilterRef&gt; &amp;b,</div>
+<div class="line"><a id="l00746" name="l00746"></a><span class="lineno">  746</span>                                           <span class="keywordtype">float</span> t)</div>
+<div class="line"><a id="l00747" name="l00747"></a><span class="lineno">  747</span>    {</div>
+<div class="line"><a id="l00748" name="l00748"></a><span class="lineno">  748</span>        <span class="keywordflow">return</span> t &gt; 0.0f ? b : a;</div>
+<div class="line"><a id="l00749" name="l00749"></a><span class="lineno">  749</span>    }</div>
+<div class="line"><a id="l00750" name="l00750"></a><span class="lineno">  750</span> </div>
+<div class="line"><a id="l00751" name="l00751"></a><span class="lineno">  751</span>    <span class="keyword">inline</span> <a class="code hl_struct" href="structZenitUI_1_1TextureRef.html">TextureRef</a> lerpProp(<span class="keyword">const</span> <a class="code hl_struct" href="structZenitUI_1_1TextureRef.html">TextureRef</a> &amp;a, <span class="keyword">const</span> <a class="code hl_struct" href="structZenitUI_1_1TextureRef.html">TextureRef</a> &amp;b, <span class="keywordtype">float</span> t)</div>
+<div class="line"><a id="l00752" name="l00752"></a><span class="lineno">  752</span>    {</div>
+<div class="line"><a id="l00753" name="l00753"></a><span class="lineno">  753</span>        <span class="keywordflow">return</span> t &gt; 0.0f ? b : a;</div>
+<div class="line"><a id="l00754" name="l00754"></a><span class="lineno">  754</span>    }</div>
+<div class="line"><a id="l00755" name="l00755"></a><span class="lineno">  755</span> </div>
+<div class="line"><a id="l00756" name="l00756"></a><span class="lineno">  756</span>    <span class="keyword">inline</span> <a class="code hl_struct" href="structZenitUI_1_1BoxShadow.html">BoxShadow</a> lerpProp(<span class="keyword">const</span> <a class="code hl_struct" href="structZenitUI_1_1BoxShadow.html">BoxShadow</a> &amp;a, <span class="keyword">const</span> <a class="code hl_struct" href="structZenitUI_1_1BoxShadow.html">BoxShadow</a> &amp;b, <span class="keywordtype">float</span> t)</div>
+<div class="line"><a id="l00757" name="l00757"></a><span class="lineno">  757</span>    {</div>
+<div class="line"><a id="l00758" name="l00758"></a><span class="lineno">  758</span>        <span class="keywordflow">return</span> t &gt; 0.0f ? b : a;</div>
+<div class="line"><a id="l00759" name="l00759"></a><span class="lineno">  759</span>    }</div>
+<div class="line"><a id="l00760" name="l00760"></a><span class="lineno">  760</span> </div>
+<div class="line"><a id="l00761" name="l00761"></a><span class="lineno">  761</span>    <span class="keyword">inline</span> std::vector&lt;GridTrack&gt; lerpProp(<span class="keyword">const</span> std::vector&lt;GridTrack&gt; &amp;a,</div>
+<div class="line"><a id="l00762" name="l00762"></a><span class="lineno">  762</span>                                           <span class="keyword">const</span> std::vector&lt;GridTrack&gt; &amp;b,</div>
+<div class="line"><a id="l00763" name="l00763"></a><span class="lineno">  763</span>                                           <span class="keywordtype">float</span> t)</div>
+<div class="line"><a id="l00764" name="l00764"></a><span class="lineno">  764</span>    {</div>
+<div class="line"><a id="l00765" name="l00765"></a><span class="lineno">  765</span>        <span class="keywordflow">return</span> t &gt; 0.0f ? b : a;</div>
+<div class="line"><a id="l00766" name="l00766"></a><span class="lineno">  766</span>    }</div>
+<div class="line"><a id="l00767" name="l00767"></a><span class="lineno">  767</span> </div>
+<div class="line"><a id="l00768" name="l00768"></a><span class="lineno">  768</span>    <span class="keyword">inline</span> <a class="code hl_struct" href="structZenitUI_1_1GridPlacement.html">GridPlacement</a> lerpProp(<span class="keyword">const</span> <a class="code hl_struct" href="structZenitUI_1_1GridPlacement.html">GridPlacement</a> &amp;a, <span class="keyword">const</span> <a class="code hl_struct" href="structZenitUI_1_1GridPlacement.html">GridPlacement</a> &amp;b, <span class="keywordtype">float</span> t)</div>
+<div class="line"><a id="l00769" name="l00769"></a><span class="lineno">  769</span>    {</div>
+<div class="line"><a id="l00770" name="l00770"></a><span class="lineno">  770</span>        <span class="keywordflow">return</span> t &gt; 0.0f ? b : a;</div>
+<div class="line"><a id="l00771" name="l00771"></a><span class="lineno">  771</span>    }</div>
+<div class="line"><a id="l00772" name="l00772"></a><span class="lineno">  772</span></div>
+<div class="foldopen" id="foldopen00774" data-start="{" data-end="}">
+<div class="line"><a id="l00774" name="l00774"></a><span class="lineno"><a class="line" href="group__grp__zstyle.html#gab9004245831dea5272eddf65d174a15f">  774</a></span>    <span class="keyword">inline</span> <a class="code hl_struct" href="structZenitUI_1_1ComputedStyle.html">ComputedStyle</a> <a class="code hl_function" href="group__grp__zstyle.html#gab9004245831dea5272eddf65d174a15f">lerpStyle</a>(<span class="keyword">const</span> <a class="code hl_struct" href="structZenitUI_1_1ComputedStyle.html">ComputedStyle</a> &amp;a, <span class="keyword">const</span> <a class="code hl_struct" href="structZenitUI_1_1ComputedStyle.html">ComputedStyle</a> &amp;b, <span class="keywordtype">float</span> t)</div>
+<div class="line"><a id="l00775" name="l00775"></a><span class="lineno">  775</span>    {</div>
+<div class="line"><a id="l00776" name="l00776"></a><span class="lineno">  776</span>        <a class="code hl_struct" href="structZenitUI_1_1ComputedStyle.html">ComputedStyle</a> r;</div>
+<div class="line"><a id="l00777" name="l00777"></a><span class="lineno">  777</span><span class="preprocessor">#define X(T, name, def) r.name = lerpProp(a.name, b.name, t);</span></div>
+<div class="line"><a id="l00778" name="l00778"></a><span class="lineno">  778</span>        BUBBLE_STYLE_PROPS(X)</div>
+<div class="line"><a id="l00779" name="l00779"></a><span class="lineno">  779</span><span class="preprocessor">#undef X</span></div>
+<div class="line"><a id="l00780" name="l00780"></a><span class="lineno">  780</span>        r.transitions = b.transitions;</div>
+<div class="line"><a id="l00781" name="l00781"></a><span class="lineno">  781</span>        r.customProps = b.customProps;</div>
+<div class="line"><a id="l00782" name="l00782"></a><span class="lineno">  782</span>        <span class="keywordflow">return</span> r;</div>
+<div class="line"><a id="l00783" name="l00783"></a><span class="lineno">  783</span>    }</div>
 </div>
-<div class="line"><a id="l00780" name="l00780"></a><span class="lineno">  780</span></div>
-<div class="foldopen" id="foldopen00784" data-start="{" data-end="}">
-<div class="line"><a id="l00784" name="l00784"></a><span class="lineno"><a class="line" href="group__grp__zstyle.html#ga3a7892a2012328b31f68e60cb9ff691f">  784</a></span>    <span class="keyword">inline</span> <a class="code hl_struct" href="structZenitUI_1_1ComputedStyle.html">ComputedStyle</a> <a class="code hl_function" href="group__grp__zstyle.html#ga3a7892a2012328b31f68e60cb9ff691f">lerpStyleTimed</a>(<span class="keyword">const</span> <a class="code hl_struct" href="structZenitUI_1_1ComputedStyle.html">ComputedStyle</a> &amp;a, <span class="keyword">const</span> <a class="code hl_struct" href="structZenitUI_1_1ComputedStyle.html">ComputedStyle</a> &amp;b, <span class="keywordtype">float</span> realElapsed)</div>
-<div class="line"><a id="l00785" name="l00785"></a><span class="lineno">  785</span>    {</div>
-<div class="line"><a id="l00786" name="l00786"></a><span class="lineno">  786</span>        <a class="code hl_struct" href="structZenitUI_1_1ComputedStyle.html">ComputedStyle</a> r;</div>
-<div class="line"><a id="l00787" name="l00787"></a><span class="lineno">  787</span> </div>
-<div class="line"><a id="l00788" name="l00788"></a><span class="lineno">  788</span>        <span class="keyword">auto</span> timingFor = [&amp;](<span class="keyword">const</span> <span class="keywordtype">char</span> *propName) -&gt; std::pair&lt;float, TransitionFunction&gt;</div>
-<div class="line"><a id="l00789" name="l00789"></a><span class="lineno">  789</span>        {</div>
-<div class="line"><a id="l00790" name="l00790"></a><span class="lineno">  790</span>            <span class="keywordflow">for</span> (<span class="keyword">const</span> <span class="keyword">auto</span> &amp;spec : b.transitions)</div>
-<div class="line"><a id="l00791" name="l00791"></a><span class="lineno">  791</span>            {</div>
-<div class="line"><a id="l00792" name="l00792"></a><span class="lineno">  792</span>                <span class="keywordflow">if</span> (spec.prop == propName || spec.prop == <span class="stringliteral">&quot;all&quot;</span>)</div>
-<div class="line"><a id="l00793" name="l00793"></a><span class="lineno">  793</span>                    <span class="keywordflow">return</span> {spec.duration, spec.ease};</div>
-<div class="line"><a id="l00794" name="l00794"></a><span class="lineno">  794</span>            }</div>
-<div class="line"><a id="l00795" name="l00795"></a><span class="lineno">  795</span>            <span class="keywordflow">return</span> {b.transitionTime, b.ease};</div>
-<div class="line"><a id="l00796" name="l00796"></a><span class="lineno">  796</span>        };</div>
-<div class="line"><a id="l00797" name="l00797"></a><span class="lineno">  797</span> </div>
-<div class="line"><a id="l00798" name="l00798"></a><span class="lineno">  798</span><span class="preprocessor">#define X(T, name, def)                                                                 \</span></div>
-<div class="line"><a id="l00799" name="l00799"></a><span class="lineno">  799</span><span class="preprocessor">    {                                                                                   \</span></div>
-<div class="line"><a id="l00800" name="l00800"></a><span class="lineno">  800</span><span class="preprocessor">        if (a.name == b.name)                                                           \</span></div>
-<div class="line"><a id="l00801" name="l00801"></a><span class="lineno">  801</span><span class="preprocessor">        {                                                                               \</span></div>
-<div class="line"><a id="l00802" name="l00802"></a><span class="lineno">  802</span><span class="preprocessor">            r.name = a.name;                                                            \</span></div>
-<div class="line"><a id="l00803" name="l00803"></a><span class="lineno">  803</span><span class="preprocessor">        }                                                                               \</span></div>
-<div class="line"><a id="l00804" name="l00804"></a><span class="lineno">  804</span><span class="preprocessor">        else                                                                            \</span></div>
+<div class="line"><a id="l00784" name="l00784"></a><span class="lineno">  784</span></div>
+<div class="foldopen" id="foldopen00788" data-start="{" data-end="}">
+<div class="line"><a id="l00788" name="l00788"></a><span class="lineno"><a class="line" href="group__grp__zstyle.html#ga3a7892a2012328b31f68e60cb9ff691f">  788</a></span>    <span class="keyword">inline</span> <a class="code hl_struct" href="structZenitUI_1_1ComputedStyle.html">ComputedStyle</a> <a class="code hl_function" href="group__grp__zstyle.html#ga3a7892a2012328b31f68e60cb9ff691f">lerpStyleTimed</a>(<span class="keyword">const</span> <a class="code hl_struct" href="structZenitUI_1_1ComputedStyle.html">ComputedStyle</a> &amp;a, <span class="keyword">const</span> <a class="code hl_struct" href="structZenitUI_1_1ComputedStyle.html">ComputedStyle</a> &amp;b, <span class="keywordtype">float</span> realElapsed)</div>
+<div class="line"><a id="l00789" name="l00789"></a><span class="lineno">  789</span>    {</div>
+<div class="line"><a id="l00790" name="l00790"></a><span class="lineno">  790</span>        <a class="code hl_struct" href="structZenitUI_1_1ComputedStyle.html">ComputedStyle</a> r;</div>
+<div class="line"><a id="l00791" name="l00791"></a><span class="lineno">  791</span> </div>
+<div class="line"><a id="l00792" name="l00792"></a><span class="lineno">  792</span>        <span class="keyword">auto</span> timingFor = [&amp;](<span class="keyword">const</span> <span class="keywordtype">char</span> *propName) -&gt; std::pair&lt;float, TransitionFunction&gt;</div>
+<div class="line"><a id="l00793" name="l00793"></a><span class="lineno">  793</span>        {</div>
+<div class="line"><a id="l00794" name="l00794"></a><span class="lineno">  794</span>            <span class="keywordflow">for</span> (<span class="keyword">const</span> <span class="keyword">auto</span> &amp;spec : b.transitions)</div>
+<div class="line"><a id="l00795" name="l00795"></a><span class="lineno">  795</span>            {</div>
+<div class="line"><a id="l00796" name="l00796"></a><span class="lineno">  796</span>                <span class="keywordflow">if</span> (spec.prop == propName || spec.prop == <span class="stringliteral">&quot;all&quot;</span>)</div>
+<div class="line"><a id="l00797" name="l00797"></a><span class="lineno">  797</span>                    <span class="keywordflow">return</span> {spec.duration, spec.ease};</div>
+<div class="line"><a id="l00798" name="l00798"></a><span class="lineno">  798</span>            }</div>
+<div class="line"><a id="l00799" name="l00799"></a><span class="lineno">  799</span>            <span class="keywordflow">return</span> {b.transitionTime, b.ease};</div>
+<div class="line"><a id="l00800" name="l00800"></a><span class="lineno">  800</span>        };</div>
+<div class="line"><a id="l00801" name="l00801"></a><span class="lineno">  801</span> </div>
+<div class="line"><a id="l00802" name="l00802"></a><span class="lineno">  802</span><span class="preprocessor">#define X(T, name, def)                                                                 \</span></div>
+<div class="line"><a id="l00803" name="l00803"></a><span class="lineno">  803</span><span class="preprocessor">    {                                                                                   \</span></div>
+<div class="line"><a id="l00804" name="l00804"></a><span class="lineno">  804</span><span class="preprocessor">        if (a.name == b.name)                                                           \</span></div>
 <div class="line"><a id="l00805" name="l00805"></a><span class="lineno">  805</span><span class="preprocessor">        {                                                                               \</span></div>
-<div class="line"><a id="l00806" name="l00806"></a><span class="lineno">  806</span><span class="preprocessor">            auto [dur, ease] = timingFor(#name);                                        \</span></div>
-<div class="line"><a id="l00807" name="l00807"></a><span class="lineno">  807</span><span class="preprocessor">            float tp = (dur &gt; 0.0f) ? std::clamp(realElapsed / dur, 0.0f, 1.0f) : 1.0f; \</span></div>
-<div class="line"><a id="l00808" name="l00808"></a><span class="lineno">  808</span><span class="preprocessor">            r.name = lerpProp(a.name, b.name, getRatio(tp, ease));                      \</span></div>
-<div class="line"><a id="l00809" name="l00809"></a><span class="lineno">  809</span><span class="preprocessor">        }                                                                               \</span></div>
-<div class="line"><a id="l00810" name="l00810"></a><span class="lineno">  810</span><span class="preprocessor">    }</span></div>
-<div class="line"><a id="l00811" name="l00811"></a><span class="lineno">  811</span>        BUBBLE_STYLE_PROPS(X)</div>
-<div class="line"><a id="l00812" name="l00812"></a><span class="lineno">  812</span><span class="preprocessor">#undef X</span></div>
-<div class="line"><a id="l00813" name="l00813"></a><span class="lineno">  813</span> </div>
-<div class="line"><a id="l00814" name="l00814"></a><span class="lineno">  814</span>        r.transitions = b.transitions;</div>
-<div class="line"><a id="l00815" name="l00815"></a><span class="lineno">  815</span>        r.customProps = b.customProps;</div>
-<div class="line"><a id="l00816" name="l00816"></a><span class="lineno">  816</span>        <span class="keywordflow">return</span> r;</div>
-<div class="line"><a id="l00817" name="l00817"></a><span class="lineno">  817</span>    }</div>
+<div class="line"><a id="l00806" name="l00806"></a><span class="lineno">  806</span><span class="preprocessor">            r.name = a.name;                                                            \</span></div>
+<div class="line"><a id="l00807" name="l00807"></a><span class="lineno">  807</span><span class="preprocessor">        }                                                                               \</span></div>
+<div class="line"><a id="l00808" name="l00808"></a><span class="lineno">  808</span><span class="preprocessor">        else                                                                            \</span></div>
+<div class="line"><a id="l00809" name="l00809"></a><span class="lineno">  809</span><span class="preprocessor">        {                                                                               \</span></div>
+<div class="line"><a id="l00810" name="l00810"></a><span class="lineno">  810</span><span class="preprocessor">            auto [dur, ease] = timingFor(#name);                                        \</span></div>
+<div class="line"><a id="l00811" name="l00811"></a><span class="lineno">  811</span><span class="preprocessor">            float tp = (dur &gt; 0.0f) ? std::clamp(realElapsed / dur, 0.0f, 1.0f) : 1.0f; \</span></div>
+<div class="line"><a id="l00812" name="l00812"></a><span class="lineno">  812</span><span class="preprocessor">            r.name = lerpProp(a.name, b.name, getRatio(tp, ease));                      \</span></div>
+<div class="line"><a id="l00813" name="l00813"></a><span class="lineno">  813</span><span class="preprocessor">        }                                                                               \</span></div>
+<div class="line"><a id="l00814" name="l00814"></a><span class="lineno">  814</span><span class="preprocessor">    }</span></div>
+<div class="line"><a id="l00815" name="l00815"></a><span class="lineno">  815</span>        BUBBLE_STYLE_PROPS(X)</div>
+<div class="line"><a id="l00816" name="l00816"></a><span class="lineno">  816</span><span class="preprocessor">#undef X</span></div>
+<div class="line"><a id="l00817" name="l00817"></a><span class="lineno">  817</span> </div>
+<div class="line"><a id="l00818" name="l00818"></a><span class="lineno">  818</span>        r.transitions = b.transitions;</div>
+<div class="line"><a id="l00819" name="l00819"></a><span class="lineno">  819</span>        r.customProps = b.customProps;</div>
+<div class="line"><a id="l00820" name="l00820"></a><span class="lineno">  820</span>        <span class="keywordflow">return</span> r;</div>
+<div class="line"><a id="l00821" name="l00821"></a><span class="lineno">  821</span>    }</div>
 </div>
-<div class="line"><a id="l00818" name="l00818"></a><span class="lineno">  818</span></div>
-<div class="foldopen" id="foldopen00822" data-start="{" data-end="}">
-<div class="line"><a id="l00822" name="l00822"></a><span class="lineno"><a class="line" href="group__grp__zstyle.html#ga2740315e17703a6a9e01849093e12e80">  822</a></span>    <span class="keyword">inline</span> <span class="keywordtype">bool</span> <a class="code hl_function" href="group__grp__zstyle.html#ga2740315e17703a6a9e01849093e12e80">stylesDiffer</a>(<span class="keyword">const</span> <a class="code hl_struct" href="structZenitUI_1_1Style.html">Style</a> &amp;a, <span class="keyword">const</span> <a class="code hl_struct" href="structZenitUI_1_1Style.html">Style</a> &amp;b)</div>
-<div class="line"><a id="l00823" name="l00823"></a><span class="lineno">  823</span>    {</div>
-<div class="line"><a id="l00824" name="l00824"></a><span class="lineno">  824</span><span class="preprocessor">#define X(T, name, def)                                   \</span></div>
-<div class="line"><a id="l00825" name="l00825"></a><span class="lineno">  825</span><span class="preprocessor">    if (a.name.is_set != b.name.is_set)                   \</span></div>
-<div class="line"><a id="l00826" name="l00826"></a><span class="lineno">  826</span><span class="preprocessor">        return true;                                      \</span></div>
-<div class="line"><a id="l00827" name="l00827"></a><span class="lineno">  827</span><span class="preprocessor">    if (a.name.is_set &amp;&amp; !(a.name.value == b.name.value)) \</span></div>
-<div class="line"><a id="l00828" name="l00828"></a><span class="lineno">  828</span><span class="preprocessor">        return true;</span></div>
-<div class="line"><a id="l00829" name="l00829"></a><span class="lineno">  829</span>        BUBBLE_STYLE_PROPS(X)</div>
-<div class="line"><a id="l00830" name="l00830"></a><span class="lineno">  830</span><span class="preprocessor">#undef X</span></div>
-<div class="line"><a id="l00831" name="l00831"></a><span class="lineno">  831</span> </div>
-<div class="line"><a id="l00832" name="l00832"></a><span class="lineno">  832</span>        <span class="keywordflow">if</span> (a.animations.is_set != b.animations.is_set)</div>
-<div class="line"><a id="l00833" name="l00833"></a><span class="lineno">  833</span>            <span class="keywordflow">return</span> <span class="keyword">true</span>;</div>
-<div class="line"><a id="l00834" name="l00834"></a><span class="lineno">  834</span>        <span class="keywordflow">if</span> (a.animations.is_set)</div>
-<div class="line"><a id="l00835" name="l00835"></a><span class="lineno">  835</span>        {</div>
-<div class="line"><a id="l00836" name="l00836"></a><span class="lineno">  836</span>            <span class="keyword">const</span> <span class="keyword">auto</span> &amp;av = a.animations.value;</div>
-<div class="line"><a id="l00837" name="l00837"></a><span class="lineno">  837</span>            <span class="keyword">const</span> <span class="keyword">auto</span> &amp;bv = b.animations.value;</div>
-<div class="line"><a id="l00838" name="l00838"></a><span class="lineno">  838</span>            <span class="keywordflow">if</span> (av.size() != bv.size())</div>
-<div class="line"><a id="l00839" name="l00839"></a><span class="lineno">  839</span>                <span class="keywordflow">return</span> <span class="keyword">true</span>;</div>
-<div class="line"><a id="l00840" name="l00840"></a><span class="lineno">  840</span>            <span class="keywordflow">for</span> (<span class="keywordtype">size_t</span> i = 0; i &lt; av.size(); ++i)</div>
-<div class="line"><a id="l00841" name="l00841"></a><span class="lineno">  841</span>            {</div>
-<div class="line"><a id="l00842" name="l00842"></a><span class="lineno">  842</span>                <span class="keywordflow">if</span> (av[i].name != bv[i].name ||</div>
-<div class="line"><a id="l00843" name="l00843"></a><span class="lineno">  843</span>                    av[i].duration != bv[i].duration ||</div>
-<div class="line"><a id="l00844" name="l00844"></a><span class="lineno">  844</span>                    av[i].delay != bv[i].delay ||</div>
-<div class="line"><a id="l00845" name="l00845"></a><span class="lineno">  845</span>                    av[i].iterations != bv[i].iterations ||</div>
-<div class="line"><a id="l00846" name="l00846"></a><span class="lineno">  846</span>                    av[i].alternate != bv[i].alternate ||</div>
-<div class="line"><a id="l00847" name="l00847"></a><span class="lineno">  847</span>                    av[i].fillForwards != bv[i].fillForwards ||</div>
-<div class="line"><a id="l00848" name="l00848"></a><span class="lineno">  848</span>                    av[i].ease != bv[i].ease)</div>
-<div class="line"><a id="l00849" name="l00849"></a><span class="lineno">  849</span>                    <span class="keywordflow">return</span> <span class="keyword">true</span>;</div>
-<div class="line"><a id="l00850" name="l00850"></a><span class="lineno">  850</span>            }</div>
-<div class="line"><a id="l00851" name="l00851"></a><span class="lineno">  851</span>        }</div>
-<div class="line"><a id="l00852" name="l00852"></a><span class="lineno">  852</span>        <span class="keywordflow">return</span> <span class="keyword">false</span>;</div>
-<div class="line"><a id="l00853" name="l00853"></a><span class="lineno">  853</span>    }</div>
+<div class="line"><a id="l00822" name="l00822"></a><span class="lineno">  822</span></div>
+<div class="foldopen" id="foldopen00826" data-start="{" data-end="}">
+<div class="line"><a id="l00826" name="l00826"></a><span class="lineno"><a class="line" href="group__grp__zstyle.html#ga2740315e17703a6a9e01849093e12e80">  826</a></span>    <span class="keyword">inline</span> <span class="keywordtype">bool</span> <a class="code hl_function" href="group__grp__zstyle.html#ga2740315e17703a6a9e01849093e12e80">stylesDiffer</a>(<span class="keyword">const</span> <a class="code hl_struct" href="structZenitUI_1_1Style.html">Style</a> &amp;a, <span class="keyword">const</span> <a class="code hl_struct" href="structZenitUI_1_1Style.html">Style</a> &amp;b)</div>
+<div class="line"><a id="l00827" name="l00827"></a><span class="lineno">  827</span>    {</div>
+<div class="line"><a id="l00828" name="l00828"></a><span class="lineno">  828</span><span class="preprocessor">#define X(T, name, def)                                   \</span></div>
+<div class="line"><a id="l00829" name="l00829"></a><span class="lineno">  829</span><span class="preprocessor">    if (a.name.is_set != b.name.is_set)                   \</span></div>
+<div class="line"><a id="l00830" name="l00830"></a><span class="lineno">  830</span><span class="preprocessor">        return true;                                      \</span></div>
+<div class="line"><a id="l00831" name="l00831"></a><span class="lineno">  831</span><span class="preprocessor">    if (a.name.is_set &amp;&amp; !(a.name.value == b.name.value)) \</span></div>
+<div class="line"><a id="l00832" name="l00832"></a><span class="lineno">  832</span><span class="preprocessor">        return true;</span></div>
+<div class="line"><a id="l00833" name="l00833"></a><span class="lineno">  833</span>        BUBBLE_STYLE_PROPS(X)</div>
+<div class="line"><a id="l00834" name="l00834"></a><span class="lineno">  834</span><span class="preprocessor">#undef X</span></div>
+<div class="line"><a id="l00835" name="l00835"></a><span class="lineno">  835</span> </div>
+<div class="line"><a id="l00836" name="l00836"></a><span class="lineno">  836</span>        <span class="keywordflow">if</span> (a.animations.is_set != b.animations.is_set)</div>
+<div class="line"><a id="l00837" name="l00837"></a><span class="lineno">  837</span>            <span class="keywordflow">return</span> <span class="keyword">true</span>;</div>
+<div class="line"><a id="l00838" name="l00838"></a><span class="lineno">  838</span>        <span class="keywordflow">if</span> (a.animations.is_set)</div>
+<div class="line"><a id="l00839" name="l00839"></a><span class="lineno">  839</span>        {</div>
+<div class="line"><a id="l00840" name="l00840"></a><span class="lineno">  840</span>            <span class="keyword">const</span> <span class="keyword">auto</span> &amp;av = a.animations.value;</div>
+<div class="line"><a id="l00841" name="l00841"></a><span class="lineno">  841</span>            <span class="keyword">const</span> <span class="keyword">auto</span> &amp;bv = b.animations.value;</div>
+<div class="line"><a id="l00842" name="l00842"></a><span class="lineno">  842</span>            <span class="keywordflow">if</span> (av.size() != bv.size())</div>
+<div class="line"><a id="l00843" name="l00843"></a><span class="lineno">  843</span>                <span class="keywordflow">return</span> <span class="keyword">true</span>;</div>
+<div class="line"><a id="l00844" name="l00844"></a><span class="lineno">  844</span>            <span class="keywordflow">for</span> (<span class="keywordtype">size_t</span> i = 0; i &lt; av.size(); ++i)</div>
+<div class="line"><a id="l00845" name="l00845"></a><span class="lineno">  845</span>            {</div>
+<div class="line"><a id="l00846" name="l00846"></a><span class="lineno">  846</span>                <span class="keywordflow">if</span> (av[i].name != bv[i].name ||</div>
+<div class="line"><a id="l00847" name="l00847"></a><span class="lineno">  847</span>                    av[i].duration != bv[i].duration ||</div>
+<div class="line"><a id="l00848" name="l00848"></a><span class="lineno">  848</span>                    av[i].delay != bv[i].delay ||</div>
+<div class="line"><a id="l00849" name="l00849"></a><span class="lineno">  849</span>                    av[i].iterations != bv[i].iterations ||</div>
+<div class="line"><a id="l00850" name="l00850"></a><span class="lineno">  850</span>                    av[i].alternate != bv[i].alternate ||</div>
+<div class="line"><a id="l00851" name="l00851"></a><span class="lineno">  851</span>                    av[i].fillForwards != bv[i].fillForwards ||</div>
+<div class="line"><a id="l00852" name="l00852"></a><span class="lineno">  852</span>                    av[i].ease != bv[i].ease)</div>
+<div class="line"><a id="l00853" name="l00853"></a><span class="lineno">  853</span>                    <span class="keywordflow">return</span> <span class="keyword">true</span>;</div>
+<div class="line"><a id="l00854" name="l00854"></a><span class="lineno">  854</span>            }</div>
+<div class="line"><a id="l00855" name="l00855"></a><span class="lineno">  855</span>        }</div>
+<div class="line"><a id="l00856" name="l00856"></a><span class="lineno">  856</span>        <span class="keywordflow">return</span> <span class="keyword">false</span>;</div>
+<div class="line"><a id="l00857" name="l00857"></a><span class="lineno">  857</span>    }</div>
 </div>
-<div class="line"><a id="l00854" name="l00854"></a><span class="lineno">  854</span> </div>
-<div class="line"><a id="l00855" name="l00855"></a><span class="lineno">  855</span>    <span class="keyword">template</span> &lt;<span class="keyword">typename</span> T&gt;</div>
-<div class="line"><a id="l00856" name="l00856"></a><span class="lineno">  856</span>    <span class="keyword">inline</span> Opt&lt;T&gt; lerpOpt(<span class="keyword">const</span> Opt&lt;T&gt; &amp;a, <span class="keyword">const</span> Opt&lt;T&gt; &amp;b, <span class="keywordtype">float</span> t)</div>
-<div class="line"><a id="l00857" name="l00857"></a><span class="lineno">  857</span>    {</div>
-<div class="line"><a id="l00858" name="l00858"></a><span class="lineno">  858</span>        <span class="keywordflow">if</span> (a.is_set &amp;&amp; b.is_set)</div>
-<div class="line"><a id="l00859" name="l00859"></a><span class="lineno">  859</span>            <span class="keywordflow">return</span> Opt&lt;T&gt;(lerpProp(a.value, b.value, t));</div>
-<div class="line"><a id="l00860" name="l00860"></a><span class="lineno">  860</span>        <span class="keywordflow">return</span> b;</div>
-<div class="line"><a id="l00861" name="l00861"></a><span class="lineno">  861</span>    }</div>
-<div class="line"><a id="l00862" name="l00862"></a><span class="lineno">  862</span> </div>
-<div class="line"><a id="l00863" name="l00863"></a><span class="lineno">  863</span>    <span class="keyword">inline</span> <a class="code hl_struct" href="structZenitUI_1_1Style.html">Style</a> lerpStyleParts(<span class="keyword">const</span> <a class="code hl_struct" href="structZenitUI_1_1Style.html">Style</a> &amp;a, <span class="keyword">const</span> <a class="code hl_struct" href="structZenitUI_1_1Style.html">Style</a> &amp;b, <span class="keywordtype">float</span> t)</div>
-<div class="line"><a id="l00864" name="l00864"></a><span class="lineno">  864</span>    {</div>
-<div class="line"><a id="l00865" name="l00865"></a><span class="lineno">  865</span>        <a class="code hl_struct" href="structZenitUI_1_1Style.html">Style</a> r;</div>
-<div class="line"><a id="l00866" name="l00866"></a><span class="lineno">  866</span><span class="preprocessor">#define X(T, name, def) r.name = lerpOpt(a.name, b.name, t);</span></div>
-<div class="line"><a id="l00867" name="l00867"></a><span class="lineno">  867</span>        BUBBLE_STYLE_PROPS(X)</div>
-<div class="line"><a id="l00868" name="l00868"></a><span class="lineno">  868</span><span class="preprocessor">#undef X</span></div>
-<div class="line"><a id="l00869" name="l00869"></a><span class="lineno">  869</span>        r.transitions = b.transitions;</div>
-<div class="line"><a id="l00870" name="l00870"></a><span class="lineno">  870</span>        r.animations = b.animations;</div>
-<div class="line"><a id="l00871" name="l00871"></a><span class="lineno">  871</span>        r.customProps = b.customProps;</div>
-<div class="line"><a id="l00872" name="l00872"></a><span class="lineno">  872</span>        r.unresolvedProps = b.unresolvedProps;</div>
-<div class="line"><a id="l00873" name="l00873"></a><span class="lineno">  873</span>        <span class="keywordflow">return</span> r;</div>
-<div class="line"><a id="l00874" name="l00874"></a><span class="lineno">  874</span>    }</div>
-<div class="line"><a id="l00875" name="l00875"></a><span class="lineno">  875</span> </div>
-<div class="line"><a id="l00876" name="l00876"></a><span class="lineno">  876</span>    <span class="keyword">inline</span> <span class="keywordtype">void</span> overlayComputed(<a class="code hl_struct" href="structZenitUI_1_1ComputedStyle.html">ComputedStyle</a> &amp;dst, <span class="keyword">const</span> <a class="code hl_struct" href="structZenitUI_1_1Style.html">Style</a> &amp;src)</div>
-<div class="line"><a id="l00877" name="l00877"></a><span class="lineno">  877</span>    {</div>
-<div class="line"><a id="l00878" name="l00878"></a><span class="lineno">  878</span><span class="preprocessor">#define X(T, name, def)  \</span></div>
-<div class="line"><a id="l00879" name="l00879"></a><span class="lineno">  879</span><span class="preprocessor">    if (src.name.is_set) \</span></div>
-<div class="line"><a id="l00880" name="l00880"></a><span class="lineno">  880</span><span class="preprocessor">        dst.name = src.name.value;</span></div>
-<div class="line"><a id="l00881" name="l00881"></a><span class="lineno">  881</span>        BUBBLE_STYLE_PROPS(X)</div>
-<div class="line"><a id="l00882" name="l00882"></a><span class="lineno">  882</span><span class="preprocessor">#undef X</span></div>
-<div class="line"><a id="l00883" name="l00883"></a><span class="lineno">  883</span>    }</div>
-<div class="line"><a id="l00884" name="l00884"></a><span class="lineno">  884</span> </div>
-<div class="line"><a id="l00885" name="l00885"></a><span class="lineno">  885</span>    <span class="keyword">template</span> &lt;<span class="keyword">typename</span> F&gt;</div>
-<div class="line"><a id="l00886" name="l00886"></a><span class="lineno">  886</span>    <span class="keyword">inline</span> <span class="keywordtype">void</span> forEachSetStyleProp(<span class="keyword">const</span> <a class="code hl_struct" href="structZenitUI_1_1Style.html">Style</a> &amp;s, F &amp;&amp;fn)</div>
-<div class="line"><a id="l00887" name="l00887"></a><span class="lineno">  887</span>    {</div>
-<div class="line"><a id="l00888" name="l00888"></a><span class="lineno">  888</span><span class="preprocessor">#define X(T, name, def) \</span></div>
-<div class="line"><a id="l00889" name="l00889"></a><span class="lineno">  889</span><span class="preprocessor">    if (s.name.is_set)  \</span></div>
-<div class="line"><a id="l00890" name="l00890"></a><span class="lineno">  890</span><span class="preprocessor">        fn(#name);</span></div>
-<div class="line"><a id="l00891" name="l00891"></a><span class="lineno">  891</span>        BUBBLE_STYLE_PROPS(X)</div>
-<div class="line"><a id="l00892" name="l00892"></a><span class="lineno">  892</span><span class="preprocessor">#undef X</span></div>
-<div class="line"><a id="l00893" name="l00893"></a><span class="lineno">  893</span>    }</div>
-<div class="line"><a id="l00894" name="l00894"></a><span class="lineno">  894</span> </div>
-<div class="line"><a id="l00895" name="l00895"></a><span class="lineno">  895</span>    <span class="keyword">inline</span> <span class="keywordtype">bool</span> copyStyleProp(<a class="code hl_struct" href="structZenitUI_1_1Style.html">Style</a> &amp;dst, <span class="keyword">const</span> <a class="code hl_struct" href="structZenitUI_1_1Style.html">Style</a> &amp;src, std::string_view name)</div>
-<div class="line"><a id="l00896" name="l00896"></a><span class="lineno">  896</span>    {</div>
-<div class="line"><a id="l00897" name="l00897"></a><span class="lineno">  897</span><span class="preprocessor">#define X(T, n, def)       \</span></div>
-<div class="line"><a id="l00898" name="l00898"></a><span class="lineno">  898</span><span class="preprocessor">    if (name == #n)        \</span></div>
-<div class="line"><a id="l00899" name="l00899"></a><span class="lineno">  899</span><span class="preprocessor">    {                      \</span></div>
-<div class="line"><a id="l00900" name="l00900"></a><span class="lineno">  900</span><span class="preprocessor">        if (src.n.is_set)  \</span></div>
-<div class="line"><a id="l00901" name="l00901"></a><span class="lineno">  901</span><span class="preprocessor">        {                  \</span></div>
-<div class="line"><a id="l00902" name="l00902"></a><span class="lineno">  902</span><span class="preprocessor">            dst.n = src.n; \</span></div>
-<div class="line"><a id="l00903" name="l00903"></a><span class="lineno">  903</span><span class="preprocessor">            return true;   \</span></div>
-<div class="line"><a id="l00904" name="l00904"></a><span class="lineno">  904</span><span class="preprocessor">        }                  \</span></div>
-<div class="line"><a id="l00905" name="l00905"></a><span class="lineno">  905</span><span class="preprocessor">        return false;      \</span></div>
-<div class="line"><a id="l00906" name="l00906"></a><span class="lineno">  906</span><span class="preprocessor">    }</span></div>
-<div class="line"><a id="l00907" name="l00907"></a><span class="lineno">  907</span>        BUBBLE_STYLE_PROPS(X)</div>
-<div class="line"><a id="l00908" name="l00908"></a><span class="lineno">  908</span><span class="preprocessor">#undef X</span></div>
-<div class="line"><a id="l00909" name="l00909"></a><span class="lineno">  909</span>        <span class="keywordflow">return</span> <span class="keyword">false</span>;</div>
-<div class="line"><a id="l00910" name="l00910"></a><span class="lineno">  910</span>    }</div>
-<div class="line"><a id="l00911" name="l00911"></a><span class="lineno">  911</span> </div>
-<div class="line"><a id="l00912" name="l00912"></a><span class="lineno">  912</span>    <span class="keyword">inline</span> <span class="keywordtype">bool</span> hasStyleProp(<span class="keyword">const</span> <a class="code hl_struct" href="structZenitUI_1_1Style.html">Style</a> &amp;s, std::string_view name)</div>
-<div class="line"><a id="l00913" name="l00913"></a><span class="lineno">  913</span>    {</div>
-<div class="line"><a id="l00914" name="l00914"></a><span class="lineno">  914</span><span class="preprocessor">#define X(T, n, def) \</span></div>
-<div class="line"><a id="l00915" name="l00915"></a><span class="lineno">  915</span><span class="preprocessor">    if (name == #n)  \</span></div>
-<div class="line"><a id="l00916" name="l00916"></a><span class="lineno">  916</span><span class="preprocessor">        return s.n.is_set;</span></div>
-<div class="line"><a id="l00917" name="l00917"></a><span class="lineno">  917</span>        BUBBLE_STYLE_PROPS(X)</div>
-<div class="line"><a id="l00918" name="l00918"></a><span class="lineno">  918</span><span class="preprocessor">#undef X</span></div>
-<div class="line"><a id="l00919" name="l00919"></a><span class="lineno">  919</span>        <span class="keywordflow">return</span> <span class="keyword">false</span>;</div>
-<div class="line"><a id="l00920" name="l00920"></a><span class="lineno">  920</span>    }</div>
-<div class="line"><a id="l00921" name="l00921"></a><span class="lineno">  921</span> </div>
-<div class="line"><a id="l00922" name="l00922"></a><span class="lineno">  922</span>    <span class="keyword">using </span>PropValue = std::variant&lt;bool, float, <a class="code hl_struct" href="structZenitUI_1_1Value.html">Value</a>, <a class="code hl_struct" href="structZenitUI_1_1Color.html">Color</a>, <a class="code hl_struct" href="structZenitUI_1_1Spacing.html">Spacing</a>, <a class="code hl_enumeration" href="group__grp__core.html#ga0f6a074d868a17d846a8e99282b084a5">Align</a>, <a class="code hl_enumeration" href="group__grp__core.html#ga89eb7866ba43696b07adaac980a2a5b0">Justify</a>,</div>
-<div class="line"><a id="l00923" name="l00923"></a><span class="lineno">  923</span>                            <a class="code hl_enumeration" href="group__grp__anim.html#gae27ff9cac1e9b8ddc267881d389bcdf8">TransitionFunction</a>, <a class="code hl_enumeration" href="group__grp__zstyle.html#gada49a5d270525bd8ccc73cd680f9dc5d">Overflow</a>, <a class="code hl_enumeration" href="group__grp__zstyle.html#gad1c0d7e8bd09eeea85e1f3acd4e1e678">Position</a>, <a class="code hl_struct" href="structZenitUI_1_1ZIndex.html">ZIndex</a>,</div>
-<div class="line"><a id="l00924" name="l00924"></a><span class="lineno">  924</span>                            std::string, <a class="code hl_struct" href="structZenitUI_1_1FontStack.html">FontStack</a>, <a class="code hl_struct" href="structZenitUI_1_1TextureRef.html">TextureRef</a>,</div>
-<div class="line"><a id="l00925" name="l00925"></a><span class="lineno">  925</span>                            std::vector&lt;FilterRef&gt;, <a class="code hl_struct" href="structZenitUI_1_1BoxShadow.html">BoxShadow</a>,</div>
-<div class="line"><a id="l00926" name="l00926"></a><span class="lineno">  926</span>                            <a class="code hl_enumeration" href="group__grp__zstyle.html#gaa130abd7bfd76fae4452d5c8acd586de">WhiteSpace</a>, <a class="code hl_enumeration" href="group__grp__zstyle.html#ga1b3a2c403488abdad1ad1118fbd38d86">TextOverflow</a>, Direction, <a class="code hl_enumeration" href="group__grp__core.html#gaf524a64f20c77d932214bfed383b3289">CursorShape</a>, <a class="code hl_enumeration" href="group__grp__core.html#gac28fa96e54442ae1067808809aa83e9f">TextDirection</a>,</div>
-<div class="line"><a id="l00927" name="l00927"></a><span class="lineno">  927</span>                            std::vector&lt;GridTrack&gt;, <a class="code hl_struct" href="structZenitUI_1_1GridPlacement.html">GridPlacement</a>&gt;;</div>
-<div class="line"><a id="l00928" name="l00928"></a><span class="lineno">  928</span> </div>
-<div class="foldopen" id="foldopen00929" data-start="{" data-end="};">
-<div class="line"><a id="l00929" name="l00929"></a><span class="lineno"><a class="line" href="structZenitUI_1_1PropDesc.html">  929</a></span>    <span class="keyword">struct </span><a class="code hl_struct" href="structZenitUI_1_1PropDesc.html">PropDesc</a></div>
-<div class="line"><a id="l00930" name="l00930"></a><span class="lineno">  930</span>    {</div>
-<div class="line"><a id="l00931" name="l00931"></a><span class="lineno"><a class="line" href="structZenitUI_1_1PropDesc.html#a0f932bb218b32f9cf6d13940df733a3b">  931</a></span>        <span class="keyword">const</span> <span class="keywordtype">char</span> *<a class="code hl_variable" href="structZenitUI_1_1PropDesc.html#a0f932bb218b32f9cf6d13940df733a3b">name</a>;        </div>
-<div class="line"><a id="l00932" name="l00932"></a><span class="lineno"><a class="line" href="structZenitUI_1_1PropDesc.html#a3fb049f864cc983fcdd701331a9341aa">  932</a></span>        <span class="keyword">const</span> <span class="keywordtype">char</span> *<a class="code hl_variable" href="structZenitUI_1_1PropDesc.html#a3fb049f864cc983fcdd701331a9341aa">type</a>;        </div>
-<div class="line"><a id="l00933" name="l00933"></a><span class="lineno"><a class="line" href="structZenitUI_1_1PropDesc.html#a183f99352b91f0fa0db320b80f56ed0c">  933</a></span>        <span class="keyword">const</span> <span class="keywordtype">char</span> *<a class="code hl_variable" href="structZenitUI_1_1PropDesc.html#a183f99352b91f0fa0db320b80f56ed0c">defaultExpr</a>; </div>
-<div class="line"><a id="l00934" name="l00934"></a><span class="lineno">  934</span>        PropValue (*get)(<span class="keyword">const</span> <a class="code hl_struct" href="structZenitUI_1_1ComputedStyle.html">ComputedStyle</a> &amp;);</div>
-<div class="line"><a id="l00935" name="l00935"></a><span class="lineno">  935</span>        void (*set)(<a class="code hl_struct" href="structZenitUI_1_1ComputedStyle.html">ComputedStyle</a> &amp;, <span class="keyword">const</span> PropValue &amp;);</div>
-<div class="line"><a id="l00936" name="l00936"></a><span class="lineno">  936</span>    };</div>
+<div class="line"><a id="l00858" name="l00858"></a><span class="lineno">  858</span> </div>
+<div class="line"><a id="l00859" name="l00859"></a><span class="lineno">  859</span>    <span class="keyword">template</span> &lt;<span class="keyword">typename</span> T&gt;</div>
+<div class="line"><a id="l00860" name="l00860"></a><span class="lineno">  860</span>    <span class="keyword">inline</span> Opt&lt;T&gt; lerpOpt(<span class="keyword">const</span> Opt&lt;T&gt; &amp;a, <span class="keyword">const</span> Opt&lt;T&gt; &amp;b, <span class="keywordtype">float</span> t)</div>
+<div class="line"><a id="l00861" name="l00861"></a><span class="lineno">  861</span>    {</div>
+<div class="line"><a id="l00862" name="l00862"></a><span class="lineno">  862</span>        <span class="keywordflow">if</span> (a.is_set &amp;&amp; b.is_set)</div>
+<div class="line"><a id="l00863" name="l00863"></a><span class="lineno">  863</span>            <span class="keywordflow">return</span> Opt&lt;T&gt;(lerpProp(a.value, b.value, t));</div>
+<div class="line"><a id="l00864" name="l00864"></a><span class="lineno">  864</span>        <span class="keywordflow">return</span> b;</div>
+<div class="line"><a id="l00865" name="l00865"></a><span class="lineno">  865</span>    }</div>
+<div class="line"><a id="l00866" name="l00866"></a><span class="lineno">  866</span> </div>
+<div class="line"><a id="l00867" name="l00867"></a><span class="lineno">  867</span>    <span class="keyword">inline</span> <a class="code hl_struct" href="structZenitUI_1_1Style.html">Style</a> lerpStyleParts(<span class="keyword">const</span> <a class="code hl_struct" href="structZenitUI_1_1Style.html">Style</a> &amp;a, <span class="keyword">const</span> <a class="code hl_struct" href="structZenitUI_1_1Style.html">Style</a> &amp;b, <span class="keywordtype">float</span> t)</div>
+<div class="line"><a id="l00868" name="l00868"></a><span class="lineno">  868</span>    {</div>
+<div class="line"><a id="l00869" name="l00869"></a><span class="lineno">  869</span>        <a class="code hl_struct" href="structZenitUI_1_1Style.html">Style</a> r;</div>
+<div class="line"><a id="l00870" name="l00870"></a><span class="lineno">  870</span><span class="preprocessor">#define X(T, name, def) r.name = lerpOpt(a.name, b.name, t);</span></div>
+<div class="line"><a id="l00871" name="l00871"></a><span class="lineno">  871</span>        BUBBLE_STYLE_PROPS(X)</div>
+<div class="line"><a id="l00872" name="l00872"></a><span class="lineno">  872</span><span class="preprocessor">#undef X</span></div>
+<div class="line"><a id="l00873" name="l00873"></a><span class="lineno">  873</span>        r.transitions = b.transitions;</div>
+<div class="line"><a id="l00874" name="l00874"></a><span class="lineno">  874</span>        r.animations = b.animations;</div>
+<div class="line"><a id="l00875" name="l00875"></a><span class="lineno">  875</span>        r.customProps = b.customProps;</div>
+<div class="line"><a id="l00876" name="l00876"></a><span class="lineno">  876</span>        r.unresolvedProps = b.unresolvedProps;</div>
+<div class="line"><a id="l00877" name="l00877"></a><span class="lineno">  877</span>        <span class="keywordflow">return</span> r;</div>
+<div class="line"><a id="l00878" name="l00878"></a><span class="lineno">  878</span>    }</div>
+<div class="line"><a id="l00879" name="l00879"></a><span class="lineno">  879</span> </div>
+<div class="line"><a id="l00880" name="l00880"></a><span class="lineno">  880</span>    <span class="keyword">inline</span> <span class="keywordtype">void</span> overlayComputed(<a class="code hl_struct" href="structZenitUI_1_1ComputedStyle.html">ComputedStyle</a> &amp;dst, <span class="keyword">const</span> <a class="code hl_struct" href="structZenitUI_1_1Style.html">Style</a> &amp;src)</div>
+<div class="line"><a id="l00881" name="l00881"></a><span class="lineno">  881</span>    {</div>
+<div class="line"><a id="l00882" name="l00882"></a><span class="lineno">  882</span><span class="preprocessor">#define X(T, name, def)  \</span></div>
+<div class="line"><a id="l00883" name="l00883"></a><span class="lineno">  883</span><span class="preprocessor">    if (src.name.is_set) \</span></div>
+<div class="line"><a id="l00884" name="l00884"></a><span class="lineno">  884</span><span class="preprocessor">        dst.name = src.name.value;</span></div>
+<div class="line"><a id="l00885" name="l00885"></a><span class="lineno">  885</span>        BUBBLE_STYLE_PROPS(X)</div>
+<div class="line"><a id="l00886" name="l00886"></a><span class="lineno">  886</span><span class="preprocessor">#undef X</span></div>
+<div class="line"><a id="l00887" name="l00887"></a><span class="lineno">  887</span>    }</div>
+<div class="line"><a id="l00888" name="l00888"></a><span class="lineno">  888</span> </div>
+<div class="line"><a id="l00889" name="l00889"></a><span class="lineno">  889</span>    <span class="keyword">template</span> &lt;<span class="keyword">typename</span> F&gt;</div>
+<div class="line"><a id="l00890" name="l00890"></a><span class="lineno">  890</span>    <span class="keyword">inline</span> <span class="keywordtype">void</span> forEachSetStyleProp(<span class="keyword">const</span> <a class="code hl_struct" href="structZenitUI_1_1Style.html">Style</a> &amp;s, F &amp;&amp;fn)</div>
+<div class="line"><a id="l00891" name="l00891"></a><span class="lineno">  891</span>    {</div>
+<div class="line"><a id="l00892" name="l00892"></a><span class="lineno">  892</span><span class="preprocessor">#define X(T, name, def) \</span></div>
+<div class="line"><a id="l00893" name="l00893"></a><span class="lineno">  893</span><span class="preprocessor">    if (s.name.is_set)  \</span></div>
+<div class="line"><a id="l00894" name="l00894"></a><span class="lineno">  894</span><span class="preprocessor">        fn(#name);</span></div>
+<div class="line"><a id="l00895" name="l00895"></a><span class="lineno">  895</span>        BUBBLE_STYLE_PROPS(X)</div>
+<div class="line"><a id="l00896" name="l00896"></a><span class="lineno">  896</span><span class="preprocessor">#undef X</span></div>
+<div class="line"><a id="l00897" name="l00897"></a><span class="lineno">  897</span>    }</div>
+<div class="line"><a id="l00898" name="l00898"></a><span class="lineno">  898</span> </div>
+<div class="line"><a id="l00899" name="l00899"></a><span class="lineno">  899</span>    <span class="keyword">inline</span> <span class="keywordtype">bool</span> copyStyleProp(<a class="code hl_struct" href="structZenitUI_1_1Style.html">Style</a> &amp;dst, <span class="keyword">const</span> <a class="code hl_struct" href="structZenitUI_1_1Style.html">Style</a> &amp;src, std::string_view name)</div>
+<div class="line"><a id="l00900" name="l00900"></a><span class="lineno">  900</span>    {</div>
+<div class="line"><a id="l00901" name="l00901"></a><span class="lineno">  901</span><span class="preprocessor">#define X(T, n, def)       \</span></div>
+<div class="line"><a id="l00902" name="l00902"></a><span class="lineno">  902</span><span class="preprocessor">    if (name == #n)        \</span></div>
+<div class="line"><a id="l00903" name="l00903"></a><span class="lineno">  903</span><span class="preprocessor">    {                      \</span></div>
+<div class="line"><a id="l00904" name="l00904"></a><span class="lineno">  904</span><span class="preprocessor">        if (src.n.is_set)  \</span></div>
+<div class="line"><a id="l00905" name="l00905"></a><span class="lineno">  905</span><span class="preprocessor">        {                  \</span></div>
+<div class="line"><a id="l00906" name="l00906"></a><span class="lineno">  906</span><span class="preprocessor">            dst.n = src.n; \</span></div>
+<div class="line"><a id="l00907" name="l00907"></a><span class="lineno">  907</span><span class="preprocessor">            return true;   \</span></div>
+<div class="line"><a id="l00908" name="l00908"></a><span class="lineno">  908</span><span class="preprocessor">        }                  \</span></div>
+<div class="line"><a id="l00909" name="l00909"></a><span class="lineno">  909</span><span class="preprocessor">        return false;      \</span></div>
+<div class="line"><a id="l00910" name="l00910"></a><span class="lineno">  910</span><span class="preprocessor">    }</span></div>
+<div class="line"><a id="l00911" name="l00911"></a><span class="lineno">  911</span>        BUBBLE_STYLE_PROPS(X)</div>
+<div class="line"><a id="l00912" name="l00912"></a><span class="lineno">  912</span><span class="preprocessor">#undef X</span></div>
+<div class="line"><a id="l00913" name="l00913"></a><span class="lineno">  913</span>        <span class="keywordflow">return</span> <span class="keyword">false</span>;</div>
+<div class="line"><a id="l00914" name="l00914"></a><span class="lineno">  914</span>    }</div>
+<div class="line"><a id="l00915" name="l00915"></a><span class="lineno">  915</span> </div>
+<div class="line"><a id="l00916" name="l00916"></a><span class="lineno">  916</span>    <span class="keyword">inline</span> <span class="keywordtype">bool</span> hasStyleProp(<span class="keyword">const</span> <a class="code hl_struct" href="structZenitUI_1_1Style.html">Style</a> &amp;s, std::string_view name)</div>
+<div class="line"><a id="l00917" name="l00917"></a><span class="lineno">  917</span>    {</div>
+<div class="line"><a id="l00918" name="l00918"></a><span class="lineno">  918</span><span class="preprocessor">#define X(T, n, def) \</span></div>
+<div class="line"><a id="l00919" name="l00919"></a><span class="lineno">  919</span><span class="preprocessor">    if (name == #n)  \</span></div>
+<div class="line"><a id="l00920" name="l00920"></a><span class="lineno">  920</span><span class="preprocessor">        return s.n.is_set;</span></div>
+<div class="line"><a id="l00921" name="l00921"></a><span class="lineno">  921</span>        BUBBLE_STYLE_PROPS(X)</div>
+<div class="line"><a id="l00922" name="l00922"></a><span class="lineno">  922</span><span class="preprocessor">#undef X</span></div>
+<div class="line"><a id="l00923" name="l00923"></a><span class="lineno">  923</span>        <span class="keywordflow">return</span> <span class="keyword">false</span>;</div>
+<div class="line"><a id="l00924" name="l00924"></a><span class="lineno">  924</span>    }</div>
+<div class="line"><a id="l00925" name="l00925"></a><span class="lineno">  925</span> </div>
+<div class="line"><a id="l00926" name="l00926"></a><span class="lineno">  926</span>    <span class="keyword">using </span>PropValue = std::variant&lt;bool, float, <a class="code hl_struct" href="structZenitUI_1_1Value.html">Value</a>, <a class="code hl_struct" href="structZenitUI_1_1Color.html">Color</a>, <a class="code hl_struct" href="structZenitUI_1_1Spacing.html">Spacing</a>, <a class="code hl_enumeration" href="group__grp__core.html#ga0f6a074d868a17d846a8e99282b084a5">Align</a>, <a class="code hl_enumeration" href="group__grp__core.html#ga89eb7866ba43696b07adaac980a2a5b0">Justify</a>,</div>
+<div class="line"><a id="l00927" name="l00927"></a><span class="lineno">  927</span>                            <a class="code hl_enumeration" href="group__grp__anim.html#gae27ff9cac1e9b8ddc267881d389bcdf8">TransitionFunction</a>, <a class="code hl_enumeration" href="group__grp__zstyle.html#gada49a5d270525bd8ccc73cd680f9dc5d">Overflow</a>, <a class="code hl_enumeration" href="group__grp__zstyle.html#gad1c0d7e8bd09eeea85e1f3acd4e1e678">Position</a>, <a class="code hl_struct" href="structZenitUI_1_1ZIndex.html">ZIndex</a>,</div>
+<div class="line"><a id="l00928" name="l00928"></a><span class="lineno">  928</span>                            std::string, <a class="code hl_struct" href="structZenitUI_1_1FontStack.html">FontStack</a>, <a class="code hl_struct" href="structZenitUI_1_1TextureRef.html">TextureRef</a>,</div>
+<div class="line"><a id="l00929" name="l00929"></a><span class="lineno">  929</span>                            std::vector&lt;FilterRef&gt;, <a class="code hl_struct" href="structZenitUI_1_1BoxShadow.html">BoxShadow</a>,</div>
+<div class="line"><a id="l00930" name="l00930"></a><span class="lineno">  930</span>                            <a class="code hl_enumeration" href="group__grp__zstyle.html#gaa130abd7bfd76fae4452d5c8acd586de">WhiteSpace</a>, <a class="code hl_enumeration" href="group__grp__zstyle.html#ga1b3a2c403488abdad1ad1118fbd38d86">TextOverflow</a>, Direction, <a class="code hl_enumeration" href="group__grp__core.html#gaf524a64f20c77d932214bfed383b3289">CursorShape</a>, <a class="code hl_enumeration" href="group__grp__core.html#gac28fa96e54442ae1067808809aa83e9f">TextDirection</a>,</div>
+<div class="line"><a id="l00931" name="l00931"></a><span class="lineno">  931</span>                            std::vector&lt;GridTrack&gt;, <a class="code hl_struct" href="structZenitUI_1_1GridPlacement.html">GridPlacement</a>&gt;;</div>
+<div class="line"><a id="l00932" name="l00932"></a><span class="lineno">  932</span> </div>
+<div class="foldopen" id="foldopen00933" data-start="{" data-end="};">
+<div class="line"><a id="l00933" name="l00933"></a><span class="lineno"><a class="line" href="structZenitUI_1_1PropDesc.html">  933</a></span>    <span class="keyword">struct </span><a class="code hl_struct" href="structZenitUI_1_1PropDesc.html">PropDesc</a></div>
+<div class="line"><a id="l00934" name="l00934"></a><span class="lineno">  934</span>    {</div>
+<div class="line"><a id="l00935" name="l00935"></a><span class="lineno"><a class="line" href="structZenitUI_1_1PropDesc.html#a0f932bb218b32f9cf6d13940df733a3b">  935</a></span>        <span class="keyword">const</span> <span class="keywordtype">char</span> *<a class="code hl_variable" href="structZenitUI_1_1PropDesc.html#a0f932bb218b32f9cf6d13940df733a3b">name</a>;        </div>
+<div class="line"><a id="l00936" name="l00936"></a><span class="lineno"><a class="line" href="structZenitUI_1_1PropDesc.html#a3fb049f864cc983fcdd701331a9341aa">  936</a></span>        <span class="keyword">const</span> <span class="keywordtype">char</span> *<a class="code hl_variable" href="structZenitUI_1_1PropDesc.html#a3fb049f864cc983fcdd701331a9341aa">type</a>;        </div>
+<div class="line"><a id="l00937" name="l00937"></a><span class="lineno"><a class="line" href="structZenitUI_1_1PropDesc.html#a183f99352b91f0fa0db320b80f56ed0c">  937</a></span>        <span class="keyword">const</span> <span class="keywordtype">char</span> *<a class="code hl_variable" href="structZenitUI_1_1PropDesc.html#a183f99352b91f0fa0db320b80f56ed0c">defaultExpr</a>; </div>
+<div class="line"><a id="l00938" name="l00938"></a><span class="lineno">  938</span>        PropValue (*get)(<span class="keyword">const</span> <a class="code hl_struct" href="structZenitUI_1_1ComputedStyle.html">ComputedStyle</a> &amp;);</div>
+<div class="line"><a id="l00939" name="l00939"></a><span class="lineno">  939</span>        void (*set)(<a class="code hl_struct" href="structZenitUI_1_1ComputedStyle.html">ComputedStyle</a> &amp;, <span class="keyword">const</span> PropValue &amp;);</div>
+<div class="line"><a id="l00940" name="l00940"></a><span class="lineno">  940</span>    };</div>
 </div>
-<div class="line"><a id="l00937" name="l00937"></a><span class="lineno">  937</span> </div>
-<div class="line"><a id="l00938" name="l00938"></a><span class="lineno">  938</span>    <span class="keyword">inline</span> <span class="keyword">const</span> std::vector&lt;PropDesc&gt; &amp;propTable()</div>
-<div class="line"><a id="l00939" name="l00939"></a><span class="lineno">  939</span>    {</div>
-<div class="line"><a id="l00940" name="l00940"></a><span class="lineno">  940</span>        <span class="keyword">static</span> <span class="keyword">const</span> std::vector&lt;PropDesc&gt; table = {</div>
-<div class="line"><a id="l00941" name="l00941"></a><span class="lineno">  941</span><span class="preprocessor">#define X(T, name, def) PropDesc{#name, #T, #def,                                            \</span></div>
-<div class="line"><a id="l00942" name="l00942"></a><span class="lineno">  942</span><span class="preprocessor">                                 [](const ComputedStyle &amp;c) -&gt; PropValue { return c.name; }, \</span></div>
-<div class="line"><a id="l00943" name="l00943"></a><span class="lineno">  943</span><span class="preprocessor">                                 [](ComputedStyle &amp;c, const PropValue &amp;v) { if (const T* p = std::get_if&lt;T&gt;(&amp;v)) c.name = *p; }},</span></div>
-<div class="line"><a id="l00944" name="l00944"></a><span class="lineno">  944</span>            BUBBLE_STYLE_PROPS(X)</div>
-<div class="line"><a id="l00945" name="l00945"></a><span class="lineno">  945</span><span class="preprocessor">#undef X</span></div>
-<div class="line"><a id="l00946" name="l00946"></a><span class="lineno">  946</span>        };</div>
-<div class="line"><a id="l00947" name="l00947"></a><span class="lineno">  947</span>        <span class="keywordflow">return</span> table;</div>
-<div class="line"><a id="l00948" name="l00948"></a><span class="lineno">  948</span>    }</div>
-<div class="line"><a id="l00949" name="l00949"></a><span class="lineno">  949</span> </div>
-<div class="line"><a id="l00950" name="l00950"></a><span class="lineno">  950</span>    <span class="keyword">inline</span> <span class="keyword">const</span> <a class="code hl_struct" href="structZenitUI_1_1PropDesc.html">PropDesc</a> *findProp(std::string_view name)</div>
-<div class="line"><a id="l00951" name="l00951"></a><span class="lineno">  951</span>    {</div>
-<div class="line"><a id="l00952" name="l00952"></a><span class="lineno">  952</span>        <span class="keywordflow">for</span> (<span class="keyword">const</span> <span class="keyword">auto</span> &amp;d : propTable())</div>
-<div class="line"><a id="l00953" name="l00953"></a><span class="lineno">  953</span>        {</div>
-<div class="line"><a id="l00954" name="l00954"></a><span class="lineno">  954</span>            <span class="keywordflow">if</span> (name == d.name)</div>
-<div class="line"><a id="l00955" name="l00955"></a><span class="lineno">  955</span>                <span class="keywordflow">return</span> &amp;d;</div>
-<div class="line"><a id="l00956" name="l00956"></a><span class="lineno">  956</span>        }</div>
-<div class="line"><a id="l00957" name="l00957"></a><span class="lineno">  957</span>        <span class="keywordflow">return</span> <span class="keyword">nullptr</span>;</div>
-<div class="line"><a id="l00958" name="l00958"></a><span class="lineno">  958</span>    }</div>
-<div class="line"><a id="l00959" name="l00959"></a><span class="lineno">  959</span> </div>
-<div class="line"><a id="l00960" name="l00960"></a><span class="lineno">  960</span>    <span class="keyword">inline</span> PropValue lerpValue(<span class="keyword">const</span> PropValue &amp;a, <span class="keyword">const</span> PropValue &amp;b, <span class="keywordtype">float</span> t)</div>
-<div class="line"><a id="l00961" name="l00961"></a><span class="lineno">  961</span>    {</div>
-<div class="line"><a id="l00962" name="l00962"></a><span class="lineno">  962</span>        <span class="keywordflow">return</span> std::visit([&amp;](<span class="keyword">const</span> <span class="keyword">auto</span> &amp;x) -&gt; PropValue</div>
-<div class="line"><a id="l00963" name="l00963"></a><span class="lineno">  963</span>                          {</div>
-<div class="line"><a id="l00964" name="l00964"></a><span class="lineno">  964</span>            <span class="keyword">using </span>T = std::decay_t&lt;<span class="keyword">decltype</span>(x)&gt;;</div>
-<div class="line"><a id="l00965" name="l00965"></a><span class="lineno">  965</span>            <span class="keywordflow">if</span> (<span class="keyword">const</span> T* y = std::get_if&lt;T&gt;(&amp;b)) <span class="keywordflow">return</span> lerpProp(x, *y, t);</div>
-<div class="line"><a id="l00966" name="l00966"></a><span class="lineno">  966</span>            <span class="keywordflow">return</span> x; }, a);</div>
-<div class="line"><a id="l00967" name="l00967"></a><span class="lineno">  967</span>    }</div>
-<div class="line"><a id="l00968" name="l00968"></a><span class="lineno">  968</span></div>
-<div class="line"><a id="l00970" name="l00970"></a><span class="lineno">  970</span>}</div>
+<div class="line"><a id="l00941" name="l00941"></a><span class="lineno">  941</span> </div>
+<div class="line"><a id="l00942" name="l00942"></a><span class="lineno">  942</span>    <span class="keyword">inline</span> <span class="keyword">const</span> std::vector&lt;PropDesc&gt; &amp;propTable()</div>
+<div class="line"><a id="l00943" name="l00943"></a><span class="lineno">  943</span>    {</div>
+<div class="line"><a id="l00944" name="l00944"></a><span class="lineno">  944</span>        <span class="keyword">static</span> <span class="keyword">const</span> std::vector&lt;PropDesc&gt; table = {</div>
+<div class="line"><a id="l00945" name="l00945"></a><span class="lineno">  945</span><span class="preprocessor">#define X(T, name, def) PropDesc{#name, #T, #def,                                            \</span></div>
+<div class="line"><a id="l00946" name="l00946"></a><span class="lineno">  946</span><span class="preprocessor">                                 [](const ComputedStyle &amp;c) -&gt; PropValue { return c.name; }, \</span></div>
+<div class="line"><a id="l00947" name="l00947"></a><span class="lineno">  947</span><span class="preprocessor">                                 [](ComputedStyle &amp;c, const PropValue &amp;v) { if (const T* p = std::get_if&lt;T&gt;(&amp;v)) c.name = *p; }},</span></div>
+<div class="line"><a id="l00948" name="l00948"></a><span class="lineno">  948</span>            BUBBLE_STYLE_PROPS(X)</div>
+<div class="line"><a id="l00949" name="l00949"></a><span class="lineno">  949</span><span class="preprocessor">#undef X</span></div>
+<div class="line"><a id="l00950" name="l00950"></a><span class="lineno">  950</span>        };</div>
+<div class="line"><a id="l00951" name="l00951"></a><span class="lineno">  951</span>        <span class="keywordflow">return</span> table;</div>
+<div class="line"><a id="l00952" name="l00952"></a><span class="lineno">  952</span>    }</div>
+<div class="line"><a id="l00953" name="l00953"></a><span class="lineno">  953</span> </div>
+<div class="line"><a id="l00954" name="l00954"></a><span class="lineno">  954</span>    <span class="keyword">inline</span> <span class="keyword">const</span> <a class="code hl_struct" href="structZenitUI_1_1PropDesc.html">PropDesc</a> *findProp(std::string_view name)</div>
+<div class="line"><a id="l00955" name="l00955"></a><span class="lineno">  955</span>    {</div>
+<div class="line"><a id="l00956" name="l00956"></a><span class="lineno">  956</span>        <span class="keywordflow">for</span> (<span class="keyword">const</span> <span class="keyword">auto</span> &amp;d : propTable())</div>
+<div class="line"><a id="l00957" name="l00957"></a><span class="lineno">  957</span>        {</div>
+<div class="line"><a id="l00958" name="l00958"></a><span class="lineno">  958</span>            <span class="keywordflow">if</span> (name == d.name)</div>
+<div class="line"><a id="l00959" name="l00959"></a><span class="lineno">  959</span>                <span class="keywordflow">return</span> &amp;d;</div>
+<div class="line"><a id="l00960" name="l00960"></a><span class="lineno">  960</span>        }</div>
+<div class="line"><a id="l00961" name="l00961"></a><span class="lineno">  961</span>        <span class="keywordflow">return</span> <span class="keyword">nullptr</span>;</div>
+<div class="line"><a id="l00962" name="l00962"></a><span class="lineno">  962</span>    }</div>
+<div class="line"><a id="l00963" name="l00963"></a><span class="lineno">  963</span> </div>
+<div class="line"><a id="l00964" name="l00964"></a><span class="lineno">  964</span>    <span class="keyword">inline</span> PropValue lerpValue(<span class="keyword">const</span> PropValue &amp;a, <span class="keyword">const</span> PropValue &amp;b, <span class="keywordtype">float</span> t)</div>
+<div class="line"><a id="l00965" name="l00965"></a><span class="lineno">  965</span>    {</div>
+<div class="line"><a id="l00966" name="l00966"></a><span class="lineno">  966</span>        <span class="keywordflow">return</span> std::visit([&amp;](<span class="keyword">const</span> <span class="keyword">auto</span> &amp;x) -&gt; PropValue</div>
+<div class="line"><a id="l00967" name="l00967"></a><span class="lineno">  967</span>                          {</div>
+<div class="line"><a id="l00968" name="l00968"></a><span class="lineno">  968</span>            <span class="keyword">using </span>T = std::decay_t&lt;<span class="keyword">decltype</span>(x)&gt;;</div>
+<div class="line"><a id="l00969" name="l00969"></a><span class="lineno">  969</span>            <span class="keywordflow">if</span> (<span class="keyword">const</span> T* y = std::get_if&lt;T&gt;(&amp;b)) <span class="keywordflow">return</span> lerpProp(x, *y, t);</div>
+<div class="line"><a id="l00970" name="l00970"></a><span class="lineno">  970</span>            <span class="keywordflow">return</span> x; }, a);</div>
+<div class="line"><a id="l00971" name="l00971"></a><span class="lineno">  971</span>    }</div>
+<div class="line"><a id="l00972" name="l00972"></a><span class="lineno">  972</span></div>
+<div class="line"><a id="l00974" name="l00974"></a><span class="lineno">  974</span>}</div>
 <div class="ttc" id="aCommon_8hpp_html"><div class="ttname"><a href="Common_8hpp.html">Common.hpp</a></div><div class="ttdoc">Centralized standard library includes used throughout ZenitUI.</div></div>
 <div class="ttc" id="aEasing_8hpp_html"><div class="ttname"><a href="Easing_8hpp.html">Easing.hpp</a></div><div class="ttdoc">Easing curves used by transitions and CSS animations.</div></div>
 <div class="ttc" id="aUIEnums_8hpp_html"><div class="ttname"><a href="UIEnums_8hpp.html">UIEnums.hpp</a></div><div class="ttdoc">Small enumerations describing layout strategy and interaction state.</div></div>
-<div class="ttc" id="aUnit_8hpp_html"><div class="ttname"><a href="Unit_8hpp.html">Unit.hpp</a></div><div class="ttdoc">Length units and the Value expression AST used by the style system.</div></div>
+<div class="ttc" id="aUnit_8hpp_html"><div class="ttname"><a href="Unit_8hpp.html">Unit.hpp</a></div><div class="ttdoc">Length units and the compact 16-byte Value expression representation.</div></div>
 <div class="ttc" id="aclassZenitUI_1_1SmallVector_html_acdf99d5c506d47fc9c74d7ed8c42c0e8"><div class="ttname"><a href="classZenitUI_1_1SmallVector.html#acdf99d5c506d47fc9c74d7ed8c42c0e8">ZenitUI::SmallVector::size</a></div><div class="ttdeci">std::size_t size() const</div><div class="ttdoc">Number of elements currently stored.</div><div class="ttdef"><b>Definition</b> SmallVector.hpp:104</div></div>
 <div class="ttc" id="agroup__grp__anim_html_gae27ff9cac1e9b8ddc267881d389bcdf8"><div class="ttname"><a href="group__grp__anim.html#gae27ff9cac1e9b8ddc267881d389bcdf8">ZenitUI::TransitionFunction</a></div><div class="ttdeci">TransitionFunction</div><div class="ttdoc">Timing function applied between two keyframe values.</div><div class="ttdef"><b>Definition</b> Easing.hpp:28</div></div>
 <div class="ttc" id="agroup__grp__core_html_ga0f6a074d868a17d846a8e99282b084a5"><div class="ttname"><a href="group__grp__core.html#ga0f6a074d868a17d846a8e99282b084a5">ZenitUI::Align</a></div><div class="ttdeci">Align</div><div class="ttdoc">Cross-axis alignment for flex items and content.</div><div class="ttdef"><b>Definition</b> CoreTypes.hpp:295</div></div>
 <div class="ttc" id="agroup__grp__core_html_ga89eb7866ba43696b07adaac980a2a5b0"><div class="ttname"><a href="group__grp__core.html#ga89eb7866ba43696b07adaac980a2a5b0">ZenitUI::Justify</a></div><div class="ttdeci">Justify</div><div class="ttdoc">Main-axis distribution for flex containers.</div><div class="ttdef"><b>Definition</b> CoreTypes.hpp:305</div></div>
-<div class="ttc" id="agroup__grp__core_html_gab8695df1b5ab8660d25da4046f1b1262"><div class="ttname"><a href="group__grp__core.html#gab8695df1b5ab8660d25da4046f1b1262">ZenitUI::Unit</a></div><div class="ttdeci">Unit</div><div class="ttdoc">Unit of a single Value::Term.</div><div class="ttdef"><b>Definition</b> Unit.hpp:25</div></div>
 <div class="ttc" id="agroup__grp__core_html_gac28fa96e54442ae1067808809aa83e9f"><div class="ttname"><a href="group__grp__core.html#gac28fa96e54442ae1067808809aa83e9f">ZenitUI::TextDirection</a></div><div class="ttdeci">TextDirection</div><div class="ttdoc">Inline / layout writing direction for Bidi text and RTL layout mirroring (§6.2).</div><div class="ttdef"><b>Definition</b> UIEnums.hpp:81</div></div>
+<div class="ttc" id="agroup__grp__core_html_gaea8bb614f7738e80744d4addc44c59bd"><div class="ttname"><a href="group__grp__core.html#gaea8bb614f7738e80744d4addc44c59bd">ZenitUI::Unit</a></div><div class="ttdeci">Unit</div><div class="ttdoc">Unit of a single Value::Term.</div><div class="ttdef"><b>Definition</b> Unit.hpp:28</div></div>
 <div class="ttc" id="agroup__grp__core_html_gaf524a64f20c77d932214bfed383b3289"><div class="ttname"><a href="group__grp__core.html#gaf524a64f20c77d932214bfed383b3289">ZenitUI::CursorShape</a></div><div class="ttdeci">CursorShape</div><div class="ttdoc">Standard OS cursor shapes requested via ZStyle cursor: and IPlatform::setCursor.</div><div class="ttdef"><b>Definition</b> UIEnums.hpp:59</div></div>
 <div class="ttc" id="agroup__grp__zstyle_html_ga0f234b7da90f31d9340d6d16d7e1f2cf"><div class="ttname"><a href="group__grp__zstyle.html#ga0f234b7da90f31d9340d6d16d7e1f2cf">ZenitUI::clearStyleProp</a></div><div class="ttdeci">bool clearStyleProp(Style &amp;s, std::string_view name)</div><div class="ttdoc">Clear the property named name on s.</div><div class="ttdef"><b>Definition</b> Style.hpp:572</div></div>
 <div class="ttc" id="agroup__grp__zstyle_html_ga1b3a2c403488abdad1ad1118fbd38d86"><div class="ttname"><a href="group__grp__zstyle.html#ga1b3a2c403488abdad1ad1118fbd38d86">ZenitUI::TextOverflow</a></div><div class="ttdeci">TextOverflow</div><div class="ttdoc">CSS text-overflow modes supported by the text renderer.</div><div class="ttdef"><b>Definition</b> Style.hpp:179</div></div>
-<div class="ttc" id="agroup__grp__zstyle_html_ga2740315e17703a6a9e01849093e12e80"><div class="ttname"><a href="group__grp__zstyle.html#ga2740315e17703a6a9e01849093e12e80">ZenitUI::stylesDiffer</a></div><div class="ttdeci">bool stylesDiffer(const Style &amp;a, const Style &amp;b)</div><div class="ttdoc">Compare two sparse Style values for &quot;would this change anything&quot;.</div><div class="ttdef"><b>Definition</b> Style.hpp:822</div></div>
-<div class="ttc" id="agroup__grp__zstyle_html_ga3a7892a2012328b31f68e60cb9ff691f"><div class="ttname"><a href="group__grp__zstyle.html#ga3a7892a2012328b31f68e60cb9ff691f">ZenitUI::lerpStyleTimed</a></div><div class="ttdeci">ComputedStyle lerpStyleTimed(const ComputedStyle &amp;a, const ComputedStyle &amp;b, float realElapsed)</div><div class="ttdoc">Field-wise lerp using per-property durations from b&#39;s transition list.</div><div class="ttdef"><b>Definition</b> Style.hpp:784</div></div>
+<div class="ttc" id="agroup__grp__zstyle_html_ga2740315e17703a6a9e01849093e12e80"><div class="ttname"><a href="group__grp__zstyle.html#ga2740315e17703a6a9e01849093e12e80">ZenitUI::stylesDiffer</a></div><div class="ttdeci">bool stylesDiffer(const Style &amp;a, const Style &amp;b)</div><div class="ttdoc">Compare two sparse Style values for &quot;would this change anything&quot;.</div><div class="ttdef"><b>Definition</b> Style.hpp:826</div></div>
+<div class="ttc" id="agroup__grp__zstyle_html_ga3a7892a2012328b31f68e60cb9ff691f"><div class="ttname"><a href="group__grp__zstyle.html#ga3a7892a2012328b31f68e60cb9ff691f">ZenitUI::lerpStyleTimed</a></div><div class="ttdeci">ComputedStyle lerpStyleTimed(const ComputedStyle &amp;a, const ComputedStyle &amp;b, float realElapsed)</div><div class="ttdoc">Field-wise lerp using per-property durations from b&#39;s transition list.</div><div class="ttdef"><b>Definition</b> Style.hpp:788</div></div>
 <div class="ttc" id="agroup__grp__zstyle_html_ga53324f6e27109570911e0e8f4d1e25f4"><div class="ttname"><a href="group__grp__zstyle.html#ga53324f6e27109570911e0e8f4d1e25f4">ZenitUI::operator&lt;&lt;</a></div><div class="ttdeci">std::ostream &amp; operator&lt;&lt;(std::ostream &amp;os, const FontStack &amp;stack)</div><div class="ttdoc">std::ostream operator for FontStack, used by debug output.</div><div class="ttdef"><b>Definition</b> Style.hpp:88</div></div>
 <div class="ttc" id="agroup__grp__zstyle_html_ga61465d725d3a5ae91642a3f0e01aa113"><div class="ttname"><a href="group__grp__zstyle.html#ga61465d725d3a5ae91642a3f0e01aa113">ZenitUI::SelectorCombinator</a></div><div class="ttdeci">SelectorCombinator</div><div class="ttdoc">Relationship between a selector and the preceding selector in a chain.</div><div class="ttdef"><b>Definition</b> Style.hpp:205</div></div>
 <div class="ttc" id="agroup__grp__zstyle_html_gaa130abd7bfd76fae4452d5c8acd586de"><div class="ttname"><a href="group__grp__zstyle.html#gaa130abd7bfd76fae4452d5c8acd586de">ZenitUI::WhiteSpace</a></div><div class="ttdeci">WhiteSpace</div><div class="ttdoc">CSS white-space values relevant to text layout.</div><div class="ttdef"><b>Definition</b> Style.hpp:172</div></div>
 <div class="ttc" id="agroup__grp__zstyle_html_gab7c403369c75e598e59e5cc6898b6344"><div class="ttname"><a href="group__grp__zstyle.html#gab7c403369c75e598e59e5cc6898b6344">ZenitUI::isInheritedProp</a></div><div class="ttdeci">bool isInheritedProp(std::string_view name)</div><div class="ttdoc">true if the named property inherits from parent to child.</div><div class="ttdef"><b>Definition</b> Style.hpp:436</div></div>
-<div class="ttc" id="agroup__grp__zstyle_html_gab9004245831dea5272eddf65d174a15f"><div class="ttname"><a href="group__grp__zstyle.html#gab9004245831dea5272eddf65d174a15f">ZenitUI::lerpStyle</a></div><div class="ttdeci">ComputedStyle lerpStyle(const ComputedStyle &amp;a, const ComputedStyle &amp;b, float t)</div><div class="ttdoc">Field-wise lerp of two ComputedStyle.</div><div class="ttdef"><b>Definition</b> Style.hpp:770</div></div>
+<div class="ttc" id="agroup__grp__zstyle_html_gab9004245831dea5272eddf65d174a15f"><div class="ttname"><a href="group__grp__zstyle.html#gab9004245831dea5272eddf65d174a15f">ZenitUI::lerpStyle</a></div><div class="ttdeci">ComputedStyle lerpStyle(const ComputedStyle &amp;a, const ComputedStyle &amp;b, float t)</div><div class="ttdoc">Field-wise lerp of two ComputedStyle.</div><div class="ttdef"><b>Definition</b> Style.hpp:774</div></div>
 <div class="ttc" id="agroup__grp__zstyle_html_gad1c0d7e8bd09eeea85e1f3acd4e1e678"><div class="ttname"><a href="group__grp__zstyle.html#gad1c0d7e8bd09eeea85e1f3acd4e1e678">ZenitUI::Position</a></div><div class="ttdeci">Position</div><div class="ttdoc">CSS-style position modes supported by the layout system.</div><div class="ttdef"><b>Definition</b> Style.hpp:136</div></div>
 <div class="ttc" id="agroup__grp__zstyle_html_gada49a5d270525bd8ccc73cd680f9dc5d"><div class="ttname"><a href="group__grp__zstyle.html#gada49a5d270525bd8ccc73cd680f9dc5d">ZenitUI::Overflow</a></div><div class="ttdeci">Overflow</div><div class="ttdoc">CSS overflow modes for one axis.</div><div class="ttdef"><b>Definition</b> Style.hpp:163</div></div>
 <div class="ttc" id="agroup__grp__zstyle_html_gga61465d725d3a5ae91642a3f0e01aa113a246f6efc07b6640438db830af1708935"><div class="ttname"><a href="group__grp__zstyle.html#gga61465d725d3a5ae91642a3f0e01aa113a246f6efc07b6640438db830af1708935">ZenitUI::SelectorCombinator::GeneralSibling</a></div><div class="ttdeci">@ GeneralSibling</div><div class="ttdoc">A ~ B (any preceding sibling).</div><div class="ttdef"><b>Definition</b> Style.hpp:209</div></div>
@@ -1069,10 +1073,10 @@ $(function(){initNavTree('Style_8hpp_source.html','',''); });
 <div class="ttc" id="astructZenitUI_1_1GridTrack_html_a818fe0cf4d5d8024817df5622aa41d31"><div class="ttname"><a href="structZenitUI_1_1GridTrack.html#a818fe0cf4d5d8024817df5622aa41d31">ZenitUI::GridTrack::fr</a></div><div class="ttdeci">float fr</div><div class="ttdoc">Used when kind == Kind::Flex.</div><div class="ttdef"><b>Definition</b> Style.hpp:320</div></div>
 <div class="ttc" id="astructZenitUI_1_1GridTrack_html_afbadfa762246b8fbb242a0e757bcbc79"><div class="ttname"><a href="structZenitUI_1_1GridTrack.html#afbadfa762246b8fbb242a0e757bcbc79">ZenitUI::GridTrack::size</a></div><div class="ttdeci">Value size</div><div class="ttdoc">Used when kind == Kind::Fixed.</div><div class="ttdef"><b>Definition</b> Style.hpp:319</div></div>
 <div class="ttc" id="astructZenitUI_1_1Opt_html"><div class="ttname"><a href="structZenitUI_1_1Opt.html">ZenitUI::Opt</a></div><div class="ttdoc">Optional wrapper with value semantics used for all style fields.</div><div class="ttdef"><b>Definition</b> Style.hpp:46</div></div>
-<div class="ttc" id="astructZenitUI_1_1PropDesc_html"><div class="ttname"><a href="structZenitUI_1_1PropDesc.html">ZenitUI::PropDesc</a></div><div class="ttdef"><b>Definition</b> Style.hpp:930</div></div>
-<div class="ttc" id="astructZenitUI_1_1PropDesc_html_a0f932bb218b32f9cf6d13940df733a3b"><div class="ttname"><a href="structZenitUI_1_1PropDesc.html#a0f932bb218b32f9cf6d13940df733a3b">ZenitUI::PropDesc::name</a></div><div class="ttdeci">const char * name</div><div class="ttdoc">camelCase C++ name, e.g. &quot;fontSize&quot;.</div><div class="ttdef"><b>Definition</b> Style.hpp:931</div></div>
-<div class="ttc" id="astructZenitUI_1_1PropDesc_html_a183f99352b91f0fa0db320b80f56ed0c"><div class="ttname"><a href="structZenitUI_1_1PropDesc.html#a183f99352b91f0fa0db320b80f56ed0c">ZenitUI::PropDesc::defaultExpr</a></div><div class="ttdeci">const char * defaultExpr</div><div class="ttdoc">Stringified default expression, e.g. &quot;Value::autoSize()&quot;.</div><div class="ttdef"><b>Definition</b> Style.hpp:933</div></div>
-<div class="ttc" id="astructZenitUI_1_1PropDesc_html_a3fb049f864cc983fcdd701331a9341aa"><div class="ttname"><a href="structZenitUI_1_1PropDesc.html#a3fb049f864cc983fcdd701331a9341aa">ZenitUI::PropDesc::type</a></div><div class="ttdeci">const char * type</div><div class="ttdoc">Stringified C++ type, e.g. &quot;Value&quot;.</div><div class="ttdef"><b>Definition</b> Style.hpp:932</div></div>
+<div class="ttc" id="astructZenitUI_1_1PropDesc_html"><div class="ttname"><a href="structZenitUI_1_1PropDesc.html">ZenitUI::PropDesc</a></div><div class="ttdef"><b>Definition</b> Style.hpp:934</div></div>
+<div class="ttc" id="astructZenitUI_1_1PropDesc_html_a0f932bb218b32f9cf6d13940df733a3b"><div class="ttname"><a href="structZenitUI_1_1PropDesc.html#a0f932bb218b32f9cf6d13940df733a3b">ZenitUI::PropDesc::name</a></div><div class="ttdeci">const char * name</div><div class="ttdoc">camelCase C++ name, e.g. &quot;fontSize&quot;.</div><div class="ttdef"><b>Definition</b> Style.hpp:935</div></div>
+<div class="ttc" id="astructZenitUI_1_1PropDesc_html_a183f99352b91f0fa0db320b80f56ed0c"><div class="ttname"><a href="structZenitUI_1_1PropDesc.html#a183f99352b91f0fa0db320b80f56ed0c">ZenitUI::PropDesc::defaultExpr</a></div><div class="ttdeci">const char * defaultExpr</div><div class="ttdoc">Stringified default expression, e.g. &quot;Value::autoSize()&quot;.</div><div class="ttdef"><b>Definition</b> Style.hpp:937</div></div>
+<div class="ttc" id="astructZenitUI_1_1PropDesc_html_a3fb049f864cc983fcdd701331a9341aa"><div class="ttname"><a href="structZenitUI_1_1PropDesc.html#a3fb049f864cc983fcdd701331a9341aa">ZenitUI::PropDesc::type</a></div><div class="ttdeci">const char * type</div><div class="ttdoc">Stringified C++ type, e.g. &quot;Value&quot;.</div><div class="ttdef"><b>Definition</b> Style.hpp:936</div></div>
 <div class="ttc" id="astructZenitUI_1_1SimpleSelector_1_1NegatedItem_html"><div class="ttname"><a href="structZenitUI_1_1SimpleSelector_1_1NegatedItem.html">ZenitUI::SimpleSelector::NegatedItem</a></div><div class="ttdoc">Single compound argument inside a :not(...) pseudo-class.</div><div class="ttdef"><b>Definition</b> Style.hpp:227</div></div>
 <div class="ttc" id="astructZenitUI_1_1SimpleSelector_1_1Negation_html"><div class="ttname"><a href="structZenitUI_1_1SimpleSelector_1_1Negation.html">ZenitUI::SimpleSelector::Negation</a></div><div class="ttdoc">One :not(a, b, ...) clause; matches when none of items match.</div><div class="ttdef"><b>Definition</b> Style.hpp:241</div></div>
 <div class="ttc" id="astructZenitUI_1_1SimpleSelector_html"><div class="ttname"><a href="structZenitUI_1_1SimpleSelector.html">ZenitUI::SimpleSelector</a></div><div class="ttdoc">One component of a CSS selector chain.</div><div class="ttdef"><b>Definition</b> Style.hpp:216</div></div>
@@ -1083,7 +1087,9 @@ $(function(){initNavTree('Style_8hpp_source.html','',''); });
 <div class="ttc" id="astructZenitUI_1_1Style_html_ab93fb70c50e12da29a5cf577491f2933"><div class="ttname"><a href="structZenitUI_1_1Style.html#ab93fb70c50e12da29a5cf577491f2933">ZenitUI::Style::overlay</a></div><div class="ttdeci">Style &amp; overlay(const Style &amp;o)</div><div class="ttdoc">Merge o into *this; every set field of o wins.</div><div class="ttdef"><b>Definition</b> Style.hpp:517</div></div>
 <div class="ttc" id="astructZenitUI_1_1TextureRef_html"><div class="ttname"><a href="structZenitUI_1_1TextureRef.html">ZenitUI::TextureRef</a></div><div class="ttdoc">Reference to a texture asset with optional nine-slice insets.</div><div class="ttdef"><b>Definition</b> Style.hpp:188</div></div>
 <div class="ttc" id="astructZenitUI_1_1TransitionSpec_html"><div class="ttname"><a href="structZenitUI_1_1TransitionSpec.html">ZenitUI::TransitionSpec</a></div><div class="ttdoc">One entry in the transitions list of a Style.</div><div class="ttdef"><b>Definition</b> Style.hpp:109</div></div>
-<div class="ttc" id="astructZenitUI_1_1Value_html"><div class="ttname"><a href="structZenitUI_1_1Value.html">ZenitUI::Value</a></div><div class="ttdoc">A length expression: either a sum of unit terms or an AST node.</div><div class="ttdef"><b>Definition</b> Unit.hpp:71</div></div>
+<div class="ttc" id="astructZenitUI_1_1Value_1_1Term_html"><div class="ttname"><a href="structZenitUI_1_1Value_1_1Term.html">ZenitUI::Value::Term</a></div><div class="ttdoc">One contribution to a linear Value.</div><div class="ttdef"><b>Definition</b> Unit.hpp:66</div></div>
+<div class="ttc" id="astructZenitUI_1_1Value_html"><div class="ttname"><a href="structZenitUI_1_1Value.html">ZenitUI::Value</a></div><div class="ttdoc">A compact (16-byte) length expression: inline fast-path for auto and single-term values,...</div><div class="ttdef"><b>Definition</b> Unit.hpp:63</div></div>
+<div class="ttc" id="astructZenitUI_1_1Value_html_a76e66a2bf9652d61261b4ec1ba3aef6f"><div class="ttname"><a href="structZenitUI_1_1Value.html#a76e66a2bf9652d61261b4ec1ba3aef6f">ZenitUI::Value::fromLinearTerms</a></div><div class="ttdeci">static Value fromLinearTerms(const Term *data, size_t count)</div><div class="ttdoc">Construct a linear Value from a sequence of Terms (collapsing 0/1 terms inline).</div><div class="ttdef"><b>Definition</b> Unit.hpp:334</div></div>
 <div class="ttc" id="astructZenitUI_1_1ZIndex_html"><div class="ttname"><a href="structZenitUI_1_1ZIndex.html">ZenitUI::ZIndex</a></div><div class="ttdoc">CSS z-index with an explicit &quot;auto&quot; state.</div><div class="ttdef"><b>Definition</b> Style.hpp:146</div></div>
 </div><!-- fragment --></div><!-- contents -->
 </div><!-- doc-content -->

@@ -205,8 +205,8 @@ var namespaces_dup =
         [ "Pressed", "group__grp__core.html#gga84d5f553430837fc0d9c2c026ee04665ad78a68f6a85421ae121c2cb5b73a1040", null ],
         [ "Disabled", "group__grp__core.html#gga84d5f553430837fc0d9c2c026ee04665ab9f5c797ebbf55adccdd8539a65a0241", null ]
       ] ],
-      [ "Unit", "group__grp__core.html#gab8695df1b5ab8660d25da4046f1b1262", null ],
-      [ "ValueOp", "group__grp__core.html#ga405a3e22553f11067934c401d608e4b9", null ],
+      [ "Unit", "group__grp__core.html#gaea8bb614f7738e80744d4addc44c59bd", null ],
+      [ "ValueOp", "group__grp__core.html#ga7270344976b8b1f0aa88eb2bfe4fe1e5", null ],
       [ "WhiteSpace", "group__grp__zstyle.html#gaa130abd7bfd76fae4452d5c8acd586de", null ],
       [ "applyFilter", "group__grp__anim.html#gaed0b14487dc7622a4348a6aa1b55c343", null ],
       [ "applyInverseTransform", "group__grp__core.html#gaa0a5aa40122e6e04d83da4ba6adadb31", null ],

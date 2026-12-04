@@ -197,7 +197,7 @@ Classes</h2></td></tr>
 <tr class="memitem:ZenitUI_3A_3AUIContext" id="r_ZenitUI_3A_3AUIContext"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structZenitUI_1_1UIContext.html">ZenitUI::UIContext</a></td></tr>
 <tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">Per-instance UI context: backends, theme, text engine, frame state, and routing.  <a href="structZenitUI_1_1UIContext.html#details">More...</a><br /></td></tr>
 <tr class="memitem:ZenitUI_3A_3AValue" id="r_ZenitUI_3A_3AValue"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structZenitUI_1_1Value.html">ZenitUI::Value</a></td></tr>
-<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">A length expression: either a sum of unit terms or an AST node.  <a href="structZenitUI_1_1Value.html#details">More...</a><br /></td></tr>
+<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">A compact (16-byte) length expression: inline fast-path for <span class="tt">auto</span> and single-term values, ref-counted heap payload for linear sums (<span class="tt">50% - 10px</span>) and AST functions (<span class="tt">clamp(...)</span>, <span class="tt">min(...)</span>, ...).  <a href="structZenitUI_1_1Value.html#details">More...</a><br /></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-enum-members" class="groupheader"><a id="enum-members" name="enum-members"></a>
 Enumerations</h2></td></tr>
@@ -283,7 +283,7 @@ Enumerations</h2></td></tr>
 , <a class="el" href="#ggac28fa96e54442ae1067808809aa83e9faefe01da942ed68b700b911f5a1b131a7">TextDirection::RTL</a>
  }</td></tr>
 <tr class="memdesc:gac28fa96e54442ae1067808809aa83e9f"><td class="mdescLeft">&#160;</td><td class="mdescRight">Inline / layout writing direction for Bidi text and RTL layout mirroring (§6.2).  <a href="#gac28fa96e54442ae1067808809aa83e9f">More...</a><br /></td></tr>
-<tr class="memitem:gab8695df1b5ab8660d25da4046f1b1262" id="r_gab8695df1b5ab8660d25da4046f1b1262"><td class="memItemLeft" align="right" valign="top">enum class &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#gab8695df1b5ab8660d25da4046f1b1262">ZenitUI::Unit</a> { <br />
+<tr class="memitem:gaea8bb614f7738e80744d4addc44c59bd" id="r_gaea8bb614f7738e80744d4addc44c59bd"><td class="memItemLeft" align="right" valign="top">enum class &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#gaea8bb614f7738e80744d4addc44c59bd">ZenitUI::Unit</a> : int8_t { <br />
 &#160;&#160;<b>Auto</b> = -1
 , <b>Number</b> = 0
 , <b>Pixel</b> = 1
@@ -295,8 +295,8 @@ Enumerations</h2></td></tr>
 , <b>PH</b> = 6
 <br />
  }</td></tr>
-<tr class="memdesc:gab8695df1b5ab8660d25da4046f1b1262"><td class="mdescLeft">&#160;</td><td class="mdescRight">Unit of a single <span class="tt">Value::Term</span>.  <a href="#gab8695df1b5ab8660d25da4046f1b1262">More...</a><br /></td></tr>
-<tr class="memitem:ga405a3e22553f11067934c401d608e4b9" id="r_ga405a3e22553f11067934c401d608e4b9"><td class="memItemLeft" align="right" valign="top"><a id="ga405a3e22553f11067934c401d608e4b9" name="ga405a3e22553f11067934c401d608e4b9"></a>enum class &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ga405a3e22553f11067934c401d608e4b9">ZenitUI::ValueOp</a> { <br />
+<tr class="memdesc:gaea8bb614f7738e80744d4addc44c59bd"><td class="mdescLeft">&#160;</td><td class="mdescRight">Unit of a single <span class="tt">Value::Term</span>.  <a href="#gaea8bb614f7738e80744d4addc44c59bd">More...</a><br /></td></tr>
+<tr class="memitem:ga7270344976b8b1f0aa88eb2bfe4fe1e5" id="r_ga7270344976b8b1f0aa88eb2bfe4fe1e5"><td class="memItemLeft" align="right" valign="top"><a id="ga7270344976b8b1f0aa88eb2bfe4fe1e5" name="ga7270344976b8b1f0aa88eb2bfe4fe1e5"></a>enum class &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ga7270344976b8b1f0aa88eb2bfe4fe1e5">ZenitUI::ValueOp</a> : uint8_t { <br />
 &#160;&#160;<b>None</b>
 , <b>Add</b>
 , <b>Sub</b>
@@ -313,7 +313,7 @@ Enumerations</h2></td></tr>
 , <b>Mod</b>
 <br />
  }</td></tr>
-<tr class="memdesc:ga405a3e22553f11067934c401d608e4b9"><td class="mdescLeft">&#160;</td><td class="mdescRight">Operator used by a <span class="tt">Value</span> expression tree when <span class="tt">op != None</span>. <br /></td></tr>
+<tr class="memdesc:ga7270344976b8b1f0aa88eb2bfe4fe1e5"><td class="mdescLeft">&#160;</td><td class="mdescRight">Operator used by a <span class="tt">Value</span> expression tree when <span class="tt">getOp() != None</span>. <br /></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-func-members" class="groupheader"><a id="func-members" name="func-members"></a>
 Functions</h2></td></tr>
@@ -340,22 +340,22 @@ bool&#160;</td><td class="memItemRight" valign="bottom"><b>ZenitUI::matchSelecto
 <tr class="memitem:ga726d61167fb87085933d4f51ecb6007c" id="r_ga726d61167fb87085933d4f51ecb6007c"><td class="memItemLeft" align="right" valign="top"><a id="ga726d61167fb87085933d4f51ecb6007c" name="ga726d61167fb87085933d4f51ecb6007c"></a>
 bool&#160;</td><td class="memItemRight" valign="bottom"><b>ZenitUI::ruleMatches</b> (const <a class="el" href="structZenitUI_1_1ThemeRule.html">ThemeRule</a> &amp;r, const <a class="el" href="classZenitUI_1_1Layout.html">Layout</a> *node, <a class="el" href="structZenitUI_1_1Vec2.html">Vec2</a> viewport)</td></tr>
 <tr class="memdesc:ga726d61167fb87085933d4f51ecb6007c"><td class="mdescLeft">&#160;</td><td class="mdescRight"><span class="tt">true</span> if <code class="param">node</code> matches the full rule selector chain (<span class="tt"> </span>, <span class="tt">&gt;</span>, <span class="tt">+</span>, <span class="tt">~</span>, <span class="tt">:not()</span>). <br /></td></tr>
-<tr class="memitem:gaf7c3fd10e7382e05a6a0f2534a84dd0e" id="r_gaf7c3fd10e7382e05a6a0f2534a84dd0e"><td class="memItemLeft" align="right" valign="top"><a id="gaf7c3fd10e7382e05a6a0f2534a84dd0e" name="gaf7c3fd10e7382e05a6a0f2534a84dd0e"></a>
-<a class="el" href="structZenitUI_1_1Value.html">Value</a>&#160;</td><td class="memItemRight" valign="bottom"><b>ZenitUI::Auto</b> ()</td></tr>
-<tr class="memitem:ga06d16ddb9f5f1573c7da7f9a886890c2" id="r_ga06d16ddb9f5f1573c7da7f9a886890c2"><td class="memItemLeft" align="right" valign="top"><a id="ga06d16ddb9f5f1573c7da7f9a886890c2" name="ga06d16ddb9f5f1573c7da7f9a886890c2"></a>
-<a class="el" href="structZenitUI_1_1Value.html">Value</a>&#160;</td><td class="memItemRight" valign="bottom"><b>ZenitUI::Px</b> (float p)</td></tr>
-<tr class="memitem:gaf72b1ff456f88154b5b928f3540fe74a" id="r_gaf72b1ff456f88154b5b928f3540fe74a"><td class="memItemLeft" align="right" valign="top"><a id="gaf72b1ff456f88154b5b928f3540fe74a" name="gaf72b1ff456f88154b5b928f3540fe74a"></a>
-<a class="el" href="structZenitUI_1_1Value.html">Value</a>&#160;</td><td class="memItemRight" valign="bottom"><b>ZenitUI::Percent</b> (float p)</td></tr>
-<tr class="memitem:ga69d2a7a7af7294ea20ba113c62667a7d" id="r_ga69d2a7a7af7294ea20ba113c62667a7d"><td class="memItemLeft" align="right" valign="top"><a id="ga69d2a7a7af7294ea20ba113c62667a7d" name="ga69d2a7a7af7294ea20ba113c62667a7d"></a>
-<a class="el" href="structZenitUI_1_1Value.html">Value</a>&#160;</td><td class="memItemRight" valign="bottom"><b>ZenitUI::VW</b> (float p)</td></tr>
-<tr class="memitem:gab0693da6b66407115c9e193dc4fb5ec0" id="r_gab0693da6b66407115c9e193dc4fb5ec0"><td class="memItemLeft" align="right" valign="top"><a id="gab0693da6b66407115c9e193dc4fb5ec0" name="gab0693da6b66407115c9e193dc4fb5ec0"></a>
-<a class="el" href="structZenitUI_1_1Value.html">Value</a>&#160;</td><td class="memItemRight" valign="bottom"><b>ZenitUI::VH</b> (float p)</td></tr>
-<tr class="memitem:ga1900c787f1246d06627f72436074e002" id="r_ga1900c787f1246d06627f72436074e002"><td class="memItemLeft" align="right" valign="top"><a id="ga1900c787f1246d06627f72436074e002" name="ga1900c787f1246d06627f72436074e002"></a>
-<a class="el" href="structZenitUI_1_1Value.html">Value</a>&#160;</td><td class="memItemRight" valign="bottom"><b>ZenitUI::PW</b> (float p)</td></tr>
-<tr class="memitem:ga12a4d6a3be79405a312d1ee7ffae5d5a" id="r_ga12a4d6a3be79405a312d1ee7ffae5d5a"><td class="memItemLeft" align="right" valign="top"><a id="ga12a4d6a3be79405a312d1ee7ffae5d5a" name="ga12a4d6a3be79405a312d1ee7ffae5d5a"></a>
-<a class="el" href="structZenitUI_1_1Value.html">Value</a>&#160;</td><td class="memItemRight" valign="bottom"><b>ZenitUI::PH</b> (float p)</td></tr>
-<tr class="memitem:gadd60b969623ae76e75266186a08b7b84" id="r_gadd60b969623ae76e75266186a08b7b84"><td class="memItemLeft" align="right" valign="top"><a id="gadd60b969623ae76e75266186a08b7b84" name="gadd60b969623ae76e75266186a08b7b84"></a>
-<a class="el" href="structZenitUI_1_1Value.html">Value</a>&#160;</td><td class="memItemRight" valign="bottom"><b>ZenitUI::Num</b> (float p)</td></tr>
+<tr class="memitem:ga8fa8618222fe99cf108aa7d32c7f100e" id="r_ga8fa8618222fe99cf108aa7d32c7f100e"><td class="memItemLeft" align="right" valign="top"><a id="ga8fa8618222fe99cf108aa7d32c7f100e" name="ga8fa8618222fe99cf108aa7d32c7f100e"></a>
+<a class="el" href="structZenitUI_1_1Value.html">Value</a>&#160;</td><td class="memItemRight" valign="bottom"><b>ZenitUI::Auto</b> () noexcept</td></tr>
+<tr class="memitem:gac078bae38a14b10e5098428bcf751d3d" id="r_gac078bae38a14b10e5098428bcf751d3d"><td class="memItemLeft" align="right" valign="top"><a id="gac078bae38a14b10e5098428bcf751d3d" name="gac078bae38a14b10e5098428bcf751d3d"></a>
+<a class="el" href="structZenitUI_1_1Value.html">Value</a>&#160;</td><td class="memItemRight" valign="bottom"><b>ZenitUI::Px</b> (float p) noexcept</td></tr>
+<tr class="memitem:gacb2a870c18903638099676d1473b21fd" id="r_gacb2a870c18903638099676d1473b21fd"><td class="memItemLeft" align="right" valign="top"><a id="gacb2a870c18903638099676d1473b21fd" name="gacb2a870c18903638099676d1473b21fd"></a>
+<a class="el" href="structZenitUI_1_1Value.html">Value</a>&#160;</td><td class="memItemRight" valign="bottom"><b>ZenitUI::Percent</b> (float p) noexcept</td></tr>
+<tr class="memitem:gaa6818f3cf1845d464e6a2386e7420f17" id="r_gaa6818f3cf1845d464e6a2386e7420f17"><td class="memItemLeft" align="right" valign="top"><a id="gaa6818f3cf1845d464e6a2386e7420f17" name="gaa6818f3cf1845d464e6a2386e7420f17"></a>
+<a class="el" href="structZenitUI_1_1Value.html">Value</a>&#160;</td><td class="memItemRight" valign="bottom"><b>ZenitUI::VW</b> (float p) noexcept</td></tr>
+<tr class="memitem:gae628630b0beb33d9fd8b6f02e357ad72" id="r_gae628630b0beb33d9fd8b6f02e357ad72"><td class="memItemLeft" align="right" valign="top"><a id="gae628630b0beb33d9fd8b6f02e357ad72" name="gae628630b0beb33d9fd8b6f02e357ad72"></a>
+<a class="el" href="structZenitUI_1_1Value.html">Value</a>&#160;</td><td class="memItemRight" valign="bottom"><b>ZenitUI::VH</b> (float p) noexcept</td></tr>
+<tr class="memitem:gaa5a9625d63d9abe56e4d1ac4bc59df70" id="r_gaa5a9625d63d9abe56e4d1ac4bc59df70"><td class="memItemLeft" align="right" valign="top"><a id="gaa5a9625d63d9abe56e4d1ac4bc59df70" name="gaa5a9625d63d9abe56e4d1ac4bc59df70"></a>
+<a class="el" href="structZenitUI_1_1Value.html">Value</a>&#160;</td><td class="memItemRight" valign="bottom"><b>ZenitUI::PW</b> (float p) noexcept</td></tr>
+<tr class="memitem:ga47886b06c88d269734132c9362ecea75" id="r_ga47886b06c88d269734132c9362ecea75"><td class="memItemLeft" align="right" valign="top"><a id="ga47886b06c88d269734132c9362ecea75" name="ga47886b06c88d269734132c9362ecea75"></a>
+<a class="el" href="structZenitUI_1_1Value.html">Value</a>&#160;</td><td class="memItemRight" valign="bottom"><b>ZenitUI::PH</b> (float p) noexcept</td></tr>
+<tr class="memitem:gad1c7a54d2315518e862f60f32a614295" id="r_gad1c7a54d2315518e862f60f32a614295"><td class="memItemLeft" align="right" valign="top"><a id="gad1c7a54d2315518e862f60f32a614295" name="gad1c7a54d2315518e862f60f32a614295"></a>
+<a class="el" href="structZenitUI_1_1Value.html">Value</a>&#160;</td><td class="memItemRight" valign="bottom"><b>ZenitUI::Num</b> (float p) noexcept</td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
 <p>Base node types (<span class="tt"><a class="el" href="classZenitUI_1_1Layout.html" title="The base node type: tree, style, layout, input, scroll, render.">Layout</a></span>, <span class="tt"><a class="el" href="classZenitUI_1_1TLayout.html" title="CRTP base for components that want fluent builders and a static create() factory.">TLayout</a></span>), per-instance context (<span class="tt"><a class="el" href="structZenitUI_1_1UIContext.html" title="Per-instance UI context: backends, theme, text engine, frame state, and routing.">UIContext</a></span>), units, input, Drag &amp; Drop, cursors, and scrolling. </p>
@@ -733,8 +733,8 @@ bool&#160;</td><td class="memItemRight" valign="bottom"><b>ZenitUI::ruleMatches<
 
 </div>
 </div>
-<a id="gab8695df1b5ab8660d25da4046f1b1262" name="gab8695df1b5ab8660d25da4046f1b1262"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#gab8695df1b5ab8660d25da4046f1b1262">&#9670;&#160;</a></span>Unit</h2>
+<a id="gaea8bb614f7738e80744d4addc44c59bd" name="gaea8bb614f7738e80744d4addc44c59bd"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#gaea8bb614f7738e80744d4addc44c59bd">&#9670;&#160;</a></span>Unit</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -743,7 +743,7 @@ bool&#160;</td><td class="memItemRight" valign="bottom"><b>ZenitUI::ruleMatches<
   <td class="mlabels-left">
       <table class="memname">
         <tr>
-          <td class="memname">enum class <a class="el" href="#gab8695df1b5ab8660d25da4046f1b1262">ZenitUI::Unit</a></td>
+          <td class="memname">enum class <a class="el" href="#gaea8bb614f7738e80744d4addc44c59bd">ZenitUI::Unit</a> : int8_t</td>
         </tr>
       </table>
   </td>
@@ -753,8 +753,8 @@ bool&#160;</td><td class="memItemRight" valign="bottom"><b>ZenitUI::ruleMatches<
 </table>
 </div><div class="memdoc">
 
-<p><a class="el" href="#gab8695df1b5ab8660d25da4046f1b1262" title="Unit of a single Value::Term.">Unit</a> of a single <span class="tt"><a class="el" href="structZenitUI_1_1Value_1_1Term.html" title="One contribution to a linear Value.">Value::Term</a></span>. </p>
-<p><span class="tt">Auto</span> is used as a sentinel: a <span class="tt"><a class="el" href="structZenitUI_1_1Value.html" title="A length expression: either a sum of unit terms or an AST node.">Value</a></span> with no terms is "auto". </p>
+<p><a class="el" href="#gaea8bb614f7738e80744d4addc44c59bd" title="Unit of a single Value::Term.">Unit</a> of a single <span class="tt"><a class="el" href="structZenitUI_1_1Value_1_1Term.html" title="One contribution to a linear Value.">Value::Term</a></span>. </p>
+<p><span class="tt">Auto</span> is used as a sentinel: a <span class="tt"><a class="el" href="structZenitUI_1_1Value.html" title="A compact (16-byte) length expression: inline fast-path for auto and single-term values,...">Value</a></span> with no terms and no AST op is "auto". </p>
 
 </div>
 </div>

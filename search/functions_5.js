@@ -18,5 +18,6 @@ var searchData=
   ['frameindex_15',['frameIndex',['../classZenitUI_1_1TargetPool.html#ada1033d9539a4fdeac0f46b4fa5f1e01',1,'ZenitUI::TargetPool']]],
   ['from_16',['from',['../structZenitUI_1_1ComputedStyle.html#a5e12447215f93ec4dc6b155549612a7d',1,'ZenitUI::ComputedStyle']]],
   ['fromelement_17',['fromElement',['../classZenitUI_1_1ZMarkup_1_1Attrs.html#ab902b7d959ac71847a3f7e8f1bbb02c0',1,'ZenitUI::ZMarkup::Attrs']]],
-  ['fromentries_18',['fromEntries',['../classZenitUI_1_1UI_1_1Menu.html#acf6b017fc2799ac9c6eca058322e07f9',1,'ZenitUI::UI::Menu']]]
+  ['fromentries_18',['fromEntries',['../classZenitUI_1_1UI_1_1Menu.html#acf6b017fc2799ac9c6eca058322e07f9',1,'ZenitUI::UI::Menu']]],
+  ['fromlinearterms_19',['fromLinearTerms',['../structZenitUI_1_1Value.html#a76e66a2bf9652d61261b4ec1ba3aef6f',1,'ZenitUI::Value']]]
 ];

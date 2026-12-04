@@ -1,5 +1,7 @@
 var NAVTREEINDEX4 =
 {
+"functions_c.html":[3,3,0,2],
+"functions_d.html":[3,3,0,3],
 "functions_e.html":[3,3,0,4],
 "functions_enum.html":[3,3,4],
 "functions_f.html":[3,3,0,5],
@@ -99,18 +101,18 @@ var NAVTREEINDEX4 =
 "group__grp__core.html#ga0f6a074d868a17d846a8e99282b084a5":[1,0,47],
 "group__grp__core.html#ga1e0301a353959dc3c3187e71148b4848":[1,0,62],
 "group__grp__core.html#ga2589cc2fb5af6f324e0567ede1affa4e":[1,0,61],
-"group__grp__core.html#ga405a3e22553f11067934c401d608e4b9":[1,0,58],
 "group__grp__core.html#ga544be25d4522a6a93f8e7a6300def03e":[1,0,54],
 "group__grp__core.html#ga726d61167fb87085933d4f51ecb6007c":[1,0,63],
+"group__grp__core.html#ga7270344976b8b1f0aa88eb2bfe4fe1e5":[1,0,58],
 "group__grp__core.html#ga83c77986199d7a5f4201d6a3d1482b75":[1,0,53],
 "group__grp__core.html#ga84d5f553430837fc0d9c2c026ee04665":[1,0,56],
 "group__grp__core.html#ga89eb7866ba43696b07adaac980a2a5b0":[1,0,51],
 "group__grp__core.html#gaa0a5aa40122e6e04d83da4ba6adadb31":[1,0,59],
 "group__grp__core.html#gaa4d6ce73648fe3085851e0e7bfd42f32":[1,0,52],
 "group__grp__core.html#gab862907ee575802a8271da3923d1f76c":[1,0,48],
-"group__grp__core.html#gab8695df1b5ab8660d25da4046f1b1262":[1,0,57],
 "group__grp__core.html#gac28fa96e54442ae1067808809aa83e9f":[1,0,55],
 "group__grp__core.html#gada7f34c1ace3e7a57e6c0b00b86505ce":[1,0,50],
+"group__grp__core.html#gaea8bb614f7738e80744d4addc44c59bd":[1,0,57],
 "group__grp__core.html#gaed05b39d9355d400bb04a40e87845ccf":[1,0,60],
 "group__grp__core.html#gaf524a64f20c77d932214bfed383b3289":[1,0,49],
 "group__grp__core.html#gga0f6a074d868a17d846a8e99282b084a5a06b9281e396db002010bde1de57262eb":[1,0,47,0],
@@ -247,7 +249,5 @@ var NAVTREEINDEX4 =
 "group__grp__zstyle.html#gadfc0f636085619f9baa90bebd758bf71":[1,3,34],
 "group__grp__zstyle.html#gadfd7f10051f78e5245c78adb0000d355":[1,3,44],
 "group__grp__zstyle.html#gae187d06a347df12dcd981d3f3c7c2344":[1,3,79],
-"group__grp__zstyle.html#gae4ca90c357d0342a5aed529b4bf5c14d":[1,3,51],
-"group__grp__zstyle.html#gaefe5d21f5a53c4bee62772282c260974":[1,3,81],
-"group__grp__zstyle.html#gaf305442c53d65e26cd8cfee9817f3668":[1,3,72]
+"group__grp__zstyle.html#gae4ca90c357d0342a5aed529b4bf5c14d":[1,3,51]
 };

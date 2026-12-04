@@ -56,12 +56,12 @@ var NAVTREE =
 var NAVTREEINDEX =
 [
 "00_demo_2main_8cpp-example.html",
-"classZenitUI_1_1IRenderer.html#ab3128b62fe468f8c70c49e38531a7cc1",
-"classZenitUI_1_1SDL3Renderer.html#aa45f3921bcef0060c10625614b8cb8c3",
-"classZenitUI_1_1UI_1_1Popup.html#aa6738619d8a2d244070e04a0333f3b35",
-"functions_e.html",
-"group__grp__zstyle.html#gaf55ddf295107f5af3151fd38ba624d05",
-"structZenitUI_1_1ScrollController.html#abf98a740dc0fbc853445e993d207292b"
+"classZenitUI_1_1IRenderer.html#aa6a9b004b4cf25d27c806f222e49eff9",
+"classZenitUI_1_1SDL3Renderer.html#a963adffe75e82d80c42f476f9bb9fb1a",
+"classZenitUI_1_1UI_1_1Popup.html#a98164c274a260c9746efde8d12322634",
+"functions_c.html",
+"group__grp__zstyle.html#gaefe5d21f5a53c4bee62772282c260974",
+"structZenitUI_1_1ScrollController.html#a91adcacaa7e90116c259f17873c0a0df"
 ];
 
 var SYNCONMSG = 'click to disable panel synchronization';

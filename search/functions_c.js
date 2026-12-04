@@ -12,14 +12,10 @@ var searchData=
   ['openat_9',['openAt',['../classZenitUI_1_1UI_1_1Popup.html#a1e9e87f46d967b3b199c5b92b8fd9e76',1,'ZenitUI::UI::Popup']]],
   ['openbelow_10',['openBelow',['../classZenitUI_1_1UI_1_1Popup.html#aa485e715276a31a89b7bc183d6ea0fba',1,'ZenitUI::UI::Popup']]],
   ['openmenu_11',['openMenu',['../classZenitUI_1_1UI_1_1MenuBar.html#a993231f80ef9cfd512a131d193dae592',1,'ZenitUI::UI::MenuBar']]],
-  ['operator_2a_12',['operator*',['../structZenitUI_1_1Value.html#a5ff1b0d517f15376f045ada2e101d77a',1,'ZenitUI::Value']]],
-  ['operator_2b_13',['operator+',['../structZenitUI_1_1Value.html#af5acfd5d837843713b7785c089127795',1,'ZenitUI::Value']]],
-  ['operator_2d_14',['operator-',['../structZenitUI_1_1Value.html#a454f8a2253feab025b923d624ac4e276',1,'ZenitUI::Value::operator-(const Value &amp;o) const'],['../structZenitUI_1_1Value.html#af9b44545b81a6994c26ac7856f75586f',1,'ZenitUI::Value::operator-() const']]],
-  ['operator_2f_15',['operator/',['../structZenitUI_1_1Value.html#aff02d4183f5abe5802251ba0c0ab7a99',1,'ZenitUI::Value']]],
-  ['operator_3c_3c_16',['operator&lt;&lt;',['../group__grp__zstyle.html#ga53324f6e27109570911e0e8f4d1e25f4',1,'ZenitUI']]],
-  ['operator_3d_17',['operator=',['../classZenitUI_1_1SmallVector.html#abd9ec9adf2cc1d7a207beb58298f2f7d',1,'ZenitUI::SmallVector']]],
-  ['operator_3d_3d_18',['operator==',['../group__grp__zstyle.html#gabb654490b8fa4b6ae41ed21aed6c9527',1,'ZenitUI']]],
-  ['overlay_19',['overlay',['../structZenitUI_1_1Style.html#ab93fb70c50e12da29a5cf577491f2933',1,'ZenitUI::Style']]],
-  ['overlaycsscomputed_20',['overlayCssComputed',['../namespaceZenitUI_1_1Anim.html#a691df8a2a11e0213da7066913bfa97b6',1,'ZenitUI::Anim']]],
-  ['overlaycssstyle_21',['overlayCssStyle',['../namespaceZenitUI_1_1Anim.html#a11b4cb8768a260c958c56c2909573d8e',1,'ZenitUI::Anim']]]
+  ['operator_3c_3c_12',['operator&lt;&lt;',['../group__grp__zstyle.html#ga53324f6e27109570911e0e8f4d1e25f4',1,'ZenitUI']]],
+  ['operator_3d_13',['operator=',['../classZenitUI_1_1SmallVector.html#abd9ec9adf2cc1d7a207beb58298f2f7d',1,'ZenitUI::SmallVector']]],
+  ['operator_3d_3d_14',['operator==',['../group__grp__zstyle.html#gabb654490b8fa4b6ae41ed21aed6c9527',1,'ZenitUI']]],
+  ['overlay_15',['overlay',['../structZenitUI_1_1Style.html#ab93fb70c50e12da29a5cf577491f2933',1,'ZenitUI::Style']]],
+  ['overlaycsscomputed_16',['overlayCssComputed',['../namespaceZenitUI_1_1Anim.html#a691df8a2a11e0213da7066913bfa97b6',1,'ZenitUI::Anim']]],
+  ['overlaycssstyle_17',['overlayCssStyle',['../namespaceZenitUI_1_1Anim.html#a11b4cb8768a260c958c56c2909573d8e',1,'ZenitUI::Anim']]]
 ];

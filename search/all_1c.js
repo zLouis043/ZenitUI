@@ -2,9 +2,9 @@ var searchData=
 [
   ['valid_20on_20every_20tag_0',['Attributes Valid on Every Tag',['../page_zmarkup_reference.html#zm_universal',1,'']]],
   ['validate_1',['validate',['../classZenitUI_1_1ZMarkup_1_1Registry.html#a76a3c8f0a4839741afac4dbb5ddb5fd5',1,'ZenitUI::ZMarkup::Registry']]],
-  ['value_2',['Value',['../structZenitUI_1_1Value.html',1,'ZenitUI::Value'],['../structZenitUI_1_1Value.html#ab69c87c152265ca76209294aee7feccc',1,'ZenitUI::Value::Value(float pixels)'],['../structZenitUI_1_1Value.html#a5ef79e170eb759993d0a035139f61ccf',1,'ZenitUI::Value::Value(float amount, Unit u)']]],
+  ['value_2',['Value',['../structZenitUI_1_1Value.html',1,'ZenitUI::Value'],['../structZenitUI_1_1Value.html#a2cd10a757082b9c951a8332baf21b6b4',1,'ZenitUI::Value::Value(float pixels) noexcept'],['../structZenitUI_1_1Value.html#ab1bb7f06d9784e86c8ec5eb99a9479a1',1,'ZenitUI::Value::Value(float amount, Unit u) noexcept']]],
   ['value_20types_3',['Value Types',['../page_zstyle_reference.html#zstyle_values',1,'']]],
-  ['valueop_4',['ValueOp',['../group__grp__core.html#ga405a3e22553f11067934c401d608e4b9',1,'ZenitUI']]],
+  ['valueop_4',['ValueOp',['../group__grp__core.html#ga7270344976b8b1f0aa88eb2bfe4fe1e5',1,'ZenitUI']]],
   ['vec2_5',['Vec2',['../structZenitUI_1_1Vec2.html',1,'ZenitUI']]],
   ['vec3_6',['Vec3',['../structZenitUI_1_1Vec3.html',1,'ZenitUI']]],
   ['vec4_7',['Vec4',['../structZenitUI_1_1Vec4.html',1,'ZenitUI']]],
