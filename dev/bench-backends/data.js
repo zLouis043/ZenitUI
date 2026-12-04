@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1796407656790,
+  "lastUpdate": 1796408075153,
   "repoUrl": "https://github.com/zLouis043/ZenitUI",
   "entries": {
     "ZenitUI backend benchmarks (Raylib & SDL3)": [
@@ -3921,6 +3921,80 @@ window.BENCHMARK_DATA = {
           {
             "name": "sdl3.frame.filters_10",
             "value": 3339.96,
+            "unit": "us"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "louis.003.lt@gmail.com",
+            "name": "zLouis043",
+            "username": "zLouis043"
+          },
+          "committer": {
+            "email": "louis.003.lt@gmail.com",
+            "name": "zLouis043",
+            "username": "zLouis043"
+          },
+          "distinct": true,
+          "id": "52c3fa14edf8cc3c5a0c752b109a28d89fe2250e",
+          "message": "feat(examples): add 16_data_table showcasing virtualized Table with 10,000 rows\n\n- Add examples/16_data_table/main.cpp with 9 declarative TableColumn descriptors, 10,000-row dataset, zero-copy CellTextProvider, custom CellFactory pills and CPU bars, live search/status filters, multi-column sorting, drag resize, and sticky horizontal header sync",
+          "timestamp": "2026-12-04T19:00:55+01:00",
+          "tree_id": "c821dbbb4656d93bcb7534cc396f2ea2ba0fe42c",
+          "url": "https://github.com/zLouis043/ZenitUI/commit/52c3fa14edf8cc3c5a0c752b109a28d89fe2250e"
+        },
+        "date": 1796408073452,
+        "tool": "customSmallerIsBetter",
+        "benches": [
+          {
+            "name": "raylib.frame.static_dashboard",
+            "value": 7230.99,
+            "unit": "us"
+          },
+          {
+            "name": "raylib.render.static_dashboard",
+            "value": 7176.65,
+            "unit": "us"
+          },
+          {
+            "name": "raylib.frame.rounded_cards_200",
+            "value": 15397,
+            "unit": "us"
+          },
+          {
+            "name": "raylib.frame.virtual_scroll_10k",
+            "value": 7139.86,
+            "unit": "us"
+          },
+          {
+            "name": "raylib.frame.filters_10",
+            "value": 4025.81,
+            "unit": "us"
+          },
+          {
+            "name": "sdl3.frame.static_dashboard",
+            "value": 7713.55,
+            "unit": "us"
+          },
+          {
+            "name": "sdl3.render.static_dashboard",
+            "value": 7503.26,
+            "unit": "us"
+          },
+          {
+            "name": "sdl3.frame.rounded_cards_200",
+            "value": 14382.7,
+            "unit": "us"
+          },
+          {
+            "name": "sdl3.frame.virtual_scroll_10k",
+            "value": 6949.3,
+            "unit": "us"
+          },
+          {
+            "name": "sdl3.frame.filters_10",
+            "value": 3600.34,
             "unit": "us"
           }
         ]
