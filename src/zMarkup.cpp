@@ -1228,6 +1228,38 @@ namespace ZenitUI::ZMarkup
             .describe("Horizontal divider line between entries inside a `Menu`.")
             .create([](const Attrs &)
                     { return MenuSeparator::create(); });
+
+        r.tag("Table")
+            .widget("ZenitUI::UI::Table")
+            .describe("Virtualized data table with sticky header, resizable columns, sorting, and row selection.")
+            .attr<float>("row-height", 32.0f, "32", "Uniform height of each virtualized body row in pixels.")
+            .attr<float>("header-height", 34.0f, "34", "Height of the sticky header bar in pixels.")
+            .create([](const Attrs &a)
+                    { return Table::create(a.get<float>("row-height"), a.get<float>("header-height")); });
+
+        r.tag("TableColumn")
+            .widget("ZenitUI::UI::TableColumn")
+            .describe("Column descriptor placed inside a `Table` container.")
+            .textContent("column title (used when `title` is absent)")
+            .attr<std::string>("title", "", "Name", "Column header label.")
+            .attr<std::string>("id", "", "name", "Optional column identifier string.")
+            .attr<float>("width", 140.0f, "200", "Initial column width in pixels.")
+            .attr<float>("min-width", 48.0f, "64", "Minimum column width allowed during drag resize.")
+            .attr<std::string>("align", "start", "end", "Horizontal cell alignment: `start`, `center`, or `end`.")
+            .attr<bool>("sortable", false, "true", "When `true`, clicking the header cycles sort order.")
+            .attr<bool>("resizable", true, "true", "When `true`, adds a draggable resize handle to the column header.")
+            .create([](const Attrs &a)
+                    {
+                     TableColumnSpec spec;
+                     spec.title = a.has("title") ? a.get<std::string>("title") : a.text();
+                     spec.id = a.get<std::string>("id");
+                     spec.width = a.get<float>("width");
+                     spec.minWidth = a.get<float>("min-width");
+                     if (a.has("align"))
+                         Table::parseAlign(a.get<std::string>("align"), spec.align);
+                     spec.sortable = a.get<bool>("sortable");
+                     spec.resizable = a.get<bool>("resizable");
+                     return TableColumn::create(std::move(spec)); });
     }
 
     Registry &getGlobalRegistry()

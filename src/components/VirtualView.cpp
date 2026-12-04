@@ -241,12 +241,24 @@ namespace ZenitUI::UI
         return changed;
     }
 
+    Vec2 VirtualView::measure(float parent_w, float parent_h)
+    {
+        lastParentW_ = parent_w;
+        lastParentH_ = parent_h;
+        return TLayout<VirtualView, ScrollView>::measure(parent_w, parent_h);
+    }
+
     void VirtualView::arrange(Rect space)
     {
         rect = space;
 
         if (updateMaterialization())
+        {
             internal_.subtreeDirty = 1;
+            const float pw = lastParentW_ > 0.0f ? lastParentW_ : space.width;
+            const float ph = lastParentH_ > 0.0f ? lastParentH_ : space.height;
+            TLayout<VirtualView, ScrollView>::measure(pw, ph);
+        }
 
         TLayout<VirtualView, ScrollView>::arrange(space);
     }

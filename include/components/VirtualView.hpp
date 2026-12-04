@@ -141,6 +141,8 @@ namespace ZenitUI::UI
          *         bookkeeping. Called automatically by `Layout::removeAllChildren`. */
         void removeAllChildren() override;
 
+        Vec2 measure(float parent_w, float parent_h) override;
+
         /**
          * \brief Fired each time an item node is materialized.
          *
@@ -159,6 +161,8 @@ namespace ZenitUI::UI
         ItemFactory itemFactory;
         int itemCount{0};
         float uniformHeight{0.0f};
+        float lastParentW_{0.0f};
+        float lastParentH_{0.0f};
 
         std::vector<float> cumulativeHeights; // size = itemCount + 1
         float lastMeasuredWidth{-1.0f};
