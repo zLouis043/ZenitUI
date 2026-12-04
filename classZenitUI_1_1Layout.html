@@ -669,7 +669,7 @@ struct&#160;</td><td class="memItemRight" valign="bottom"><b>ScrollController</b
 <p>Assign a screen rect to this node and lay out its children. </p>
 <p>For scroll containers, this triggers a full re-arrange when needed, then applies the scroll offset delta. Otherwise, it delegates to <span class="tt"><a class="el" href="#a10d1aa92b372d3414760aab602df3e0e" title="Dispatch to the layout-type-specific arrange helper.">arrangeInto</a></span> (the flex/stack flow dispatch). </p>
 
-<p>Reimplemented in <a class="el" href="classZenitUI_1_1UI_1_1Dropdown.html#ac9de1ff56ba5ff069670a39d6c020e2b">ZenitUI::UI::Dropdown</a>.</p>
+<p>Reimplemented in <a class="el" href="classZenitUI_1_1UI_1_1Dropdown.html#ac9de1ff56ba5ff069670a39d6c020e2b">ZenitUI::UI::Dropdown</a>, and <a class="el" href="classZenitUI_1_1UI_1_1SplitPane.html#ad4463c3247536890166c673aa0d71acc">ZenitUI::UI::SplitPane</a>.</p>
 
 </div>
 </div>
@@ -841,7 +841,7 @@ template&lt;typename T = Layout&gt; </div>
 <p>Compute the intrinsic size, excluding padding and border. </p>
 <p>Called from <span class="tt"><a class="el" href="#ae0d08a4a3bf9d9110d1c08684a8f4c0e" title="Compute the intrinsic size given available space.">measure</a></span> with the available <em>inner</em> size. Subclasses override to report content-dependent sizing (text extents, image dimensions, etc.). Default: <span class="tt">{0, 0}</span> (size to zero content). </p>
 
-<p>Reimplemented in <a class="el" href="classZenitUI_1_1UI_1_1Checkbox.html#acecc09438e37b456da569a54f37db42d">ZenitUI::UI::Checkbox</a>, <a class="el" href="classZenitUI_1_1UI_1_1ProgressBar.html#afca1353306fb532205bff1a1acc895b3">ZenitUI::UI::ProgressBar</a>, <a class="el" href="classZenitUI_1_1UI_1_1Slider.html#a2a3bfb993e1d887abef7958851938fd4">ZenitUI::UI::Slider</a>, <a class="el" href="classZenitUI_1_1UI_1_1Text.html#a2680045829f55d870e5ca4300359da81">ZenitUI::UI::Text</a>, <a class="el" href="classZenitUI_1_1UI_1_1TextArea.html#aade0c6dd33577d3448d1089c0b2197ab">ZenitUI::UI::TextArea</a>, and <a class="el" href="classZenitUI_1_1UI_1_1TextInput.html#a95c2b86259ceddc96f80c9df07d748fc">ZenitUI::UI::TextInput</a>.</p>
+<p>Reimplemented in <a class="el" href="classZenitUI_1_1UI_1_1Checkbox.html#acecc09438e37b456da569a54f37db42d">ZenitUI::UI::Checkbox</a>, <a class="el" href="classZenitUI_1_1UI_1_1ProgressBar.html#afca1353306fb532205bff1a1acc895b3">ZenitUI::UI::ProgressBar</a>, <a class="el" href="classZenitUI_1_1UI_1_1Slider.html#a2a3bfb993e1d887abef7958851938fd4">ZenitUI::UI::Slider</a>, <a class="el" href="classZenitUI_1_1UI_1_1SplitPane.html#a400910304bf0b434f3534e1acd0804f4">ZenitUI::UI::SplitPane</a>, <a class="el" href="classZenitUI_1_1UI_1_1Text.html#a2680045829f55d870e5ca4300359da81">ZenitUI::UI::Text</a>, <a class="el" href="classZenitUI_1_1UI_1_1TextArea.html#aade0c6dd33577d3448d1089c0b2197ab">ZenitUI::UI::TextArea</a>, and <a class="el" href="classZenitUI_1_1UI_1_1TextInput.html#a95c2b86259ceddc96f80c9df07d748fc">ZenitUI::UI::TextInput</a>.</p>
 
 </div>
 </div>
@@ -871,7 +871,7 @@ template&lt;typename T = Layout&gt; </div>
 <p>Return the node that receives children when built from markup. </p>
 <p>Components that wrap their content in a sub-layout (e.g. <span class="tt">Modal</span> keeps its children inside <span class="tt">content</span>) override this to point at the wrapper. Default: <span class="tt">this</span>. </p>
 
-<p>Reimplemented in <a class="el" href="classZenitUI_1_1UI_1_1Modal.html#ad8a27ca52b3c5485e6220d0edb3c8c23">ZenitUI::UI::Modal</a>.</p>
+<p>Reimplemented in <a class="el" href="classZenitUI_1_1UI_1_1Modal.html#ad8a27ca52b3c5485e6220d0edb3c8c23">ZenitUI::UI::Modal</a>, <a class="el" href="classZenitUI_1_1UI_1_1TabView.html#ad95865761fab2383bd5d0ab93608c9a3">ZenitUI::UI::TabView</a>, and <a class="el" href="classZenitUI_1_1UI_1_1TreeItem.html#a9ae0526ea833599ef9b058ea52d61061">ZenitUI::UI::TreeItem</a>.</p>
 
 </div>
 </div>
@@ -1165,6 +1165,8 @@ template&lt;typename T = Layout&gt; </div>
 </dl>
 <dl class="section return"><dt>Returns</dt><dd>The node's own measured size, including padding and border. </dd></dl>
 
+<p>Reimplemented in <a class="el" href="classZenitUI_1_1UI_1_1TabView.html#a63133e28497a73e0755d7b88c6af81ff">ZenitUI::UI::TabView</a>.</p>
+
 </div>
 </div>
 <a id="a07dd7bec58ecfc2d4789468329831673" name="a07dd7bec58ecfc2d4789468329831673"></a>
@@ -1274,7 +1276,7 @@ template&lt;typename T = Layout&gt; </div>
 
 <p>Called from <span class="tt"><a class="el" href="#ab4c284e13f7a59d99dbcabf616b51960" title="Enable or disable the node.">setEnabled</a></span> after the state change. </p>
 
-<p>Reimplemented in <a class="el" href="classZenitUI_1_1UI_1_1Dropdown.html#a260af993a92cb6175f4307a7b9c50c24">ZenitUI::UI::Dropdown</a>, <a class="el" href="classZenitUI_1_1UI_1_1TextArea.html#a77db66338f81f77ffb471136d05d662f">ZenitUI::UI::TextArea</a>, and <a class="el" href="classZenitUI_1_1UI_1_1TextInput.html#a203b2e0a2b95ed00e0915b481ea7910c">ZenitUI::UI::TextInput</a>.</p>
+<p>Reimplemented in <a class="el" href="classZenitUI_1_1UI_1_1Dropdown.html#a260af993a92cb6175f4307a7b9c50c24">ZenitUI::UI::Dropdown</a>, <a class="el" href="classZenitUI_1_1UI_1_1SplitPane.html#a8f09d0192d38d6d050e08566dab4a5e2">ZenitUI::UI::SplitPane</a>, <a class="el" href="classZenitUI_1_1UI_1_1TextArea.html#a77db66338f81f77ffb471136d05d662f">ZenitUI::UI::TextArea</a>, and <a class="el" href="classZenitUI_1_1UI_1_1TextInput.html#a203b2e0a2b95ed00e0915b481ea7910c">ZenitUI::UI::TextInput</a>.</p>
 
 </div>
 </div>
@@ -1332,7 +1334,7 @@ template&lt;typename T = Layout&gt; </div>
 
 <p>Called every frame from <span class="tt"><a class="el" href="#a07a63785ef109234f1db33077f91e305" title="Per-frame update: input, style, animation, then recurse into children.">update</a></span>, after input dispatch. </p>
 
-<p>Reimplemented in <a class="el" href="classZenitUI_1_1UI_1_1Dropdown.html#adc63742e15d8b75350ad616e8706dc33">ZenitUI::UI::Dropdown</a>, <a class="el" href="classZenitUI_1_1UI_1_1Modal.html#abb5dbd8201b271866347b9ae0ed8eb15">ZenitUI::UI::Modal</a>, <a class="el" href="classZenitUI_1_1UI_1_1Slider.html#a06c32ef39771c328943dbb2e914255fe">ZenitUI::UI::Slider</a>, <a class="el" href="classZenitUI_1_1UI_1_1Text.html#a5cd67e5d78f089b864f9cf79d7af276c">ZenitUI::UI::Text</a>, <a class="el" href="classZenitUI_1_1UI_1_1TextArea.html#a04a6330441ff82e8979b8a670c0049f2">ZenitUI::UI::TextArea</a>, and <a class="el" href="classZenitUI_1_1UI_1_1TextInput.html#a11d8dcd8c45236eead15c8176b14b91d">ZenitUI::UI::TextInput</a>.</p>
+<p>Reimplemented in <a class="el" href="classZenitUI_1_1UI_1_1Dropdown.html#adc63742e15d8b75350ad616e8706dc33">ZenitUI::UI::Dropdown</a>, <a class="el" href="classZenitUI_1_1UI_1_1Modal.html#abb5dbd8201b271866347b9ae0ed8eb15">ZenitUI::UI::Modal</a>, <a class="el" href="classZenitUI_1_1UI_1_1Slider.html#a06c32ef39771c328943dbb2e914255fe">ZenitUI::UI::Slider</a>, <a class="el" href="classZenitUI_1_1UI_1_1SplitPane.html#a2680015bdd2d4ebdf7fa9e3ed9b4be47">ZenitUI::UI::SplitPane</a>, <a class="el" href="classZenitUI_1_1UI_1_1TabView.html#ad623f50d437ecbc778e43e2219568aed">ZenitUI::UI::TabView</a>, <a class="el" href="classZenitUI_1_1UI_1_1Text.html#a5cd67e5d78f089b864f9cf79d7af276c">ZenitUI::UI::Text</a>, <a class="el" href="classZenitUI_1_1UI_1_1TextArea.html#a04a6330441ff82e8979b8a670c0049f2">ZenitUI::UI::TextArea</a>, and <a class="el" href="classZenitUI_1_1UI_1_1TextInput.html#a11d8dcd8c45236eead15c8176b14b91d">ZenitUI::UI::TextInput</a>.</p>
 
 </div>
 </div>
@@ -1560,7 +1562,7 @@ template&lt;typename T = Layout&gt; </div>
 <p>Draw the node's content (text, images, custom geometry). </p>
 <p>Called after <span class="tt"><a class="el" href="#a521a1fadcadc81270eb004db6127c445" title="Draw the node&#39;s background, border, and shadow.">renderChrome</a></span> (background, border, shadow) and before children are drawn. The clip rect is already pushed if overflow requires it. </p>
 
-<p>Reimplemented in <a class="el" href="classZenitUI_1_1UI_1_1Checkbox.html#a63c9c96e4e97a5a904f79eccb7d7168d">ZenitUI::UI::Checkbox</a>, <a class="el" href="classZenitUI_1_1UI_1_1ImageContainer.html#acea21c9f51f4aa83e753ea378a4803bb">ZenitUI::UI::ImageContainer</a>, <a class="el" href="classZenitUI_1_1UI_1_1ProgressBar.html#a94cddb98f1b16f59672034bd7581817c">ZenitUI::UI::ProgressBar</a>, <a class="el" href="classZenitUI_1_1UI_1_1Slider.html#accd60777251fee92034abd44bb23151c">ZenitUI::UI::Slider</a>, <a class="el" href="classZenitUI_1_1UI_1_1Text.html#ad6d49d75f683d06ef320aed7fffadc74">ZenitUI::UI::Text</a>, <a class="el" href="classZenitUI_1_1UI_1_1TextArea.html#af7fb8adeb0a15a86ff91991f19573796">ZenitUI::UI::TextArea</a>, and <a class="el" href="classZenitUI_1_1UI_1_1TextInput.html#a345367408a05564aec1ef6284629c597">ZenitUI::UI::TextInput</a>.</p>
+<p>Reimplemented in <a class="el" href="classZenitUI_1_1UI_1_1Checkbox.html#a63c9c96e4e97a5a904f79eccb7d7168d">ZenitUI::UI::Checkbox</a>, <a class="el" href="classZenitUI_1_1UI_1_1ImageContainer.html#acea21c9f51f4aa83e753ea378a4803bb">ZenitUI::UI::ImageContainer</a>, <a class="el" href="classZenitUI_1_1UI_1_1ProgressBar.html#a94cddb98f1b16f59672034bd7581817c">ZenitUI::UI::ProgressBar</a>, <a class="el" href="classZenitUI_1_1UI_1_1Slider.html#accd60777251fee92034abd44bb23151c">ZenitUI::UI::Slider</a>, <a class="el" href="classZenitUI_1_1UI_1_1SplitPane.html#a48d1fac841d3183c7847cd0013773e63">ZenitUI::UI::SplitPane</a>, <a class="el" href="classZenitUI_1_1UI_1_1Text.html#ad6d49d75f683d06ef320aed7fffadc74">ZenitUI::UI::Text</a>, <a class="el" href="classZenitUI_1_1UI_1_1TextArea.html#af7fb8adeb0a15a86ff91991f19573796">ZenitUI::UI::TextArea</a>, and <a class="el" href="classZenitUI_1_1UI_1_1TextInput.html#a345367408a05564aec1ef6284629c597">ZenitUI::UI::TextInput</a>.</p>
 
 </div>
 </div>

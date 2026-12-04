@@ -6,5 +6,6 @@ var searchData=
   ['animationref_3',['AnimationRef',['../structZenitUI_1_1AnimationRef.html',1,'ZenitUI']]],
   ['animstate_4',['AnimState',['../structZenitUI_1_1AnimState.html',1,'ZenitUI']]],
   ['attrdoc_5',['AttrDoc',['../structZenitUI_1_1ZMarkup_1_1AttrDoc.html',1,'ZenitUI::ZMarkup']]],
-  ['attrs_6',['Attrs',['../classZenitUI_1_1ZMarkup_1_1Attrs.html',1,'ZenitUI::ZMarkup']]]
+  ['attrs_6',['Attrs',['../classZenitUI_1_1ZMarkup_1_1Attrs.html',1,'ZenitUI::ZMarkup']]],
+  ['axislayout_7',['AxisLayout',['../structZenitUI_1_1UI_1_1SplitPane_1_1AxisLayout.html',1,'ZenitUI::UI::SplitPane']]]
 ];

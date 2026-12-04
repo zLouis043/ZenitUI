@@ -96,20 +96,37 @@ $(function(){initNavTree('ImageContainer_8hpp.html','',''); });
 </div><!--header-->
 <div class="contents">
 
-<p>A node that draws a single texture into its rect.  
+<p>A node that draws a single texture into its rect with optional cropping and fit modes.  
 <a href="#details">More...</a></p>
 <div class="textblock"><code>#include &quot;<a class="el" href="Common_8hpp_source.html">Common.hpp</a>&quot;</code><br />
 <code>#include &quot;<a class="el" href="Layout_8hpp_source.html">Layout.hpp</a>&quot;</code><br />
+<code>#include &lt;algorithm&gt;</code><br />
+<code>#include &lt;optional&gt;</code><br />
+<code>#include &lt;string_view&gt;</code><br />
+<code>#include &lt;utility&gt;</code><br />
 </div>
 <p><a href="ImageContainer_8hpp_source.html">Go to the source code of this file.</a></p>
 <table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-nested-classes" class="groupheader"><a id="nested-classes" name="nested-classes"></a>
 Classes</h2></td></tr>
 <tr class="memitem:ZenitUI_3A_3AUI_3A_3AImageContainer" id="r_ZenitUI_3A_3AUI_3A_3AImageContainer"><td class="memItemLeft" align="right" valign="top">class &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classZenitUI_1_1UI_1_1ImageContainer.html">ZenitUI::UI::ImageContainer</a></td></tr>
-<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">A single-texture node.  <a href="classZenitUI_1_1UI_1_1ImageContainer.html#details">More...</a><br /></td></tr>
+<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">A single-texture node supporting sub-rect cropping (<span class="tt">sourceRect</span>) and <span class="tt"><a class="el" href="group__grp__widgets.html#gae111ba8837ac6b220f53e3398489ee56" title="How ImageContainer fits the source texture into its layout rect.">ObjectFit</a></span>.  <a href="classZenitUI_1_1UI_1_1ImageContainer.html#details">More...</a><br /></td></tr>
+</table><table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 id="header-enum-members" class="groupheader"><a id="enum-members" name="enum-members"></a>
+Enumerations</h2></td></tr>
+<tr class="memitem:gae111ba8837ac6b220f53e3398489ee56" id="r_gae111ba8837ac6b220f53e3398489ee56"><td class="memItemLeft" align="right" valign="top">enum class &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group__grp__widgets.html#gae111ba8837ac6b220f53e3398489ee56">ZenitUI::UI::ObjectFit</a> { <br />
+&#160;&#160;<a class="el" href="group__grp__widgets.html#ggae111ba8837ac6b220f53e3398489ee56adb3e3f51c9107e26c9bccf9a188ce2ed">ObjectFit::Fill</a>
+, <a class="el" href="group__grp__widgets.html#ggae111ba8837ac6b220f53e3398489ee56a0e75eff17752bae4ab31af7ad9b45484">ObjectFit::Contain</a>
+, <a class="el" href="group__grp__widgets.html#ggae111ba8837ac6b220f53e3398489ee56ac795dfff10a7c952f4c5438951e9ece9">ObjectFit::Cover</a>
+, <a class="el" href="group__grp__widgets.html#ggae111ba8837ac6b220f53e3398489ee56a6adf97f83acf6453d4a6a4b1070f3754">ObjectFit::None</a>
+, <br />
+&#160;&#160;<a class="el" href="group__grp__widgets.html#ggae111ba8837ac6b220f53e3398489ee56a91d8b241f7993e6010a4b204db96cb32">ObjectFit::ScaleDown</a>
+<br />
+ }</td></tr>
+<tr class="memdesc:gae111ba8837ac6b220f53e3398489ee56"><td class="mdescLeft">&#160;</td><td class="mdescRight">How <span class="tt">ImageContainer</span> fits the source texture into its layout rect.  <a href="group__grp__widgets.html#gae111ba8837ac6b220f53e3398489ee56">More...</a><br /></td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
-<div class="textblock"><p>A node that draws a single texture into its rect. </p>
+<div class="textblock"><p>A node that draws a single texture into its rect with optional cropping and fit modes. </p>
 <p>Uses the style's <span class="tt">tint</span> colour to modulate the texture alpha; the renderer receives the resulting colour. The intrinsic size is zero — the caller must set an explicit size or wrap the container in a layout that does. </p>
 </div></div><!-- contents -->
 </div><!-- doc-content -->

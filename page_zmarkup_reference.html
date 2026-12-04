@@ -326,6 +326,81 @@ ScrollView</h2>
 <p>Scrollable container.</p>
 <p>C++ class: <a class="el" href="classZenitUI_1_1UI_1_1ScrollView.html">ZenitUI::UI::ScrollView</a></p>
 <div class="fragment"><div class="line">ScrollView</div>
+</div><!-- fragment --><h2 class="doxsection"><a class="anchor" id="zm_tag_SplitPane"></a>
+SplitPane</h2>
+<p>Two-pane resizable split container with a draggable divider.</p>
+<p>C++ class: <a class="el" href="classZenitUI_1_1UI_1_1SplitPane.html">ZenitUI::UI::SplitPane</a></p>
+<table class="markdownTable">
+<tr class="markdownTableHead">
+<th class="markdownTableHeadNone">Attribute  </th><th class="markdownTableHeadNone">Type  </th><th class="markdownTableHeadNone">Default  </th><th class="markdownTableHeadNone">Description  </th></tr>
+<tr class="markdownTableRowOdd">
+<td class="markdownTableBodyNone"><span class="tt">orientation</span>  </td><td class="markdownTableBodyNone">string  </td><td class="markdownTableBodyNone"><span class="tt">horizontal</span>  </td><td class="markdownTableBodyNone">Split direction: <span class="tt">horizontal</span> (left/right) or <span class="tt">vertical</span> (top/bottom).  </td></tr>
+<tr class="markdownTableRowEven">
+<td class="markdownTableBodyNone"><span class="tt">ratio</span>  </td><td class="markdownTableBodyNone">number  </td><td class="markdownTableBodyNone"><span class="tt">0.5</span>  </td><td class="markdownTableBodyNone">Initial split ratio in <span class="tt">[0, 1]</span> for the first pane.  </td></tr>
+<tr class="markdownTableRowOdd">
+<td class="markdownTableBodyNone"><span class="tt">splitter-size</span>  </td><td class="markdownTableBodyNone">number  </td><td class="markdownTableBodyNone"><span class="tt">6</span>  </td><td class="markdownTableBodyNone">Divider thickness in pixels.  </td></tr>
+<tr class="markdownTableRowEven">
+<td class="markdownTableBodyNone"><span class="tt">min-pane-size</span>  </td><td class="markdownTableBodyNone">number  </td><td class="markdownTableBodyNone"><span class="tt">40</span>  </td><td class="markdownTableBodyNone">Minimum size in pixels for each pane.  </td></tr>
+</table>
+<p>Style parts: <span class="tt">SplitPane::splitter</span></p>
+<div class="fragment"><div class="line">SplitPane orientation=&quot;vertical&quot; ratio=&quot;0.35&quot; splitter-size=&quot;8&quot; min-pane-size=&quot;80&quot;</div>
+</div><!-- fragment --><h2 class="doxsection"><a class="anchor" id="zm_tag_TabView"></a>
+TabView</h2>
+<p>Tabbed container displaying a strip of tab buttons and one active <span class="tt">Tab</span> page at a time.</p>
+<p>C++ class: <a class="el" href="classZenitUI_1_1UI_1_1TabView.html">ZenitUI::UI::TabView</a></p>
+<table class="markdownTable">
+<tr class="markdownTableHead">
+<th class="markdownTableHeadNone">Attribute  </th><th class="markdownTableHeadNone">Type  </th><th class="markdownTableHeadNone">Default  </th><th class="markdownTableHeadNone">Description  </th></tr>
+<tr class="markdownTableRowOdd">
+<td class="markdownTableBodyNone"><span class="tt">selected</span>  </td><td class="markdownTableBodyNone">integer  </td><td class="markdownTableBodyNone"><span class="tt">0</span>  </td><td class="markdownTableBodyNone">Initial 0-based active tab index.  </td></tr>
+<tr class="markdownTableRowEven">
+<td class="markdownTableBodyNone"><span class="tt">position</span>  </td><td class="markdownTableBodyNone">string  </td><td class="markdownTableBodyNone"><span class="tt">top</span>  </td><td class="markdownTableBodyNone">Tab bar placement: <span class="tt">top</span> or <span class="tt">bottom</span>.  </td></tr>
+</table>
+<div class="fragment"><div class="line">TabView selected=&quot;0&quot; position=&quot;bottom&quot;</div>
+</div><!-- fragment --><h2 class="doxsection"><a class="anchor" id="zm_tag_Tab"></a>
+Tab</h2>
+<p>Single page inside a <span class="tt">TabView</span>.</p>
+<p>C++ class: <a class="el" href="classZenitUI_1_1UI_1_1Tab.html">ZenitUI::UI::Tab</a></p>
+<table class="markdownTable">
+<tr class="markdownTableHead">
+<th class="markdownTableHeadNone">Attribute  </th><th class="markdownTableHeadNone">Type  </th><th class="markdownTableHeadNone">Default  </th><th class="markdownTableHeadNone">Description  </th></tr>
+<tr class="markdownTableRowOdd">
+<td class="markdownTableBodyNone"><span class="tt">title</span>  </td><td class="markdownTableBodyNone">string  </td><td class="markdownTableBodyNone"><span class="tt">""</span>  </td><td class="markdownTableBodyNone">Label shown on the corresponding tab button.  </td></tr>
+<tr class="markdownTableRowEven">
+<td class="markdownTableBodyNone"><span class="tt">disabled</span>  </td><td class="markdownTableBodyNone">boolean  </td><td class="markdownTableBodyNone"><span class="tt">false</span>  </td><td class="markdownTableBodyNone">When <span class="tt">true</span>, the tab cannot be selected.  </td></tr>
+</table>
+<div class="fragment"><div class="line">Tab title=&quot;General&quot; disabled=&quot;false&quot;</div>
+</div><!-- fragment --><h2 class="doxsection"><a class="anchor" id="zm_tag_TreeView"></a>
+TreeView</h2>
+<p>Scrollable hierarchical tree view with expandable items and keyboard navigation.</p>
+<p>C++ class: <a class="el" href="classZenitUI_1_1UI_1_1TreeView.html">ZenitUI::UI::TreeView</a></p>
+<table class="markdownTable">
+<tr class="markdownTableHead">
+<th class="markdownTableHeadNone">Attribute  </th><th class="markdownTableHeadNone">Type  </th><th class="markdownTableHeadNone">Default  </th><th class="markdownTableHeadNone">Description  </th></tr>
+<tr class="markdownTableRowOdd">
+<td class="markdownTableBodyNone"><span class="tt">indent</span>  </td><td class="markdownTableBodyNone">number  </td><td class="markdownTableBodyNone"><span class="tt">18</span>  </td><td class="markdownTableBodyNone">Horizontal indentation per nesting level in pixels.  </td></tr>
+</table>
+<div class="fragment"><div class="line">TreeView indent=&quot;20&quot;</div>
+</div><!-- fragment --><h2 class="doxsection"><a class="anchor" id="zm_tag_TreeItem"></a>
+TreeItem</h2>
+<p>Single hierarchical node inside a <span class="tt">TreeView</span> or another <span class="tt">TreeItem</span>.</p>
+<p>C++ class: <a class="el" href="classZenitUI_1_1UI_1_1TreeItem.html">ZenitUI::UI::TreeItem</a></p>
+<p>Text content: item label (used when <span class="tt">label</span> is absent)</p>
+<table class="markdownTable">
+<tr class="markdownTableHead">
+<th class="markdownTableHeadNone">Attribute  </th><th class="markdownTableHeadNone">Type  </th><th class="markdownTableHeadNone">Default  </th><th class="markdownTableHeadNone">Description  </th></tr>
+<tr class="markdownTableRowOdd">
+<td class="markdownTableBodyNone"><span class="tt">label</span>  </td><td class="markdownTableBodyNone">string  </td><td class="markdownTableBodyNone"><span class="tt">""</span>  </td><td class="markdownTableBodyNone">Text label displayed on the row.  </td></tr>
+<tr class="markdownTableRowEven">
+<td class="markdownTableBodyNone"><span class="tt">value</span>  </td><td class="markdownTableBodyNone">string  </td><td class="markdownTableBodyNone"><span class="tt">""</span>  </td><td class="markdownTableBodyNone">Optional identifier or data payload string.  </td></tr>
+<tr class="markdownTableRowOdd">
+<td class="markdownTableBodyNone"><span class="tt">expanded</span>  </td><td class="markdownTableBodyNone">boolean  </td><td class="markdownTableBodyNone"><span class="tt">false</span>  </td><td class="markdownTableBodyNone">Initial expanded state when the item has children.  </td></tr>
+<tr class="markdownTableRowEven">
+<td class="markdownTableBodyNone"><span class="tt">selected</span>  </td><td class="markdownTableBodyNone">boolean  </td><td class="markdownTableBodyNone"><span class="tt">false</span>  </td><td class="markdownTableBodyNone">When <span class="tt">true</span>, selects this item initially inside the <span class="tt">TreeView</span>.  </td></tr>
+<tr class="markdownTableRowOdd">
+<td class="markdownTableBodyNone"><span class="tt">expandable</span>  </td><td class="markdownTableBodyNone">boolean  </td><td class="markdownTableBodyNone"><span class="tt">false</span>  </td><td class="markdownTableBodyNone">Show expand arrow even when no child items are mounted yet (for lazy loading).  </td></tr>
+</table>
+<div class="fragment"><div class="line">TreeItem label=&quot;Assets&quot; value=&quot;assets&quot; expanded=&quot;true&quot; selected=&quot;false&quot; expandable=&quot;false&quot;</div>
 </div><!-- fragment --><h2 class="doxsection"><a class="anchor" id="zm_tag_VirtualList"></a>
 VirtualList</h2>
 <p>Virtualized list that recycles prefab instances.</p>
@@ -360,7 +435,13 @@ Popup</h2>
 ImageContainer</h2>
 <p>Single-texture image node (bind texture from C++ via <span class="tt">setTexture</span>).</p>
 <p>C++ class: <a class="el" href="classZenitUI_1_1UI_1_1ImageContainer.html">ZenitUI::UI::ImageContainer</a></p>
-<div class="fragment"><div class="line">ImageContainer</div>
+<table class="markdownTable">
+<tr class="markdownTableHead">
+<th class="markdownTableHeadNone">Attribute  </th><th class="markdownTableHeadNone">Type  </th><th class="markdownTableHeadNone">Default  </th><th class="markdownTableHeadNone">Description  </th></tr>
+<tr class="markdownTableRowOdd">
+<td class="markdownTableBodyNone"><span class="tt">fit</span>  </td><td class="markdownTableBodyNone">string  </td><td class="markdownTableBodyNone"><span class="tt">fill</span>  </td><td class="markdownTableBodyNone">Fit mode: <span class="tt">fill</span>, <span class="tt">contain</span>, <span class="tt">cover</span>, <span class="tt">none</span>, or <span class="tt">scale-down</span>.  </td></tr>
+</table>
+<div class="fragment"><div class="line">ImageContainer fit=&quot;contain&quot;</div>
 </div><!-- fragment --><h2 class="doxsection"><a class="anchor" id="zm_tag_Tooltip"></a>
 Tooltip</h2>
 <p>Portal-based hover label.</p>

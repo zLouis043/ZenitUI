@@ -11,9 +11,10 @@ var searchData=
   ['slot_8',['Slot',['../page_zmarkup_reference.html#zm_tag_Slot',1,'']]],
   ['spacer_9',['Spacer',['../page_zmarkup_reference.html#zm_tag_Spacer',1,'']]],
   ['spacing_10',['Spacing',['../page_zstyle_reference.html#zstyle_g_Spacing',1,'']]],
-  ['stack_11',['Stack',['../page_zmarkup_reference.html#zm_tag_Stack',1,'']]],
-  ['start_20hello_20markup_12',['Quick Start (Hello Markup)',['../index.html#sec_quickstart',1,'']]],
-  ['structural_20tags_13',['Structural Tags',['../page_zmarkup_reference.html#zm_structural',1,'']]],
-  ['suggested_20reading_20order_14',['Suggested Reading Order',['../index.html#sec_learning_path',1,'']]],
-  ['syntax_15',['Basic Syntax',['../page_zmarkup_reference.html#zm_syntax',1,'']]]
+  ['splitpane_11',['SplitPane',['../page_zmarkup_reference.html#zm_tag_SplitPane',1,'']]],
+  ['stack_12',['Stack',['../page_zmarkup_reference.html#zm_tag_Stack',1,'']]],
+  ['start_20hello_20markup_13',['Quick Start (Hello Markup)',['../index.html#sec_quickstart',1,'']]],
+  ['structural_20tags_14',['Structural Tags',['../page_zmarkup_reference.html#zm_structural',1,'']]],
+  ['suggested_20reading_20order_15',['Suggested Reading Order',['../index.html#sec_learning_path',1,'']]],
+  ['syntax_16',['Basic Syntax',['../page_zmarkup_reference.html#zm_syntax',1,'']]]
 ];

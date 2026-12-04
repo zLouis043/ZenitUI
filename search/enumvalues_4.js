@@ -1,8 +1,5 @@
 var searchData=
 [
-  ['generalsibling_0',['GeneralSibling',['../group__grp__zstyle.html#gga61465d725d3a5ae91642a3f0e01aa113a246f6efc07b6640438db830af1708935',1,'ZenitUI']]],
-  ['glsl300es_1',['GLSL300ES',['../group__grp__core.html#gga544be25d4522a6a93f8e7a6300def03ea7f73ee2692f6ac47e01223262e106341',1,'ZenitUI']]],
-  ['glsl330_2',['GLSL330',['../group__grp__core.html#gga544be25d4522a6a93f8e7a6300def03eaa0e6ab91ff8da26d476a797b90aee303',1,'ZenitUI']]],
-  ['grab_3',['Grab',['../group__grp__core.html#ggaf524a64f20c77d932214bfed383b3289ab635ceb01a10e96cdbefa95d72b25750',1,'ZenitUI']]],
-  ['grabbing_4',['Grabbing',['../group__grp__core.html#ggaf524a64f20c77d932214bfed383b3289a7048249bf8d51be67349b047afb66807',1,'ZenitUI']]]
+  ['effects_0',['Effects',['../group__grp__core.html#ggada7f34c1ace3e7a57e6c0b00b86505cea527e4752a2eecd45e2d54bad52433916',1,'ZenitUI']]],
+  ['end_1',['End',['../group__grp__core.html#gga0f6a074d868a17d846a8e99282b084a5a87557f11575c0ad78e4e28abedc13b6e',1,'EndZenitUI'],['../group__grp__core.html#gga89eb7866ba43696b07adaac980a2a5b0a87557f11575c0ad78e4e28abedc13b6e',1,'EndZenitUI']]]
 ];

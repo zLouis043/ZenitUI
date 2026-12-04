@@ -9,7 +9,7 @@ var searchData=
   ['vec3_6',['Vec3',['../structZenitUI_1_1Vec3.html',1,'ZenitUI']]],
   ['vec4_7',['Vec4',['../structZenitUI_1_1Vec4.html',1,'ZenitUI']]],
   ['vertex2d_8',['Vertex2D',['../structZenitUI_1_1Vertex2D.html',1,'ZenitUI']]],
-  ['vertical_9',['Vertical',['../group__grp__core.html#ggaa4d6ce73648fe3085851e0e7bfd42f32a06ce2a25e5d12c166a36f654dbea6012',1,'ZenitUI']]],
+  ['vertical_9',['Vertical',['../group__grp__widgets.html#gga3803efe341002e9f34bcc30291313855a06ce2a25e5d12c166a36f654dbea6012',1,'VerticalZenitUI::UI'],['../group__grp__core.html#ggaa4d6ce73648fe3085851e0e7bfd42f32a06ce2a25e5d12c166a36f654dbea6012',1,'VerticalZenitUI']]],
   ['verticalthumb_10',['verticalThumb',['../structZenitUI_1_1ScrollController.html#a299d89b7544613850412c9b371926def',1,'ZenitUI::ScrollController']]],
   ['viable_20backend_20vs_20optional_20features_11',['2. Minimum Viable Backend vs Optional Features',['../page_custom_backends.html#sec_backend_minimum',1,'']]],
   ['viewport_12',['viewport',['../structZenitUI_1_1UIContext.html#a9169b6dd2baa66f81ac2c41ede5bc0c4',1,'ZenitUI::UIContext']]],
@@ -19,7 +19,8 @@ var searchData=
   ['virtualview_16',['VirtualView',['../classZenitUI_1_1UI_1_1VirtualView.html',1,'ZenitUI::UI::VirtualView'],['../classZenitUI_1_1UI_1_1VirtualView.html#a13f42c7a4fc1882d77e7f82802e4ae72',1,'ZenitUI::UI::VirtualView::VirtualView()'],['../page_zmarkup_reference.html#zm_tag_VirtualView',1,'VirtualView']]],
   ['virtualview_2ehpp_17',['VirtualView.hpp',['../VirtualView_8hpp.html',1,'']]],
   ['visible_18',['visible',['../structZenitUI_1_1NodeConfig.html#a291de93b8ac0afaab6fae6f84d73573c',1,'ZenitUI::NodeConfig']]],
-  ['visual_19',['Visual',['../page_zstyle_reference.html#zstyle_g_Visual',1,'']]],
-  ['vs_20optional_20features_20',['2. Minimum Viable Backend vs Optional Features',['../page_custom_backends.html#sec_backend_minimum',1,'']]],
-  ['vstack_21',['VStack',['../group__grp__widgets.html#gaac4e85376513ca6e4bf89008d4385e79',1,'ZenitUI::UI::VStack()'],['../page_zmarkup_reference.html#zm_tag_VStack',1,'VStack']]]
+  ['visibleitems_19',['visibleItems',['../classZenitUI_1_1UI_1_1TreeView.html#ab98a2ebc6fd90cc3da978b742ed24a19',1,'ZenitUI::UI::TreeView']]],
+  ['visual_20',['Visual',['../page_zstyle_reference.html#zstyle_g_Visual',1,'']]],
+  ['vs_20optional_20features_21',['2. Minimum Viable Backend vs Optional Features',['../page_custom_backends.html#sec_backend_minimum',1,'']]],
+  ['vstack_22',['VStack',['../group__grp__widgets.html#gaac4e85376513ca6e4bf89008d4385e79',1,'ZenitUI::UI::VStack()'],['../page_zmarkup_reference.html#zm_tag_VStack',1,'VStack']]]
 ];
