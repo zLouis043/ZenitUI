@@ -173,6 +173,7 @@ namespace ZenitUI::UI
             std::shared_ptr<Layout> node;
             int index{-1};
             float naturalWidth{0.0f};
+            float appliedWidth{-1.0f};
         };
         std::vector<Entry> materialized;
 

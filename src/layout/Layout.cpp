@@ -923,6 +923,8 @@ namespace ZenitUI
 		internal_.styleInitialized = 1;
 		style_.initImmediate(*this);
 		internal_.pendingTransition = 0;
+		lastMeasureW_ = -1.0f;
+		lastMeasureH_ = -1.0f;
 		anim_.syncCss(*this);
 		for (auto &c : children)
 			if (c)

@@ -220,3 +220,44 @@ TEST(Table, zmarkup_columns_custom_cell_factory_and_horizontal_header_sync)
     ctx.runFrame(0.016f);
     CHECK_NEAR(tbl->headerRow()->getRect().x, tbl->headerBar()->getRect().x - 80.0f, 1.0f);
 }
+
+TEST(Table, horizontal_scroll_past_viewport_width_keeps_rows_visible_and_clickable)
+{
+    UIContext ctx;
+    ctx.viewport = {250.0f, 200.0f};
+
+    auto tbl = UI::Table::create(28.0f, 30.0f);
+    tbl->setSize(Px(250.0f), Px(200.0f));
+    tbl->addColumn("A", 200.0f);
+    tbl->addColumn("B", 200.0f);
+    tbl->addColumn("C", 300.0f); // total = 700px (> 2 * viewportWidth)
+    tbl->setRowCount(5);
+    tbl->setCellTextProvider([](int r, int c) { return std::to_string(r) + "," + std::to_string(c); });
+
+    ctx.mount(tbl);
+    ctx.runFrame(0.016f);
+
+    // Scroll right past the entire viewport width (350px > 250px)
+    tbl->body()->scrollToX(350.0f);
+    ctx.runFrame(0.016f);
+
+    CHECK(!tbl->body()->children.empty());
+    const Rect bodyRect = tbl->body()->getRect();
+    const Rect row0 = tbl->body()->children[0]->getRect();
+
+    // Row spans full 700px column width and still intersects the visible body viewport
+    CHECK_NEAR(row0.width, 700.0f, 1.0f);
+    CHECK(row0.x + row0.width > bodyRect.x + bodyRect.width - 1.0f);
+
+    // Clicking on the scrolled-in right column still hits and selects row 0
+    ctx.pointer.pos = {bodyRect.x + 120.0f, row0.y + row0.height * 0.5f};
+    ctx.pointer[MouseButton::Left].pressed = true;
+    ctx.pointer[MouseButton::Left].down = true;
+    ctx.runFrame(0.016f);
+    ctx.pointer[MouseButton::Left].pressed = false;
+    ctx.pointer[MouseButton::Left].down = false;
+    ctx.pointer[MouseButton::Left].released = true;
+    ctx.runFrame(0.016f);
+
+    CHECK(tbl->getSelectedRow() == 0);
+}

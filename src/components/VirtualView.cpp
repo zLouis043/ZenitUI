@@ -181,18 +181,32 @@ namespace ZenitUI::UI
 
         float naturalW = 0.0f;
         const auto &st = getStyle();
-        if (st.overflowX == Overflow::Auto || st.overflowX == Overflow::Scroll)
+        const bool allowHScroll = (st.overflowX == Overflow::Auto || st.overflowX == Overflow::Scroll);
+        if (allowHScroll)
         {
             auto &ib = node->getInlineBase();
-            auto prevW = ib.width;
             ib.width = Auto();
             naturalW = node->measure(1e9f, rowH).x;
-            ib.width = prevW;
         }
 
-        node->getInlineBase().width = Percent(100.0f);
-        node->measure(rect.width, rowH);
-        materialized.push_back({node, index, naturalW});
+        float appliedW = -1.0f;
+        if (allowHScroll)
+        {
+            appliedW = std::max(rect.width, naturalW);
+            for (const auto &e : materialized)
+                appliedW = std::max(appliedW, e.naturalWidth);
+            node->getInlineBase().width = Px(appliedW);
+            node->snapStyleImmediate();
+            node->measure(appliedW, rowH);
+        }
+        else
+        {
+            node->getInlineBase().width = Percent(100.0f);
+            node->snapStyleImmediate();
+            node->measure(rect.width, rowH);
+        }
+
+        materialized.push_back({node, index, naturalW, appliedW});
         return true;
     }
 
@@ -271,12 +285,22 @@ namespace ZenitUI::UI
             rebuildCumulative(availW);
         }
 
-        float maxW = availW;
+        float maxW = (availW < 1e8f) ? availW : 0.0f;
         const auto &st = getStyle();
-        if (st.overflowX == Overflow::Auto || st.overflowX == Overflow::Scroll)
+        const bool allowHScroll = (st.overflowX == Overflow::Auto || st.overflowX == Overflow::Scroll);
+        if (allowHScroll)
         {
             for (const auto &e : materialized)
                 maxW = std::max(maxW, e.naturalWidth);
+
+            for (auto &e : materialized)
+            {
+                if (!e.node || std::abs(e.appliedWidth - maxW) <= 0.01f)
+                    continue;
+                e.appliedWidth = maxW;
+                e.node->getInlineBase().width = Px(maxW);
+                e.node->snapStyleImmediate();
+            }
         }
 
         float totalH = cumulativeHeights.empty() ? 0.0f : cumulativeHeights.back();
