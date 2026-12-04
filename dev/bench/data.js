@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1796385370367,
+  "lastUpdate": 1796386515637,
   "repoUrl": "https://github.com/zLouis043/ZenitUI",
   "entries": {
     "ZenitUI benchmarks": [
@@ -23768,6 +23768,170 @@ window.BENCHMARK_DATA = {
           {
             "name": "system.frame.filtered50.rotAnim",
             "value": 87.7243,
+            "unit": "us"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "louis.003.lt@gmail.com",
+            "name": "zLouis043",
+            "username": "zLouis043"
+          },
+          "committer": {
+            "email": "louis.003.lt@gmail.com",
+            "name": "zLouis043",
+            "username": "zLouis043"
+          },
+          "distinct": true,
+          "id": "665785e5253ebd2b375ee1b16295727c32750db1",
+          "message": "feat(widgets): add MenuBar, Menu, MenuItem, MenuSeparator, and structured ContextMenu\n\n- MenuBar/Menu/MenuItem/MenuSeparator: add application menu bar with click-toggle, hover-switching, right-aligned shortcuts, checkable items, dividers, nested submenus, per-frame keyboard consumption guard, and structured ContextMenu(std::vector<MenuEntry>)\n- ZMarkup: register MenuBar, Menu, MenuItem, and MenuSeparator via TagBuilder (33 built-in tags)\n- Tests: add menu lifecycle, submenu/menubar keyboard navigation, standalone ContextMenu, and ZMarkup declaration tests",
+          "timestamp": "2026-12-04T13:12:28+01:00",
+          "tree_id": "2d3087d7dcfb6be01acfbad05ce22cbef7a3550b",
+          "url": "https://github.com/zLouis043/ZenitUI/commit/665785e5253ebd2b375ee1b16295727c32750db1"
+        },
+        "date": 1796386513784,
+        "tool": "customSmallerIsBetter",
+        "benches": [
+          {
+            "name": "parse.zstyle.200rules",
+            "value": 188.062,
+            "unit": "us"
+          },
+          {
+            "name": "parse.zmarkup.100elements",
+            "value": 0.92903,
+            "unit": "us"
+          },
+          {
+            "name": "micro.Value.construct_1term",
+            "value": 0.00300562,
+            "unit": "us"
+          },
+          {
+            "name": "micro.Value.construct_2term",
+            "value": 0.0162904,
+            "unit": "us"
+          },
+          {
+            "name": "micro.Value.lerp",
+            "value": 0.0143983,
+            "unit": "us"
+          },
+          {
+            "name": "micro.ComputedStyle.from",
+            "value": 0.407813,
+            "unit": "us"
+          },
+          {
+            "name": "micro.ComputedStyle.copy",
+            "value": 0.519058,
+            "unit": "us"
+          },
+          {
+            "name": "micro.ComputedStyle.from_with_parent",
+            "value": 0.481859,
+            "unit": "us"
+          },
+          {
+            "name": "micro.evaluateKeyframes",
+            "value": 0.251905,
+            "unit": "us"
+          },
+          {
+            "name": "micro.tickCss.100",
+            "value": 0.692272,
+            "unit": "us"
+          },
+          {
+            "name": "micro.tickCssAndOverlay.100",
+            "value": 25.3468,
+            "unit": "us"
+          },
+          {
+            "name": "micro.tickImperative.100",
+            "value": 20.7735,
+            "unit": "us"
+          },
+          {
+            "name": "micro.tree.addChild.1000",
+            "value": 6.85778,
+            "unit": "us"
+          },
+          {
+            "name": "micro.tree.removeAllChildren.1000",
+            "value": 0.90525,
+            "unit": "us"
+          },
+          {
+            "name": "micro.tree.drawChildren.500",
+            "value": 19.1893,
+            "unit": "us"
+          },
+          {
+            "name": "micro.SmallVector.push_back_inline",
+            "value": 0.00274395,
+            "unit": "us"
+          },
+          {
+            "name": "system.frame.static100",
+            "value": 28.0765,
+            "unit": "us"
+          },
+          {
+            "name": "system.frame.200rules",
+            "value": 63.5214,
+            "unit": "us"
+          },
+          {
+            "name": "system.frame.transitions100",
+            "value": 33.4025,
+            "unit": "us"
+          },
+          {
+            "name": "system.frame.animated100",
+            "value": 67.0009,
+            "unit": "us"
+          },
+          {
+            "name": "system.frame.wide200",
+            "value": 58.6958,
+            "unit": "us"
+          },
+          {
+            "name": "system.frame.layout_stress",
+            "value": 41.5696,
+            "unit": "us"
+          },
+          {
+            "name": "system.frame.mixed200",
+            "value": 61.0222,
+            "unit": "us"
+          },
+          {
+            "name": "system.frame.large1000",
+            "value": 296.95,
+            "unit": "us"
+          },
+          {
+            "name": "system.frame.classChange.1000",
+            "value": 306.885,
+            "unit": "us"
+          },
+          {
+            "name": "system.frame.filtered50.static",
+            "value": 28.8036,
+            "unit": "us"
+          },
+          {
+            "name": "system.frame.filtered50.scaleAnim",
+            "value": 45.7632,
+            "unit": "us"
+          },
+          {
+            "name": "system.frame.filtered50.rotAnim",
+            "value": 39.1222,
             "unit": "us"
           }
         ]
