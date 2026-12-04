@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1796386748711,
+  "lastUpdate": 1796388439105,
   "repoUrl": "https://github.com/zLouis043/ZenitUI",
   "entries": {
     "ZenitUI backend benchmarks (Raylib & SDL3)": [
@@ -3625,6 +3625,80 @@ window.BENCHMARK_DATA = {
           {
             "name": "sdl3.frame.filters_10",
             "value": 2827.86,
+            "unit": "us"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "louis.003.lt@gmail.com",
+            "name": "zLouis043",
+            "username": "zLouis043"
+          },
+          "committer": {
+            "email": "louis.003.lt@gmail.com",
+            "name": "zLouis043",
+            "username": "zLouis043"
+          },
+          "distinct": true,
+          "id": "96c458aaf7363deeb43918def0c6dc62e88e5ba1",
+          "message": "fix(SplitPane): invalidate style cache when toggling splitter resize cursor\n\n- SplitPane: call style_.invalidateCache() and sync currentStyle.cursor in updateSplitterCursor() so ew-resize/ns-resize applies immediately on hover and resets cleanly on exit even while SplitPane retains focus\n- Tests: add regression test SplitPane.cursor_updates_on_hover_and_resets_while_focused",
+          "timestamp": "2026-12-04T13:38:49+01:00",
+          "tree_id": "c551ae2f223db96b59ba89978f5cc6f7b8863491",
+          "url": "https://github.com/zLouis043/ZenitUI/commit/96c458aaf7363deeb43918def0c6dc62e88e5ba1"
+        },
+        "date": 1796388437008,
+        "tool": "customSmallerIsBetter",
+        "benches": [
+          {
+            "name": "raylib.frame.static_dashboard",
+            "value": 5404.68,
+            "unit": "us"
+          },
+          {
+            "name": "raylib.render.static_dashboard",
+            "value": 5358.79,
+            "unit": "us"
+          },
+          {
+            "name": "raylib.frame.rounded_cards_200",
+            "value": 10079.4,
+            "unit": "us"
+          },
+          {
+            "name": "raylib.frame.virtual_scroll_10k",
+            "value": 5407.89,
+            "unit": "us"
+          },
+          {
+            "name": "raylib.frame.filters_10",
+            "value": 3101.61,
+            "unit": "us"
+          },
+          {
+            "name": "sdl3.frame.static_dashboard",
+            "value": 5908.9,
+            "unit": "us"
+          },
+          {
+            "name": "sdl3.render.static_dashboard",
+            "value": 5818.58,
+            "unit": "us"
+          },
+          {
+            "name": "sdl3.frame.rounded_cards_200",
+            "value": 10960.2,
+            "unit": "us"
+          },
+          {
+            "name": "sdl3.frame.virtual_scroll_10k",
+            "value": 5312.47,
+            "unit": "us"
+          },
+          {
+            "name": "sdl3.frame.filters_10",
+            "value": 2822.14,
             "unit": "us"
           }
         ]
