@@ -60,6 +60,19 @@ namespace ZenitUI::UI
     }
 
     /**
+     * \brief Create a 2D grid container (`LayoutType::Grid`).
+     * \param children Optional initial children; ownership is transferred.
+     */
+    inline std::shared_ptr<Layout> Grid(std::initializer_list<std::shared_ptr<Layout>> children = {})
+    {
+        auto l = std::make_shared<Layout>(LayoutType::Grid);
+        l->setStyleTag("Grid");
+        for (auto &c : children)
+            l->addChild(c);
+        return l;
+    }
+
+    /**
      * \class Panel
      * \brief A generic `Stack` container that blocks raycasts.
      *

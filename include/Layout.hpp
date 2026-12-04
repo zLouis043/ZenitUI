@@ -646,6 +646,10 @@ namespace ZenitUI
 
 		LayoutType getEffectiveLayoutType() const
 		{
+			if (type == LayoutType::Grid ||
+				!style_.currentStyle.gridTemplateColumns.empty() ||
+				!style_.currentStyle.gridTemplateRows.empty())
+				return LayoutType::Grid;
 			if (style_.currentStyle.direction == Direction::Row)
 				return LayoutType::Horizontal;
 			if (style_.currentStyle.direction == Direction::Column)
@@ -1286,6 +1290,9 @@ namespace ZenitUI
 
 		/** \brief Lay out children in a Stack: all centered/anchored in the same box. */
 		void arrangeStackFlow(const Rect &inner);
+
+		/** \brief Lay out children in a 2D CSS-style grid. */
+		void arrangeGridFlow(const Rect &inner, float gapX, float gapY);
 
 		/**
 		 * \brief `std::clamp` that handles the case where `hi < lo` by returning `hi`.

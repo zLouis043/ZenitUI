@@ -768,6 +768,235 @@ namespace ZenitUI
             return ParseResult::Ok;
         }
 
+        bool parseSingleGridTrack(std::string_view tok, GridTrack &out)
+        {
+            tok = trimView(tok);
+            if (tok.empty())
+                return false;
+            if (tok == "auto")
+            {
+                out = GridTrack::Auto();
+                return true;
+            }
+            if (tok.size() > 2 && tok.substr(tok.size() - 2) == "fr")
+            {
+                float f = 0.0f;
+                if (!parseStrictFloat(tok.substr(0, tok.size() - 2), f) || f < 0.0f)
+                    return false;
+                out = GridTrack::Fr(f);
+                return true;
+            }
+            if (auto v = parseValueToken(tok))
+            {
+                out = v->isAuto() ? GridTrack::Auto() : GridTrack::Fixed(*v);
+                return true;
+            }
+            return false;
+        }
+
+        bool splitTopLevelTokens(std::string_view s, std::vector<std::string_view> &out)
+        {
+            out.clear();
+            int depth = 0;
+            size_t start = std::string_view::npos;
+            for (size_t i = 0; i < s.size(); ++i)
+            {
+                char c = s[i];
+                if (c == '(')
+                {
+                    if (start == std::string_view::npos)
+                        start = i;
+                    ++depth;
+                }
+                else if (c == ')')
+                {
+                    --depth;
+                    if (depth < 0)
+                        return false;
+                }
+                else if (depth == 0 && std::isspace(static_cast<unsigned char>(c)))
+                {
+                    if (start != std::string_view::npos)
+                    {
+                        out.push_back(s.substr(start, i - start));
+                        start = std::string_view::npos;
+                    }
+                }
+                else if (start == std::string_view::npos)
+                {
+                    start = i;
+                }
+            }
+            if (depth != 0)
+                return false;
+            if (start != std::string_view::npos)
+                out.push_back(s.substr(start));
+            return true;
+        }
+
+        bool parseGridTrackList(std::string_view raw, std::vector<GridTrack> &out, bool allowRepeat = true)
+        {
+            raw = trimView(raw);
+            if (raw.empty())
+                return false;
+            if (raw == "none")
+            {
+                out.clear();
+                return true;
+            }
+
+            std::vector<std::string_view> toks;
+            if (!splitTopLevelTokens(raw, toks) || toks.empty())
+                return false;
+
+            std::vector<GridTrack> parsed;
+            for (std::string_view tok : toks)
+            {
+                if (tok.size() >= 8 && tok.rfind("repeat(", 0) == 0 && tok.back() == ')')
+                {
+                    if (!allowRepeat)
+                        return false;
+                    std::string_view inside = tok.substr(7, tok.size() - 8);
+                    size_t comma = std::string_view::npos;
+                    int depth = 0;
+                    for (size_t i = 0; i < inside.size(); ++i)
+                    {
+                        if (inside[i] == '(')
+                            ++depth;
+                        else if (inside[i] == ')')
+                            --depth;
+                        else if (inside[i] == ',' && depth == 0)
+                        {
+                            comma = i;
+                            break;
+                        }
+                    }
+                    if (comma == std::string_view::npos)
+                        return false;
+
+                    int count = 0;
+                    if (!parseStrictInt(inside.substr(0, comma), count) || count < 1 || count > 256)
+                        return false;
+
+                    std::vector<GridTrack> inner;
+                    if (!parseGridTrackList(inside.substr(comma + 1), inner, /*allowRepeat=*/false) || inner.empty())
+                        return false;
+                    if (parsed.size() + inner.size() * static_cast<size_t>(count) > 256)
+                        return false;
+
+                    for (int rep = 0; rep < count; ++rep)
+                        parsed.insert(parsed.end(), inner.begin(), inner.end());
+                    continue;
+                }
+
+                GridTrack tr;
+                if (!parseSingleGridTrack(tok, tr))
+                    return false;
+                parsed.push_back(std::move(tr));
+            }
+
+            if (parsed.empty())
+                return false;
+            out = std::move(parsed);
+            return true;
+        }
+
+        template <Opt<std::vector<GridTrack>> Style::*Member>
+        ParseResult applyGridTemplate(Style &st, std::string_view raw, const ParseCtx &)
+        {
+            std::vector<GridTrack> tracks;
+            if (!parseGridTrackList(raw, tracks))
+                return ParseResult::Invalid;
+            st.*Member = std::move(tracks);
+            return ParseResult::Ok;
+        }
+
+        bool parseGridPlacement(std::string_view raw, GridPlacement &out)
+        {
+            raw = trimView(raw);
+            if (raw.empty())
+                return false;
+
+            const size_t slash = raw.find('/');
+            if (slash == std::string_view::npos)
+            {
+                if (raw == "auto")
+                {
+                    out = GridPlacement::Auto(1);
+                    return true;
+                }
+                auto toks = splitSpaces(raw);
+                if (toks.size() == 1)
+                {
+                    int line = 0;
+                    if (!parseStrictInt(toks[0], line) || line < 1)
+                        return false;
+                    out = GridPlacement::Line(line, 1);
+                    return true;
+                }
+                if (toks.size() == 2 && toks[0] == "span")
+                {
+                    int sp = 0;
+                    if (!parseStrictInt(toks[1], sp) || sp < 1)
+                        return false;
+                    out = GridPlacement::Auto(sp);
+                    return true;
+                }
+                return false;
+            }
+
+            // Disallow more than one '/'
+            if (raw.find('/', slash + 1) != std::string_view::npos)
+                return false;
+
+            std::string_view lhs = trimView(raw.substr(0, slash));
+            std::string_view rhs = trimView(raw.substr(slash + 1));
+            if (lhs.empty() || rhs.empty())
+                return false;
+
+            int start = 0;
+            if (lhs != "auto")
+            {
+                if (!parseStrictInt(lhs, start) || start < 1)
+                    return false;
+            }
+
+            int span = 1;
+            if (rhs != "auto")
+            {
+                auto rtoks = splitSpaces(rhs);
+                if (rtoks.size() == 2 && rtoks[0] == "span")
+                {
+                    if (!parseStrictInt(rtoks[1], span) || span < 1)
+                        return false;
+                }
+                else if (rtoks.size() == 1)
+                {
+                    int endLine = 0;
+                    if (!parseStrictInt(rtoks[0], endLine) || start < 1 || endLine <= start)
+                        return false;
+                    span = endLine - start;
+                }
+                else
+                {
+                    return false;
+                }
+            }
+
+            out = GridPlacement{start, span};
+            return true;
+        }
+
+        template <Opt<GridPlacement> Style::*Member>
+        ParseResult applyGridPlacement(Style &st, std::string_view raw, const ParseCtx &)
+        {
+            GridPlacement gp;
+            if (!parseGridPlacement(raw, gp))
+                return ParseResult::Invalid;
+            st.*Member = gp;
+            return ParseResult::Ok;
+        }
+
         // ---- Builder helpers ----
 
         PropSpec P(std::string_view name, std::string_view group, std::string_view syntax,
@@ -790,9 +1019,10 @@ namespace ZenitUI
 
     const std::vector<PropSpec> &stylePropSpecs()
     {
-        static const std::vector<PropSpec> table = [] {
+        static const std::vector<PropSpec> table = []
+        {
             std::vector<PropSpec> t;
-            t.reserve(74);
+            t.reserve(80);
 
             // ---- Sizing ----
             t.push_back(P("width", "Sizing", VAL, "200px", "Preferred width. `auto` sizes to content.", &applyValueProp<&Style::width>));
@@ -812,28 +1042,60 @@ namespace ZenitUI
             t.push_back(P("gap", "Flex", VAL, "8px", "Space between children of a stack.", &applyValueProp<&Style::gap>));
             t.push_back(P("direction", "Flex", keywordSyntax(kDirection), "row",
                           "Main axis of a container. `auto` keeps the layout type's own axis.",
-                          [](Style &st, std::string_view v, const ParseCtx &) { return applyKeyword(kDirection, st.direction, v); }));
+                          [](Style &st, std::string_view v, const ParseCtx &)
+                          { return applyKeyword(kDirection, st.direction, v); }));
             t.push_back(S("flex-direction", "Flex", keywordSyntax(kDirection), "column", {"direction"},
                           "Alias of `direction`.",
-                          [](Style &st, std::string_view v, const ParseCtx &) { return applyKeyword(kDirection, st.direction, v); }));
+                          [](Style &st, std::string_view v, const ParseCtx &)
+                          { return applyKeyword(kDirection, st.direction, v); }));
             t.push_back(P("wrap", "Flex", keywordSyntax(kWrap), "true",
                           "Wraps children onto new lines in horizontal containers.",
-                          [](Style &st, std::string_view v, const ParseCtx &) { return applyKeyword(kWrap, st.wrap, v); }));
+                          [](Style &st, std::string_view v, const ParseCtx &)
+                          { return applyKeyword(kWrap, st.wrap, v); }));
             t.push_back(P("justify", "Flex", keywordSyntax(kJustify), "space-between",
                           "Distribution along the main axis.",
-                          [](Style &st, std::string_view v, const ParseCtx &) { return applyKeyword(kJustify, st.justify, v); }));
+                          [](Style &st, std::string_view v, const ParseCtx &)
+                          { return applyKeyword(kJustify, st.justify, v); }));
             t.push_back(P("align-items", "Flex", keywordSyntax(kAlign), "center",
                           "Default cross-axis alignment of the children.",
-                          [](Style &st, std::string_view v, const ParseCtx &) { return applyKeyword(kAlign, st.alignItems, v); }));
+                          [](Style &st, std::string_view v, const ParseCtx &)
+                          { return applyKeyword(kAlign, st.alignItems, v); }));
             t.push_back(P("align-h", "Flex", keywordSyntax(kAlign), "center",
                           "Horizontal self-alignment inside the parent.",
-                          [](Style &st, std::string_view v, const ParseCtx &) { return applyKeyword(kAlign, st.alignH, v); }));
+                          [](Style &st, std::string_view v, const ParseCtx &)
+                          { return applyKeyword(kAlign, st.alignH, v); }));
             t.push_back(P("align-v", "Flex", keywordSyntax(kAlign), "end",
                           "Vertical self-alignment inside the parent.",
-                          [](Style &st, std::string_view v, const ParseCtx &) { return applyKeyword(kAlign, st.alignV, v); }));
+                          [](Style &st, std::string_view v, const ParseCtx &)
+                          { return applyKeyword(kAlign, st.alignV, v); }));
             t.push_back(P("vertical-align", "Flex", keywordSyntax(kAlign), "center",
                           "Vertical alignment of content inside the node.",
-                          [](Style &st, std::string_view v, const ParseCtx &) { return applyKeyword(kAlign, st.verticalAlign, v); }));
+                          [](Style &st, std::string_view v, const ParseCtx &)
+                          { return applyKeyword(kAlign, st.verticalAlign, v); }));
+
+            // ---- Grid ----
+            t.push_back(P("column-gap", "Grid", VAL, "12px",
+                          "Horizontal gap between columns/items (`auto` falls back to `gap`).",
+                          &applyValueProp<&Style::columnGap>));
+            t.push_back(P("row-gap", "Grid", VAL, "8px",
+                          "Vertical gap between rows/lines (`auto` falls back to `gap`).",
+                          &applyValueProp<&Style::rowGap>));
+            t.push_back(P("grid-template-columns", "Grid", "none | (<value> | <num>fr | auto | repeat(<n>, ...))+",
+                          "repeat(3, 1fr)",
+                          "Column track sizes of a 2D grid (`px`, `%`, `fr`, `auto`, `repeat()`).",
+                          &applyGridTemplate<&Style::gridTemplateColumns>));
+            t.push_back(P("grid-template-rows", "Grid", "none | (<value> | <num>fr | auto | repeat(<n>, ...))+",
+                          "auto 1fr",
+                          "Row track sizes of a 2D grid (`px`, `%`, `fr`, `auto`, `repeat()`).",
+                          &applyGridTemplate<&Style::gridTemplateRows>));
+            t.push_back(P("grid-column", "Grid", "auto | <line> | span <n> | <start> / <end|span n>",
+                          "1 / 3",
+                          "Horizontal placement and column span of a grid item (1-based lines).",
+                          &applyGridPlacement<&Style::gridColumn>));
+            t.push_back(P("grid-row", "Grid", "auto | <line> | span <n> | <start> / <end|span n>",
+                          "span 2",
+                          "Vertical placement and row span of a grid item (1-based lines).",
+                          &applyGridPlacement<&Style::gridRow>));
 
             // ---- Spacing ----
             t.push_back(P("margin", "Spacing", SPACING, "4px 8px", "Outer spacing. 1 to 4 values in CSS order (top right bottom left).", &applySpacingProp<&Style::margin>));
@@ -842,7 +1104,8 @@ namespace ZenitUI
             // ---- Positioning ----
             t.push_back(P("position", "Positioning", keywordSyntax(kPosition), "absolute",
                           "Positioning scheme.",
-                          [](Style &st, std::string_view v, const ParseCtx &) { return applyKeyword(kPosition, st.position, v); }));
+                          [](Style &st, std::string_view v, const ParseCtx &)
+                          { return applyKeyword(kPosition, st.position, v); }));
             t.push_back(P("top", "Positioning", VAL, "10px", "Offset from the top edge (positioned nodes).", &applyValueProp<&Style::top>));
             t.push_back(P("left", "Positioning", VAL, "10px", "Offset from the left edge (positioned nodes).", &applyValueProp<&Style::left>));
             t.push_back(P("right", "Positioning", VAL, "10px", "Offset from the right edge (positioned nodes).", &applyValueProp<&Style::right>));
@@ -852,10 +1115,12 @@ namespace ZenitUI
                           "Shorthand for `overflow-x` and `overflow-y`.", &applyOverflowBoth));
             t.push_back(P("overflow-x", "Positioning", keywordSyntax(kOverflow), "scroll",
                           "Horizontal overflow behaviour.",
-                          [](Style &st, std::string_view v, const ParseCtx &) { return applyKeyword(kOverflow, st.overflowX, v); }));
+                          [](Style &st, std::string_view v, const ParseCtx &)
+                          { return applyKeyword(kOverflow, st.overflowX, v); }));
             t.push_back(P("overflow-y", "Positioning", keywordSyntax(kOverflow), "auto",
                           "Vertical overflow behaviour.",
-                          [](Style &st, std::string_view v, const ParseCtx &) { return applyKeyword(kOverflow, st.overflowY, v); }));
+                          [](Style &st, std::string_view v, const ParseCtx &)
+                          { return applyKeyword(kOverflow, st.overflowY, v); }));
 
             // ---- Color & background ----
             t.push_back(P("background", "Color", COL, "#0079F1", "Background fill color.", &applyColorProp<&Style::background>));
@@ -884,21 +1149,26 @@ namespace ZenitUI
             t.push_back(P("letter-spacing", "Text", VAL, "1px", "Extra space between glyphs. Inherited.", &applyValueProp<&Style::letterSpacing>));
             t.push_back(P("text-align", "Text", keywordSyntax(kAlign), "center",
                           "Horizontal alignment of text lines. Inherited.",
-                          [](Style &st, std::string_view v, const ParseCtx &) { return applyKeyword(kAlign, st.textAlign, v); }));
+                          [](Style &st, std::string_view v, const ParseCtx &)
+                          { return applyKeyword(kAlign, st.textAlign, v); }));
             t.push_back(P("white-space", "Text", keywordSyntax(kWhiteSpace), "nowrap",
                           "Whether text wraps.",
-                          [](Style &st, std::string_view v, const ParseCtx &) { return applyKeyword(kWhiteSpace, st.whiteSpace, v); }));
+                          [](Style &st, std::string_view v, const ParseCtx &)
+                          { return applyKeyword(kWhiteSpace, st.whiteSpace, v); }));
             t.push_back(P("text-overflow", "Text", keywordSyntax(kTextOverflow), "ellipsis",
                           "How clipped single-line text ends.",
-                          [](Style &st, std::string_view v, const ParseCtx &) { return applyKeyword(kTextOverflow, st.textOverflow, v); }));
+                          [](Style &st, std::string_view v, const ParseCtx &)
+                          { return applyKeyword(kTextOverflow, st.textOverflow, v); }));
             t.push_back(P("dir", "Text", keywordSyntax(kTextDirection), "rtl",
                           "Base text/layout direction (`rtl` mirrors horizontal layout). Inherited.",
-                          [](Style &st, std::string_view v, const ParseCtx &) { return applyKeyword(kTextDirection, st.dir, v); }));
+                          [](Style &st, std::string_view v, const ParseCtx &)
+                          { return applyKeyword(kTextDirection, st.dir, v); }));
 
             // ---- Interaction ----
             t.push_back(P("cursor", "Interaction", keywordSyntax(kCursor), "pointer",
                           "Native OS cursor shown while hovering. Inherited.",
-                          [](Style &st, std::string_view v, const ParseCtx &) { return applyKeyword(kCursor, st.cursor, v); }));
+                          [](Style &st, std::string_view v, const ParseCtx &)
+                          { return applyKeyword(kCursor, st.cursor, v); }));
 
             // ---- Visual ----
             t.push_back(P("opacity", "Visual", "<number 0..1>", "0.8", "Node opacity.", &applyFloatProp<&Style::opacity>));
@@ -947,7 +1217,8 @@ namespace ZenitUI
 
     const PropSpec *findStylePropSpec(std::string_view key)
     {
-        static const std::unordered_map<std::string_view, const PropSpec *> index = [] {
+        static const std::unordered_map<std::string_view, const PropSpec *> index = []
+        {
             std::unordered_map<std::string_view, const PropSpec *> m;
             const auto &specs = stylePropSpecs();
             m.reserve(specs.size() * 2);
@@ -1043,7 +1314,8 @@ namespace ZenitUI
 
     const std::vector<StyleNameDoc> &stylePseudoClassDocs()
     {
-        static const std::vector<StyleNameDoc> t = [] {
+        static const std::vector<StyleNameDoc> t = []
+        {
             std::vector<StyleNameDoc> out;
             out.reserve(stylePseudoClassSpecs().size());
             for (const auto &s : stylePseudoClassSpecs())
@@ -1084,7 +1356,8 @@ namespace ZenitUI
 
     const std::vector<StyleNameDoc> &styleMediaFeatureDocs()
     {
-        static const std::vector<StyleNameDoc> t = [] {
+        static const std::vector<StyleNameDoc> t = []
+        {
             std::vector<StyleNameDoc> out;
             out.reserve(styleMediaFeatureSpecs().size());
             for (const auto &s : styleMediaFeatureSpecs())

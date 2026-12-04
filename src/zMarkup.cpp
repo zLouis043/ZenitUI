@@ -904,6 +904,12 @@ namespace ZenitUI::ZMarkup
             .create([](const Attrs &)
                     { return Box(); });
 
+        r.tag("Grid")
+            .widget("ZenitUI::Layout")
+            .describe("2D CSS-style grid container (`LayoutType::Grid`).")
+            .create([](const Attrs &)
+                    { return Grid(); });
+
         r.tag("Text")
             .widget("ZenitUI::UI::Text")
             .describe("Static text.")

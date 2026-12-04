@@ -369,6 +369,43 @@ namespace ZenitUI::Debug
         return os.str();
     }
 
+    inline std::string toString(const GridTrack &t)
+    {
+        switch (t.kind)
+        {
+        case GridTrack::Kind::Auto:
+            return "auto";
+        case GridTrack::Kind::Fixed:
+            return toString(t.size);
+        case GridTrack::Kind::Flex:
+            return toString(t.fr) + "fr";
+        }
+        return "auto";
+    }
+
+    inline std::string toString(const std::vector<GridTrack> &ts)
+    {
+        if (ts.empty())
+            return "none";
+        std::string out;
+        for (size_t i = 0; i < ts.size(); ++i)
+        {
+            if (i)
+                out += ' ';
+            out += toString(ts[i]);
+        }
+        return out;
+    }
+
+    inline std::string toString(const GridPlacement &p)
+    {
+        if (p.isAuto())
+            return (p.span <= 1) ? "auto" : ("span " + std::to_string(p.span));
+        if (p.span <= 1)
+            return std::to_string(p.start);
+        return std::to_string(p.start) + " / span " + std::to_string(p.span);
+    }
+
     /**
      * \brief Render a sparse `Style` as `field=value, field=value, …`.
      */

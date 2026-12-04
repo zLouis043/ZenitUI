@@ -27,7 +27,8 @@ namespace ZenitUI
     {
         Stack,      ///< Children overlap each other; Z-order controls paint order.
         Vertical,   ///< Children flow top-to-bottom (column flex semantics).
-        Horizontal  ///< Children flow left-to-right (row flex semantics).
+        Horizontal, ///< Children flow left-to-right (row flex semantics).
+        Grid        ///< 2D CSS-style grid layout (`grid-template-columns` / `grid-template-rows`).
     };
 
     /**

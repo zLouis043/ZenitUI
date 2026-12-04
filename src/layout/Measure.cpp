@@ -126,6 +126,386 @@ namespace ZenitUI
 		return sizes;
 	}
 
+	struct GridPlacedItem
+	{
+		Layout *node{nullptr};
+		size_t col{0};
+		size_t row{0};
+		size_t colSpan{1};
+		size_t rowSpan{1};
+	};
+
+	struct GridSolution
+	{
+		std::vector<GridPlacedItem> items;
+		std::vector<float> colWidths;
+		std::vector<float> rowHeights;
+		float totalW{0.0f};
+		float totalH{0.0f};
+	};
+
+	static GridSolution solveGridLayout(const std::vector<Layout *> &flowChildren,
+										const ComputedStyle &gridStyle,
+										float innerW,
+										float innerH,
+										float gapX,
+										float gapY,
+										bool definiteW,
+										bool definiteH,
+										Vec2 vp,
+										const std::function<float(float, float, float)> &clampFn)
+	{
+		GridSolution sol;
+		if (flowChildren.empty())
+			return sol;
+
+		const auto &colTpl = gridStyle.gridTemplateColumns;
+		const auto &rowTpl = gridStyle.gridTemplateRows;
+
+		// 1. Determine column count from template + explicit item placements/spans
+		size_t colCount = std::max<size_t>(1, colTpl.size());
+		for (Layout *c : flowChildren)
+		{
+			const auto &gc = c->getStyle().gridColumn;
+			const size_t sp = static_cast<size_t>(std::max(1, gc.span));
+			if (!gc.isAuto())
+				colCount = std::max(colCount, static_cast<size_t>(gc.start - 1) + sp);
+			else
+				colCount = std::max(colCount, sp);
+		}
+
+		// 2. 2D occupancy grid & CSS Grid §8.5 placement
+		std::vector<std::vector<bool>> occupied;
+		auto ensureRows = [&](size_t rCount)
+		{
+			if (occupied.size() < rCount)
+				occupied.resize(rCount, std::vector<bool>(colCount, false));
+		};
+		auto fits = [&](size_t r, size_t c, size_t rs, size_t cs) -> bool
+		{
+			if (c + cs > colCount)
+				return false;
+			ensureRows(r + rs);
+			for (size_t rr = r; rr < r + rs; ++rr)
+				for (size_t cc = c; cc < c + cs; ++cc)
+					if (occupied[rr][cc])
+						return false;
+			return true;
+		};
+		auto occupy = [&](size_t r, size_t c, size_t rs, size_t cs)
+		{
+			ensureRows(r + rs);
+			for (size_t rr = r; rr < r + rs; ++rr)
+				for (size_t cc = c; cc < c + cs; ++cc)
+					occupied[rr][cc] = true;
+		};
+
+		sol.items.resize(flowChildren.size());
+		std::vector<bool> placed(flowChildren.size(), false);
+
+		// Pass 1: definite row + definite column
+		for (size_t i = 0; i < flowChildren.size(); ++i)
+		{
+			const auto &cst = flowChildren[i]->getStyle();
+			if (!cst.gridRow.isAuto() && !cst.gridColumn.isAuto())
+			{
+				const size_t r = static_cast<size_t>(cst.gridRow.start - 1);
+				const size_t c = static_cast<size_t>(cst.gridColumn.start - 1);
+				const size_t rs = static_cast<size_t>(std::max(1, cst.gridRow.span));
+				const size_t cs = static_cast<size_t>(std::max(1, cst.gridColumn.span));
+				occupy(r, c, rs, cs);
+				sol.items[i] = {flowChildren[i], c, r, cs, rs};
+				placed[i] = true;
+			}
+		}
+
+		// Pass 2: definite row + auto column
+		for (size_t i = 0; i < flowChildren.size(); ++i)
+		{
+			if (placed[i])
+				continue;
+			const auto &cst = flowChildren[i]->getStyle();
+			if (!cst.gridRow.isAuto() && cst.gridColumn.isAuto())
+			{
+				const size_t r = static_cast<size_t>(cst.gridRow.start - 1);
+				const size_t rs = static_cast<size_t>(std::max(1, cst.gridRow.span));
+				const size_t cs = std::min(colCount, static_cast<size_t>(std::max(1, cst.gridColumn.span)));
+				size_t chosenC = 0;
+				bool found = false;
+				for (size_t c = 0; c + cs <= colCount; ++c)
+				{
+					if (fits(r, c, rs, cs))
+					{
+						chosenC = c;
+						found = true;
+						break;
+					}
+				}
+				if (!found)
+				{
+					// Extend implicit columns if the explicit row is already full
+					chosenC = colCount;
+					colCount += cs;
+					for (auto &rowVec : occupied)
+						rowVec.resize(colCount, false);
+				}
+				occupy(r, chosenC, rs, cs);
+				sol.items[i] = {flowChildren[i], chosenC, r, cs, rs};
+				placed[i] = true;
+			}
+		}
+
+		// Pass 3: remaining items (definite col + auto row, and auto + auto) in DOM order
+		size_t curRow = 0;
+		size_t curCol = 0;
+		for (size_t i = 0; i < flowChildren.size(); ++i)
+		{
+			if (placed[i])
+				continue;
+			const auto &cst = flowChildren[i]->getStyle();
+			const size_t rs = static_cast<size_t>(std::max(1, cst.gridRow.span));
+			const size_t cs = std::min(colCount, static_cast<size_t>(std::max(1, cst.gridColumn.span)));
+
+			if (!cst.gridColumn.isAuto())
+			{
+				const size_t c = static_cast<size_t>(cst.gridColumn.start - 1);
+				size_t r = (c < curCol) ? (curRow + 1) : curRow;
+				while (!fits(r, c, rs, cs))
+					++r;
+				occupy(r, c, rs, cs);
+				sol.items[i] = {flowChildren[i], c, r, cs, rs};
+				curRow = r;
+				curCol = c + cs;
+				if (curCol >= colCount)
+				{
+					++curRow;
+					curCol = 0;
+				}
+			}
+			else
+			{
+				size_t r = curRow;
+				size_t c = curCol;
+				while (!fits(r, c, rs, cs))
+				{
+					++c;
+					if (c + cs > colCount)
+					{
+						++r;
+						c = 0;
+					}
+				}
+				occupy(r, c, rs, cs);
+				sol.items[i] = {flowChildren[i], c, r, cs, rs};
+				curRow = r;
+				curCol = c + cs;
+				if (curCol >= colCount)
+				{
+					++curRow;
+					curCol = 0;
+				}
+			}
+			placed[i] = true;
+		}
+
+		const size_t rowCount = std::max(occupied.size(), rowTpl.size());
+		if (rowCount == 0)
+			return sol;
+
+		// Build effective track lists
+		std::vector<GridTrack> colTracks(colCount, colTpl.empty() ? GridTrack::Fr(1.0f) : GridTrack::Auto());
+		for (size_t c = 0; c < colTpl.size() && c < colCount; ++c)
+			colTracks[c] = colTpl[c];
+
+		std::vector<GridTrack> rowTracks(rowCount, GridTrack::Auto());
+		for (size_t r = 0; r < rowTpl.size() && r < rowCount; ++r)
+			rowTracks[r] = rowTpl[r];
+
+		// 3. Resolve column widths
+		sol.colWidths.assign(colCount, 0.0f);
+		bool needsAutoColMeasure = !definiteW;
+		float totalColFr = 0.0f;
+
+		for (size_t c = 0; c < colCount; ++c)
+		{
+			if (colTracks[c].kind == GridTrack::Kind::Fixed)
+				sol.colWidths[c] = std::max(0.0f, colTracks[c].size.resolveH(innerW, innerH, vp));
+			else if (colTracks[c].kind == GridTrack::Kind::Auto)
+				needsAutoColMeasure = true;
+			else if (colTracks[c].kind == GridTrack::Kind::Flex)
+				totalColFr += colTracks[c].fr;
+		}
+
+		if (needsAutoColMeasure)
+		{
+			for (const auto &it : sol.items)
+			{
+				bool touchesIntrinsic = false;
+				for (size_t c = it.col; c < it.col + it.colSpan; ++c)
+				{
+					if (colTracks[c].kind == GridTrack::Kind::Auto ||
+						(!definiteW && colTracks[c].kind == GridTrack::Kind::Flex))
+					{
+						touchesIntrinsic = true;
+						break;
+					}
+				}
+				if (!touchesIntrinsic)
+					continue;
+				it.node->measure(innerW, innerH);
+			}
+
+			// Single-column intrinsic items first
+			for (const auto &it : sol.items)
+			{
+				if (it.colSpan != 1)
+					continue;
+				const auto kind = colTracks[it.col].kind;
+				if (kind == GridTrack::Kind::Auto || (!definiteW && kind == GridTrack::Kind::Flex))
+				{
+					const auto &cst = it.node->getStyle();
+					float ml = cst.margin.left.isAuto() ? 0.0f : cst.margin.left.resolveH(innerW, innerH, vp);
+					float mr = cst.margin.right.isAuto() ? 0.0f : cst.margin.right.resolveH(innerW, innerH, vp);
+					sol.colWidths[it.col] = std::max(sol.colWidths[it.col], it.node->getMeasuredSize().x + ml + mr);
+				}
+			}
+
+			// Multi-column span deficit distribution across auto/intrinsic columns
+			for (const auto &it : sol.items)
+			{
+				if (it.colSpan <= 1)
+					continue;
+				const auto &cst = it.node->getStyle();
+				float ml = cst.margin.left.isAuto() ? 0.0f : cst.margin.left.resolveH(innerW, innerH, vp);
+				float mr = cst.margin.right.isAuto() ? 0.0f : cst.margin.right.resolveH(innerW, innerH, vp);
+				float wantW = it.node->getMeasuredSize().x + ml + mr;
+
+				float curW = (it.colSpan > 1) ? gapX * static_cast<float>(it.colSpan - 1) : 0.0f;
+				std::vector<size_t> growable;
+				for (size_t c = it.col; c < it.col + it.colSpan; ++c)
+				{
+					curW += sol.colWidths[c];
+					if (colTracks[c].kind == GridTrack::Kind::Auto ||
+						(!definiteW && colTracks[c].kind == GridTrack::Kind::Flex))
+						growable.push_back(c);
+				}
+				if (wantW > curW && !growable.empty())
+				{
+					float extra = (wantW - curW) / static_cast<float>(growable.size());
+					for (size_t c : growable)
+						sol.colWidths[c] += extra;
+				}
+			}
+		}
+
+		const float totalColGaps = (colCount > 1) ? gapX * static_cast<float>(colCount - 1) : 0.0f;
+		if (definiteW && totalColFr > 0.0f)
+		{
+			float usedW = totalColGaps;
+			for (size_t c = 0; c < colCount; ++c)
+				if (colTracks[c].kind != GridTrack::Kind::Flex)
+					usedW += sol.colWidths[c];
+			float remW = std::max(0.0f, innerW - usedW);
+			for (size_t c = 0; c < colCount; ++c)
+				if (colTracks[c].kind == GridTrack::Kind::Flex)
+					sol.colWidths[c] = remW * (colTracks[c].fr / totalColFr);
+		}
+
+		// 4. Measure each item constrained to its resolved cell width so wrapped text gets exact height
+		std::vector<float> itemHeights(sol.items.size(), 0.0f);
+		for (size_t i = 0; i < sol.items.size(); ++i)
+		{
+			const auto &it = sol.items[i];
+			const auto &cst = it.node->getStyle();
+
+			float cellW = (it.colSpan > 1) ? gapX * static_cast<float>(it.colSpan - 1) : 0.0f;
+			for (size_t c = it.col; c < it.col + it.colSpan; ++c)
+				cellW += sol.colWidths[c];
+
+			float ml = cst.margin.left.isAuto() ? 0.0f : cst.margin.left.resolveH(cellW, innerH, vp);
+			float mr = cst.margin.right.isAuto() ? 0.0f : cst.margin.right.resolveH(cellW, innerH, vp);
+			float mt = cst.margin.top.isAuto() ? 0.0f : cst.margin.top.resolveV(cellW, innerH, vp);
+			float mb = cst.margin.bottom.isAuto() ? 0.0f : cst.margin.bottom.resolveV(cellW, innerH, vp);
+			float availW = std::max(0.0f, cellW - ml - mr);
+
+			float minW = cst.minWidth.isAuto() ? 0.0f : cst.minWidth.resolveH(cellW, innerH, vp);
+			float maxW = cst.maxWidth.isAuto() ? 1e9f : cst.maxWidth.resolveH(cellW, innerH, vp);
+			float targetW = cst.width.isAuto()
+								? clampFn(availW, minW, std::min(availW, maxW))
+								: clampFn(cst.width.resolveH(cellW, innerH, vp), minW, maxW);
+
+			Vec2 sz = it.node->measure(targetW, innerH);
+			itemHeights[i] = sz.y + mt + mb;
+		}
+
+		// 5. Resolve row heights
+		sol.rowHeights.assign(rowCount, 0.0f);
+		float totalRowFr = 0.0f;
+		for (size_t r = 0; r < rowCount; ++r)
+		{
+			if (rowTracks[r].kind == GridTrack::Kind::Fixed)
+				sol.rowHeights[r] = std::max(0.0f, rowTracks[r].size.resolveV(innerW, innerH, vp));
+			else if (rowTracks[r].kind == GridTrack::Kind::Flex)
+				totalRowFr += rowTracks[r].fr;
+		}
+
+		// Single-row items for Auto rows (and Flex rows when height is auto/unbounded)
+		for (size_t i = 0; i < sol.items.size(); ++i)
+		{
+			const auto &it = sol.items[i];
+			if (it.rowSpan != 1)
+				continue;
+			const auto kind = rowTracks[it.row].kind;
+			if (kind == GridTrack::Kind::Auto || (!definiteH && kind == GridTrack::Kind::Flex))
+				sol.rowHeights[it.row] = std::max(sol.rowHeights[it.row], itemHeights[i]);
+		}
+
+		// Multi-row span deficit distribution
+		for (size_t i = 0; i < sol.items.size(); ++i)
+		{
+			const auto &it = sol.items[i];
+			if (it.rowSpan <= 1)
+				continue;
+			float curH = gapY * static_cast<float>(it.rowSpan - 1);
+			std::vector<size_t> growable;
+			for (size_t r = it.row; r < it.row + it.rowSpan; ++r)
+			{
+				curH += sol.rowHeights[r];
+				if (rowTracks[r].kind == GridTrack::Kind::Auto ||
+					(!definiteH && rowTracks[r].kind == GridTrack::Kind::Flex))
+					growable.push_back(r);
+			}
+			if (itemHeights[i] > curH && !growable.empty())
+			{
+				float extra = (itemHeights[i] - curH) / static_cast<float>(growable.size());
+				for (size_t r : growable)
+					sol.rowHeights[r] += extra;
+			}
+		}
+
+		const float totalRowGaps = (rowCount > 1) ? gapY * static_cast<float>(rowCount - 1) : 0.0f;
+		if (definiteH && totalRowFr > 0.0f)
+		{
+			float usedH = totalRowGaps;
+			for (size_t r = 0; r < rowCount; ++r)
+				if (rowTracks[r].kind != GridTrack::Kind::Flex)
+					usedH += sol.rowHeights[r];
+			float remH = std::max(0.0f, innerH - usedH);
+			for (size_t r = 0; r < rowCount; ++r)
+				if (rowTracks[r].kind == GridTrack::Kind::Flex)
+					sol.rowHeights[r] = remH * (rowTracks[r].fr / totalRowFr);
+		}
+
+		sol.totalW = totalColGaps;
+		for (float w : sol.colWidths)
+			sol.totalW += w;
+		sol.totalH = totalRowGaps;
+		for (float h : sol.rowHeights)
+			sol.totalH += h;
+
+		return sol;
+	}
+
 	Vec2 Layout::measure(float parent_w, float parent_h)
 	{
 		if (!config.visible)
@@ -173,18 +553,50 @@ namespace ZenitUI
 		float innerW = std::max(0.0f, availW - pl - pr - bwl - bwr);
 		float innerH = std::max(0.0f, availH - pt - pb - bwt - bwb);
 
-		if (getEffectiveLayoutType() == LayoutType::Vertical &&
+		const LayoutType effType = getEffectiveLayoutType();
+		if ((effType == LayoutType::Vertical || effType == LayoutType::Grid) &&
 			(calcStyle.overflowY == Overflow::Scroll || calcStyle.overflowY == Overflow::Auto))
 			innerH = 1e9f;
-		if (getEffectiveLayoutType() == LayoutType::Horizontal &&
+		if (effType == LayoutType::Horizontal &&
 			(calcStyle.overflowX == Overflow::Scroll || calcStyle.overflowX == Overflow::Auto))
 			innerW = 1e9f;
 
 		Vec2 contentSize = computeIntrinsicSize(innerW, innerH);
-		float gapX = calcStyle.gap.resolveH(innerW, innerH, vp);
-		float gapY = calcStyle.gap.resolveV(innerW, innerH, vp);
+		float gapX = calcStyle.columnGap.isAuto()
+						 ? calcStyle.gap.resolveH(innerW, innerH, vp)
+						 : calcStyle.columnGap.resolveH(innerW, innerH, vp);
+		float gapY = calcStyle.rowGap.isAuto()
+						 ? calcStyle.gap.resolveV(innerW, innerH, vp)
+						 : calcStyle.rowGap.resolveV(innerW, innerH, vp);
 
-		if (getEffectiveLayoutType() == LayoutType::Horizontal && calcStyle.wrap)
+		if (effType == LayoutType::Grid)
+		{
+			std::vector<Layout *> flowChildren;
+			flowChildren.reserve(children.size());
+			for (auto &c : children)
+			{
+				if (!c->isVisible())
+					continue;
+				c->initStyleIfNeeded();
+				if (c->internal_.pendingTransition)
+					c->style_.currentStyle = c->style_.resolveFor(*c);
+				if (c->getStyle().position == Position::Absolute || c->isPortal())
+				{
+					c->measure(innerW, innerH);
+					continue;
+				}
+				flowChildren.push_back(c.get());
+			}
+
+			const bool definiteW = (innerW < 1e8f);
+			const bool definiteH = (!calcStyle.height.isAuto() && innerH < 1e8f);
+			GridSolution sol = solveGridLayout(
+				flowChildren, calcStyle, innerW, innerH, gapX, gapY,
+				definiteW, definiteH, vp, Layout::clampSafe);
+			contentSize.x = std::max(contentSize.x, sol.totalW);
+			contentSize.y = std::max(contentSize.y, sol.totalH);
+		}
+		else if (effType == LayoutType::Horizontal && calcStyle.wrap)
 		{
 			struct MeasureLine
 			{
@@ -567,10 +979,29 @@ namespace ZenitUI
 			std::max(0.0f, space.width - pl - pr - bwl - bwr),
 			std::max(0.0f, space.height - pt - pb - bwt - bwb)};
 
-		float gapX = style_.currentStyle.gap.resolveH(inner.width, inner.height, vp);
-		float gapY = style_.currentStyle.gap.resolveV(inner.width, inner.height, vp);
+		float gapX = style_.currentStyle.columnGap.isAuto()
+						 ? style_.currentStyle.gap.resolveH(inner.width, inner.height, vp)
+						 : style_.currentStyle.columnGap.resolveH(inner.width, inner.height, vp);
+		float gapY = style_.currentStyle.rowGap.isAuto()
+						 ? style_.currentStyle.gap.resolveV(inner.width, inner.height, vp)
+						 : style_.currentStyle.rowGap.resolveV(inner.width, inner.height, vp);
 
 		arrangeAbsoluteAndPortals(inner);
+
+		const LayoutType effType = getEffectiveLayoutType();
+		if (effType == LayoutType::Grid)
+			arrangeGridFlow(inner, gapX, gapY);
+		else if (effType == LayoutType::Vertical)
+			arrangeVerticalFlow(inner, gapY);
+		else if (effType == LayoutType::Horizontal)
+		{
+			if (style_.currentStyle.wrap)
+				arrangeWrapFlow(inner, gapX, gapY);
+			else
+				arrangeHorizontalFlow(inner, gapX);
+		}
+		else if (effType == LayoutType::Stack)
+			arrangeStackFlow(inner);
 
 		if (getEffectiveLayoutType() == LayoutType::Vertical)
 			arrangeVerticalFlow(inner, gapY);
@@ -998,6 +1429,129 @@ namespace ZenitUI
 			else if (aH == Align::Center)
 				cx += (availW - cw) * 0.5f;
 			else if (autoX == 0 && ((!rtl && aH == Align::End) || (rtl && aH == Align::Start)))
+				cx += availW - cw;
+
+			if (aV == Align::Stretch && cst.height.isAuto())
+				ch = clampSafe(availH, minH, std::min(availH, maxH));
+			else if (aV == Align::Center)
+				cy += (availH - ch) * 0.5f;
+			else if (aV == Align::End)
+				cy += availH - ch;
+
+			c->arrange({cx, cy, cw, ch});
+		}
+	}
+
+	void Layout::arrangeGridFlow(const Rect &inner, float gapX, float gapY)
+	{
+		std::vector<Layout *> flowChildren;
+		flowChildren.reserve(children.size());
+		for (auto &c : children)
+		{
+			if (!c->isVisible())
+				continue;
+			const auto &cst = c->getStyle();
+			if (cst.position == Position::Absolute || c->isPortal())
+				continue;
+			flowChildren.push_back(c.get());
+		}
+		if (flowChildren.empty())
+			return;
+
+		const Vec2 vp = viewportSize();
+		const bool definiteW = (inner.width < 1e8f);
+		const bool definiteH = (inner.height < 1e8f);
+
+		GridSolution sol = solveGridLayout(
+			flowChildren, style_.currentStyle, inner.width, inner.height,
+			gapX, gapY, definiteW, definiteH, vp, Layout::clampSafe);
+
+		const size_t colCount = sol.colWidths.size();
+		const size_t rowCount = sol.rowHeights.size();
+		if (colCount == 0 || rowCount == 0)
+			return;
+
+		const bool rtl = (style_.currentStyle.dir == TextDirection::RTL);
+		std::vector<float> colX(colCount, inner.x);
+		if (rtl)
+		{
+			float curX = inner.x + inner.width;
+			for (size_t c = 0; c < colCount; ++c)
+			{
+				curX -= sol.colWidths[c];
+				colX[c] = curX;
+				curX -= gapX;
+			}
+		}
+		else
+		{
+			float curX = inner.x;
+			for (size_t c = 0; c < colCount; ++c)
+			{
+				colX[c] = curX;
+				curX += sol.colWidths[c] + gapX;
+			}
+		}
+
+		std::vector<float> rowY(rowCount, inner.y);
+		{
+			float curY = inner.y;
+			for (size_t r = 0; r < rowCount; ++r)
+			{
+				rowY[r] = curY;
+				curY += sol.rowHeights[r] + gapY;
+			}
+		}
+
+		for (const auto &it : sol.items)
+		{
+			Layout *c = it.node;
+			const auto &cst = c->getStyle();
+
+			float cellW = (it.colSpan > 1) ? gapX * static_cast<float>(it.colSpan - 1) : 0.0f;
+			for (size_t ci = it.col; ci < it.col + it.colSpan; ++ci)
+				cellW += sol.colWidths[ci];
+
+			float cellH = (it.rowSpan > 1) ? gapY * static_cast<float>(it.rowSpan - 1) : 0.0f;
+			for (size_t ri = it.row; ri < it.row + it.rowSpan; ++ri)
+				cellH += sol.rowHeights[ri];
+
+			const float cellX = rtl ? colX[it.col + it.colSpan - 1] : colX[it.col];
+			const float cellY = rowY[it.row];
+
+			float ml = cst.margin.left.isAuto() ? 0.0f : cst.margin.left.resolveH(cellW, cellH, vp);
+			float mr = cst.margin.right.isAuto() ? 0.0f : cst.margin.right.resolveH(cellW, cellH, vp);
+			float mt = cst.margin.top.isAuto() ? 0.0f : cst.margin.top.resolveV(cellW, cellH, vp);
+			float mb = cst.margin.bottom.isAuto() ? 0.0f : cst.margin.bottom.resolveV(cellW, cellH, vp);
+
+			float availW = std::max(0.0f, cellW - ml - mr);
+			float availH = std::max(0.0f, cellH - mt - mb);
+
+			float minW = cst.minWidth.isAuto() ? 0.0f : cst.minWidth.resolveH(cellW, cellH, vp);
+			float maxW = cst.maxWidth.isAuto() ? 1e9f : cst.maxWidth.resolveH(cellW, cellH, vp);
+			float minH = cst.minHeight.isAuto() ? 0.0f : cst.minHeight.resolveV(cellW, cellH, vp);
+			float maxH = cst.maxHeight.isAuto() ? 1e9f : cst.maxHeight.resolveV(cellW, cellH, vp);
+
+			float rawW = cst.width.isAuto()
+							 ? c->measuredSize.x
+							 : cst.width.resolveH(cellW, cellH, vp);
+			float rawH = cst.height.isAuto()
+							 ? c->measuredSize.y
+							 : cst.height.resolveV(cellW, cellH, vp);
+			float cw = clampSafe(rawW, minW, std::min(availW, maxW));
+			float ch = clampSafe(rawH, minH, std::min(availH, maxH));
+
+			float cx = cellX + ml;
+			float cy = cellY + mt;
+
+			Align aH = (cst.alignH == Align::Auto) ? style_.currentStyle.alignItems : cst.alignH;
+			Align aV = (cst.alignV == Align::Auto) ? style_.currentStyle.alignItems : cst.alignV;
+
+			if (aH == Align::Stretch && cst.width.isAuto())
+				cw = clampSafe(availW, minW, std::min(availW, maxW));
+			else if (aH == Align::Center)
+				cx += (availW - cw) * 0.5f;
+			else if ((!rtl && aH == Align::End) || (rtl && aH == Align::Start))
 				cx += availW - cw;
 
 			if (aV == Align::Stretch && cst.height.isAuto())

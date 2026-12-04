@@ -305,6 +305,63 @@ namespace ZenitUI
         Column
     };
 
+    /** \brief One track definition in `grid-template-columns` or `grid-template-rows`. */
+    struct GridTrack
+    {
+        enum class Kind : uint8_t
+        {
+            Auto,  ///< Size to content.
+            Fixed, ///< Explicit length (`px`, `%`, `vw`, `vh`, `calc(...)`).
+            Flex   ///< Flexible fraction (`fr`).
+        };
+
+        Kind kind{Kind::Auto};
+        Value size{Value::autoSize()}; ///< Used when `kind == Kind::Fixed`.
+        float fr{0.0f};                ///< Used when `kind == Kind::Flex`.
+
+        static GridTrack Auto() { return GridTrack{Kind::Auto, Value::autoSize(), 0.0f}; }
+        static GridTrack Fixed(Value v) { return GridTrack{Kind::Fixed, std::move(v), 0.0f}; }
+        static GridTrack Fr(float f) { return GridTrack{Kind::Flex, Value::autoSize(), f}; }
+
+        bool operator==(const GridTrack &o) const
+        {
+            return kind == o.kind && size == o.size && fr == o.fr;
+        }
+        bool operator!=(const GridTrack &o) const { return !(*this == o); }
+    };
+
+    inline bool operator==(const std::vector<GridTrack> &a, const std::vector<GridTrack> &b)
+    {
+        if (a.size() != b.size())
+            return false;
+        for (size_t i = 0; i < a.size(); ++i)
+            if (!(a[i] == b[i]))
+                return false;
+        return true;
+    }
+    inline bool operator!=(const std::vector<GridTrack> &a, const std::vector<GridTrack> &b)
+    {
+        return !(a == b);
+    }
+
+    /** \brief Item placement along one grid axis (`grid-column` or `grid-row`). */
+    struct GridPlacement
+    {
+        int start{0}; ///< 1-based start line (`0` = auto-place).
+        int span{1};  ///< Number of tracks spanned (`>= 1`).
+
+        static GridPlacement Auto(int sp = 1) { return GridPlacement{0, sp < 1 ? 1 : sp}; }
+        static GridPlacement Line(int line, int sp = 1) { return GridPlacement{line, sp < 1 ? 1 : sp}; }
+
+        bool isAuto() const noexcept { return start <= 0; }
+
+        bool operator==(const GridPlacement &o) const
+        {
+            return start == o.start && span == o.span;
+        }
+        bool operator!=(const GridPlacement &o) const { return !(*this == o); }
+    };
+
 // ---------------------------------------------------------------------------
 // Master property list.
 //
@@ -365,7 +422,13 @@ namespace ZenitUI
     X(TextOverflow, textOverflow, TextOverflow::Visible)    \
     X(Direction, direction, Direction::Auto)                \
     X(CursorShape, cursor, CursorShape::Auto)               \
-    X(TextDirection, dir, TextDirection::Auto)
+    X(TextDirection, dir, TextDirection::Auto)              \
+    X(Value, columnGap, Value::autoSize())                  \
+    X(Value, rowGap, Value::autoSize())                     \
+    X(std::vector<GridTrack>, gridTemplateColumns, {})      \
+    X(std::vector<GridTrack>, gridTemplateRows, {})         \
+    X(GridPlacement, gridColumn, GridPlacement{})           \
+    X(GridPlacement, gridRow, GridPlacement{})
 
     /**
      * \brief `true` if the named property inherits from parent to child.
@@ -691,6 +754,18 @@ namespace ZenitUI
         return t > 0.0f ? b : a;
     }
 
+    inline std::vector<GridTrack> lerpProp(const std::vector<GridTrack> &a,
+                                           const std::vector<GridTrack> &b,
+                                           float t)
+    {
+        return t > 0.0f ? b : a;
+    }
+
+    inline GridPlacement lerpProp(const GridPlacement &a, const GridPlacement &b, float t)
+    {
+        return t > 0.0f ? b : a;
+    }
+
     /** \brief Field-wise lerp of two `ComputedStyle`. */
     inline ComputedStyle lerpStyle(const ComputedStyle &a, const ComputedStyle &b, float t)
     {
@@ -848,7 +923,8 @@ namespace ZenitUI
                             TransitionFunction, Overflow, Position, ZIndex,
                             std::string, FontStack, TextureRef,
                             std::vector<FilterRef>, BoxShadow,
-                            WhiteSpace, TextOverflow, Direction, CursorShape, TextDirection>;
+                            WhiteSpace, TextOverflow, Direction, CursorShape, TextDirection,
+                            std::vector<GridTrack>, GridPlacement>;
 
     struct PropDesc
     {
