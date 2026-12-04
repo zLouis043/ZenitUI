@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1796390731006,
+  "lastUpdate": 1796393814128,
   "repoUrl": "https://github.com/zLouis043/ZenitUI",
   "entries": {
     "ZenitUI backend benchmarks (Raylib & SDL3)": [
@@ -3773,6 +3773,80 @@ window.BENCHMARK_DATA = {
           {
             "name": "sdl3.frame.filters_10",
             "value": 2768.88,
+            "unit": "us"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "louis.003.lt@gmail.com",
+            "name": "zLouis043",
+            "username": "zLouis043"
+          },
+          "committer": {
+            "email": "louis.003.lt@gmail.com",
+            "name": "zLouis043",
+            "username": "zLouis043"
+          },
+          "distinct": true,
+          "id": "0e515c8b4f768eac7da02116899479955e9f601c",
+          "message": "feat(widgets): add virtualized Table widget and fix VirtualView horizontal scroll bounds\n\n- Table/TableColumn: add virtualized data table with sticky horizontally-synced header, draggable column resizing with min-width clamping, clickable column sorting, custom cell factory + zero-copy text provider, row selection, and keyboard navigation\n- VirtualView: re-measure contentSize after arrange() materializes rows so maxScrollX reflects natural row width on the first frame\n- ZMarkup: register Table and TableColumn built-in tags (36 built-in tags)\n- Tests: add sorting, drag-resize clamping, 10k-row virtualization/keyboard, custom cell factory, and sticky header sync tests",
+          "timestamp": "2026-12-04T15:07:59+01:00",
+          "tree_id": "f43a0408cc8face91eb2ec9b3793b8f1551a22a5",
+          "url": "https://github.com/zLouis043/ZenitUI/commit/0e515c8b4f768eac7da02116899479955e9f601c"
+        },
+        "date": 1796393811892,
+        "tool": "customSmallerIsBetter",
+        "benches": [
+          {
+            "name": "raylib.frame.static_dashboard",
+            "value": 7452.05,
+            "unit": "us"
+          },
+          {
+            "name": "raylib.render.static_dashboard",
+            "value": 7318.71,
+            "unit": "us"
+          },
+          {
+            "name": "raylib.frame.rounded_cards_200",
+            "value": 14758,
+            "unit": "us"
+          },
+          {
+            "name": "raylib.frame.virtual_scroll_10k",
+            "value": 7714.77,
+            "unit": "us"
+          },
+          {
+            "name": "raylib.frame.filters_10",
+            "value": 4199.78,
+            "unit": "us"
+          },
+          {
+            "name": "sdl3.frame.static_dashboard",
+            "value": 7610.91,
+            "unit": "us"
+          },
+          {
+            "name": "sdl3.render.static_dashboard",
+            "value": 7373.83,
+            "unit": "us"
+          },
+          {
+            "name": "sdl3.frame.rounded_cards_200",
+            "value": 14789.3,
+            "unit": "us"
+          },
+          {
+            "name": "sdl3.frame.virtual_scroll_10k",
+            "value": 6677.87,
+            "unit": "us"
+          },
+          {
+            "name": "sdl3.frame.filters_10",
+            "value": 3453.78,
             "unit": "us"
           }
         ]
