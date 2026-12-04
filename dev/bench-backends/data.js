@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1796416567056,
+  "lastUpdate": 1796423936019,
   "repoUrl": "https://github.com/zLouis043/ZenitUI",
   "entries": {
     "ZenitUI backend benchmarks (Raylib & SDL3)": [
@@ -4069,6 +4069,80 @@ window.BENCHMARK_DATA = {
           {
             "name": "sdl3.frame.filters_10",
             "value": 1806.31,
+            "unit": "us"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "louis.003.lt@gmail.com",
+            "name": "zLouis043",
+            "username": "zLouis043"
+          },
+          "committer": {
+            "email": "louis.003.lt@gmail.com",
+            "name": "zLouis043",
+            "username": "zLouis043"
+          },
+          "distinct": true,
+          "id": "4a7c0f7dacdc1bcc5056a69a68f801cb6decc435",
+          "message": "fix(tests): make Layout sizeof budget portable across STL ABIs and update docs\n\n- tests/test_memory_footprint.cpp: express sizeof(Layout) budget relative to sizeof(std::function) and STL container sizes so MSVC passes alongside GCC/Clang\n- README.md & docs/Guides.dox: fix broken links, document Grid/Table/desktop widgets, link examples 14-16, and note post-1.0 screen-reader A11y status\n- ROADMAP.md & zenitui_technical_backlog.md: mark completed parser diagnostics, memory footprint, Grid/Table, and desktop widget items",
+          "timestamp": "2026-12-04T23:29:15+01:00",
+          "tree_id": "1fcd9f52fe5cddbcf5f1271345e5367917015773",
+          "url": "https://github.com/zLouis043/ZenitUI/commit/4a7c0f7dacdc1bcc5056a69a68f801cb6decc435"
+        },
+        "date": 1796423934103,
+        "tool": "customSmallerIsBetter",
+        "benches": [
+          {
+            "name": "raylib.frame.static_dashboard",
+            "value": 5404.98,
+            "unit": "us"
+          },
+          {
+            "name": "raylib.render.static_dashboard",
+            "value": 5379.3,
+            "unit": "us"
+          },
+          {
+            "name": "raylib.frame.rounded_cards_200",
+            "value": 14372.8,
+            "unit": "us"
+          },
+          {
+            "name": "raylib.frame.virtual_scroll_10k",
+            "value": 5452.78,
+            "unit": "us"
+          },
+          {
+            "name": "raylib.frame.filters_10",
+            "value": 3022.57,
+            "unit": "us"
+          },
+          {
+            "name": "sdl3.frame.static_dashboard",
+            "value": 6087.1,
+            "unit": "us"
+          },
+          {
+            "name": "sdl3.render.static_dashboard",
+            "value": 5869.33,
+            "unit": "us"
+          },
+          {
+            "name": "sdl3.frame.rounded_cards_200",
+            "value": 11567.6,
+            "unit": "us"
+          },
+          {
+            "name": "sdl3.frame.virtual_scroll_10k",
+            "value": 5056.24,
+            "unit": "us"
+          },
+          {
+            "name": "sdl3.frame.filters_10",
+            "value": 2798.53,
             "unit": "us"
           }
         ]
