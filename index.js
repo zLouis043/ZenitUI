@@ -67,7 +67,9 @@ var index =
         [ "MenuBar", "page_zmarkup_reference.html#zm_tag_MenuBar", null ],
         [ "Menu", "page_zmarkup_reference.html#zm_tag_Menu", null ],
         [ "MenuItem", "page_zmarkup_reference.html#zm_tag_MenuItem", null ],
-        [ "MenuSeparator", "page_zmarkup_reference.html#zm_tag_MenuSeparator", null ]
+        [ "MenuSeparator", "page_zmarkup_reference.html#zm_tag_MenuSeparator", null ],
+        [ "Table", "page_zmarkup_reference.html#zm_tag_Table", null ],
+        [ "TableColumn", "page_zmarkup_reference.html#zm_tag_TableColumn", null ]
       ] ]
     ] ],
     [ "Writing a Custom Backend", "page_custom_backends.html", "page_custom_backends" ],

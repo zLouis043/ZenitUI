@@ -177,6 +177,18 @@ var group__grp__widgets =
       [ "setSplitterSize", "classZenitUI_1_1UI_1_1SplitPane.html#a3b664b27c424277d67d5f0532c71e5df", null ],
       [ "onRatioChanged", "classZenitUI_1_1UI_1_1SplitPane.html#af19a769ee08dc2b52206a254175dab08", null ]
     ] ],
+    [ "ZenitUI::UI::TableColumnSpec", "structZenitUI_1_1UI_1_1TableColumnSpec.html", null ],
+    [ "ZenitUI::UI::TableColumn", "classZenitUI_1_1UI_1_1TableColumn.html", null ],
+    [ "ZenitUI::UI::Table", "classZenitUI_1_1UI_1_1Table.html", [
+      [ "contentTarget", "classZenitUI_1_1UI_1_1Table.html#ac5841c4e62d85a19d4a84bdb8dc6b55f", null ],
+      [ "measure", "classZenitUI_1_1UI_1_1Table.html#acfbd6c7397f05dcc2b69d1f9e6ef1568", null ],
+      [ "onBuild", "classZenitUI_1_1UI_1_1Table.html#a788817009c5074ffbcb82e0d0615956d", null ],
+      [ "onUpdate", "classZenitUI_1_1UI_1_1Table.html#a1034825d9dc320a598d03e0af3a05b26", null ],
+      [ "parseAlign", "classZenitUI_1_1UI_1_1Table.html#ab5b71ec69cd7d7921fff5aae7cd18934", null ],
+      [ "refreshRows", "classZenitUI_1_1UI_1_1Table.html#ab9feb83e2f0df7882c5cd25a8004f5d9", null ],
+      [ "setRowCount", "classZenitUI_1_1UI_1_1Table.html#a70224ac9a4aac3e822a7a4c4ff860459", null ],
+      [ "setRows", "classZenitUI_1_1UI_1_1Table.html#ac3028795f4707002b9745a30cbbc82ac", null ]
+    ] ],
     [ "ZenitUI::UI::Tab", "classZenitUI_1_1UI_1_1Tab.html", null ],
     [ "ZenitUI::UI::TabView", "classZenitUI_1_1UI_1_1TabView.html", [
       [ "TabView", "classZenitUI_1_1UI_1_1TabView.html#ac02d8120169d42374eab107d5b42a617", null ],
@@ -338,6 +350,7 @@ var group__grp__widgets =
       [ "ZenitUI::UI::ObjectFit::None", "group__grp__widgets.html#ggae111ba8837ac6b220f53e3398489ee56a6adf97f83acf6453d4a6a4b1070f3754", null ],
       [ "ZenitUI::UI::ObjectFit::ScaleDown", "group__grp__widgets.html#ggae111ba8837ac6b220f53e3398489ee56a91d8b241f7993e6010a4b204db96cb32", null ]
     ] ],
+    [ "ZenitUI::UI::SortDirection", "group__grp__widgets.html#ga5ef00057a63d961d3a8910e091498734", null ],
     [ "ZenitUI::UI::SplitOrientation", "group__grp__widgets.html#ga3803efe341002e9f34bcc30291313855", [
       [ "ZenitUI::UI::SplitOrientation::Horizontal", "group__grp__widgets.html#gga3803efe341002e9f34bcc30291313855ac1b5fa03ecdb95d4a45dd1c40b02527f", null ],
       [ "ZenitUI::UI::SplitOrientation::Vertical", "group__grp__widgets.html#gga3803efe341002e9f34bcc30291313855a06ce2a25e5d12c166a36f654dbea6012", null ]

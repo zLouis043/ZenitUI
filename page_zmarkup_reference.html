@@ -515,6 +515,43 @@ MenuSeparator</h2>
 <p>Horizontal divider line between entries inside a <span class="tt">Menu</span>.</p>
 <p>C++ class: <a class="el" href="classZenitUI_1_1UI_1_1MenuSeparator.html">ZenitUI::UI::MenuSeparator</a></p>
 <div class="fragment"><div class="line">MenuSeparator</div>
+</div><!-- fragment --><h2 class="doxsection"><a class="anchor" id="zm_tag_Table"></a>
+Table</h2>
+<p>Virtualized data table with sticky header, resizable columns, sorting, and row selection.</p>
+<p>C++ class: <a class="el" href="classZenitUI_1_1UI_1_1Table.html">ZenitUI::UI::Table</a></p>
+<table class="markdownTable">
+<tr class="markdownTableHead">
+<th class="markdownTableHeadNone">Attribute  </th><th class="markdownTableHeadNone">Type  </th><th class="markdownTableHeadNone">Default  </th><th class="markdownTableHeadNone">Description  </th></tr>
+<tr class="markdownTableRowOdd">
+<td class="markdownTableBodyNone"><span class="tt">row-height</span>  </td><td class="markdownTableBodyNone">number  </td><td class="markdownTableBodyNone"><span class="tt">32</span>  </td><td class="markdownTableBodyNone">Uniform height of each virtualized body row in pixels.  </td></tr>
+<tr class="markdownTableRowEven">
+<td class="markdownTableBodyNone"><span class="tt">header-height</span>  </td><td class="markdownTableBodyNone">number  </td><td class="markdownTableBodyNone"><span class="tt">34</span>  </td><td class="markdownTableBodyNone">Height of the sticky header bar in pixels.  </td></tr>
+</table>
+<div class="fragment"><div class="line">Table row-height=&quot;32&quot; header-height=&quot;34&quot;</div>
+</div><!-- fragment --><h2 class="doxsection"><a class="anchor" id="zm_tag_TableColumn"></a>
+TableColumn</h2>
+<p>Column descriptor placed inside a <span class="tt">Table</span> container.</p>
+<p>C++ class: <a class="el" href="classZenitUI_1_1UI_1_1TableColumn.html">ZenitUI::UI::TableColumn</a></p>
+<p>Text content: column title (used when <span class="tt">title</span> is absent)</p>
+<table class="markdownTable">
+<tr class="markdownTableHead">
+<th class="markdownTableHeadNone">Attribute  </th><th class="markdownTableHeadNone">Type  </th><th class="markdownTableHeadNone">Default  </th><th class="markdownTableHeadNone">Description  </th></tr>
+<tr class="markdownTableRowOdd">
+<td class="markdownTableBodyNone"><span class="tt">title</span>  </td><td class="markdownTableBodyNone">string  </td><td class="markdownTableBodyNone"><span class="tt">""</span>  </td><td class="markdownTableBodyNone">Column header label.  </td></tr>
+<tr class="markdownTableRowEven">
+<td class="markdownTableBodyNone"><span class="tt">id</span>  </td><td class="markdownTableBodyNone">string  </td><td class="markdownTableBodyNone"><span class="tt">""</span>  </td><td class="markdownTableBodyNone">Optional column identifier string.  </td></tr>
+<tr class="markdownTableRowOdd">
+<td class="markdownTableBodyNone"><span class="tt">width</span>  </td><td class="markdownTableBodyNone">number  </td><td class="markdownTableBodyNone"><span class="tt">140</span>  </td><td class="markdownTableBodyNone">Initial column width in pixels.  </td></tr>
+<tr class="markdownTableRowEven">
+<td class="markdownTableBodyNone"><span class="tt">min-width</span>  </td><td class="markdownTableBodyNone">number  </td><td class="markdownTableBodyNone"><span class="tt">48</span>  </td><td class="markdownTableBodyNone">Minimum column width allowed during drag resize.  </td></tr>
+<tr class="markdownTableRowOdd">
+<td class="markdownTableBodyNone"><span class="tt">align</span>  </td><td class="markdownTableBodyNone">string  </td><td class="markdownTableBodyNone"><span class="tt">start</span>  </td><td class="markdownTableBodyNone">Horizontal cell alignment: <span class="tt">start</span>, <span class="tt">center</span>, or <span class="tt">end</span>.  </td></tr>
+<tr class="markdownTableRowEven">
+<td class="markdownTableBodyNone"><span class="tt">sortable</span>  </td><td class="markdownTableBodyNone">boolean  </td><td class="markdownTableBodyNone"><span class="tt">false</span>  </td><td class="markdownTableBodyNone">When <span class="tt">true</span>, clicking the header cycles sort order.  </td></tr>
+<tr class="markdownTableRowOdd">
+<td class="markdownTableBodyNone"><span class="tt">resizable</span>  </td><td class="markdownTableBodyNone">boolean  </td><td class="markdownTableBodyNone"><span class="tt">true</span>  </td><td class="markdownTableBodyNone">When <span class="tt">true</span>, adds a draggable resize handle to the column header.  </td></tr>
+</table>
+<div class="fragment"><div class="line">TableColumn title=&quot;Name&quot; id=&quot;name&quot; width=&quot;200&quot; min-width=&quot;64&quot; align=&quot;end&quot; sortable=&quot;true&quot; resizable=&quot;true&quot;</div>
 </div><!-- fragment --> </div></div><!-- contents -->
 </div><!-- PageDoc -->
 </div><!-- doc-content -->

@@ -10,7 +10,7 @@ var searchData=
   ['markupsyntaxdocs_7',['markupSyntaxDocs',['../group__grp__zmarkup.html#gabae78cbd6f1994b12180e5974fda26f1',1,'ZenitUI::ZMarkup']]],
   ['maxlines_8',['maxLines',['../structZenitUI_1_1TextLayoutOptions.html#a9bbb522bba6d9ba51a3dde7d96b48cd8',1,'ZenitUI::TextLayoutOptions']]],
   ['maxwidth_9',['maxWidth',['../structZenitUI_1_1TextLayoutOptions.html#a8e0517e7aa3366c3965fcea65bc05a58',1,'ZenitUI::TextLayoutOptions']]],
-  ['measure_10',['measure',['../classZenitUI_1_1UI_1_1MenuBar.html#a5c60c11439687b16d609f0dabeec70d5',1,'ZenitUI::UI::MenuBar::measure()'],['../classZenitUI_1_1UI_1_1TabView.html#a63133e28497a73e0755d7b88c6af81ff',1,'ZenitUI::UI::TabView::measure()'],['../classZenitUI_1_1Layout.html#ae0d08a4a3bf9d9110d1c08684a8f4c0e',1,'ZenitUI::Layout::measure()']]],
+  ['measure_10',['measure',['../classZenitUI_1_1UI_1_1MenuBar.html#a5c60c11439687b16d609f0dabeec70d5',1,'ZenitUI::UI::MenuBar::measure()'],['../classZenitUI_1_1UI_1_1Table.html#acfbd6c7397f05dcc2b69d1f9e6ef1568',1,'ZenitUI::UI::Table::measure()'],['../classZenitUI_1_1UI_1_1TabView.html#a63133e28497a73e0755d7b88c6af81ff',1,'ZenitUI::UI::TabView::measure()'],['../classZenitUI_1_1Layout.html#ae0d08a4a3bf9d9110d1c08684a8f4c0e',1,'ZenitUI::Layout::measure()']]],
   ['measuretext_11',['measureText',['../classZenitUI_1_1TextEngine.html#aa302f6c8e447f60bd8756bc342689094',1,'ZenitUI::TextEngine']]],
   ['media_20features_12',['Media Features',['../page_zstyle_reference.html#zstyle_media',1,'']]],
   ['media_2ehpp_13',['Media.hpp',['../Media_8hpp.html',1,'']]],

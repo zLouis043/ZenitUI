@@ -14,6 +14,7 @@ var dir_d66e8d5a7776834ccee339fd5fd3e729 =
     [ "ScrollView.hpp", "ScrollView_8hpp.html", null ],
     [ "Slider.hpp", "Slider_8hpp.html", null ],
     [ "SplitPane.hpp", "SplitPane_8hpp.html", "SplitPane_8hpp" ],
+    [ "Table.hpp", "Table_8hpp.html", "Table_8hpp" ],
     [ "TabView.hpp", "TabView_8hpp.html", "TabView_8hpp" ],
     [ "Text.hpp", "Text_8hpp.html", "Text_8hpp" ],
     [ "TextArea.hpp", "TextArea_8hpp.html", null ],

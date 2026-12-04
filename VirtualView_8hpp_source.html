@@ -146,39 +146,43 @@ $(function(){initNavTree('VirtualView_8hpp_source.html','',''); });
 <div class="line"><a id="l00138" name="l00138"></a><span class="lineno"><a class="line" href="classZenitUI_1_1UI_1_1VirtualView.html#ad8aea759d477623a1d7a06dce1130a30">  138</a></span>        <span class="keywordtype">void</span> <a class="code hl_function" href="classZenitUI_1_1UI_1_1VirtualView.html#ad8aea759d477623a1d7a06dce1130a30">scrollToItem</a>(<span class="keywordtype">int</span> index);</div>
 <div class="line"><a id="l00139" name="l00139"></a><span class="lineno">  139</span></div>
 <div class="line"><a id="l00142" name="l00142"></a><span class="lineno"><a class="line" href="classZenitUI_1_1UI_1_1VirtualView.html#a8ab94fa368d20648ccba1a6edef8fcaf">  142</a></span>        <span class="keywordtype">void</span> <a class="code hl_function" href="classZenitUI_1_1UI_1_1VirtualView.html#a8ab94fa368d20648ccba1a6edef8fcaf">removeAllChildren</a>() <span class="keyword">override</span>;</div>
-<div class="line"><a id="l00143" name="l00143"></a><span class="lineno">  143</span></div>
-<div class="line"><a id="l00151" name="l00151"></a><span class="lineno"><a class="line" href="classZenitUI_1_1UI_1_1VirtualView.html#adbf68f5bb4e953c9e20720c4bfa03125">  151</a></span>        std::function&lt;void(<a class="code hl_class" href="classZenitUI_1_1Layout.html">Layout</a> *, <span class="keywordtype">int</span>)&gt; <a class="code hl_variable" href="classZenitUI_1_1UI_1_1VirtualView.html#adbf68f5bb4e953c9e20720c4bfa03125">onItemCreated</a>;</div>
-<div class="line"><a id="l00152" name="l00152"></a><span class="lineno">  152</span> </div>
-<div class="line"><a id="l00153" name="l00153"></a><span class="lineno">  153</span>    <span class="keyword">protected</span>:</div>
-<div class="line"><a id="l00154" name="l00154"></a><span class="lineno"><a class="line" href="classZenitUI_1_1UI_1_1VirtualView.html#a2440ae63bb1b4f6fb2d2910e684de679">  154</a></span>        <span class="keywordtype">void</span> <a class="code hl_function" href="classZenitUI_1_1UI_1_1VirtualView.html#a2440ae63bb1b4f6fb2d2910e684de679">onBuild</a>() <span class="keyword">override</span>;</div>
-<div class="line"><a id="l00155" name="l00155"></a><span class="lineno">  155</span>        <span class="keywordtype">void</span> arrange(<a class="code hl_struct" href="structZenitUI_1_1Rect.html">Rect</a> space) <span class="keyword">override</span>;</div>
-<div class="line"><a id="l00156" name="l00156"></a><span class="lineno">  156</span>        <a class="code hl_struct" href="structZenitUI_1_1Vec2.html">Vec2</a> computeIntrinsicSize(<span class="keywordtype">float</span> availW, <span class="keywordtype">float</span> availH) <span class="keyword">override</span>;</div>
-<div class="line"><a id="l00157" name="l00157"></a><span class="lineno">  157</span> </div>
-<div class="line"><a id="l00158" name="l00158"></a><span class="lineno">  158</span>    <span class="keyword">private</span>:</div>
-<div class="line"><a id="l00159" name="l00159"></a><span class="lineno">  159</span>        <a class="code hl_typedef" href="classZenitUI_1_1UI_1_1VirtualView.html#a21cc06c3b3ea577f64905e872cfaec39">ItemFactory</a> itemFactory;</div>
-<div class="line"><a id="l00160" name="l00160"></a><span class="lineno">  160</span>        <span class="keywordtype">int</span> itemCount{0};</div>
-<div class="line"><a id="l00161" name="l00161"></a><span class="lineno">  161</span>        <span class="keywordtype">float</span> uniformHeight{0.0f};</div>
-<div class="line"><a id="l00162" name="l00162"></a><span class="lineno">  162</span> </div>
-<div class="line"><a id="l00163" name="l00163"></a><span class="lineno">  163</span>        std::vector&lt;float&gt; cumulativeHeights; <span class="comment">// size = itemCount + 1</span></div>
-<div class="line"><a id="l00164" name="l00164"></a><span class="lineno">  164</span>        <span class="keywordtype">float</span> lastMeasuredWidth{-1.0f};</div>
-<div class="line"><a id="l00165" name="l00165"></a><span class="lineno">  165</span></div>
-<div class="line"><a id="l00167" name="l00167"></a><span class="lineno">  167</span>        <span class="keyword">struct </span>Entry</div>
-<div class="line"><a id="l00168" name="l00168"></a><span class="lineno">  168</span>        {</div>
-<div class="line"><a id="l00169" name="l00169"></a><span class="lineno">  169</span>            std::shared_ptr&lt;Layout&gt; node;</div>
-<div class="line"><a id="l00170" name="l00170"></a><span class="lineno">  170</span>            <span class="keywordtype">int</span> index{-1};</div>
-<div class="line"><a id="l00171" name="l00171"></a><span class="lineno">  171</span>            <span class="keywordtype">float</span> naturalWidth{0.0f};</div>
-<div class="line"><a id="l00172" name="l00172"></a><span class="lineno">  172</span>        };</div>
-<div class="line"><a id="l00173" name="l00173"></a><span class="lineno">  173</span>        std::vector&lt;Entry&gt; materialized;</div>
-<div class="line"><a id="l00174" name="l00174"></a><span class="lineno">  174</span> </div>
-<div class="line"><a id="l00175" name="l00175"></a><span class="lineno">  175</span>        <span class="keywordtype">void</span> rebuildCumulative(<span class="keywordtype">float</span> availW);</div>
-<div class="line"><a id="l00176" name="l00176"></a><span class="lineno">  176</span>        <span class="keywordtype">int</span> itemAtY(<span class="keywordtype">float</span> y) <span class="keyword">const</span>;</div>
-<div class="line"><a id="l00177" name="l00177"></a><span class="lineno">  177</span>        <span class="keywordtype">bool</span> updateMaterialization();</div>
-<div class="line"><a id="l00178" name="l00178"></a><span class="lineno">  178</span>        <span class="keywordtype">bool</span> hasMaterialized(<span class="keywordtype">int</span> index) <span class="keyword">const</span>;</div>
-<div class="line"><a id="l00179" name="l00179"></a><span class="lineno">  179</span>        <span class="keywordtype">bool</span> addMaterialized(<span class="keywordtype">int</span> index);</div>
-<div class="line"><a id="l00180" name="l00180"></a><span class="lineno">  180</span>    };</div>
+<div class="line"><a id="l00143" name="l00143"></a><span class="lineno">  143</span> </div>
+<div class="line"><a id="l00144" name="l00144"></a><span class="lineno">  144</span>        <a class="code hl_struct" href="structZenitUI_1_1Vec2.html">Vec2</a> measure(<span class="keywordtype">float</span> parent_w, <span class="keywordtype">float</span> parent_h) <span class="keyword">override</span>;</div>
+<div class="line"><a id="l00145" name="l00145"></a><span class="lineno">  145</span></div>
+<div class="line"><a id="l00153" name="l00153"></a><span class="lineno"><a class="line" href="classZenitUI_1_1UI_1_1VirtualView.html#adbf68f5bb4e953c9e20720c4bfa03125">  153</a></span>        std::function&lt;void(<a class="code hl_class" href="classZenitUI_1_1Layout.html">Layout</a> *, <span class="keywordtype">int</span>)&gt; <a class="code hl_variable" href="classZenitUI_1_1UI_1_1VirtualView.html#adbf68f5bb4e953c9e20720c4bfa03125">onItemCreated</a>;</div>
+<div class="line"><a id="l00154" name="l00154"></a><span class="lineno">  154</span> </div>
+<div class="line"><a id="l00155" name="l00155"></a><span class="lineno">  155</span>    <span class="keyword">protected</span>:</div>
+<div class="line"><a id="l00156" name="l00156"></a><span class="lineno"><a class="line" href="classZenitUI_1_1UI_1_1VirtualView.html#a2440ae63bb1b4f6fb2d2910e684de679">  156</a></span>        <span class="keywordtype">void</span> <a class="code hl_function" href="classZenitUI_1_1UI_1_1VirtualView.html#a2440ae63bb1b4f6fb2d2910e684de679">onBuild</a>() <span class="keyword">override</span>;</div>
+<div class="line"><a id="l00157" name="l00157"></a><span class="lineno">  157</span>        <span class="keywordtype">void</span> arrange(<a class="code hl_struct" href="structZenitUI_1_1Rect.html">Rect</a> space) <span class="keyword">override</span>;</div>
+<div class="line"><a id="l00158" name="l00158"></a><span class="lineno">  158</span>        <a class="code hl_struct" href="structZenitUI_1_1Vec2.html">Vec2</a> computeIntrinsicSize(<span class="keywordtype">float</span> availW, <span class="keywordtype">float</span> availH) <span class="keyword">override</span>;</div>
+<div class="line"><a id="l00159" name="l00159"></a><span class="lineno">  159</span> </div>
+<div class="line"><a id="l00160" name="l00160"></a><span class="lineno">  160</span>    <span class="keyword">private</span>:</div>
+<div class="line"><a id="l00161" name="l00161"></a><span class="lineno">  161</span>        <a class="code hl_typedef" href="classZenitUI_1_1UI_1_1VirtualView.html#a21cc06c3b3ea577f64905e872cfaec39">ItemFactory</a> itemFactory;</div>
+<div class="line"><a id="l00162" name="l00162"></a><span class="lineno">  162</span>        <span class="keywordtype">int</span> itemCount{0};</div>
+<div class="line"><a id="l00163" name="l00163"></a><span class="lineno">  163</span>        <span class="keywordtype">float</span> uniformHeight{0.0f};</div>
+<div class="line"><a id="l00164" name="l00164"></a><span class="lineno">  164</span>        <span class="keywordtype">float</span> lastParentW_{0.0f};</div>
+<div class="line"><a id="l00165" name="l00165"></a><span class="lineno">  165</span>        <span class="keywordtype">float</span> lastParentH_{0.0f};</div>
+<div class="line"><a id="l00166" name="l00166"></a><span class="lineno">  166</span> </div>
+<div class="line"><a id="l00167" name="l00167"></a><span class="lineno">  167</span>        std::vector&lt;float&gt; cumulativeHeights; <span class="comment">// size = itemCount + 1</span></div>
+<div class="line"><a id="l00168" name="l00168"></a><span class="lineno">  168</span>        <span class="keywordtype">float</span> lastMeasuredWidth{-1.0f};</div>
+<div class="line"><a id="l00169" name="l00169"></a><span class="lineno">  169</span></div>
+<div class="line"><a id="l00171" name="l00171"></a><span class="lineno">  171</span>        <span class="keyword">struct </span>Entry</div>
+<div class="line"><a id="l00172" name="l00172"></a><span class="lineno">  172</span>        {</div>
+<div class="line"><a id="l00173" name="l00173"></a><span class="lineno">  173</span>            std::shared_ptr&lt;Layout&gt; node;</div>
+<div class="line"><a id="l00174" name="l00174"></a><span class="lineno">  174</span>            <span class="keywordtype">int</span> index{-1};</div>
+<div class="line"><a id="l00175" name="l00175"></a><span class="lineno">  175</span>            <span class="keywordtype">float</span> naturalWidth{0.0f};</div>
+<div class="line"><a id="l00176" name="l00176"></a><span class="lineno">  176</span>        };</div>
+<div class="line"><a id="l00177" name="l00177"></a><span class="lineno">  177</span>        std::vector&lt;Entry&gt; materialized;</div>
+<div class="line"><a id="l00178" name="l00178"></a><span class="lineno">  178</span> </div>
+<div class="line"><a id="l00179" name="l00179"></a><span class="lineno">  179</span>        <span class="keywordtype">void</span> rebuildCumulative(<span class="keywordtype">float</span> availW);</div>
+<div class="line"><a id="l00180" name="l00180"></a><span class="lineno">  180</span>        <span class="keywordtype">int</span> itemAtY(<span class="keywordtype">float</span> y) <span class="keyword">const</span>;</div>
+<div class="line"><a id="l00181" name="l00181"></a><span class="lineno">  181</span>        <span class="keywordtype">bool</span> updateMaterialization();</div>
+<div class="line"><a id="l00182" name="l00182"></a><span class="lineno">  182</span>        <span class="keywordtype">bool</span> hasMaterialized(<span class="keywordtype">int</span> index) <span class="keyword">const</span>;</div>
+<div class="line"><a id="l00183" name="l00183"></a><span class="lineno">  183</span>        <span class="keywordtype">bool</span> addMaterialized(<span class="keywordtype">int</span> index);</div>
+<div class="line"><a id="l00184" name="l00184"></a><span class="lineno">  184</span>    };</div>
 </div>
-<div class="line"><a id="l00181" name="l00181"></a><span class="lineno">  181</span></div>
-<div class="line"><a id="l00182" name="l00182"></a><span class="lineno">  182</span>} <span class="comment">// namespace ZenitUI::UI</span></div>
+<div class="line"><a id="l00185" name="l00185"></a><span class="lineno">  185</span></div>
+<div class="line"><a id="l00186" name="l00186"></a><span class="lineno">  186</span>} <span class="comment">// namespace ZenitUI::UI</span></div>
 <div class="ttc" id="aCommon_8hpp_html"><div class="ttname"><a href="Common_8hpp.html">Common.hpp</a></div><div class="ttdoc">Centralized standard library includes used throughout ZenitUI.</div></div>
 <div class="ttc" id="aLayout_8hpp_html"><div class="ttname"><a href="Layout_8hpp.html">Layout.hpp</a></div><div class="ttdoc">The node class: tree structure, layout pass, style resolution, input dispatch, render orchestration,...</div></div>
 <div class="ttc" id="aScrollView_8hpp_html"><div class="ttname"><a href="ScrollView_8hpp.html">ScrollView.hpp</a></div><div class="ttdoc">A generic scrolling container.</div></div>
@@ -198,7 +202,7 @@ $(function(){initNavTree('VirtualView_8hpp_source.html','',''); });
 <div class="ttc" id="aclassZenitUI_1_1UI_1_1VirtualView_html_aa797f5142b05b9d0dd909e8d71e1f863"><div class="ttname"><a href="classZenitUI_1_1UI_1_1VirtualView.html#aa797f5142b05b9d0dd909e8d71e1f863">ZenitUI::UI::VirtualView::create</a></div><div class="ttdeci">static std::shared_ptr&lt; VirtualView &gt; create(std::function&lt; std::shared_ptr&lt; Layout &gt;()&gt; factory, int count)</div><div class="ttdoc">Construct with an index-agnostic factory.</div></div>
 <div class="ttc" id="aclassZenitUI_1_1UI_1_1VirtualView_html_ad4a5f2c43e4beb127af536eea39d4a4b"><div class="ttname"><a href="classZenitUI_1_1UI_1_1VirtualView.html#ad4a5f2c43e4beb127af536eea39d4a4b">ZenitUI::UI::VirtualView::getLastVisibleItem</a></div><div class="ttdeci">int getLastVisibleItem() const</div><div class="ttdoc">Last visible item, inclusive.</div></div>
 <div class="ttc" id="aclassZenitUI_1_1UI_1_1VirtualView_html_ad8aea759d477623a1d7a06dce1130a30"><div class="ttname"><a href="classZenitUI_1_1UI_1_1VirtualView.html#ad8aea759d477623a1d7a06dce1130a30">ZenitUI::UI::VirtualView::scrollToItem</a></div><div class="ttdeci">void scrollToItem(int index)</div><div class="ttdoc">Scroll so that the given item is the first visible.</div></div>
-<div class="ttc" id="aclassZenitUI_1_1UI_1_1VirtualView_html_adbf68f5bb4e953c9e20720c4bfa03125"><div class="ttname"><a href="classZenitUI_1_1UI_1_1VirtualView.html#adbf68f5bb4e953c9e20720c4bfa03125">ZenitUI::UI::VirtualView::onItemCreated</a></div><div class="ttdeci">std::function&lt; void(Layout *, int)&gt; onItemCreated</div><div class="ttdoc">Fired each time an item node is materialized.</div><div class="ttdef"><b>Definition</b> VirtualView.hpp:151</div></div>
+<div class="ttc" id="aclassZenitUI_1_1UI_1_1VirtualView_html_adbf68f5bb4e953c9e20720c4bfa03125"><div class="ttname"><a href="classZenitUI_1_1UI_1_1VirtualView.html#adbf68f5bb4e953c9e20720c4bfa03125">ZenitUI::UI::VirtualView::onItemCreated</a></div><div class="ttdeci">std::function&lt; void(Layout *, int)&gt; onItemCreated</div><div class="ttdoc">Fired each time an item node is materialized.</div><div class="ttdef"><b>Definition</b> VirtualView.hpp:153</div></div>
 <div class="ttc" id="astructZenitUI_1_1Rect_html"><div class="ttname"><a href="structZenitUI_1_1Rect.html">ZenitUI::Rect</a></div><div class="ttdoc">Axis-aligned rectangle in screen coordinates.</div><div class="ttdef"><b>Definition</b> CoreTypes.hpp:45</div></div>
 <div class="ttc" id="astructZenitUI_1_1Vec2_html"><div class="ttname"><a href="structZenitUI_1_1Vec2.html">ZenitUI::Vec2</a></div><div class="ttdoc">2D vector with component-wise arithmetic.</div><div class="ttdef"><b>Definition</b> CoreTypes.hpp:24</div></div>
 </div><!-- fragment --></div><!-- contents -->

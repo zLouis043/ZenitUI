@@ -76,6 +76,12 @@ var hierarchy =
         [ "ZenitUI::TLayout< TabView >", "classZenitUI_1_1TLayout.html", [
           [ "ZenitUI::UI::TabView", "classZenitUI_1_1UI_1_1TabView.html", null ]
         ] ],
+        [ "ZenitUI::TLayout< Table >", "classZenitUI_1_1TLayout.html", [
+          [ "ZenitUI::UI::Table", "classZenitUI_1_1UI_1_1Table.html", null ]
+        ] ],
+        [ "ZenitUI::TLayout< TableColumn >", "classZenitUI_1_1TLayout.html", [
+          [ "ZenitUI::UI::TableColumn", "classZenitUI_1_1UI_1_1TableColumn.html", null ]
+        ] ],
         [ "ZenitUI::TLayout< Text >", "classZenitUI_1_1TLayout.html", [
           [ "ZenitUI::UI::Text", "classZenitUI_1_1UI_1_1Text.html", null ]
         ] ],
@@ -219,6 +225,7 @@ var hierarchy =
     [ "ZenitUI::Bindable&lt; T &gt;::Subscription", "classZenitUI_1_1Bindable_1_1Subscription.html", null ],
     [ "ZenitUI::Theme::SymbolKey", "structZenitUI_1_1Theme_1_1SymbolKey.html", null ],
     [ "ZenitUI::Theme::SymbolKeyHash", "structZenitUI_1_1Theme_1_1SymbolKeyHash.html", null ],
+    [ "ZenitUI::UI::TableColumnSpec", "structZenitUI_1_1UI_1_1TableColumnSpec.html", null ],
     [ "ZenitUI::ZMarkup::TagBuilder", "classZenitUI_1_1ZMarkup_1_1TagBuilder.html", null ],
     [ "ZenitUI::ZMarkup::TagDoc", "structZenitUI_1_1ZMarkup_1_1TagDoc.html", null ],
     [ "ZenitUI::TargetHandle", "structZenitUI_1_1TargetHandle.html", null ],
