@@ -324,7 +324,7 @@ namespace ZenitUI::ZMarkup
         root.parseErrors = std::move(errors_);
         return root;
     }
-    
+
     Element parse(std::string_view src, std::string fileName)
     {
         Parser p(src, std::move(fileName));
@@ -1038,16 +1038,16 @@ namespace ZenitUI::ZMarkup
                     { return ScrollView::create(); });
 
         r.tag("SplitPane")
-         .widget("ZenitUI::UI::SplitPane")
-         .describe("Two-pane resizable split container with a draggable divider.")
-         .attr<std::string>("orientation", "horizontal", "vertical",
-                            "Split direction: `horizontal` (left/right) or `vertical` (top/bottom).")
-         .attr<float>("ratio", 0.5f, "0.35", "Initial split ratio in `[0, 1]` for the first pane.")
-         .attr<float>("splitter-size", 6.0f, "8", "Divider thickness in pixels.")
-         .attr<float>("min-pane-size", 40.0f, "80", "Minimum size in pixels for each pane.")
-         .part(SplitPane::PART_SPLITTER)
-         .create([](const Attrs &a)
-                 {
+            .widget("ZenitUI::UI::SplitPane")
+            .describe("Two-pane resizable split container with a draggable divider.")
+            .attr<std::string>("orientation", "horizontal", "vertical",
+                               "Split direction: `horizontal` (left/right) or `vertical` (top/bottom).")
+            .attr<float>("ratio", 0.5f, "0.35", "Initial split ratio in `[0, 1]` for the first pane.")
+            .attr<float>("splitter-size", 6.0f, "8", "Divider thickness in pixels.")
+            .attr<float>("min-pane-size", 40.0f, "80", "Minimum size in pixels for each pane.")
+            .part(SplitPane::PART_SPLITTER)
+            .create([](const Attrs &a)
+                    {
                      SplitOrientation ori = SplitOrientation::Horizontal;
                      if (a.has("orientation"))
                          SplitPane::parseOrientation(a.get<std::string>("orientation"), ori);
@@ -1056,44 +1056,41 @@ namespace ZenitUI::ZMarkup
                          sp->setSplitterSize(a.get<float>("splitter-size"));
                      if (a.has("min-pane-size"))
                          sp->setMinPaneSize(a.get<float>("min-pane-size"));
-                     return sp;
-                 });
+                     return sp; });
 
         r.tag("TabView")
-         .widget("ZenitUI::UI::TabView")
-         .describe("Tabbed container displaying a strip of tab buttons and one active `Tab` page at a time.")
-         .attr<int>("selected", 0, "0", "Initial 0-based active tab index.")
-         .attr<std::string>("position", "top", "bottom",
-                            "Tab bar placement: `top` or `bottom`.")
-         .create([](const Attrs &a)
-                 {
+            .widget("ZenitUI::UI::TabView")
+            .describe("Tabbed container displaying a strip of tab buttons and one active `Tab` page at a time.")
+            .attr<int>("selected", 0, "0", "Initial 0-based active tab index.")
+            .attr<std::string>("position", "top", "bottom",
+                               "Tab bar placement: `top` or `bottom`.")
+            .create([](const Attrs &a)
+                    {
                      TabBarPosition pos = TabBarPosition::Top;
                      if (a.has("position"))
                          TabView::parseTabBarPosition(a.get<std::string>("position"), pos);
-                     return TabView::create(std::max(0, a.get<int>("selected")), pos);
-                 });
+                     return TabView::create(std::max(0, a.get<int>("selected")), pos); });
 
-     r.tag("Tab")
-         .widget("ZenitUI::UI::Tab")
-         .describe("Single page inside a `TabView`.")
-         .attr<std::string>("title", "", "General", "Label shown on the corresponding tab button.")
-         .attr<bool>("disabled", false, "false", "When `true`, the tab cannot be selected.")
-         .create([](const Attrs &a)
-                 {
+        r.tag("Tab")
+            .widget("ZenitUI::UI::Tab")
+            .describe("Single page inside a `TabView`.")
+            .attr<std::string>("title", "", "General", "Label shown on the corresponding tab button.")
+            .attr<bool>("disabled", false, "false", "When `true`, the tab cannot be selected.")
+            .create([](const Attrs &a)
+                    {
                      auto tab = Tab::create(a.get<std::string>("title"));
                      if (a.has("disabled") && a.get<bool>("disabled"))
                          tab->setEnabled(false);
-                     return tab;
-                 });
+                     return tab; });
 
         r.tag("TreeView")
-         .widget("ZenitUI::UI::TreeView")
-         .describe("Scrollable hierarchical tree view with expandable items and keyboard navigation.")
-         .attr<float>("indent", 18.0f, "20", "Horizontal indentation per nesting level in pixels.")
-         .create([](const Attrs &a)
-                 { return TreeView::create(a.get<float>("indent")); });
+            .widget("ZenitUI::UI::TreeView")
+            .describe("Scrollable hierarchical tree view with expandable items and keyboard navigation.")
+            .attr<float>("indent", 18.0f, "20", "Horizontal indentation per nesting level in pixels.")
+            .create([](const Attrs &a)
+                    { return TreeView::create(a.get<float>("indent")); });
 
-     r.tag("TreeItem")
+        r.tag("TreeItem")
             .widget("ZenitUI::UI::TreeItem")
             .describe("Single hierarchical node inside a `TreeView` or another `TreeItem`.")
             .textContent("item label (used when `label` is absent)")
@@ -1111,8 +1108,7 @@ namespace ZenitUI::ZMarkup
                             item->requestInitialSelection(true);
                         if (a.has("expandable") && a.get<bool>("expandable"))
                             item->setForceExpandable(true);
-                        return item;
-                    });
+                        return item; });
 
         r.tag("VirtualList")
             .widget("ZenitUI::UI::VirtualList")
@@ -1158,8 +1154,7 @@ namespace ZenitUI::ZMarkup
                             if (ImageContainer::parseObjectFit(a.get<std::string>("fit"), mode))
                                 img->setObjectFit(mode);
                         }
-                        return img;
-                    });
+                        return img; });
 
         r.tag("Tooltip")
             .widget("ZenitUI::UI::Tooltip")
@@ -1186,6 +1181,47 @@ namespace ZenitUI::ZMarkup
                      if (a.has("uniform-height") && a.get<float>("uniform-height") > 0.0f)
                          vv->setUniformHeight(a.get<float>("uniform-height"));
                      return vv; });
+
+        r.tag("MenuBar")
+            .widget("ZenitUI::UI::MenuBar")
+            .describe("Horizontal application menu bar hosting top-level `Menu` dropdowns.")
+            .create([](const Attrs &)
+                    { return MenuBar::create(); });
+
+        r.tag("Menu")
+            .widget("ZenitUI::UI::Menu")
+            .describe("Structured dropdown or context menu supporting shortcuts, checkable items, separators, and submenus.")
+            .attr<std::string>("title", "", "File", "Top-level label shown when placed inside a `MenuBar`.")
+            .create([](const Attrs &a)
+                    { return Menu::create(a.get<std::string>("title")); });
+
+        r.tag("MenuItem")
+            .widget("ZenitUI::UI::MenuItem")
+            .describe("Action, checkable item, or nested submenu entry inside a `Menu`.")
+            .textContent("item label (used when `label` is absent)")
+            .attr<std::string>("label", "", "Save", "Text label displayed on the menu row.")
+            .attr<std::string>("shortcut", "", "Ctrl+S", "Optional right-aligned shortcut hint.")
+            .attr<std::string>("value", "", "file.save", "Optional command identifier string.")
+            .attr<bool>("checkable", false, "true", "When `true`, triggering toggles the checked state.")
+            .attr<bool>("checked", false, "false", "Initial checked state (enables checkable mode when `true`).")
+            .attr<bool>("disabled", false, "false", "When `true`, the item cannot be triggered.")
+            .create([](const Attrs &a)
+                    {
+                     const std::string lbl = a.has("label") ? a.get<std::string>("label") : a.text();
+                     auto item = MenuItem::create(lbl, a.get<std::string>("shortcut"), a.get<std::string>("value"));
+                     if (a.has("checkable") && a.get<bool>("checkable"))
+                         item->setCheckable(true);
+                     if (a.has("checked") && a.get<bool>("checked"))
+                         item->setItemChecked(true, false);
+                     if (a.has("disabled") && a.get<bool>("disabled"))
+                         item->setEnabled(false);
+                     return item; });
+
+        r.tag("MenuSeparator")
+            .widget("ZenitUI::UI::MenuSeparator")
+            .describe("Horizontal divider line between entries inside a `Menu`.")
+            .create([](const Attrs &)
+                    { return MenuSeparator::create(); });
     }
 
     Registry &getGlobalRegistry()

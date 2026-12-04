@@ -30,3 +30,4 @@
 #include "components/Modal.hpp"
 #include "components/Tooltip.hpp"
 #include "components/Popup.hpp"
+#include "components/MenuBar.hpp"
