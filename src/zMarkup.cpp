@@ -1086,6 +1086,34 @@ namespace ZenitUI::ZMarkup
                      return tab;
                  });
 
+        r.tag("TreeView")
+         .widget("ZenitUI::UI::TreeView")
+         .describe("Scrollable hierarchical tree view with expandable items and keyboard navigation.")
+         .attr<float>("indent", 18.0f, "20", "Horizontal indentation per nesting level in pixels.")
+         .create([](const Attrs &a)
+                 { return TreeView::create(a.get<float>("indent")); });
+
+     r.tag("TreeItem")
+            .widget("ZenitUI::UI::TreeItem")
+            .describe("Single hierarchical node inside a `TreeView` or another `TreeItem`.")
+            .textContent("item label (used when `label` is absent)")
+            .attr<std::string>("label", "", "Assets", "Text label displayed on the row.")
+            .attr<std::string>("value", "", "assets", "Optional identifier or data payload string.")
+            .attr<bool>("expanded", false, "true", "Initial expanded state when the item has children.")
+            .attr<bool>("selected", false, "false", "When `true`, selects this item initially inside the `TreeView`.")
+            .attr<bool>("expandable", false, "false",
+                        "Show expand arrow even when no child items are mounted yet (for lazy loading).")
+            .create([](const Attrs &a)
+                    {
+                        const std::string lbl = a.has("label") ? a.get<std::string>("label") : a.text();
+                        auto item = TreeItem::create(lbl, a.get<std::string>("value"), a.get<bool>("expanded"));
+                        if (a.has("selected") && a.get<bool>("selected"))
+                            item->requestInitialSelection(true);
+                        if (a.has("expandable") && a.get<bool>("expandable"))
+                            item->setForceExpandable(true);
+                        return item;
+                    });
+
         r.tag("VirtualList")
             .widget("ZenitUI::UI::VirtualList")
             .describe("Virtualized list that recycles prefab instances.")
