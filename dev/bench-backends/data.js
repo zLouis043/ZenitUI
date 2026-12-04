@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1796385575648,
+  "lastUpdate": 1796386748711,
   "repoUrl": "https://github.com/zLouis043/ZenitUI",
   "entries": {
     "ZenitUI backend benchmarks (Raylib & SDL3)": [
@@ -3551,6 +3551,80 @@ window.BENCHMARK_DATA = {
           {
             "name": "sdl3.frame.filters_10",
             "value": 2650.94,
+            "unit": "us"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "louis.003.lt@gmail.com",
+            "name": "zLouis043",
+            "username": "zLouis043"
+          },
+          "committer": {
+            "email": "louis.003.lt@gmail.com",
+            "name": "zLouis043",
+            "username": "zLouis043"
+          },
+          "distinct": true,
+          "id": "665785e5253ebd2b375ee1b16295727c32750db1",
+          "message": "feat(widgets): add MenuBar, Menu, MenuItem, MenuSeparator, and structured ContextMenu\n\n- MenuBar/Menu/MenuItem/MenuSeparator: add application menu bar with click-toggle, hover-switching, right-aligned shortcuts, checkable items, dividers, nested submenus, per-frame keyboard consumption guard, and structured ContextMenu(std::vector<MenuEntry>)\n- ZMarkup: register MenuBar, Menu, MenuItem, and MenuSeparator via TagBuilder (33 built-in tags)\n- Tests: add menu lifecycle, submenu/menubar keyboard navigation, standalone ContextMenu, and ZMarkup declaration tests",
+          "timestamp": "2026-12-04T13:12:28+01:00",
+          "tree_id": "2d3087d7dcfb6be01acfbad05ce22cbef7a3550b",
+          "url": "https://github.com/zLouis043/ZenitUI/commit/665785e5253ebd2b375ee1b16295727c32750db1"
+        },
+        "date": 1796386746672,
+        "tool": "customSmallerIsBetter",
+        "benches": [
+          {
+            "name": "raylib.frame.static_dashboard",
+            "value": 5387.25,
+            "unit": "us"
+          },
+          {
+            "name": "raylib.render.static_dashboard",
+            "value": 5361.94,
+            "unit": "us"
+          },
+          {
+            "name": "raylib.frame.rounded_cards_200",
+            "value": 10047.2,
+            "unit": "us"
+          },
+          {
+            "name": "raylib.frame.virtual_scroll_10k",
+            "value": 5475.75,
+            "unit": "us"
+          },
+          {
+            "name": "raylib.frame.filters_10",
+            "value": 3029.3,
+            "unit": "us"
+          },
+          {
+            "name": "sdl3.frame.static_dashboard",
+            "value": 6016.95,
+            "unit": "us"
+          },
+          {
+            "name": "sdl3.render.static_dashboard",
+            "value": 5856.66,
+            "unit": "us"
+          },
+          {
+            "name": "sdl3.frame.rounded_cards_200",
+            "value": 10495.9,
+            "unit": "us"
+          },
+          {
+            "name": "sdl3.frame.virtual_scroll_10k",
+            "value": 5072.43,
+            "unit": "us"
+          },
+          {
+            "name": "sdl3.frame.filters_10",
+            "value": 2827.86,
             "unit": "us"
           }
         ]
