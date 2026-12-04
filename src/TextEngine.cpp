@@ -823,18 +823,10 @@ namespace ZenitUI
                 }
 
                 size_t breakIdx = i;
-                if (preserveSpaces)
-                {
-                    if (clusters[i].isSpace)
-                        breakIdx = i + 1;
-                    else if (hasSpaceBreak)
-                        breakIdx = lastBreakAfter;
-                }
-                else
-                {
-                    if (hasSpaceBreak)
-                        breakIdx = lastBreakAfter;
-                }
+                if (clusters[i].isSpace)
+                    breakIdx = i + 1;
+                else if (hasSpaceBreak)
+                    breakIdx = lastBreakAfter;
 
                 if (breakIdx <= lineStartIdx)
                     breakIdx = lineStartIdx + 1;

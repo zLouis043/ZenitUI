@@ -144,6 +144,24 @@ namespace ZenitUI
 		float totalH{0.0f};
 	};
 
+	static thread_local bool s_gridIntrinsicWPass = false;
+
+	struct ScopedGridIntrinsicW
+	{
+		bool prev;
+		ScopedGridIntrinsicW() : prev(s_gridIntrinsicWPass) { s_gridIntrinsicWPass = true; }
+		~ScopedGridIntrinsicW() { s_gridIntrinsicWPass = prev; }
+	};
+
+	static bool valueDependsOnParentW(const Value &v, float parentH, Vec2 vp)
+	{
+		if (v.isAuto())
+			return false;
+		const float r0 = v.resolveH(0.0f, parentH, vp);
+		const float r1 = v.resolveH(1000.0f, parentH, vp);
+		return std::fabs(r1 - r0) > 1e-3f;
+	}
+
 	static GridSolution solveGridLayout(const std::vector<Layout *> &flowChildren,
 										const ComputedStyle &gridStyle,
 										float innerW,
@@ -338,21 +356,49 @@ namespace ZenitUI
 
 		if (needsAutoColMeasure)
 		{
-			for (const auto &it : sol.items)
+			size_t autoColCount = 0;
+			float fixedColSum = 0.0f;
+			for (size_t c = 0; c < colCount; ++c)
 			{
-				bool touchesIntrinsic = false;
-				for (size_t c = it.col; c < it.col + it.colSpan; ++c)
+				if (colTracks[c].kind == GridTrack::Kind::Fixed)
+					fixedColSum += sol.colWidths[c];
+				else if (colTracks[c].kind == GridTrack::Kind::Auto ||
+						 (!definiteW && colTracks[c].kind == GridTrack::Kind::Flex))
+					++autoColCount;
+			}
+
+			float baseProbeW = innerW;
+			if (definiteW && autoColCount > 0)
+			{
+				const float gaps = (colCount > 1) ? gapX * static_cast<float>(colCount - 1) : 0.0f;
+				const float rem = std::max(0.0f, innerW - fixedColSum - gaps);
+				const float shares = static_cast<float>(autoColCount) + totalColFr;
+				baseProbeW = (shares > 0.0f) ? (rem / shares) : rem;
+			}
+
+			{
+				ScopedGridIntrinsicW intrinsicGuard;
+				for (const auto &it : sol.items)
 				{
-					if (colTracks[c].kind == GridTrack::Kind::Auto ||
-						(!definiteW && colTracks[c].kind == GridTrack::Kind::Flex))
+					bool touchesIntrinsic = false;
+					for (size_t c = it.col; c < it.col + it.colSpan; ++c)
 					{
-						touchesIntrinsic = true;
-						break;
+						if (colTracks[c].kind == GridTrack::Kind::Auto ||
+							(!definiteW && colTracks[c].kind == GridTrack::Kind::Flex))
+						{
+							touchesIntrinsic = true;
+							break;
+						}
 					}
+					if (!touchesIntrinsic)
+						continue;
+
+					const float spanGaps = (it.colSpan > 1) ? gapX * static_cast<float>(it.colSpan - 1) : 0.0f;
+					const float itemProbeW = definiteW
+												 ? std::min(innerW, baseProbeW * static_cast<float>(it.colSpan) + spanGaps)
+												 : innerW;
+					it.node->measure(itemProbeW, innerH);
 				}
-				if (!touchesIntrinsic)
-					continue;
-				it.node->measure(innerW, innerH);
 			}
 
 			// Single-column intrinsic items first
@@ -519,10 +565,11 @@ namespace ZenitUI
 		const Vec2 vp = viewportSize();
 
 		const bool forcedW = (forcedMeasureW_ >= 0.0f);
-		if (!forcedW && !internal_.subtreeDirty && parent_w == lastMeasureW_ && parent_h == lastMeasureH_)
+		const bool intrinsicPass = s_gridIntrinsicWPass;
+		if (!forcedW && !intrinsicPass && !internal_.subtreeDirty && parent_w == lastMeasureW_ && parent_h == lastMeasureH_)
 			return measuredSize;
-		lastMeasureW_ = forcedW ? -1.0f : parent_w;
-		lastMeasureH_ = forcedW ? -1.0f : parent_h;
+		lastMeasureW_ = (forcedW || intrinsicPass) ? -1.0f : parent_w;
+		lastMeasureH_ = (forcedW || intrinsicPass) ? -1.0f : parent_h;
 
 		if (!internal_.styleInitialized)
 		{
@@ -542,9 +589,11 @@ namespace ZenitUI
 		float bwt = bws.top.resolveV(parent_w, parent_h, vp);
 		float bwb = bws.bottom.resolveV(parent_w, parent_h, vp);
 
+		const bool effectiveAutoW = calcStyle.width.isAuto() ||
+									(intrinsicPass && valueDependsOnParentW(calcStyle.width, parent_h, vp));
 		float availW = forcedW
 						   ? forcedMeasureW_
-						   : (calcStyle.width.isAuto() ? parent_w : calcStyle.width.resolveH(parent_w, parent_h, vp));
+						   : (effectiveAutoW ? parent_w : calcStyle.width.resolveH(parent_w, parent_h, vp));
 		float availH = calcStyle.height.isAuto() ? parent_h : calcStyle.height.resolveV(parent_w, parent_h, vp);
 		if (!forcedW && !calcStyle.maxWidth.isAuto())
 			availW = std::min(availW, calcStyle.maxWidth.resolveH(parent_w, parent_h, vp));
@@ -588,7 +637,7 @@ namespace ZenitUI
 				flowChildren.push_back(c.get());
 			}
 
-			const bool definiteW = (innerW < 1e8f);
+			const bool definiteW = (!intrinsicPass && innerW < 1e8f);
 			const bool definiteH = (!calcStyle.height.isAuto() && innerH < 1e8f);
 			GridSolution sol = solveGridLayout(
 				flowChildren, calcStyle, innerW, innerH, gapX, gapY,
@@ -875,7 +924,7 @@ namespace ZenitUI
 
 		scroll_.contentSize = contentSize;
 
-		float finalW = calcStyle.width.isAuto()
+		float finalW = effectiveAutoW
 						   ? (forcedW ? std::min(availW, contentSize.x + pl + pr + bwl + bwr)
 									  : (contentSize.x + pl + pr + bwl + bwr))
 						   : availW;
@@ -883,7 +932,10 @@ namespace ZenitUI
 						   ? (contentSize.y + pt + pb + bwt + bwb)
 						   : availH;
 
-		float minW = calcStyle.minWidth.isAuto() ? 0.0f : calcStyle.minWidth.resolveH(parent_w, parent_h, vp);
+		float minW = (calcStyle.minWidth.isAuto() ||
+					  (intrinsicPass && valueDependsOnParentW(calcStyle.minWidth, parent_h, vp)))
+						 ? 0.0f
+						 : calcStyle.minWidth.resolveH(parent_w, parent_h, vp);
 		float maxW = calcStyle.maxWidth.isAuto() ? 1e9f : calcStyle.maxWidth.resolveH(parent_w, parent_h, vp);
 		float minH = calcStyle.minHeight.isAuto() ? 0.0f : calcStyle.minHeight.resolveV(parent_w, parent_h, vp);
 		float maxH = calcStyle.maxHeight.isAuto() ? 1e9f : calcStyle.maxHeight.resolveV(parent_w, parent_h, vp);
@@ -1001,18 +1053,6 @@ namespace ZenitUI
 				arrangeHorizontalFlow(inner, gapX);
 		}
 		else if (effType == LayoutType::Stack)
-			arrangeStackFlow(inner);
-
-		if (getEffectiveLayoutType() == LayoutType::Vertical)
-			arrangeVerticalFlow(inner, gapY);
-		else if (getEffectiveLayoutType() == LayoutType::Horizontal)
-		{
-			if (style_.currentStyle.wrap)
-				arrangeWrapFlow(inner, gapX, gapY);
-			else
-				arrangeHorizontalFlow(inner, gapX);
-		}
-		else if (getEffectiveLayoutType() == LayoutType::Stack)
 			arrangeStackFlow(inner);
 	}
 

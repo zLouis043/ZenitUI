@@ -3,6 +3,7 @@
 #include "components/Tooltip.hpp"
 
 #include <algorithm>
+#include <cmath>
 
 namespace ZenitUI::UI
 {
@@ -68,7 +69,9 @@ namespace ZenitUI::UI
             wrap_ && style_.currentStyle.whiteSpace != WhiteSpace::Nowrap;
         const float wrapW = (effectiveWrap && availW > 0.0f) ? availW : -1.0f;
         ensureLayout(wrapW, style_.currentStyle);
-        return layout_ ? layout_->size : Vec2{0.0f, 0.0f};
+        if (!layout_)
+            return {0.0f, 0.0f};
+        return {std::ceil(layout_->size.x), std::ceil(layout_->size.y)};
     }
 
     bool Text::computeEllipsized(const ComputedStyle &style)

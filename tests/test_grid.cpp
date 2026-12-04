@@ -202,3 +202,73 @@ TEST(Grid, invalid_zstyle_values_emit_diagnostics)
     for (const auto &d : sink.diagnostics())
         CHECK(d.code == DiagnosticCode::InvalidValue);
 }
+
+TEST(Grid, auto_column_with_percent_children_does_not_starve_fr_columns)
+{
+    UIContext ctx;
+    ctx.viewport = {620.0f, 300.0f};
+
+    CollectingDiagnosticSink sink;
+    CHECK(ZMarkup::loadStyleString(R"zs(
+        Grid {
+            width: 620px;
+            grid-template-columns: auto 1fr 2fr;
+            column-gap: 10px;
+        }
+        .card { padding: 10px; }
+        .bar { width: 100%; height: 20px; }
+        .fixed { width: 100px; height: 20px; }
+    )zs", ctx.theme, "auto_fr.zstyle", &sink));
+    CHECK(sink.diagnostics().empty());
+
+    auto ui = ZMarkup::build(R"zm(
+        Grid {
+            VStack.card@c0 {
+                HStack.bar {
+                    Box.fixed {}
+                }
+            }
+            Box@c1 height="40px" {}
+            Box@c2 height="40px" {}
+        }
+    )zm", ctx);
+
+    auto root = UI::VStack({ui.root()});
+    ctx.mount(root);
+    ctx.runFrame(0.016f);
+
+    auto c0 = ui.ref("c0");
+    auto c1 = ui.ref("c1");
+    auto c2 = ui.ref("c2");
+
+    // c0 shrinks to its intrinsic content (100px + 20px padding = 120px),
+    // leaving 620 - 20 (gaps) - 120 = 480px -> 1fr = 160px, 2fr = 320px.
+    CHECK_NEAR(c0->getRect().width, 120.0f, 1e-2f);
+    CHECK_NEAR(c1->getRect().width, 160.0f, 1e-2f);
+    CHECK_NEAR(c2->getRect().width, 320.0f, 1e-2f);
+}
+
+TEST(Grid, wrapped_text_is_idempotent_at_measured_width)
+{
+    TextEngine engine;
+    engine.setFallbackCharWidth(8.0f);
+
+    TextMeasureSpec spec;
+    spec.fontSize = 12.0f;
+    spec.letterSpacing = 0.0f;
+
+    TextLayoutOptions opts;
+    opts.wrap = true;
+    opts.preserveSpaces = false;
+    opts.maxWidth = 80.0f;
+
+    // Pass 1 (maxWidth=80): "aaaa bbbb" (72px) + " " (8px) = 80px -> 2 lines, width=72px
+    TextLayout first = engine.layout("aaaa bbbb ccccc", spec, opts);
+    CHECK(first.lines.size() == 2);
+    CHECK_NEAR(first.size.x, 72.0f, 1e-3f);
+
+    // Pass 2 (maxWidth=72, as in Text::renderContent): trailing space must not kick "bbbb" to line 2
+    opts.maxWidth = std::ceil(first.size.x);
+    TextLayout second = engine.layout("aaaa bbbb ccccc", spec, opts);
+    CHECK(second.lines.size() == 2);
+}
