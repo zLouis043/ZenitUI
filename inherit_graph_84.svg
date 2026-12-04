@@ -11,9 +11,9 @@
 <!-- Node0 -->
 <g id="Node000000" class="node">
 <title>Node0</title>
-<g id="a_Node000000"><a xlink:href="structZenitUI_1_1TextLayout.html" target="_top" xlink:title="Complete laid&#45;out text block ready for sizing, hit&#45;testing, and rendering.">
+<g id="a_Node000000"><a xlink:href="classZenitUI_1_1TextEngine.html" target="_top" xlink:title="Per&#45;context font store, HarfBuzz shaper, FreeType glyph atlas, and layout engine.">
 <polygon fill="white" stroke="#666666" points="111.25,-20.75 0,-20.75 0,0 111.25,0 111.25,-20.75"/>
-<text xml:space="preserve" text-anchor="middle" x="55.62" y="-7.25" font-family="Helvetica,sans-Serif" font-size="10.00">ZenitUI::TextLayout</text>
+<text xml:space="preserve" text-anchor="middle" x="55.62" y="-7.25" font-family="Helvetica,sans-Serif" font-size="10.00">ZenitUI::TextEngine</text>
 </a>
 </g>
 </g>

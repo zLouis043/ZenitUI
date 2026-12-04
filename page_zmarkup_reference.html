@@ -467,6 +467,49 @@ VirtualView</h2>
 <td class="markdownTableBodyNone"><span class="tt">uniform-height</span>  </td><td class="markdownTableBodyNone">number  </td><td class="markdownTableBodyNone"><span class="tt">0</span>  </td><td class="markdownTableBodyNone">Fixed item height in pixels (<span class="tt">0</span> measures each item).  </td></tr>
 </table>
 <div class="fragment"><div class="line">VirtualView items=&quot;1000&quot; uniform-height=&quot;32&quot;</div>
+</div><!-- fragment --><h2 class="doxsection"><a class="anchor" id="zm_tag_MenuBar"></a>
+MenuBar</h2>
+<p>Horizontal application menu bar hosting top-level <span class="tt">Menu</span> dropdowns.</p>
+<p>C++ class: <a class="el" href="classZenitUI_1_1UI_1_1MenuBar.html">ZenitUI::UI::MenuBar</a></p>
+<div class="fragment"><div class="line">MenuBar</div>
+</div><!-- fragment --><h2 class="doxsection"><a class="anchor" id="zm_tag_Menu"></a>
+Menu</h2>
+<p>Structured dropdown or context menu supporting shortcuts, checkable items, separators, and submenus.</p>
+<p>C++ class: <a class="el" href="classZenitUI_1_1UI_1_1Menu.html">ZenitUI::UI::Menu</a></p>
+<table class="markdownTable">
+<tr class="markdownTableHead">
+<th class="markdownTableHeadNone">Attribute  </th><th class="markdownTableHeadNone">Type  </th><th class="markdownTableHeadNone">Default  </th><th class="markdownTableHeadNone">Description  </th></tr>
+<tr class="markdownTableRowOdd">
+<td class="markdownTableBodyNone"><span class="tt">title</span>  </td><td class="markdownTableBodyNone">string  </td><td class="markdownTableBodyNone"><span class="tt">""</span>  </td><td class="markdownTableBodyNone">Top-level label shown when placed inside a <span class="tt">MenuBar</span>.  </td></tr>
+</table>
+<div class="fragment"><div class="line">Menu title=&quot;File&quot;</div>
+</div><!-- fragment --><h2 class="doxsection"><a class="anchor" id="zm_tag_MenuItem"></a>
+MenuItem</h2>
+<p>Action, checkable item, or nested submenu entry inside a <span class="tt">Menu</span>.</p>
+<p>C++ class: <a class="el" href="classZenitUI_1_1UI_1_1MenuItem.html">ZenitUI::UI::MenuItem</a></p>
+<p>Text content: item label (used when <span class="tt">label</span> is absent)</p>
+<table class="markdownTable">
+<tr class="markdownTableHead">
+<th class="markdownTableHeadNone">Attribute  </th><th class="markdownTableHeadNone">Type  </th><th class="markdownTableHeadNone">Default  </th><th class="markdownTableHeadNone">Description  </th></tr>
+<tr class="markdownTableRowOdd">
+<td class="markdownTableBodyNone"><span class="tt">label</span>  </td><td class="markdownTableBodyNone">string  </td><td class="markdownTableBodyNone"><span class="tt">""</span>  </td><td class="markdownTableBodyNone">Text label displayed on the menu row.  </td></tr>
+<tr class="markdownTableRowEven">
+<td class="markdownTableBodyNone"><span class="tt">shortcut</span>  </td><td class="markdownTableBodyNone">string  </td><td class="markdownTableBodyNone"><span class="tt">""</span>  </td><td class="markdownTableBodyNone">Optional right-aligned shortcut hint.  </td></tr>
+<tr class="markdownTableRowOdd">
+<td class="markdownTableBodyNone"><span class="tt">value</span>  </td><td class="markdownTableBodyNone">string  </td><td class="markdownTableBodyNone"><span class="tt">""</span>  </td><td class="markdownTableBodyNone">Optional command identifier string.  </td></tr>
+<tr class="markdownTableRowEven">
+<td class="markdownTableBodyNone"><span class="tt">checkable</span>  </td><td class="markdownTableBodyNone">boolean  </td><td class="markdownTableBodyNone"><span class="tt">false</span>  </td><td class="markdownTableBodyNone">When <span class="tt">true</span>, triggering toggles the checked state.  </td></tr>
+<tr class="markdownTableRowOdd">
+<td class="markdownTableBodyNone"><span class="tt">checked</span>  </td><td class="markdownTableBodyNone">boolean  </td><td class="markdownTableBodyNone"><span class="tt">false</span>  </td><td class="markdownTableBodyNone">Initial checked state (enables checkable mode when <span class="tt">true</span>).  </td></tr>
+<tr class="markdownTableRowEven">
+<td class="markdownTableBodyNone"><span class="tt">disabled</span>  </td><td class="markdownTableBodyNone">boolean  </td><td class="markdownTableBodyNone"><span class="tt">false</span>  </td><td class="markdownTableBodyNone">When <span class="tt">true</span>, the item cannot be triggered.  </td></tr>
+</table>
+<div class="fragment"><div class="line">MenuItem label=&quot;Save&quot; shortcut=&quot;Ctrl+S&quot; value=&quot;file.save&quot; checkable=&quot;true&quot; checked=&quot;false&quot; disabled=&quot;false&quot;</div>
+</div><!-- fragment --><h2 class="doxsection"><a class="anchor" id="zm_tag_MenuSeparator"></a>
+MenuSeparator</h2>
+<p>Horizontal divider line between entries inside a <span class="tt">Menu</span>.</p>
+<p>C++ class: <a class="el" href="classZenitUI_1_1UI_1_1MenuSeparator.html">ZenitUI::UI::MenuSeparator</a></p>
+<div class="fragment"><div class="line">MenuSeparator</div>
 </div><!-- fragment --> </div></div><!-- contents -->
 </div><!-- PageDoc -->
 </div><!-- doc-content -->

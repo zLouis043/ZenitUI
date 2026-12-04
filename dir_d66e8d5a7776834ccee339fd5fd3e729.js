@@ -7,6 +7,7 @@ var dir_d66e8d5a7776834ccee339fd5fd3e729 =
     [ "FlatTreeModel.hpp", "FlatTreeModel_8hpp.html", null ],
     [ "ImageContainer.hpp", "ImageContainer_8hpp.html", "ImageContainer_8hpp" ],
     [ "Layouts.hpp", "Layouts_8hpp.html", "Layouts_8hpp" ],
+    [ "MenuBar.hpp", "MenuBar_8hpp.html", "MenuBar_8hpp" ],
     [ "Modal.hpp", "Modal_8hpp.html", null ],
     [ "Popup.hpp", "Popup_8hpp.html", "Popup_8hpp" ],
     [ "ProgressBar.hpp", "ProgressBar_8hpp.html", null ],

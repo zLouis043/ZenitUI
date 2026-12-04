@@ -43,6 +43,15 @@ var hierarchy =
         [ "ZenitUI::TLayout< ImageContainer >", "classZenitUI_1_1TLayout.html", [
           [ "ZenitUI::UI::ImageContainer", "classZenitUI_1_1UI_1_1ImageContainer.html", null ]
         ] ],
+        [ "ZenitUI::TLayout< MenuBar >", "classZenitUI_1_1TLayout.html", [
+          [ "ZenitUI::UI::MenuBar", "classZenitUI_1_1UI_1_1MenuBar.html", null ]
+        ] ],
+        [ "ZenitUI::TLayout< MenuItem >", "classZenitUI_1_1TLayout.html", [
+          [ "ZenitUI::UI::MenuItem", "classZenitUI_1_1UI_1_1MenuItem.html", null ]
+        ] ],
+        [ "ZenitUI::TLayout< MenuSeparator >", "classZenitUI_1_1TLayout.html", [
+          [ "ZenitUI::UI::MenuSeparator", "classZenitUI_1_1UI_1_1MenuSeparator.html", null ]
+        ] ],
         [ "ZenitUI::TLayout< Modal >", "classZenitUI_1_1TLayout.html", [
           [ "ZenitUI::UI::Modal", "classZenitUI_1_1UI_1_1Modal.html", null ]
         ] ],
@@ -138,6 +147,7 @@ var hierarchy =
     [ "ZenitUI::MediaCondition", "structZenitUI_1_1MediaCondition.html", null ],
     [ "ZenitUI::MediaFeatureSpec", "structZenitUI_1_1MediaFeatureSpec.html", null ],
     [ "ZenitUI::MediaQuery", "structZenitUI_1_1MediaQuery.html", null ],
+    [ "ZenitUI::UI::MenuEntry", "structZenitUI_1_1UI_1_1MenuEntry.html", null ],
     [ "ZenitUI::ModifierState", "structZenitUI_1_1ModifierState.html", null ],
     [ "ZenitUI::SimpleSelector::NegatedItem", "structZenitUI_1_1SimpleSelector_1_1NegatedItem.html", null ],
     [ "ZenitUI::SimpleSelector::Negation", "structZenitUI_1_1SimpleSelector_1_1Negation.html", null ],
@@ -161,6 +171,11 @@ var hierarchy =
     [ "ZenitUI::ZMarkup::Parser", "classZenitUI_1_1ZMarkup_1_1Parser.html", null ],
     [ "ZenitUI::StyleResolver::PartTransition", "structZenitUI_1_1StyleResolver_1_1PartTransition.html", null ],
     [ "ZenitUI::PointerState", "structZenitUI_1_1PointerState.html", null ],
+    [ "Popup", null, [
+      [ "ZenitUI::TLayout< Menu, Popup >", "classZenitUI_1_1TLayout.html", [
+        [ "ZenitUI::UI::Menu", "classZenitUI_1_1UI_1_1Menu.html", null ]
+      ] ]
+    ] ],
     [ "ZenitUI::PropDesc", "structZenitUI_1_1PropDesc.html", null ],
     [ "ZenitUI::PropSpec", "structZenitUI_1_1PropSpec.html", null ],
     [ "ZenitUI::PseudoClassSpec", "structZenitUI_1_1PseudoClassSpec.html", null ],

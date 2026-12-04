@@ -1,0 +1,7 @@
+<map id="ZenitUI::UI::Menu" name="ZenitUI::UI::Menu">
+<area shape="rect" id="Node000001" title="Structured floating menu built on Popup, supporting separators, shortcuts, checkable items,..." alt="" coords="30,174,165,201"/>
+<area shape="rect" id="Node000002" href="$classZenitUI_1_1TLayout.html" title=" " alt="" coords="5,81,190,126"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="99,140,100,174,95,172,96,143"/>
+<area shape="rect" id="Node000003" title=" " alt="" coords="67,5,128,33"/>
+<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="99,46,100,81,95,80,96,51"/>
+</map>

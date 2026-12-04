@@ -24,6 +24,7 @@ var searchData=
   ['tooltip_21',['Tooltip',['../classZenitUI_1_1UI_1_1Tooltip.html#a5bbc7888e10be08a0cdd078fbf9811bf',1,'ZenitUI::UI::Tooltip']]],
   ['transitionprogress_22',['transitionProgress',['../structZenitUI_1_1StyleResolver.html#abfacd74d11e32d37c92f5605fd2ec08f',1,'ZenitUI::StyleResolver']]],
   ['translatesubtree_23',['translateSubtree',['../classZenitUI_1_1UI_1_1Dropdown.html#afa638f14816b42df0471cfa77f7aa02f',1,'ZenitUI::UI::Dropdown::translateSubtree()'],['../classZenitUI_1_1Layout.html#a7e36c2d73ad2298c4cf330a86715c2e7',1,'ZenitUI::Layout::translateSubtree()']]],
-  ['trim_24',['trim',['../group__grp__zstyle.html#gaefe5d21f5a53c4bee62772282c260974',1,'ZenitUI::ZMarkup']]],
-  ['typography_25',['typography',['../classZenitUI_1_1CodepointSet.html#a7650c656823aefdcad9d7f1a3a4aae9b',1,'ZenitUI::CodepointSet']]]
+  ['trigger_24',['trigger',['../classZenitUI_1_1UI_1_1MenuItem.html#a1f84a785f313994470193c14782afc44',1,'ZenitUI::UI::MenuItem']]],
+  ['trim_25',['trim',['../group__grp__zstyle.html#gaefe5d21f5a53c4bee62772282c260974',1,'ZenitUI::ZMarkup']]],
+  ['typography_26',['typography',['../classZenitUI_1_1CodepointSet.html#a7650c656823aefdcad9d7f1a3a4aae9b',1,'ZenitUI::CodepointSet']]]
 ];

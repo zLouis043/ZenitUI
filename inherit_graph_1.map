@@ -1,15 +1,7 @@
 <map id="Graphical Class Hierarchy" name="Graphical Class Hierarchy">
-<area shape="rect" id="Node000000" title=" " alt="" coords="5,83,95,111"/>
-<area shape="rect" id="Node000001" href="$classZenitUI_1_1TLayout.html" title=" " alt="" coords="143,5,350,50"/>
-<area shape="poly" id="edge7_Node000000_Node000001" title=" " alt="" coords="101,75,142,60,178,49,174,52,144,65,104,79"/>
-<area shape="rect" id="Node000003" href="$classZenitUI_1_1TLayout.html" title=" " alt="" coords="153,75,340,119"/>
-<area shape="poly" id="edge9_Node000000_Node000003" title=" " alt="" coords="110,94,155,96,150,98,111,100"/>
-<area shape="rect" id="Node000005" href="$classZenitUI_1_1TLayout.html" title=" " alt="" coords="153,144,340,189"/>
-<area shape="poly" id="edge11_Node000000_Node000005" title=" " alt="" coords="103,114,144,129,179,143,173,144,142,134,103,120"/>
-<area shape="rect" id="Node000002" href="$classZenitUI_1_1UI_1_1TreeView.html" title="Scrollable tree container with selection, expand/collapse, and keyboard navigation." alt="" coords="406,14,564,42"/>
-<area shape="poly" id="edge8_Node000001_Node000002" title=" " alt="" coords="365,25,408,27,403,28,366,30"/>
-<area shape="rect" id="Node000004" href="$classZenitUI_1_1UI_1_1VirtualList.html" title="A fixed&#45;height virtualized list that recycles ZMarkup prefab rows." alt="" coords="402,83,568,111"/>
-<area shape="poly" id="edge10_Node000003_Node000004" title=" " alt="" coords="355,94,405,97,400,97,356,100"/>
-<area shape="rect" id="Node000006" href="$classZenitUI_1_1UI_1_1VirtualView.html" title="A virtualized list." alt="" coords="398,152,572,180"/>
-<area shape="poly" id="edge12_Node000005_Node000006" title=" " alt="" coords="355,164,400,166,395,166,356,169"/>
+<area shape="rect" id="Node000000" title=" " alt="" coords="5,14,67,42"/>
+<area shape="rect" id="Node000001" href="$classZenitUI_1_1TLayout.html" title=" " alt="" coords="115,5,299,50"/>
+<area shape="poly" id="edge7_Node000000_Node000001" title=" " alt="" coords="82,25,117,27,111,28,82,30"/>
+<area shape="rect" id="Node000002" href="$classZenitUI_1_1UI_1_1Menu.html" title="Structured floating menu built on Popup, supporting separators, shortcuts, checkable items,..." alt="" coords="347,14,482,42"/>
+<area shape="poly" id="edge8_Node000001_Node000002" title=" " alt="" coords="315,25,349,28,344,28,315,30"/>
 </map>

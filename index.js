@@ -61,7 +61,11 @@ var index =
         [ "Popup", "page_zmarkup_reference.html#zm_tag_Popup", null ],
         [ "ImageContainer", "page_zmarkup_reference.html#zm_tag_ImageContainer", null ],
         [ "Tooltip", "page_zmarkup_reference.html#zm_tag_Tooltip", null ],
-        [ "VirtualView", "page_zmarkup_reference.html#zm_tag_VirtualView", null ]
+        [ "VirtualView", "page_zmarkup_reference.html#zm_tag_VirtualView", null ],
+        [ "MenuBar", "page_zmarkup_reference.html#zm_tag_MenuBar", null ],
+        [ "Menu", "page_zmarkup_reference.html#zm_tag_Menu", null ],
+        [ "MenuItem", "page_zmarkup_reference.html#zm_tag_MenuItem", null ],
+        [ "MenuSeparator", "page_zmarkup_reference.html#zm_tag_MenuSeparator", null ]
       ] ]
     ] ],
     [ "Writing a Custom Backend", "page_custom_backends.html", "page_custom_backends" ],
