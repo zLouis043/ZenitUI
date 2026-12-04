@@ -52,11 +52,11 @@ namespace ZenitUI
         ScrollState state;
         Vec2 contentSize{0, 0};
         Vec2 appliedOffset{0, 0};
-        bool arrangeInitialized{false};
-        bool scrolling{false};
         int dragAxis{0}; // 0 = none, 1 = vertical, 2 = horizontal
         Overflow lastOverflowX{Overflow::Visible};
         Overflow lastOverflowY{Overflow::Visible};
+        bool arrangeInitialized{false};
+        bool scrolling{false};
         bool overflowInitialized{false};
 
         /**

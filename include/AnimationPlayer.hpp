@@ -72,8 +72,21 @@ namespace ZenitUI
      */
     struct AnimationPlayer
     {
-        // ---- Imperative animations ----
-        std::unordered_map<std::string, AnimState> imperative;
+
+        struct State
+        {
+            // ---- Imperative animations ----
+            std::unordered_map<std::string, AnimState> imperative;
+            // ---- CSS animations (main node) ----
+            std::vector<ActiveCssAnimation> css;
+            // ---- CSS animations (per-part) ----
+            std::unordered_map<std::string, std::vector<ActiveCssAnimation>> parts;
+        };
+
+        void addImperative(const std::string &name, std::shared_ptr<UIAnimation> anim)
+        {
+            ensureState().imperative[name] = {std::move(anim), 0.0f, 0.0f, false, false};
+        }
 
         /**
          * \brief Start (or restart) the imperative animation named \p name.
@@ -92,8 +105,34 @@ namespace ZenitUI
          */
         bool tickImperative(Layout &node, float dt);
 
-        // ---- CSS animations (main node) ----
-        std::vector<ActiveCssAnimation> css;
+        void addCss(const std::string &name, double startTime)
+        {
+            auto &css = ensureState().css;
+            for (auto &a : css)
+                if (a.name == name)
+                    return;
+            ActiveCssAnimation a;
+            a.name = name;
+            a.startTime = startTime;
+            css.push_back(std::move(a));
+        }
+
+        void stopCss(const std::string &name)
+        {
+            if (!state_)
+                return;
+            for (auto &a : state_->css)
+                if (a.name == name)
+                    a.finished = true;
+        }
+
+        bool hasCss() const noexcept { return state_ && !state_->css.empty(); }
+
+        void overlayCssComputed(ComputedStyle &out, const Theme &theme) const
+        {
+            if (state_ && !state_->css.empty())
+                Anim::overlayCssComputed(out, state_->css, theme);
+        }
 
         /**
          * \brief Sync `css` with `node.style_.targetStyle.animations`.
@@ -102,9 +141,6 @@ namespace ZenitUI
 
         /** \brief Advance CSS animations by \p dt seconds. */
         void tickCss(Layout &node, float dt);
-
-        // ---- CSS animations (per-part) ----
-        std::unordered_map<std::string, std::vector<ActiveCssAnimation>> parts;
 
         /**
          * \brief Resolve and overlay CSS animations for pseudo-element \p partName.
@@ -116,7 +152,9 @@ namespace ZenitUI
          */
         bool hasActivePartAnims() const
         {
-            for (const auto &[n, v] : parts)
+            if (!state_)
+                return false;
+            for (const auto &[n, v] : state_->parts)
                 if (!v.empty())
                     return true;
             return false;
@@ -127,12 +165,14 @@ namespace ZenitUI
          */
         bool hasActiveLocal() const
         {
-            for (const auto &[n, s] : imperative)
+            if (!state_)
+                return false;
+            for (const auto &[n, s] : state_->imperative)
                 if (s.playing)
                     return true;
-            if (!css.empty())
+            if (!state_->css.empty())
                 return true;
-            for (const auto &[pn, v] : parts)
+            for (const auto &[pn, v] : state_->parts)
                 if (!v.empty())
                     return true;
             return false;
@@ -143,11 +183,23 @@ namespace ZenitUI
          */
         bool hasActiveImperative() const
         {
-            for (const auto &[n, s] : imperative)
+            if (!state_)
+                return false;
+            for (const auto &[n, s] : state_->imperative)
                 if (s.playing)
                     return true;
             return false;
         }
+    private:
+        std::unique_ptr<State> state_;
+
+        State &ensureState()
+        {
+            if (!state_)
+                state_ = std::make_unique<State>();
+            return *state_;
+        }
     };
+    static_assert(sizeof(AnimationPlayer) == sizeof(void *), "AnimationPlayer must remain pointer-sized");
     /** @} */
 } // namespace ZenitUI

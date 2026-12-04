@@ -2,7 +2,7 @@
 
 /**
  * \file Unit.hpp
- * \brief Length units and the compact 16-byte `Value` expression representation.
+ * \brief Length units and the compact 8-byte tagged `Value` expression representation.
  */
 
 #include "Common.hpp"
@@ -10,6 +10,7 @@
 #include "SmallVector.hpp"
 
 #include <atomic>
+#include <bit>
 #include <cstdint>
 
 namespace ZenitUI
@@ -18,12 +19,6 @@ namespace ZenitUI
      *  @{
      */
 
-    /**
-     * \enum Unit
-     * \brief Unit of a single `Value::Term`.
-     *
-     * `Auto` is used as a sentinel: a `Value` with no terms and no AST op is "auto".
-     */
     enum class Unit : int8_t
     {
         Auto = -1,
@@ -36,7 +31,6 @@ namespace ZenitUI
         PH = 6
     };
 
-    /** \brief Operator used by a `Value` expression tree when `getOp() != None`. */
     enum class ValueOp : uint8_t
     {
         None,
@@ -55,13 +49,13 @@ namespace ZenitUI
 
     /**
      * \struct Value
-     * \brief A compact (16-byte) length expression: inline fast-path for `auto`
-     *        and single-term values, ref-counted heap payload for linear sums
-     *        (`50% - 10px`) and AST functions (`clamp(...)`, `min(...)`, ...).
+     * \brief 8-byte tagged length expression:
+     *  - `bits_ == 1`: CSS `auto`
+     *  - `(bits_ & 1) == 1`: inline single term (`float` in high 32 bits, `Unit` in bits 1..7)
+     *  - `(bits_ & 1) == 0`: non-null pointer to ref-counted `ComplexData` (linear sums / AST)
      */
     struct Value
     {
-        /** \brief One contribution to a linear `Value`. */
         struct Term
         {
             float coeff{0.0f};
@@ -82,14 +76,50 @@ namespace ZenitUI
             std::vector<Value> args;
         };
 
-        const ComplexData *complex_{nullptr};
-        float scalar_{0.0f};
-        Unit unit_{Unit::Auto};
+        static_assert(alignof(ComplexData) >= 2, "ComplexData must be >= 2-byte aligned for tag bit");
 
-        static void releaseData(const ComplexData *p) noexcept
+        static constexpr uint64_t kAutoBits = 1ULL;
+        uint64_t bits_{kAutoBits};
+
+        static uint64_t packInline(float amount, Unit u) noexcept
         {
-            if (p && p->refCount.fetch_sub(1u, std::memory_order_acq_rel) == 1u)
-                delete p;
+            if (u == Unit::Auto)
+                return kAutoBits;
+            if (amount == 0.0f)
+                amount = 0.0f; // canonicalize -0.0f
+            const uint64_t uBits = static_cast<uint64_t>(static_cast<int>(u) + 1) & 0x7Fu;
+            const uint64_t fBits = static_cast<uint64_t>(std::bit_cast<uint32_t>(amount));
+            return (fBits << 32) | (uBits << 1) | 1ULL;
+        }
+
+        static uint64_t packComplex(const ComplexData *p) noexcept
+        {
+            return static_cast<uint64_t>(reinterpret_cast<uintptr_t>(p));
+        }
+
+        const ComplexData *complexPtr() const noexcept
+        {
+            return reinterpret_cast<const ComplexData *>(static_cast<uintptr_t>(bits_));
+        }
+
+        Unit inlineUnit() const noexcept
+        {
+            return static_cast<Unit>(static_cast<int>((bits_ >> 1) & 0x7Fu) - 1);
+        }
+
+        float inlineScalar() const noexcept
+        {
+            return std::bit_cast<float>(static_cast<uint32_t>(bits_ >> 32));
+        }
+
+        static void releaseBits(uint64_t b) noexcept
+        {
+            if ((b & 1ULL) == 0ULL)
+            {
+                const auto *p = reinterpret_cast<const ComplexData *>(static_cast<uintptr_t>(b));
+                if (p->refCount.fetch_sub(1u, std::memory_order_acq_rel) == 1u)
+                    delete p;
+            }
         }
 
         static inline float resolveSingle(float coeff,
@@ -121,21 +151,21 @@ namespace ZenitUI
 
         static Value combineLinear(const Value &a, const Value &b, float bSign)
         {
-            if (!a.complex_ && !b.complex_)
+            if (!a.isComplex() && !b.isComplex())
             {
-                if (a.unit_ == Unit::Auto)
+                if (a.isAuto())
                 {
-                    if (b.unit_ == Unit::Auto)
+                    if (b.isAuto())
                         return autoSize();
-                    const float c = bSign * b.scalar_;
-                    return (c == 0.0f) ? autoSize() : Value(c, b.unit_);
+                    const float c = bSign * b.inlineScalar();
+                    return (c == 0.0f) ? autoSize() : Value(c, b.inlineUnit());
                 }
-                if (b.unit_ == Unit::Auto)
-                    return (a.scalar_ == 0.0f) ? autoSize() : a;
-                if (a.unit_ == b.unit_)
+                if (b.isAuto())
+                    return (a.inlineScalar() == 0.0f) ? autoSize() : a;
+                if (a.inlineUnit() == b.inlineUnit())
                 {
-                    const float c = a.scalar_ + bSign * b.scalar_;
-                    return (c == 0.0f) ? autoSize() : Value(c, a.unit_);
+                    const float c = a.inlineScalar() + bSign * b.inlineScalar();
+                    return (c == 0.0f) ? autoSize() : Value(c, a.inlineUnit());
                 }
             }
 
@@ -172,9 +202,10 @@ namespace ZenitUI
 
         float resolveArg(size_t idx, float pw, float ph, Vec2 viewport, float autoV, int mode) const
         {
-            if (!complex_ || idx >= complex_->args.size())
+            const auto *cd = complexPtr();
+            if (idx >= cd->args.size())
                 return 0.0f;
-            const auto &a = complex_->args[idx];
+            const auto &a = cd->args[idx];
             if (mode == 0)
                 return a.resolveH(pw, ph, viewport, autoV);
             if (mode == 1)
@@ -186,10 +217,9 @@ namespace ZenitUI
 
         float resolveAST(float pw, float ph, Vec2 viewport, float autoV, int mode) const
         {
-            if (!complex_)
-                return 0.0f;
-            const auto &args = complex_->args;
-            switch (complex_->op)
+            const auto *cd = complexPtr();
+            const auto &args = cd->args;
+            switch (cd->op)
             {
             case ValueOp::Add:
                 return resolveArg(0, pw, ph, viewport, autoV, mode) + resolveArg(1, pw, ph, viewport, autoV, mode);
@@ -254,38 +284,29 @@ namespace ZenitUI
 
     public:
         Value() noexcept = default;
-        /** \brief Construct a pixel value. */
-        Value(float pixels) noexcept : scalar_(pixels), unit_(Unit::Pixel) {}
-        /** \brief Construct from an amount and a unit. */
-        Value(float amount, Unit u) noexcept
-            : scalar_(u == Unit::Auto ? 0.0f : amount), unit_(u) {}
+        Value(float pixels) noexcept : bits_(packInline(pixels, Unit::Pixel)) {}
+        Value(float amount, Unit u) noexcept : bits_(packInline(amount, u)) {}
 
-        Value(const Value &o) noexcept
-            : complex_(o.complex_), scalar_(o.scalar_), unit_(o.unit_)
+        Value(const Value &o) noexcept : bits_(o.bits_)
         {
-            if (complex_)
-                complex_->refCount.fetch_add(1u, std::memory_order_relaxed);
+            if (isComplex())
+                complexPtr()->refCount.fetch_add(1u, std::memory_order_relaxed);
         }
 
-        Value(Value &&o) noexcept
-            : complex_(o.complex_), scalar_(o.scalar_), unit_(o.unit_)
+        Value(Value &&o) noexcept : bits_(o.bits_)
         {
-            o.complex_ = nullptr;
-            o.scalar_ = 0.0f;
-            o.unit_ = Unit::Auto;
+            o.bits_ = kAutoBits;
         }
 
         Value &operator=(const Value &o) noexcept
         {
             if (this == &o)
                 return *this;
-            const ComplexData *old = complex_;
-            complex_ = o.complex_;
-            scalar_ = o.scalar_;
-            unit_ = o.unit_;
-            if (complex_)
-                complex_->refCount.fetch_add(1u, std::memory_order_relaxed);
-            releaseData(old);
+            const uint64_t old = bits_;
+            bits_ = o.bits_;
+            if (isComplex())
+                complexPtr()->refCount.fetch_add(1u, std::memory_order_relaxed);
+            releaseBits(old);
             return *this;
         }
 
@@ -293,20 +314,13 @@ namespace ZenitUI
         {
             if (this == &o)
                 return *this;
-            releaseData(complex_);
-            complex_ = o.complex_;
-            scalar_ = o.scalar_;
-            unit_ = o.unit_;
-            o.complex_ = nullptr;
-            o.scalar_ = 0.0f;
-            o.unit_ = Unit::Auto;
+            releaseBits(bits_);
+            bits_ = o.bits_;
+            o.bits_ = kAutoBits;
             return *this;
         }
 
-        ~Value() noexcept
-        {
-            releaseData(complex_);
-        }
+        ~Value() noexcept { releaseBits(bits_); }
 
         static Value autoSize() noexcept { return {}; }
         static Value number(float n) noexcept { return Value(n, Unit::Number); }
@@ -317,7 +331,6 @@ namespace ZenitUI
         static Value pw(float p) noexcept { return Value(p, Unit::PW); }
         static Value ph(float p) noexcept { return Value(p, Unit::PH); }
 
-        /** \brief Construct an AST node with operator \p op and operand list \p args. */
         static Value makeOp(ValueOp op, std::vector<Value> args)
         {
             if (op == ValueOp::None)
@@ -326,11 +339,10 @@ namespace ZenitUI
             cd->op = op;
             cd->args = std::move(args);
             Value v;
-            v.complex_ = cd;
+            v.bits_ = packComplex(cd);
             return v;
         }
 
-        /** \brief Construct a linear `Value` from a sequence of `Term`s (collapsing 0/1 terms inline). */
         static Value fromLinearTerms(const Term *data, size_t count)
         {
             if (count == 0 || !data)
@@ -343,97 +355,101 @@ namespace ZenitUI
             for (size_t i = 0; i < count; ++i)
                 cd->terms.push_back(data[i]);
             Value v;
-            v.complex_ = cd;
+            v.bits_ = packComplex(cd);
             return v;
         }
 
-        /** \brief `true` if the value represents CSS `auto`. */
-        bool isAuto() const noexcept { return !complex_ && unit_ == Unit::Auto; }
-        /** \brief `true` if the value is a single inline term. */
-        bool isSimple() const noexcept { return !complex_ && unit_ != Unit::Auto; }
-        /** \brief `true` if the value uses heap storage (multi-term sum or AST expression). */
-        bool isComplex() const noexcept { return complex_ != nullptr; }
-        /** \brief `true` if the value is a unitless number. */
-        bool isNumber() const noexcept { return !complex_ && unit_ == Unit::Number; }
-        /** \brief Return the scalar coefficient, or 0 if not a number. */
-        float asNumber() const noexcept { return isNumber() ? scalar_ : 0.0f; }
+        bool isAuto() const noexcept { return bits_ == kAutoBits; }
+        bool isComplex() const noexcept { return (bits_ & 1ULL) == 0ULL; }
+        bool isSimple() const noexcept { return (bits_ & 1ULL) != 0ULL && bits_ != kAutoBits; }
+        bool isNumber() const noexcept { return isSimple() && inlineUnit() == Unit::Number; }
+        float asNumber() const noexcept { return isNumber() ? inlineScalar() : 0.0f; }
 
-        /** \brief Inline scalar coefficient (valid when `isSimple()`). */
-        float scalar() const noexcept { return scalar_; }
-        /** \brief Inline unit (valid when `!isComplex()`). */
-        Unit unit() const noexcept { return unit_; }
-        /** \brief AST operator, or `ValueOp::None` for `auto` and linear values. */
-        ValueOp getOp() const noexcept { return complex_ ? complex_->op : ValueOp::None; }
-        /** \brief Pointer to AST operands when `getOp() != ValueOp::None`, else `nullptr`. */
+        float scalar() const noexcept { return isSimple() ? inlineScalar() : 0.0f; }
+        Unit unit() const noexcept { return isComplex() ? Unit::Auto : inlineUnit(); }
+        ValueOp getOp() const noexcept { return isComplex() ? complexPtr()->op : ValueOp::None; }
         const std::vector<Value> *astArgs() const noexcept
         {
-            return (complex_ && complex_->op != ValueOp::None) ? &complex_->args : nullptr;
+            return (isComplex() && complexPtr()->op != ValueOp::None) ? &complexPtr()->args : nullptr;
         }
 
-        /** \brief Number of linear terms (`0` for `auto` or AST expressions). */
         size_t termCount() const noexcept
         {
-            if (complex_)
-                return (complex_->op == ValueOp::None) ? complex_->terms.size() : 0u;
-            return (unit_ == Unit::Auto) ? 0u : 1u;
+            if (isComplex())
+            {
+                const auto *cd = complexPtr();
+                return (cd->op == ValueOp::None) ? cd->terms.size() : 0u;
+            }
+            return (bits_ == kAutoBits) ? 0u : 1u;
         }
 
-        /** \brief Read the \p idx-th linear term (`idx < termCount()`). */
         Term termAt(size_t idx) const noexcept
         {
-            if (complex_)
-                return complex_->terms[idx];
-            return Term{scalar_, unit_};
+            if (isComplex())
+                return complexPtr()->terms[idx];
+            return Term{inlineScalar(), inlineUnit()};
         }
 
         float resolveH(float parentW, float parentH, Vec2 viewport, float autoValue = 0.0f) const
         {
-            if (!complex_)
-                return (unit_ == Unit::Auto) ? autoValue : resolveSingle(scalar_, unit_, parentW, parentW, parentH, viewport);
-            if (complex_->op != ValueOp::None)
+            if (bits_ == kAutoBits)
+                return autoValue;
+            if (bits_ & 1ULL)
+                return resolveSingle(inlineScalar(), inlineUnit(), parentW, parentW, parentH, viewport);
+            const auto *cd = complexPtr();
+            if (cd->op != ValueOp::None)
                 return resolveAST(parentW, parentH, viewport, autoValue, 0);
-            if (complex_->terms.empty())
+            if (cd->terms.empty())
                 return autoValue;
             float result = 0.0f;
-            for (const auto &t : complex_->terms)
+            for (const auto &t : cd->terms)
                 result += resolveSingle(t.coeff, t.unit, parentW, parentW, parentH, viewport);
             return result;
         }
 
         float resolveV(float parentW, float parentH, Vec2 viewport, float autoValue = 0.0f) const
         {
-            if (!complex_)
-                return (unit_ == Unit::Auto) ? autoValue : resolveSingle(scalar_, unit_, parentH, parentW, parentH, viewport);
-            if (complex_->op != ValueOp::None)
+            if (bits_ == kAutoBits)
+                return autoValue;
+            if (bits_ & 1ULL)
+                return resolveSingle(inlineScalar(), inlineUnit(), parentH, parentW, parentH, viewport);
+            const auto *cd = complexPtr();
+            if (cd->op != ValueOp::None)
                 return resolveAST(parentW, parentH, viewport, autoValue, 1);
-            if (complex_->terms.empty())
+            if (cd->terms.empty())
                 return autoValue;
             float result = 0.0f;
-            for (const auto &t : complex_->terms)
+            for (const auto &t : cd->terms)
                 result += resolveSingle(t.coeff, t.unit, parentH, parentW, parentH, viewport);
             return result;
         }
 
         float resolveSelfH(float selfW, float selfH, Vec2 viewport) const
         {
-            if (!complex_)
-                return (unit_ == Unit::Auto) ? 0.0f : resolveSingle(scalar_, unit_, selfW, selfW, selfH, viewport);
-            if (complex_->op != ValueOp::None)
+            if (bits_ == kAutoBits)
+                return 0.0f;
+            if (bits_ & 1ULL)
+                return resolveSingle(inlineScalar(), inlineUnit(), selfW, selfW, selfH, viewport);
+            const auto *cd = complexPtr();
+            if (cd->op != ValueOp::None)
                 return resolveAST(selfW, selfH, viewport, 0.0f, 2);
             float result = 0.0f;
-            for (const auto &t : complex_->terms)
+            for (const auto &t : cd->terms)
                 result += resolveSingle(t.coeff, t.unit, selfW, selfW, selfH, viewport);
             return result;
         }
 
         float resolveSelfV(float selfW, float selfH, Vec2 viewport) const
         {
-            if (!complex_)
-                return (unit_ == Unit::Auto) ? 0.0f : resolveSingle(scalar_, unit_, selfH, selfW, selfH, viewport);
-            if (complex_->op != ValueOp::None)
+            if (bits_ == kAutoBits)
+                return 0.0f;
+            if (bits_ & 1ULL)
+                return resolveSingle(inlineScalar(), inlineUnit(), selfH, selfW, selfH, viewport);
+            const auto *cd = complexPtr();
+            if (cd->op != ValueOp::None)
                 return resolveAST(selfW, selfH, viewport, 0.0f, 3);
             float result = 0.0f;
-            for (const auto &t : complex_->terms)
+            for (const auto &t : cd->terms)
                 result += resolveSingle(t.coeff, t.unit, selfH, selfW, selfH, viewport);
             return result;
         }
@@ -456,15 +472,16 @@ namespace ZenitUI
         {
             if (getOp() != ValueOp::None)
                 return makeOp(ValueOp::Mul, {*this, Value::number(-1.0f)});
-            if (!complex_)
-                return (unit_ == Unit::Auto) ? autoSize() : Value(-scalar_, unit_);
+            if (!isComplex())
+                return isAuto() ? autoSize() : Value(-inlineScalar(), inlineUnit());
+            const auto *src = complexPtr();
             auto *cd = new ComplexData();
             cd->op = ValueOp::None;
-            cd->terms.reserve(complex_->terms.size());
-            for (const auto &t : complex_->terms)
+            cd->terms.reserve(src->terms.size());
+            for (const auto &t : src->terms)
                 cd->terms.push_back({-t.coeff, t.unit});
             Value v;
-            v.complex_ = cd;
+            v.bits_ = packComplex(cd);
             return v;
         }
 
@@ -472,15 +489,16 @@ namespace ZenitUI
         {
             if (getOp() != ValueOp::None)
                 return makeOp(ValueOp::Mul, {*this, Value::number(k)});
-            if (!complex_)
-                return (unit_ == Unit::Auto) ? autoSize() : Value(scalar_ * k, unit_);
+            if (!isComplex())
+                return isAuto() ? autoSize() : Value(inlineScalar() * k, inlineUnit());
+            const auto *src = complexPtr();
             auto *cd = new ComplexData();
             cd->op = ValueOp::None;
-            cd->terms.reserve(complex_->terms.size());
-            for (const auto &t : complex_->terms)
+            cd->terms.reserve(src->terms.size());
+            for (const auto &t : src->terms)
                 cd->terms.push_back({t.coeff * k, t.unit});
             Value v;
-            v.complex_ = cd;
+            v.bits_ = packComplex(cd);
             return v;
         }
 
@@ -498,9 +516,9 @@ namespace ZenitUI
             if (getOp() != ValueOp::None || o.getOp() != ValueOp::None)
                 return makeOp(ValueOp::Mul, {*this, o});
             if (isNumber())
-                return o * scalar_;
+                return o * inlineScalar();
             if (o.isNumber())
-                return *this * o.scalar_;
+                return *this * o.inlineScalar();
             return *this;
         }
 
@@ -508,23 +526,27 @@ namespace ZenitUI
         {
             if (getOp() != ValueOp::None || o.getOp() != ValueOp::None)
                 return makeOp(ValueOp::Div, {*this, o});
-            if (o.isNumber() && o.scalar_ != 0.0f)
-                return *this * (1.0f / o.scalar_);
+            if (o.isNumber() && o.inlineScalar() != 0.0f)
+                return *this * (1.0f / o.inlineScalar());
             return *this;
         }
 
         bool operator==(const Value &o) const noexcept
         {
-            if (!complex_ && !o.complex_)
-                return unit_ == o.unit_ && (unit_ == Unit::Auto || scalar_ == o.scalar_);
-            if (complex_ == o.complex_)
+            if (!isComplex() && !o.isComplex())
+            {
+                if (inlineUnit() != o.inlineUnit())
+                    return false;
+                return bits_ == kAutoBits || inlineScalar() == o.inlineScalar();
+            }
+            if (bits_ == o.bits_)
                 return true;
             if (getOp() != o.getOp())
                 return false;
             if (getOp() != ValueOp::None)
             {
-                const auto &a = complex_->args;
-                const auto &b = o.complex_->args;
+                const auto &a = complexPtr()->args;
+                const auto &b = o.complexPtr()->args;
                 if (a.size() != b.size())
                     return false;
                 for (size_t i = 0; i < a.size(); ++i)
@@ -542,25 +564,21 @@ namespace ZenitUI
         }
         bool operator!=(const Value &o) const noexcept { return !(*this == o); }
 
-        /** \brief Collapse duplicate unit terms into one coefficient per unit. */
         void normalize()
         {
             if (getOp() != ValueOp::None)
                 return;
-            if (!complex_)
+            if (!isComplex())
             {
-                if (unit_ != Unit::Auto && scalar_ == 0.0f)
-                {
-                    unit_ = Unit::Auto;
-                    scalar_ = 0.0f;
-                }
+                if (isSimple() && inlineScalar() == 0.0f)
+                    bits_ = kAutoBits;
                 return;
             }
             *this = combineLinear(*this, autoSize(), 1.0f);
         }
     };
 
-    static_assert(sizeof(Value) <= 16, "Value must remain compact (<= 16 bytes)");
+    static_assert(sizeof(Value) == 8, "Value must remain 8 bytes");
 
     // ---- Factory helpers ----
 

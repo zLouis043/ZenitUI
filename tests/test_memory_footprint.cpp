@@ -12,10 +12,18 @@ TEST(MemoryFootprint, report_sizes)
     std::printf("sizeof(Style)         = %zu B\n", sizeof(Style));
     std::printf("sizeof(ComputedStyle) = %zu B\n", sizeof(ComputedStyle));
     std::printf("sizeof(StyleResolver) = %zu B\n", sizeof(StyleResolver));
+    std::printf("sizeof(FontStack)     = %zu B\n", sizeof(FontStack));
     std::printf("sizeof(Layout)        = %zu B\n", sizeof(Layout));
+    std::printf("sizeof(AnimationPlayer) = %zu B\n", sizeof(AnimationPlayer));
 
-    CHECK(sizeof(Value) <= 16);
+    CHECK(sizeof(Value) == 8);
+    CHECK(sizeof(Spacing) == 32);
+    CHECK(sizeof(AnimationPlayer) == sizeof(void *));
+    CHECK(sizeof(ComputedStyle) <= 520);
+    CHECK(sizeof(Style) <= 840);
+    CHECK(sizeof(Layout) <= 1360);
     CHECK(sizeof(SharedPropMap) == sizeof(void *));
+    CHECK(sizeof(FontStack) == sizeof(void *));
     CHECK(sizeof(SharedVector<TransitionSpec>) == sizeof(void *));
     CHECK(sizeof(SharedVector<AnimationRef>) == sizeof(void *));
 }
@@ -80,4 +88,30 @@ TEST(MemoryFootprint, shared_vector_cow)
     CHECK(!v1.sharesStorageWith(v2));
     CHECK_NEAR(v1[0].duration, 0.2f, 1e-6f);
     CHECK_NEAR(v2[0].duration, 0.5f, 1e-6f);
+}
+
+TEST(MemoryFootprint, font_stack_cow_and_inheritance)
+{
+    FontStack a{"inter", "fallback"};
+    FontStack b = a;
+    CHECK(a.sharesStorageWith(b));
+    CHECK(a == b);
+
+    b.push_back("emoji");
+    CHECK(!a.sharesStorageWith(b));
+    CHECK(a.size() == 2);
+    CHECK(b.size() == 3);
+
+    UIContext ctx;
+    ctx.viewport = {400.0f, 300.0f};
+    ZMarkup::loadStyleString(":root { font: inter, fallback; }", ctx.theme);
+
+    auto root = UI::VStack();
+    auto child = UI::Text::create("hello");
+    root->addChild(child);
+    ctx.mount(root);
+    ctx.runFrame(0.016f);
+
+    CHECK(root->getStyle().font.sharesStorageWith(ctx.theme.root.font.value));
+    CHECK(child->getStyle().font.sharesStorageWith(root->getStyle().font));
 }

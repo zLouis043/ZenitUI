@@ -139,8 +139,10 @@ namespace ZenitUI
     void AnimationPlayer::play(Layout &node, const std::string &name, bool playReverse)
     {
         (void)node;
-        auto it = imperative.find(name);
-        if (it == imperative.end())
+        if (!state_)
+            return;
+        auto it = state_->imperative.find(name);
+        if (it == state_->imperative.end())
             return;
 
         auto &state = it->second;
@@ -157,14 +159,8 @@ namespace ZenitUI
 
     bool AnimationPlayer::hasActive(const Layout &node) const
     {
-        for (const auto &[n, s] : imperative)
-            if (s.playing)
-                return true;
-        if (!css.empty())
+        if (hasActiveLocal())
             return true;
-        if (hasActivePartAnims())
-            return true;
-
         for (const auto &c : node.children)
             if (c->hasActiveAnimations())
                 return true;
@@ -173,9 +169,11 @@ namespace ZenitUI
 
     bool AnimationPlayer::tickImperative(Layout &node, float dt)
     {
-        bool localBlocks = false;
+        if (!state_ || state_->imperative.empty())
+            return false;
 
-        for (auto &[n, s] : imperative)
+        bool localBlocks = false;
+        for (auto &[n, s] : state_->imperative)
         {
             if (!s.playing)
                 continue;
@@ -225,23 +223,31 @@ namespace ZenitUI
     void AnimationPlayer::syncCss(Layout &node)
     {
         const auto &refs = node.style_.effectiveTargetStyle().animations;
+        if (refs.empty() && (!state_ || state_->css.empty()))
+            return;
         auto *ctx = node.context();
-        Anim::syncRefs(css, refs, ctx ? ctx->time : 0.0);
+        Anim::syncRefs(ensureState().css, refs, ctx ? ctx->time : 0.0);
     }
 
     void AnimationPlayer::tickCss(Layout &node, float dt)
     {
-        Anim::tickIncremental(css, dt, node.theme());
+        if (!state_ || state_->css.empty())
+            return;
+        Anim::tickIncremental(state_->css, dt, node.theme());
     }
 
     void AnimationPlayer::applyCssToPart(Layout &node, const std::string &partName, Style &out)
     {
+        const bool hasRefs = out.animations.is_set && !out.animations.value.empty();
+        if (!hasRefs && (!state_ || state_->parts.find(partName) == state_->parts.end()))
+            return;
+
         static const std::vector<AnimationRef> kEmptyRefs;
-        const std::vector<AnimationRef> &refs = out.animations.is_set
+        const std::vector<AnimationRef> &refs = hasRefs
                                                     ? out.animations.value.asVector()
                                                     : kEmptyRefs;
 
-        auto &anims = parts[partName];
+        auto &anims = ensureState().parts[partName];
         auto *ctx = node.context();
         const double now = ctx ? ctx->time : 0.0;
         const auto &activeTheme = node.theme();

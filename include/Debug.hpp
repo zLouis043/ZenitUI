@@ -380,18 +380,9 @@ namespace ZenitUI::Debug
         return s;
     }
 
-    inline std::string toString(const std::vector<FilterRef> &fs)
+    inline std::string toString(const SharedVector<FilterRef> &fs)
     {
-        if (fs.empty())
-            return "[]";
-        std::string s;
-        for (size_t i = 0; i < fs.size(); ++i)
-        {
-            if (i > 0)
-                s += " ";
-            s += toString(fs[i]);
-        }
-        return s;
+        return toString(fs.asVector());
     }
 
     inline std::string toString(const BoxShadow &b)
@@ -418,18 +409,9 @@ namespace ZenitUI::Debug
         return "auto";
     }
 
-    inline std::string toString(const std::vector<GridTrack> &ts)
+    inline std::string toString(const SharedVector<GridTrack> &ts)
     {
-        if (ts.empty())
-            return "none";
-        std::string out;
-        for (size_t i = 0; i < ts.size(); ++i)
-        {
-            if (i)
-                out += ' ';
-            out += toString(ts[i]);
-        }
-        return out;
+        return toString(ts.asVector());
     }
 
     inline std::string toString(const GridPlacement &p)

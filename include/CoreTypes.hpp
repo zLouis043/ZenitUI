@@ -12,6 +12,7 @@
 #include "SmallVector.hpp"
 
 #include <algorithm>
+#include <atomic>
 
 namespace ZenitUI
 {
@@ -184,20 +185,176 @@ namespace ZenitUI
     /**
      * \brief Ordered list of font family names to try, first match wins.
      *
+     * Pointer-sized (8-byte) Copy-on-Write wrapper so inheriting `font` across
+     * the tree shares storage in O(1) with zero per-node string allocations.
+     *
      * \sa TextEngine::resolveFont(const FontStack&, FontHandle)
      */
-    struct FontStack : SmallVector<std::string, 3>
+    class FontStack
     {
-        FontStack() = default;
-        using SmallVector<std::string, 3>::SmallVector;
+    public:
+        using Vec = std::vector<std::string>;
+        using value_type = std::string;
+        using iterator = Vec::iterator;
+        using const_iterator = Vec::const_iterator;
 
+    private:
+        struct Data
+        {
+            mutable std::atomic<uint32_t> refCount{1};
+            Vec vec;
+        };
+
+        Data *data_{nullptr};
+
+        static const Vec &emptyVec() noexcept
+        {
+            static const Vec kEmpty{};
+            return kEmpty;
+        }
+
+        static Vec &emptyMutVec() noexcept
+        {
+            static Vec kEmpty{};
+            return kEmpty;
+        }
+
+        static void release(Data *p) noexcept
+        {
+            if (p && p->refCount.fetch_sub(1u, std::memory_order_acq_rel) == 1u)
+                delete p;
+        }
+
+        Vec &detach()
+        {
+            if (!data_)
+            {
+                data_ = new Data();
+                return data_->vec;
+            }
+            if (data_->refCount.load(std::memory_order_acquire) > 1u)
+            {
+                auto *copy = new Data();
+                copy->vec = data_->vec;
+                release(data_);
+                data_ = copy;
+            }
+            return data_->vec;
+        }
+
+    public:
+        FontStack() noexcept = default;
         FontStack(const char *s)
-            : SmallVector<std::string, 3>{std::string(s)} {}
+        {
+            if (s && *s)
+            {
+                data_ = new Data();
+                data_->vec.emplace_back(s);
+            }
+        }
         FontStack(std::string s)
-            : SmallVector<std::string, 3>{std::move(s)} {}
+        {
+            if (!s.empty())
+            {
+                data_ = new Data();
+                data_->vec.push_back(std::move(s));
+            }
+        }
         FontStack(std::string_view s)
-            : SmallVector<std::string, 3>{std::string(s)} {}
+        {
+            if (!s.empty())
+            {
+                data_ = new Data();
+                data_->vec.emplace_back(s);
+            }
+        }
+        FontStack(std::initializer_list<std::string> init)
+        {
+            if (init.size() > 0)
+            {
+                data_ = new Data();
+                data_->vec.assign(init.begin(), init.end());
+            }
+        }
+        FontStack(const FontStack &o) noexcept : data_(o.data_)
+        {
+            if (data_)
+                data_->refCount.fetch_add(1u, std::memory_order_relaxed);
+        }
+        FontStack(FontStack &&o) noexcept : data_(o.data_)
+        {
+            o.data_ = nullptr;
+        }
+        FontStack &operator=(const FontStack &o) noexcept
+        {
+            if (this == &o)
+                return *this;
+            Data *old = data_;
+            data_ = o.data_;
+            if (data_)
+                data_->refCount.fetch_add(1u, std::memory_order_relaxed);
+            release(old);
+            return *this;
+        }
+        FontStack &operator=(FontStack &&o) noexcept
+        {
+            if (this == &o)
+                return *this;
+            release(data_);
+            data_ = o.data_;
+            o.data_ = nullptr;
+            return *this;
+        }
+        ~FontStack() noexcept { release(data_); }
+
+        bool empty() const noexcept { return !data_ || data_->vec.empty(); }
+        size_t size() const noexcept { return data_ ? data_->vec.size() : 0u; }
+        bool sharesStorageWith(const FontStack &o) const noexcept { return data_ == o.data_; }
+
+        const Vec &asVector() const noexcept { return data_ ? data_->vec : emptyVec(); }
+
+        const_iterator begin() const noexcept { return asVector().begin(); }
+        const_iterator end() const noexcept { return asVector().end(); }
+        const_iterator cbegin() const noexcept { return asVector().cbegin(); }
+        const_iterator cend() const noexcept { return asVector().cend(); }
+        iterator begin() { return empty() ? emptyMutVec().begin() : detach().begin(); }
+        iterator end() { return empty() ? emptyMutVec().end() : detach().end(); }
+
+        const std::string &operator[](size_t i) const { return asVector()[i]; }
+        std::string &operator[](size_t i) { return detach()[i]; }
+        const std::string &front() const { return asVector().front(); }
+        std::string &front() { return detach().front(); }
+        const std::string &back() const { return asVector().back(); }
+        std::string &back() { return detach().back(); }
+
+        void push_back(const std::string &s) { detach().push_back(s); }
+        void push_back(std::string &&s) { detach().push_back(std::move(s)); }
+        template <typename... Args>
+        std::string &emplace_back(Args &&...args) { return detach().emplace_back(std::forward<Args>(args)...); }
+
+        void reserve(size_t n)
+        {
+            if (n > 0)
+                detach().reserve(n);
+        }
+
+        void clear() noexcept
+        {
+            release(data_);
+            data_ = nullptr;
+        }
+
+        bool operator==(const FontStack &o) const
+        {
+            if (data_ == o.data_)
+                return true;
+            if (empty() && o.empty())
+                return true;
+            return asVector() == o.asVector();
+        }
+        bool operator!=(const FontStack &o) const { return !(*this == o); }
     };
+    static_assert(sizeof(FontStack) == sizeof(void *), "FontStack must remain pointer-sized");
 
     /** \brief Mouse buttons tracked by the input system. `Count` is the sentinel. */
     enum class MouseButton : uint8_t
@@ -291,7 +448,7 @@ namespace ZenitUI
     };
 
     /** \brief Cross-axis alignment for flex items and content. */
-    enum class Align
+    enum class Align: uint8_t
     {
         Auto,   ///< Defer to the parent's `alignItems`.
         Start,  ///< Pack at the leading edge.
@@ -301,7 +458,7 @@ namespace ZenitUI
     };
 
     /** \brief Main-axis distribution for flex containers. */
-    enum class Justify
+    enum class Justify: uint8_t
     {
         Start,       ///< Pack at the leading edge.
         Center,      ///< Center the whole set.

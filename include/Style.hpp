@@ -28,7 +28,6 @@
 #include <atomic>
 #include <cstdint>
 #include <initializer_list>
-#include <ostream>
 
 namespace ZenitUI
 {
@@ -464,6 +463,16 @@ namespace ZenitUI
             release(data_);
             data_ = nullptr;
         }
+
+        bool operator==(const SharedVector &o) const
+        {
+            if (data_ == o.data_)
+                return true;
+            if (empty() && o.empty())
+                return true;
+            return asVector() == o.asVector();
+        }
+        bool operator!=(const SharedVector &o) const { return !(*this == o); }
     };
 
     /**
@@ -783,65 +792,69 @@ namespace ZenitUI
 // equality/lerp/overlay implementations, the `propTable()` reflection table,
 // and the `transitionDirtyMask_` static_assert in StyleResolver.cpp.
 // ---------------------------------------------------------------------------
-#define BUBBLE_STYLE_PROPS(X)                               \
-    X(Value, width, Value::autoSize())                      \
-    X(Value, height, Value::autoSize())                     \
-    X(Value, minWidth, Value::autoSize())                   \
-    X(Value, minHeight, Value::autoSize())                  \
-    X(Value, maxWidth, Value::autoSize())                   \
-    X(Value, maxHeight, Value::autoSize())                  \
-    X(float, grow, 0.0f)                                    \
-    X(float, shrink, 1.0f)                                  \
-    X(Value, flexBasis, Value::autoSize())                  \
-    X(Value, gap, Value(0.0f))                              \
-    X(Spacing, margin, Spacing())                           \
-    X(Spacing, padding, Spacing())                          \
-    X(Align, alignH, Align::Auto)                           \
-    X(Align, alignV, Align::Auto)                           \
-    X(Align, alignItems, Align::Stretch)                    \
-    X(Align, verticalAlign, Align::Auto)                    \
-    X(Justify, justify, Justify::Start)                     \
-    X(Align, textAlign, Align::Auto)                        \
-    X(Color, background, Colors::Blank)                     \
-    X(Color, color, Colors::White)                          \
-    X(Color, tint, Colors::White)                           \
-    X(TextureRef, backgroundTexture, TextureRef{})          \
-    X(BoxShadow, boxShadow, BoxShadow{})                    \
-    X(std::string, effect, "")                              \
-    X(std::vector<FilterRef>, filters, {})                  \
-    X(Color, borderColor, Colors::Blank)                    \
-    X(Spacing, borderWidth, Spacing())                      \
-    X(Value, radius, Value(0.0f))                           \
-    X(float, opacity, 1.0f)                                 \
-    X(float, scale, 1.0f)                                   \
-    X(float, rotation, 0.0f)                                \
-    X(Value, translateX, Value(0.0f))                       \
-    X(Value, translateY, Value(0.0f))                       \
-    X(Value, fontSize, Value(20.0f))                        \
-    X(Value, letterSpacing, Value(2.0f))                    \
-    X(float, transitionTime, 0.0f)                          \
-    X(TransitionFunction, ease, TransitionFunction::Linear) \
-    X(Overflow, overflowX, Overflow::Visible)               \
-    X(Overflow, overflowY, Overflow::Visible)               \
-    X(Position, position, Position::Static)                 \
-    X(ZIndex, zIndex, ZIndex::Auto())                       \
-    X(Value, top, Value::autoSize())                        \
-    X(Value, left, Value::autoSize())                       \
-    X(Value, right, Value::autoSize())                      \
-    X(Value, bottom, Value::autoSize())                     \
-    X(FontStack, font, FontStack{})                         \
-    X(bool, wrap, false)                                    \
-    X(WhiteSpace, whiteSpace, WhiteSpace::Normal)           \
-    X(TextOverflow, textOverflow, TextOverflow::Visible)    \
-    X(Direction, direction, Direction::Auto)                \
-    X(CursorShape, cursor, CursorShape::Auto)               \
-    X(TextDirection, dir, TextDirection::Auto)              \
-    X(Value, columnGap, Value::autoSize())                  \
-    X(Value, rowGap, Value::autoSize())                     \
-    X(std::vector<GridTrack>, gridTemplateColumns, {})      \
-    X(std::vector<GridTrack>, gridTemplateRows, {})         \
-    X(GridPlacement, gridColumn, GridPlacement{})           \
-    X(GridPlacement, gridRow, GridPlacement{})
+#define BUBBLE_STYLE_PROPS(X)                                                  \
+    /* ---- 8-byte aligned ---- */                                             \
+    X(Spacing, margin, Spacing())                                              \
+    X(Spacing, padding, Spacing())                                             \
+    X(Spacing, borderWidth, Spacing())                                         \
+    X(BoxShadow, boxShadow, BoxShadow{})                                       \
+    X(TextureRef, backgroundTexture, TextureRef{})                             \
+    X(std::string, effect, "")                                                 \
+    X(SharedVector<FilterRef>, filters, SharedVector<FilterRef>{})             \
+    X(SharedVector<GridTrack>, gridTemplateColumns, SharedVector<GridTrack>{}) \
+    X(SharedVector<GridTrack>, gridTemplateRows, SharedVector<GridTrack>{})    \
+    X(Value, width, Value::autoSize())                                         \
+    X(Value, height, Value::autoSize())                                        \
+    X(Value, minWidth, Value::autoSize())                                      \
+    X(Value, minHeight, Value::autoSize())                                     \
+    X(Value, maxWidth, Value::autoSize())                                      \
+    X(Value, maxHeight, Value::autoSize())                                     \
+    X(Value, flexBasis, Value::autoSize())                                     \
+    X(Value, gap, Value(0.0f))                                                 \
+    X(Value, columnGap, Value::autoSize())                                     \
+    X(Value, rowGap, Value::autoSize())                                        \
+    X(Value, radius, Value(0.0f))                                              \
+    X(Value, translateX, Value(0.0f))                                          \
+    X(Value, translateY, Value(0.0f))                                          \
+    X(Value, fontSize, Value(20.0f))                                           \
+    X(Value, letterSpacing, Value(2.0f))                                       \
+    X(Value, top, Value::autoSize())                                           \
+    X(Value, left, Value::autoSize())                                          \
+    X(Value, right, Value::autoSize())                                         \
+    X(Value, bottom, Value::autoSize())                                        \
+    X(FontStack, font, FontStack{})                                            \
+    /* ---- 4-byte aligned ---- */                                             \
+    X(ZIndex, zIndex, ZIndex::Auto())                                          \
+    X(float, grow, 0.0f)                                                       \
+    X(float, shrink, 1.0f)                                                     \
+    X(float, opacity, 1.0f)                                                    \
+    X(float, scale, 1.0f)                                                      \
+    X(float, rotation, 0.0f)                                                   \
+    X(float, transitionTime, 0.0f)                                             \
+    X(TransitionFunction, ease, TransitionFunction::Linear)                    \
+    X(Color, background, Colors::Blank)                                        \
+    X(Color, color, Colors::White)                                             \
+    X(Color, tint, Colors::White)                                              \
+    X(Color, borderColor, Colors::Blank)                                       \
+    /* ---- 2-byte aligned ---- */                                             \
+    X(GridPlacement, gridColumn, GridPlacement{})                              \
+    X(GridPlacement, gridRow, GridPlacement{})                                 \
+    /* ---- 1-byte aligned ---- */                                             \
+    X(Align, alignH, Align::Auto)                                              \
+    X(Align, alignV, Align::Auto)                                              \
+    X(Align, alignItems, Align::Stretch)                                       \
+    X(Align, verticalAlign, Align::Auto)                                       \
+    X(Align, textAlign, Align::Auto)                                           \
+    X(Justify, justify, Justify::Start)                                        \
+    X(Overflow, overflowX, Overflow::Visible)                                  \
+    X(Overflow, overflowY, Overflow::Visible)                                  \
+    X(Position, position, Position::Static)                                    \
+    X(WhiteSpace, whiteSpace, WhiteSpace::Normal)                              \
+    X(TextOverflow, textOverflow, TextOverflow::Visible)                       \
+    X(Direction, direction, Direction::Auto)                                   \
+    X(CursorShape, cursor, CursorShape::Auto)                                  \
+    X(TextDirection, dir, TextDirection::Auto)                                 \
+    X(bool, wrap, false)
 
     /**
      * \brief `true` if the named property inherits from parent to child.
@@ -1058,7 +1071,7 @@ namespace ZenitUI
             if (s.animations.is_set)
                 c.animations = s.animations.value;
 
-           if (parent)
+            if (parent)
                 c.customProps = parent->customProps;
             else if (root)
                 c.customProps = root->customProps;
@@ -1154,9 +1167,9 @@ namespace ZenitUI
         return t > 0.0f ? b : a;
     }
 
-    inline std::vector<FilterRef> lerpProp(const std::vector<FilterRef> &a,
-                                           const std::vector<FilterRef> &b,
-                                           float t)
+    inline SharedVector<FilterRef> lerpProp(const SharedVector<FilterRef> &a,
+                                            const SharedVector<FilterRef> &b,
+                                            float t)
     {
         return t > 0.0f ? b : a;
     }
@@ -1171,9 +1184,9 @@ namespace ZenitUI
         return t > 0.0f ? b : a;
     }
 
-    inline std::vector<GridTrack> lerpProp(const std::vector<GridTrack> &a,
-                                           const std::vector<GridTrack> &b,
-                                           float t)
+    inline SharedVector<GridTrack> lerpProp(const SharedVector<GridTrack> &a,
+                                            const SharedVector<GridTrack> &b,
+                                            float t)
     {
         return t > 0.0f ? b : a;
     }
@@ -1337,11 +1350,11 @@ namespace ZenitUI
     }
 
     using PropValue = std::variant<bool, float, Value, Color, Spacing, Align, Justify,
-                                   TransitionFunction, Overflow, Position, ZIndex,
-                                   std::string, FontStack, TextureRef,
-                                   std::vector<FilterRef>, BoxShadow,
-                                   WhiteSpace, TextOverflow, Direction, CursorShape, TextDirection,
-                                   std::vector<GridTrack>, GridPlacement>;
+                            TransitionFunction, Overflow, Position, ZIndex,
+                            std::string, FontStack, TextureRef,
+                            SharedVector<FilterRef>, BoxShadow,
+                            WhiteSpace, TextOverflow, Direction, CursorShape, TextDirection,
+                            SharedVector<GridTrack>, GridPlacement>;
 
     struct PropDesc
     {

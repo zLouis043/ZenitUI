@@ -372,14 +372,14 @@ namespace ZenitUI
 			}
 		}
 
-		if (anim_.css.empty())
+		if (!anim_.hasCss())
 		{
 			drawWithStyle(style_.currentStyle, parentOpacity);
 		}
 		else
 		{
 			ComputedStyle renderStyle = style_.currentStyle;
-			Anim::overlayCssComputed(renderStyle, anim_.css, theme());
+			anim_.overlayCssComputed(renderStyle, theme());
 			drawWithStyle(renderStyle, parentOpacity);
 		}
 
@@ -895,10 +895,25 @@ namespace ZenitUI
 
 	void Layout::drawChildren(float globalOp)
 	{
-		drawNegZ_.clear();
-		drawNormal_.clear();
-		drawPosZ_.clear();
+		bool hasStacking = false;
+		for (const auto &child : children)
+		{
+			if (child->isVisible() && child->isStackingContext())
+			{
+				hasStacking = true;
+				break;
+			}
+		}
 
+		if (!hasStacking)
+		{
+			for (const auto &child : children)
+				if (child->isVisible())
+					child->draw(globalOp);
+			return;
+		}
+
+		SmallVector<Layout *, 8> negZ, normalFlow, posZ;
 		for (auto &child : children)
 		{
 			if (!child->isVisible())
@@ -906,26 +921,26 @@ namespace ZenitUI
 			if (child->isStackingContext())
 			{
 				if (child->getZIndex() < 0)
-					drawNegZ_.push_back(child.get());
+					negZ.push_back(child.get());
 				else
-					drawPosZ_.push_back(child.get());
+					posZ.push_back(child.get());
 			}
 			else
 			{
-				drawNormal_.push_back(child.get());
+				normalFlow.push_back(child.get());
 			}
 		}
 
 		auto sortByZ = [](Layout *a, Layout *b)
 		{ return a->getZIndex() < b->getZIndex(); };
-		std::stable_sort(drawNegZ_.begin(), drawNegZ_.end(), sortByZ);
-		std::stable_sort(drawPosZ_.begin(), drawPosZ_.end(), sortByZ);
+		std::stable_sort(negZ.begin(), negZ.end(), sortByZ);
+		std::stable_sort(posZ.begin(), posZ.end(), sortByZ);
 
-		for (auto *child : drawNegZ_)
+		for (auto *child : negZ)
 			child->draw(globalOp);
-		for (auto *child : drawNormal_)
+		for (auto *child : normalFlow)
 			child->draw(globalOp);
-		for (auto *child : drawPosZ_)
+		for (auto *child : posZ)
 			child->draw(globalOp);
 	}
 
@@ -933,14 +948,17 @@ namespace ZenitUI
 	{
 		if (style.effect.empty())
 		{
-			effectName_.clear();
+			effectName_.reset();
 			currentEffect_ = {};
 			return;
 		}
-		if (style.effect == effectName_)
+		if (effectName_ && *effectName_ == style.effect)
 			return;
 
-		effectName_ = style.effect;
+		if (!effectName_)
+			effectName_ = std::make_unique<std::string>(style.effect);
+		else
+			*effectName_ = style.effect;
 		auto *ctx = context();
 		if (auto *assets = ctx ? ctx->assets : nullptr)
 			currentEffect_ = assets->getEffect(style.effect);

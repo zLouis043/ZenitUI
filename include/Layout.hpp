@@ -749,7 +749,7 @@ namespace ZenitUI
 		 */
 		void addAnimation(const std::string &name, std::shared_ptr<UIAnimation> anim)
 		{
-			anim_.imperative[name] = {anim, 0.0f, 0.0f, false, false};
+			anim_.addImperative(name, std::move(anim));
 		}
 		/**
 		 * \brief Start (or restart) the imperative animation named \p name.
@@ -775,21 +775,13 @@ namespace ZenitUI
 		 */
 		void addCssAnimation(const std::string &name)
 		{
-			for (auto &a : anim_.css)
-				if (a.name == name)
-					return;
-			ActiveCssAnimation a;
-			a.name = name;
-			if (auto *ctx = context())
-				a.startTime = ctx->time;
-			anim_.css.push_back(std::move(a));
+			auto *ctx = context();
+			anim_.addCss(name, ctx ? ctx->time : 0.0);
 		}
 		/** \brief Mark the named CSS animation as finished. */
 		void stopCssAnimation(const std::string &name)
 		{
-			for (auto &a : anim_.css)
-				if (a.name == name)
-					a.finished = true;
+			anim_.stopCss(name);
 		}
 
 		// ---- Virtual pass entry points ----
@@ -1015,7 +1007,9 @@ namespace ZenitUI
 		// ---- Internal state ----
 
 		LayoutType type;
+		bool hasShader{false};
 		uint32_t lastViewportGen_{0};
+		uint32_t relevantThemeVersion_{~0u};
 		Rect rect{0, 0, 0, 0};
 		Vec2 measuredSize{0, 0};
 		float lastMeasureW_{-1.0f};
@@ -1029,20 +1023,18 @@ namespace ZenitUI
 		std::string styleTag;
 		std::vector<std::string> styleClasses;
 		StyleResolver style_;
-		SmallVector<std::pair<SimpleSelector::Kind, std::string_view>, 8> relevantSymbols_;
-		uint32_t relevantThemeVersion_{~0u};
-		InputController input_;
+		std::vector<std::pair<SimpleSelector::Kind, std::string_view>> relevantSymbols_;
+		
+		[[no_unique_address]] InputController input_;
 
 		TextureHandle bgTexture;
 		NineSlice bgPatchInfo;
 		EffectHandle customEffect;
-		std::string effectName_;
+		std::unique_ptr<std::string> effectName_;
 		EffectHandle currentEffect_;
-		bool hasShader{false};
+		
 
 		AnimationPlayer anim_;
-
-		std::vector<Layout *> drawNegZ_, drawNormal_, drawPosZ_;
 
 		std::weak_ptr<Layout> parent;
 

@@ -906,7 +906,7 @@ namespace ZenitUI
             return true;
         }
 
-        template <Opt<std::vector<GridTrack>> Style::*Member>
+        template <Opt<SharedVector<GridTrack>> Style::*Member>
         ParseResult applyGridTemplate(Style &st, std::string_view raw, const ParseCtx &)
         {
             std::vector<GridTrack> tracks;
