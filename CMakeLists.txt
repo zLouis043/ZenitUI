@@ -6,17 +6,19 @@ if(APPLE)
 endif()
 
 set(_zenit_top_level OFF)
+
 if(CMAKE_SOURCE_DIR STREQUAL CMAKE_CURRENT_SOURCE_DIR)
     set(_zenit_top_level ON)
 endif()
 
-option(ZENITUI_BUILD_TESTS      "Build ZenitUI unit tests"                            ${_zenit_top_level})
-option(ZENITUI_BUILD_BACKEND    "Legacy alias to enable the Raylib backend"           OFF)
-option(ZENITUI_BUILD_EXAMPLES   "Build ZenitUI examples"                              OFF)
-option(ZENITUI_BUILD_BENCHMARKS "Build ZenitUI benchmarks"                            OFF)
-option(ZENITUI_INSTALL          "Generate install rules"                              ${_zenit_top_level})
-option(ZENITUI_FIND_PACKAGES    "Try find_package() for deps before FetchContent"     OFF)
-option(ZENITUI_ALLOW_FETCH      "Allow FetchContent fallback for missing deps"        ON)
+option(ZENITUI_BUILD_TESTS "Build ZenitUI unit tests" ${_zenit_top_level})
+option(ZENITUI_BUILD_BACKEND "Legacy alias to enable the Raylib backend" OFF)
+option(ZENITUI_BUILD_EXAMPLES "Build ZenitUI examples" OFF)
+option(ZENITUI_BUILD_BENCHMARKS "Build ZenitUI benchmarks" OFF)
+option(ZENITUI_BUILD_INSPECTOR "Build ZenitUI runtime visual inspector (ZenitUI::Inspector)" ${_zenit_top_level})
+option(ZENITUI_INSTALL "Generate install rules" ${_zenit_top_level})
+option(ZENITUI_FIND_PACKAGES "Try find_package() for deps before FetchContent" OFF)
+option(ZENITUI_ALLOW_FETCH "Allow FetchContent fallback for missing deps" ON)
 
 if(NOT CMAKE_BUILD_TYPE AND NOT CMAKE_CONFIGURATION_TYPES)
     set(CMAKE_BUILD_TYPE Release CACHE STRING "" FORCE)
@@ -42,6 +44,7 @@ elseif(TARGET freetype)
     set(_zenit_ft_target freetype)
 elseif(ZENITUI_FIND_PACKAGES)
     find_package(Freetype QUIET)
+
     if(TARGET Freetype::Freetype)
         set(_zenit_ft_target Freetype::Freetype)
     elseif(TARGET freetype)
@@ -55,28 +58,31 @@ if(NOT _zenit_ft_target)
             "FreeType not found and ZENITUI_ALLOW_FETCH=OFF. "
             "Install FreeType or provide a Freetype::Freetype / freetype target.")
     endif()
+
     include(FetchContent)
-    set(FT_DISABLE_ZLIB     ON  CACHE BOOL "" FORCE)
-    set(FT_DISABLE_BZIP2    ON  CACHE BOOL "" FORCE)
-    set(FT_DISABLE_PNG      ON  CACHE BOOL "" FORCE)
-    set(FT_DISABLE_HARFBUZZ ON  CACHE BOOL "" FORCE)
-    set(FT_DISABLE_BROTLI   ON  CACHE BOOL "" FORCE)
-    set(SKIP_INSTALL_ALL    ON  CACHE BOOL "" FORCE)
+    set(FT_DISABLE_ZLIB ON CACHE BOOL "" FORCE)
+    set(FT_DISABLE_BZIP2 ON CACHE BOOL "" FORCE)
+    set(FT_DISABLE_PNG ON CACHE BOOL "" FORCE)
+    set(FT_DISABLE_HARFBUZZ ON CACHE BOOL "" FORCE)
+    set(FT_DISABLE_BROTLI ON CACHE BOOL "" FORCE)
+    set(SKIP_INSTALL_ALL ON CACHE BOOL "" FORCE)
 
     FetchContent_Declare(
         freetype
         GIT_REPOSITORY https://github.com/freetype/freetype.git
-        GIT_TAG        VER-2-13-3
-        GIT_SHALLOW    TRUE
+        GIT_TAG VER-2-13-3
+        GIT_SHALLOW TRUE
     )
     set(_zenit_prev_log_level "${CMAKE_MESSAGE_LOG_LEVEL}")
     set(CMAKE_MESSAGE_LOG_LEVEL WARNING)
     FetchContent_MakeAvailable(freetype)
+
     if(NOT _zenit_prev_log_level STREQUAL "")
         set(CMAKE_MESSAGE_LOG_LEVEL "${_zenit_prev_log_level}")
     else()
         unset(CMAKE_MESSAGE_LOG_LEVEL)
     endif()
+
     set(_zenit_ft_target freetype)
     set(_zenit_ft_fetched ON)
 endif()
@@ -91,6 +97,7 @@ elseif(TARGET harfbuzz)
     set(_zenit_hb_target harfbuzz)
 elseif(ZENITUI_FIND_PACKAGES)
     find_package(harfbuzz CONFIG QUIET)
+
     if(TARGET harfbuzz::harfbuzz)
         set(_zenit_hb_target harfbuzz::harfbuzz)
     elseif(TARGET harfbuzz)
@@ -104,34 +111,37 @@ if(NOT _zenit_hb_target)
             "HarfBuzz not found and ZENITUI_ALLOW_FETCH=OFF. "
             "Install HarfBuzz or provide a harfbuzz::harfbuzz / harfbuzz target.")
     endif()
+
     include(FetchContent)
-    set(HB_HAVE_FREETYPE    OFF CACHE BOOL "" FORCE)
-    set(HB_HAVE_GLIB        OFF CACHE BOOL "" FORCE)
-    set(HB_HAVE_ICU         OFF CACHE BOOL "" FORCE)
-    set(HB_HAVE_GOBJECT     OFF CACHE BOOL "" FORCE)
-    set(HB_HAVE_GRAPHITE2   OFF CACHE BOOL "" FORCE)
-    set(HB_HAVE_CORETEXT    OFF CACHE BOOL "" FORCE)
+    set(HB_HAVE_FREETYPE OFF CACHE BOOL "" FORCE)
+    set(HB_HAVE_GLIB OFF CACHE BOOL "" FORCE)
+    set(HB_HAVE_ICU OFF CACHE BOOL "" FORCE)
+    set(HB_HAVE_GOBJECT OFF CACHE BOOL "" FORCE)
+    set(HB_HAVE_GRAPHITE2 OFF CACHE BOOL "" FORCE)
+    set(HB_HAVE_CORETEXT OFF CACHE BOOL "" FORCE)
     set(HB_HAVE_DIRECTWRITE OFF CACHE BOOL "" FORCE)
-    set(HB_HAVE_GDI         OFF CACHE BOOL "" FORCE)
-    set(HB_BUILD_SUBSET     OFF CACHE BOOL "" FORCE)
-    set(HB_BUILD_UTILS      OFF CACHE BOOL "" FORCE)
-    set(HB_BUILD_TESTS      OFF CACHE BOOL "" FORCE)
-    set(HB_BUILD_BENCHMARK  OFF CACHE BOOL "" FORCE)
+    set(HB_HAVE_GDI OFF CACHE BOOL "" FORCE)
+    set(HB_BUILD_SUBSET OFF CACHE BOOL "" FORCE)
+    set(HB_BUILD_UTILS OFF CACHE BOOL "" FORCE)
+    set(HB_BUILD_TESTS OFF CACHE BOOL "" FORCE)
+    set(HB_BUILD_BENCHMARK OFF CACHE BOOL "" FORCE)
 
     FetchContent_Declare(
         harfbuzz
         GIT_REPOSITORY https://github.com/harfbuzz/harfbuzz.git
-        GIT_TAG        10.4.0
-        GIT_SHALLOW    TRUE
+        GIT_TAG 10.4.0
+        GIT_SHALLOW TRUE
     )
     set(_zenit_prev_log_level "${CMAKE_MESSAGE_LOG_LEVEL}")
     set(CMAKE_MESSAGE_LOG_LEVEL WARNING)
     FetchContent_MakeAvailable(harfbuzz)
+
     if(NOT _zenit_prev_log_level STREQUAL "")
         set(CMAKE_MESSAGE_LOG_LEVEL "${_zenit_prev_log_level}")
     else()
         unset(CMAKE_MESSAGE_LOG_LEVEL)
     endif()
+
     set(_zenit_hb_target harfbuzz)
     set(_zenit_hb_fetched ON)
 endif()
@@ -146,6 +156,7 @@ elseif(TARGET SheenBidi)
     set(_zenit_sb_target SheenBidi)
 elseif(ZENITUI_FIND_PACKAGES)
     find_package(SheenBidi CONFIG QUIET)
+
     if(TARGET SheenBidi::SheenBidi)
         set(_zenit_sb_target SheenBidi::SheenBidi)
     elseif(TARGET SheenBidi)
@@ -154,22 +165,24 @@ elseif(ZENITUI_FIND_PACKAGES)
 endif()
 
 if(NOT _zenit_sb_target)
-    if(NOT ZENITUI_ALLOW_FETCH AND (NOT DEFINED FETCHCONTENT_SOURCE_DIR_SHEENBIDI OR FETCHCONTENT_SOURCE_DIR_SHEENBIDI STREQUAL ""))
+    if(NOT ZENITUI_ALLOW_FETCH AND(NOT DEFINED FETCHCONTENT_SOURCE_DIR_SHEENBIDI OR FETCHCONTENT_SOURCE_DIR_SHEENBIDI STREQUAL ""))
         message(FATAL_ERROR
             "SheenBidi not found and ZENITUI_ALLOW_FETCH=OFF. "
             "Install SheenBidi or provide a SheenBidi::SheenBidi / SheenBidi target.")
     endif()
+
     include(FetchContent)
 
     FetchContent_Declare(
         sheenbidi
         GIT_REPOSITORY https://github.com/Tehreer/SheenBidi.git
-        GIT_TAG        v2.7
-        GIT_SHALLOW    TRUE
+        GIT_TAG v2.7
+        GIT_SHALLOW TRUE
     )
     set(_zenit_prev_log_level "${CMAKE_MESSAGE_LOG_LEVEL}")
     set(CMAKE_MESSAGE_LOG_LEVEL WARNING)
     FetchContent_MakeAvailable(sheenbidi)
+
     if(NOT _zenit_prev_log_level STREQUAL "")
         set(CMAKE_MESSAGE_LOG_LEVEL "${_zenit_prev_log_level}")
     else()
@@ -187,15 +200,18 @@ if(NOT _zenit_sb_target)
         target_compile_definitions(SheenBidi PRIVATE SB_CONFIG_UNITY)
         target_include_directories(SheenBidi
             PUBLIC
-                $<BUILD_INTERFACE:${sheenbidi_SOURCE_DIR}/Headers>
+            $<BUILD_INTERFACE:${sheenbidi_SOURCE_DIR}/Headers>
             PRIVATE
-                "${sheenbidi_SOURCE_DIR}/Source"
+            "${sheenbidi_SOURCE_DIR}/Source"
         )
+
         if(CMAKE_C_COMPILER_ID STREQUAL "GNU")
             target_compile_options(SheenBidi PRIVATE -Wno-stringop-overflow)
         endif()
+
         set(_zenit_sb_target SheenBidi)
     endif()
+
     set(_zenit_sb_fetched ON)
 endif()
 
@@ -211,10 +227,31 @@ endif()
 
 target_include_directories(ZenitUI
     PUBLIC
-        $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
-        $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include/components>
-        $<INSTALL_INTERFACE:include>
+    $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
+    $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include/components>
+    $<INSTALL_INTERFACE:include>
 )
+
+if(ZENITUI_BUILD_INSPECTOR)
+    file(GLOB ZENITUI_INSPECTOR_SOURCES CONFIGURE_DEPENDS
+        "${CMAKE_CURRENT_SOURCE_DIR}/src/inspector/*.cpp"
+    )
+    add_library(ZenitInspector STATIC ${ZENITUI_INSPECTOR_SOURCES})
+    add_library(ZenitUI::Inspector ALIAS ZenitInspector)
+    target_link_libraries(ZenitInspector PUBLIC ZenitUI::ZenitUI)
+    target_include_directories(ZenitInspector
+        PUBLIC
+        $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include/inspector>
+        $<INSTALL_INTERFACE:include/inspector>
+    )
+
+    if(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
+        target_compile_options(ZenitInspector PRIVATE
+            -Wall -Wextra -Wno-missing-field-initializers)
+    elseif(MSVC)
+        target_compile_options(ZenitInspector PRIVATE /W4)
+    endif()
+endif()
 
 # ---- Backends (compute active set without mutating CMakeCache.txt) ----
 set(ZENITUI_BACKENDS "" CACHE STRING
@@ -249,6 +286,7 @@ if(ZENITUI_BUILD_BENCHMARKS AND NOT ZENITUI_BENCH_BACKEND STREQUAL "")
 endif()
 
 list(REMOVE_DUPLICATES _zenit_active_backends)
+
 # Shadow cache variable locally for subdirectories without making it sticky in CMakeCache.txt.
 set(ZENITUI_BACKENDS "${_zenit_active_backends}")
 
@@ -256,7 +294,7 @@ function(zenitui_register_backend)
     cmake_parse_arguments(ARG "" "NAME;TARGET;HEADER;CLASS" "" ${ARGN})
     set_property(GLOBAL PROPERTY ZENITUI_BACKEND_${ARG_NAME}_TARGET "${ARG_TARGET}")
     set_property(GLOBAL PROPERTY ZENITUI_BACKEND_${ARG_NAME}_HEADER "${ARG_HEADER}")
-    set_property(GLOBAL PROPERTY ZENITUI_BACKEND_${ARG_NAME}_CLASS  "${ARG_CLASS}")
+    set_property(GLOBAL PROPERTY ZENITUI_BACKEND_${ARG_NAME}_CLASS "${ARG_CLASS}")
 endfunction()
 
 foreach(_backend IN LISTS ZENITUI_BACKENDS)
@@ -265,6 +303,7 @@ foreach(_backend IN LISTS ZENITUI_BACKENDS)
             "Unknown backend '${_backend}'. "
             "Available: raylib, sdl3, mock.")
     endif()
+
     add_subdirectory("backends/${_backend}")
 endforeach()
 
@@ -279,21 +318,27 @@ if(ZENITUI_BUILD_TESTS)
     target_include_directories(ZenitTests PRIVATE
         "${CMAKE_CURRENT_SOURCE_DIR}/tests")
 
+    if(ZENITUI_BUILD_INSPECTOR)
+        target_link_libraries(ZenitTests PRIVATE ZenitUI::Inspector)
+        target_compile_definitions(ZenitTests PRIVATE ZENITUI_HAS_INSPECTOR)
+    endif()
+
     enable_testing()
 
     set(_zenit_tests_file "${CMAKE_CURRENT_BINARY_DIR}/ZenitTests_tests.cmake")
+
     if(NOT EXISTS "${_zenit_tests_file}")
         file(WRITE "${_zenit_tests_file}" "# placeholder\n")
     endif()
 
     set_property(DIRECTORY APPEND PROPERTY TEST_INCLUDE_FILES
-                 "${_zenit_tests_file}")
+        "${_zenit_tests_file}")
 
     add_custom_command(TARGET ZenitTests POST_BUILD
         COMMAND ${CMAKE_COMMAND}
-            -D "TEST_EXECUTABLE=$<TARGET_FILE:ZenitTests>"
-            -D "TEST_OUTPUT_FILE=${_zenit_tests_file}"
-            -P "${CMAKE_CURRENT_SOURCE_DIR}/cmake/GenerateZenitTests.cmake"
+        -D "TEST_EXECUTABLE=$<TARGET_FILE:ZenitTests>"
+        -D "TEST_OUTPUT_FILE=${_zenit_tests_file}"
+        -P "${CMAKE_CURRENT_SOURCE_DIR}/cmake/GenerateZenitTests.cmake"
         VERBATIM
     )
 endif()
@@ -319,15 +364,19 @@ if(ZENITUI_INSTALL)
     )
 
     set(_zenit_install_deps "")
+
     if(_zenit_ft_fetched)
         list(APPEND _zenit_install_deps freetype)
     endif()
+
     if(_zenit_hb_fetched)
         list(APPEND _zenit_install_deps harfbuzz)
     endif()
+
     if(_zenit_sb_fetched)
         list(APPEND _zenit_install_deps ${_zenit_sb_target})
     endif()
+
     if(_zenit_install_deps)
         install(TARGETS ${_zenit_install_deps}
             EXPORT ZenitUITargets
@@ -336,27 +385,40 @@ if(ZENITUI_INSTALL)
         )
     endif()
 
+    if(ZENITUI_BUILD_INSPECTOR)
+        install(TARGETS ZenitInspector
+            EXPORT ZenitUITargets
+            ARCHIVE DESTINATION ${CMAKE_INSTALL_LIBDIR}
+            LIBRARY DESTINATION ${CMAKE_INSTALL_LIBDIR}
+            RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR}
+            INCLUDES DESTINATION ${CMAKE_INSTALL_INCLUDEDIR}
+        )
+    endif()
+
     install(DIRECTORY include/
         DESTINATION ${CMAKE_INSTALL_INCLUDEDIR}
     )
 
     install(EXPORT ZenitUITargets
-        FILE      ZenitUITargets.cmake
+        FILE ZenitUITargets.cmake
         NAMESPACE ZenitUI::
         DESTINATION ${CMAKE_INSTALL_LIBDIR}/cmake/ZenitUI
     )
 
     set(ZENITUI_EXTERNAL_FREETYPE ON)
+
     if(_zenit_ft_fetched)
         set(ZENITUI_EXTERNAL_FREETYPE OFF)
     endif()
 
     set(ZENITUI_EXTERNAL_HARFBUZZ ON)
+
     if(_zenit_hb_fetched)
         set(ZENITUI_EXTERNAL_HARFBUZZ OFF)
     endif()
 
     set(ZENITUI_EXTERNAL_SHEENBIDI ON)
+
     if(_zenit_sb_fetched)
         set(ZENITUI_EXTERNAL_SHEENBIDI OFF)
     endif()
