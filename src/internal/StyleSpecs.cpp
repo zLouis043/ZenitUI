@@ -365,11 +365,16 @@ namespace ZenitUI
             ref.name = std::string(toks[0]);
             if (toks.size() == 5)
             {
-                if (!parseStrictInt(toks[1], ref.left) ||
-                    !parseStrictInt(toks[2], ref.top) ||
-                    !parseStrictInt(toks[3], ref.right) ||
-                    !parseStrictInt(toks[4], ref.bottom))
+                int l = 0, t = 0, r = 0, b = 0;
+                if (!parseStrictInt(toks[1], l) ||
+                    !parseStrictInt(toks[2], t) ||
+                    !parseStrictInt(toks[3], r) ||
+                    !parseStrictInt(toks[4], b))
                     return ParseResult::Invalid;
+                ref.left = static_cast<int16_t>(l);
+                ref.top = static_cast<int16_t>(t);
+                ref.right = static_cast<int16_t>(r);
+                ref.bottom = static_cast<int16_t>(b);
             }
             st.backgroundTexture = std::move(ref);
             return ParseResult::Ok;
@@ -983,7 +988,8 @@ namespace ZenitUI
                 }
             }
 
-            out = GridPlacement{start, span};
+            out = (start <= 0) ? GridPlacement::Auto(span)
+                               : GridPlacement::Line(start, span);
             return true;
         }
 

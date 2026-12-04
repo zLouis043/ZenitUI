@@ -236,9 +236,10 @@ namespace ZenitUI
 
     void AnimationPlayer::applyCssToPart(Layout &node, const std::string &partName, Style &out)
     {
-        const auto &refs = out.animations.is_set
-                               ? out.animations.value
-                               : std::vector<AnimationRef>{};
+        static const std::vector<AnimationRef> kEmptyRefs;
+        const std::vector<AnimationRef> &refs = out.animations.is_set
+                                                    ? out.animations.value.asVector()
+                                                    : kEmptyRefs;
 
         auto &anims = parts[partName];
         auto *ctx = node.context();

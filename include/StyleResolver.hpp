@@ -95,7 +95,7 @@ namespace ZenitUI
             Align textAlign{Align::Auto};
             CursorShape cursor{CursorShape::Auto};
             TextDirection dir{TextDirection::Auto};
-            std::unordered_map<std::string, std::string> customProps;
+            SharedPropMap customProps;
         };
 
         // ---- Hot inline state ----

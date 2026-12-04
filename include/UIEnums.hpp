@@ -8,6 +8,8 @@
  * reference these enums without pulling in the full `Layout.hpp`.
  */
 
+#include <cstdint>
+
 namespace ZenitUI
 {
     /** \addtogroup grp_core
@@ -23,7 +25,7 @@ namespace ZenitUI
      *
      * \sa Layout
      */
-    enum class LayoutType
+    enum class LayoutType : uint8_t
     {
         Stack,      ///< Children overlap each other; Z-order controls paint order.
         Vertical,   ///< Children flow top-to-bottom (column flex semantics).
@@ -43,7 +45,7 @@ namespace ZenitUI
      * \sa InputController
      * \sa StyleResolver
      */
-    enum class UIState
+    enum class UIState : uint8_t
     {
         Idle,       ///< No interaction is active.
         Hover,      ///< Pointer is currently over the node.
@@ -55,7 +57,7 @@ namespace ZenitUI
      * \enum CursorShape
      * \brief Standard OS cursor shapes requested via ZStyle `cursor:` and `IPlatform::setCursor`.
      */
-    enum class CursorShape
+    enum class CursorShape : uint8_t
     {
         Auto,       ///< Inherit or fall back to `Default`.
         Default,    ///< Standard arrow cursor.

@@ -185,7 +185,7 @@ namespace ZenitUI
 		for (Layout *c : flowChildren)
 		{
 			const auto &gc = c->getStyle().gridColumn;
-			const size_t sp = static_cast<size_t>(std::max(1, gc.span));
+			const size_t sp = static_cast<size_t>(std::max<int>(1, gc.span));
 			if (!gc.isAuto())
 				colCount = std::max(colCount, static_cast<size_t>(gc.start - 1) + sp);
 			else
@@ -229,8 +229,8 @@ namespace ZenitUI
 			{
 				const size_t r = static_cast<size_t>(cst.gridRow.start - 1);
 				const size_t c = static_cast<size_t>(cst.gridColumn.start - 1);
-				const size_t rs = static_cast<size_t>(std::max(1, cst.gridRow.span));
-				const size_t cs = static_cast<size_t>(std::max(1, cst.gridColumn.span));
+				const size_t rs = static_cast<size_t>(std::max<int>(1, cst.gridRow.span));
+				const size_t cs = static_cast<size_t>(std::max<int>(1, cst.gridColumn.span));
 				occupy(r, c, rs, cs);
 				sol.items[i] = {flowChildren[i], c, r, cs, rs};
 				placed[i] = true;
@@ -246,8 +246,8 @@ namespace ZenitUI
 			if (!cst.gridRow.isAuto() && cst.gridColumn.isAuto())
 			{
 				const size_t r = static_cast<size_t>(cst.gridRow.start - 1);
-				const size_t rs = static_cast<size_t>(std::max(1, cst.gridRow.span));
-				const size_t cs = std::min(colCount, static_cast<size_t>(std::max(1, cst.gridColumn.span)));
+				const size_t rs = static_cast<size_t>(std::max<int>(1, cst.gridRow.span));
+				const size_t cs = std::min(colCount, static_cast<size_t>(std::max<int>(1, cst.gridColumn.span)));
 				size_t chosenC = 0;
 				bool found = false;
 				for (size_t c = 0; c + cs <= colCount; ++c)
@@ -281,8 +281,8 @@ namespace ZenitUI
 			if (placed[i])
 				continue;
 			const auto &cst = flowChildren[i]->getStyle();
-			const size_t rs = static_cast<size_t>(std::max(1, cst.gridRow.span));
-			const size_t cs = std::min(colCount, static_cast<size_t>(std::max(1, cst.gridColumn.span)));
+			const size_t rs = static_cast<size_t>(std::max<int>(1, cst.gridRow.span));
+			const size_t cs = std::min(colCount, static_cast<size_t>(std::max<int>(1, cst.gridColumn.span)));
 
 			if (!cst.gridColumn.isAuto())
 			{

@@ -25,6 +25,10 @@
 #include "UIEnums.hpp"
 
 #include <ostream>
+#include <atomic>
+#include <cstdint>
+#include <initializer_list>
+#include <ostream>
 
 namespace ZenitUI
 {
@@ -49,14 +53,417 @@ namespace ZenitUI
 
         Opt() = default;
         Opt(const T &v) : value(v), is_set(true) {}
+        Opt(T &&v) : value(std::move(v)), is_set(true) {}
         Opt &operator=(const T &v)
         {
             value = v;
             is_set = true;
             return *this;
         }
+        Opt &operator=(T &&v)
+        {
+            value = std::move(v);
+            is_set = true;
+            return *this;
+        }
         void reset() { is_set = false; }
         T get_or(const T &fallback) const { return is_set ? value : fallback; }
+    };
+
+    /**
+     * \class SharedPropMap
+     * \brief 8-byte Copy-on-Write wrapper around `std::unordered_map<std::string, std::string>`.
+     *
+     * Empty maps occupy a single null pointer (zero heap allocation). Copying shares
+     * storage in O(1); mutating detaches on write and bumps a monotonic `versionId()`
+     * used by `StyleResolver`'s `ThemeCache`.
+     */
+    class SharedPropMap
+    {
+    public:
+        using Map = std::unordered_map<std::string, std::string>;
+        using const_iterator = Map::const_iterator;
+
+    private:
+        struct Data
+        {
+            mutable std::atomic<uint32_t> refCount{1};
+            uint64_t id{0};
+            Map map;
+        };
+
+        Data *data_{nullptr};
+
+        static uint64_t nextId() noexcept
+        {
+            static std::atomic<uint64_t> counter{1};
+            return counter.fetch_add(1u, std::memory_order_relaxed);
+        }
+
+        static const Map &emptyMap() noexcept
+        {
+            static const Map kEmpty{};
+            return kEmpty;
+        }
+
+        static void release(Data *p) noexcept
+        {
+            if (p && p->refCount.fetch_sub(1u, std::memory_order_acq_rel) == 1u)
+                delete p;
+        }
+
+        void detachAndBump()
+        {
+            if (!data_)
+            {
+                data_ = new Data();
+                data_->id = nextId();
+                return;
+            }
+            if (data_->refCount.load(std::memory_order_acquire) > 1u)
+            {
+                auto *copy = new Data();
+                copy->id = nextId();
+                copy->map = data_->map;
+                release(data_);
+                data_ = copy;
+                return;
+            }
+            data_->id = nextId();
+        }
+
+    public:
+        SharedPropMap() noexcept = default;
+        SharedPropMap(const Map &m)
+        {
+            if (!m.empty())
+            {
+                data_ = new Data();
+                data_->id = nextId();
+                data_->map = m;
+            }
+        }
+        SharedPropMap(Map &&m)
+        {
+            if (!m.empty())
+            {
+                data_ = new Data();
+                data_->id = nextId();
+                data_->map = std::move(m);
+            }
+        }
+        SharedPropMap(const SharedPropMap &o) noexcept : data_(o.data_)
+        {
+            if (data_)
+                data_->refCount.fetch_add(1u, std::memory_order_relaxed);
+        }
+        SharedPropMap(SharedPropMap &&o) noexcept : data_(o.data_)
+        {
+            o.data_ = nullptr;
+        }
+        SharedPropMap &operator=(const SharedPropMap &o) noexcept
+        {
+            if (this == &o)
+                return *this;
+            Data *old = data_;
+            data_ = o.data_;
+            if (data_)
+                data_->refCount.fetch_add(1u, std::memory_order_relaxed);
+            release(old);
+            return *this;
+        }
+        SharedPropMap &operator=(SharedPropMap &&o) noexcept
+        {
+            if (this == &o)
+                return *this;
+            release(data_);
+            data_ = o.data_;
+            o.data_ = nullptr;
+            return *this;
+        }
+        SharedPropMap &operator=(const Map &m)
+        {
+            if (m.empty())
+            {
+                clear();
+                return *this;
+            }
+            detachAndBump();
+            data_->map = m;
+            return *this;
+        }
+        ~SharedPropMap() noexcept { release(data_); }
+
+        bool empty() const noexcept { return !data_ || data_->map.empty(); }
+        size_t size() const noexcept { return data_ ? data_->map.size() : 0u; }
+        uint64_t versionId() const noexcept { return empty() ? 0ULL : data_->id; }
+        bool sharesStorageWith(const SharedPropMap &o) const noexcept { return data_ == o.data_; }
+
+        const Map &asMap() const noexcept { return data_ ? data_->map : emptyMap(); }
+        operator const Map &() const noexcept { return asMap(); }
+
+        const_iterator begin() const noexcept { return asMap().begin(); }
+        const_iterator end() const noexcept { return asMap().end(); }
+        const_iterator cbegin() const noexcept { return asMap().cbegin(); }
+        const_iterator cend() const noexcept { return asMap().cend(); }
+
+        const_iterator find(const std::string &k) const { return asMap().find(k); }
+        size_t count(const std::string &k) const { return data_ ? data_->map.count(k) : 0u; }
+        bool contains(const std::string &k) const { return data_ && data_->map.find(k) != data_->map.end(); }
+        const std::string &at(const std::string &k) const { return asMap().at(k); }
+
+        std::string &operator[](const std::string &k)
+        {
+            detachAndBump();
+            return data_->map[k];
+        }
+        std::string &operator[](std::string &&k)
+        {
+            detachAndBump();
+            return data_->map[std::move(k)];
+        }
+
+        template <typename... Args>
+        auto emplace(Args &&...args)
+        {
+            detachAndBump();
+            return data_->map.emplace(std::forward<Args>(args)...);
+        }
+
+        template <typename V>
+        auto insert_or_assign(const std::string &k, V &&v)
+        {
+            detachAndBump();
+            return data_->map.insert_or_assign(k, std::forward<V>(v));
+        }
+
+        size_t erase(const std::string &k)
+        {
+            if (!data_ || data_->map.find(k) == data_->map.end())
+                return 0u;
+            detachAndBump();
+            const size_t n = data_->map.erase(k);
+            if (data_->map.empty())
+            {
+                release(data_);
+                data_ = nullptr;
+            }
+            return n;
+        }
+
+        void clear() noexcept
+        {
+            release(data_);
+            data_ = nullptr;
+        }
+
+        void mergeFrom(const SharedPropMap &other)
+        {
+            if (other.empty())
+                return;
+            if (empty())
+            {
+                *this = other;
+                return;
+            }
+            if (data_ == other.data_)
+                return;
+            detachAndBump();
+            for (const auto &[k, v] : other.asMap())
+                data_->map[k] = v;
+        }
+
+        bool operator==(const SharedPropMap &o) const
+        {
+            if (data_ == o.data_)
+                return true;
+            if (empty() && o.empty())
+                return true;
+            return asMap() == o.asMap();
+        }
+        bool operator!=(const SharedPropMap &o) const { return !(*this == o); }
+    };
+
+    static_assert(sizeof(SharedPropMap) == sizeof(void *), "SharedPropMap must remain pointer-sized");
+
+    /**
+     * \class SharedVector
+     * \brief 8-byte Copy-on-Write wrapper around `std::vector<T>` for cold style arrays.
+     */
+    template <typename T>
+    class SharedVector
+    {
+    public:
+        using Vec = std::vector<T>;
+        using value_type = T;
+        using iterator = typename Vec::iterator;
+        using const_iterator = typename Vec::const_iterator;
+
+    private:
+        struct Data
+        {
+            mutable std::atomic<uint32_t> refCount{1};
+            Vec vec;
+        };
+
+        Data *data_{nullptr};
+
+        static const Vec &emptyVec() noexcept
+        {
+            static const Vec kEmpty{};
+            return kEmpty;
+        }
+
+        static Vec &emptyMutVec() noexcept
+        {
+            static Vec kEmpty{};
+            return kEmpty;
+        }
+
+        static void release(Data *p) noexcept
+        {
+            if (p && p->refCount.fetch_sub(1u, std::memory_order_acq_rel) == 1u)
+                delete p;
+        }
+
+        Vec &detach()
+        {
+            if (!data_)
+            {
+                data_ = new Data();
+                return data_->vec;
+            }
+            if (data_->refCount.load(std::memory_order_acquire) > 1u)
+            {
+                auto *copy = new Data();
+                copy->vec = data_->vec;
+                release(data_);
+                data_ = copy;
+            }
+            return data_->vec;
+        }
+
+    public:
+        SharedVector() noexcept = default;
+        SharedVector(const Vec &v)
+        {
+            if (!v.empty())
+            {
+                data_ = new Data();
+                data_->vec = v;
+            }
+        }
+        SharedVector(Vec &&v)
+        {
+            if (!v.empty())
+            {
+                data_ = new Data();
+                data_->vec = std::move(v);
+            }
+        }
+        SharedVector(std::initializer_list<T> init)
+        {
+            if (init.size() > 0)
+            {
+                data_ = new Data();
+                data_->vec.assign(init.begin(), init.end());
+            }
+        }
+        SharedVector(const SharedVector &o) noexcept : data_(o.data_)
+        {
+            if (data_)
+                data_->refCount.fetch_add(1u, std::memory_order_relaxed);
+        }
+        SharedVector(SharedVector &&o) noexcept : data_(o.data_)
+        {
+            o.data_ = nullptr;
+        }
+        SharedVector &operator=(const SharedVector &o) noexcept
+        {
+            if (this == &o)
+                return *this;
+            Data *old = data_;
+            data_ = o.data_;
+            if (data_)
+                data_->refCount.fetch_add(1u, std::memory_order_relaxed);
+            release(old);
+            return *this;
+        }
+        SharedVector &operator=(SharedVector &&o) noexcept
+        {
+            if (this == &o)
+                return *this;
+            release(data_);
+            data_ = o.data_;
+            o.data_ = nullptr;
+            return *this;
+        }
+        SharedVector &operator=(const Vec &v)
+        {
+            if (v.empty())
+            {
+                clear();
+                return *this;
+            }
+            detach() = v;
+            return *this;
+        }
+        SharedVector &operator=(Vec &&v)
+        {
+            if (v.empty())
+            {
+                clear();
+                return *this;
+            }
+            detach() = std::move(v);
+            return *this;
+        }
+        ~SharedVector() noexcept { release(data_); }
+
+        bool empty() const noexcept { return !data_ || data_->vec.empty(); }
+        size_t size() const noexcept { return data_ ? data_->vec.size() : 0u; }
+        bool sharesStorageWith(const SharedVector &o) const noexcept { return data_ == o.data_; }
+
+        const Vec &asVector() const noexcept { return data_ ? data_->vec : emptyVec(); }
+        operator const Vec &() const noexcept { return asVector(); }
+
+        const_iterator begin() const noexcept { return asVector().begin(); }
+        const_iterator end() const noexcept { return asVector().end(); }
+        const_iterator cbegin() const noexcept { return asVector().cbegin(); }
+        const_iterator cend() const noexcept { return asVector().cend(); }
+
+        iterator begin() { return empty() ? emptyMutVec().begin() : detach().begin(); }
+        iterator end() { return empty() ? emptyMutVec().end() : detach().end(); }
+
+        const T &operator[](size_t i) const { return asVector()[i]; }
+        T &operator[](size_t i) { return detach()[i]; }
+
+        const T &front() const { return asVector().front(); }
+        T &front() { return detach().front(); }
+
+        const T &back() const { return asVector().back(); }
+        T &back() { return detach().back(); }
+
+        void push_back(const T &v) { detach().push_back(v); }
+        void push_back(T &&v) { detach().push_back(std::move(v)); }
+
+        template <typename... Args>
+        T &emplace_back(Args &&...args)
+        {
+            return detach().emplace_back(std::forward<Args>(args)...);
+        }
+
+        void reserve(size_t n)
+        {
+            if (n > 0)
+                detach().reserve(n);
+        }
+
+        void clear() noexcept
+        {
+            release(data_);
+            data_ = nullptr;
+        }
     };
 
     /**
@@ -132,7 +539,7 @@ namespace ZenitUI
     };
 
     /** \brief CSS-style `position` modes supported by the layout system. */
-    enum class Position
+    enum class Position : uint8_t
     {
         Static,
         Relative,
@@ -159,7 +566,7 @@ namespace ZenitUI
     /**
      * \brief CSS `overflow` modes for one axis.
      */
-    enum class Overflow
+    enum class Overflow : uint8_t
     {
         Visible,
         Hidden,
@@ -168,14 +575,14 @@ namespace ZenitUI
     };
 
     /** \brief CSS `white-space` values relevant to text layout. */
-    enum class WhiteSpace
+    enum class WhiteSpace : uint8_t
     {
         Normal,
         Nowrap
     };
 
     /** \brief CSS `text-overflow` modes supported by the text renderer. */
-    enum class TextOverflow
+    enum class TextOverflow : uint8_t
     {
         Visible,
         Ellipsis
@@ -187,7 +594,7 @@ namespace ZenitUI
     struct TextureRef
     {
         std::string name;
-        int left{0}, top{0}, right{0}, bottom{0};
+        int16_t left{0}, top{0}, right{0}, bottom{0};
 
         bool isNineSlice() const { return left || top || right || bottom; }
 
@@ -201,7 +608,7 @@ namespace ZenitUI
     };
 
     /** \brief Relationship between a selector and the preceding selector in a chain. */
-    enum class SelectorCombinator
+    enum class SelectorCombinator : uint8_t
     {
         Descendant,      ///< `A B` (any ancestor).
         Child,           ///< `A > B` (direct parent).
@@ -214,7 +621,7 @@ namespace ZenitUI
      */
     struct SimpleSelector
     {
-        enum class Kind
+        enum class Kind : uint8_t
         {
             Tag,
             Class,
@@ -298,7 +705,7 @@ namespace ZenitUI
         bool operator!=(const BoxShadow &o) const { return !(*this == o); }
     };
 
-    enum class Direction
+    enum class Direction : uint8_t
     {
         Auto,
         Row,
@@ -347,11 +754,17 @@ namespace ZenitUI
     /** \brief Item placement along one grid axis (`grid-column` or `grid-row`). */
     struct GridPlacement
     {
-        int start{0}; ///< 1-based start line (`0` = auto-place).
-        int span{1};  ///< Number of tracks spanned (`>= 1`).
+        int16_t start{0}; ///< 1-based start line (`0` = auto-place).
+        int16_t span{1};  ///< Number of tracks spanned (`>= 1`).
 
-        static GridPlacement Auto(int sp = 1) { return GridPlacement{0, sp < 1 ? 1 : sp}; }
-        static GridPlacement Line(int line, int sp = 1) { return GridPlacement{line, sp < 1 ? 1 : sp}; }
+        static GridPlacement Auto(int sp = 1)
+        {
+            return GridPlacement{0, static_cast<int16_t>(sp < 1 ? 1 : sp)};
+        }
+        static GridPlacement Line(int line, int sp = 1)
+        {
+            return GridPlacement{static_cast<int16_t>(line), static_cast<int16_t>(sp < 1 ? 1 : sp)};
+        }
 
         bool isAuto() const noexcept { return start <= 0; }
 
@@ -508,10 +921,10 @@ namespace ZenitUI
         BUBBLE_STYLE_PROPS(X)
 #undef X
 
-        Opt<std::vector<TransitionSpec>> transitions;
-        Opt<std::vector<AnimationRef>> animations;
-        std::unordered_map<std::string, std::string> customProps;
-        std::unordered_map<std::string, std::string> unresolvedProps;
+        Opt<SharedVector<TransitionSpec>> transitions;
+        Opt<SharedVector<AnimationRef>> animations;
+        SharedPropMap customProps;
+        SharedPropMap unresolvedProps;
 
         /** \brief Merge \p o into `*this`; every set field of \p o wins. */
         Style &overlay(const Style &o)
@@ -539,8 +952,7 @@ namespace ZenitUI
                 animations = o.animations;
 
             if (!o.customProps.empty())
-                for (const auto &[k, v] : o.customProps)
-                    customProps[k] = v;
+                customProps.mergeFrom(o.customProps);
             if (!o.unresolvedProps.empty())
                 for (const auto &[k, v] : o.unresolvedProps)
                 {
@@ -613,9 +1025,9 @@ namespace ZenitUI
         BUBBLE_STYLE_PROPS(X)
 #undef X
 
-        std::vector<TransitionSpec> transitions;
-        std::vector<AnimationRef> animations;
-        std::unordered_map<std::string, std::string> customProps;
+        SharedVector<TransitionSpec> transitions;
+        SharedVector<AnimationRef> animations;
+        SharedPropMap customProps;
 
         /**
          * \brief Build a `ComputedStyle` from a sparse `Style` and its context.
@@ -646,10 +1058,11 @@ namespace ZenitUI
             if (s.animations.is_set)
                 c.animations = s.animations.value;
 
-            if (parent)
+           if (parent)
                 c.customProps = parent->customProps;
-            for (const auto &[k, v] : s.customProps)
-                c.customProps[k] = v;
+            else if (root)
+                c.customProps = root->customProps;
+            c.customProps.mergeFrom(s.customProps);
             return c;
         }
     };
@@ -924,11 +1337,11 @@ namespace ZenitUI
     }
 
     using PropValue = std::variant<bool, float, Value, Color, Spacing, Align, Justify,
-                            TransitionFunction, Overflow, Position, ZIndex,
-                            std::string, FontStack, TextureRef,
-                            std::vector<FilterRef>, BoxShadow,
-                            WhiteSpace, TextOverflow, Direction, CursorShape, TextDirection,
-                            std::vector<GridTrack>, GridPlacement>;
+                                   TransitionFunction, Overflow, Position, ZIndex,
+                                   std::string, FontStack, TextureRef,
+                                   std::vector<FilterRef>, BoxShadow,
+                                   WhiteSpace, TextOverflow, Direction, CursorShape, TextDirection,
+                                   std::vector<GridTrack>, GridPlacement>;
 
     struct PropDesc
     {

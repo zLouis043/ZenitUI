@@ -107,9 +107,11 @@ namespace ZenitUI
 		const Vec2 vp = node.viewportSize();
 
 		const auto parent = node.getParent();
+		const SharedPropMap &inheritedProps =
+			parent ? parent->getStyle().customProps : theme.root.customProps;
 		const bool cacheable =
 			(!inlineBase_ || (inlineBase_->customProps.empty() && inlineBase_->unresolvedProps.empty())) &&
-			(!parent || parent->getStyle().customProps.empty());
+			(!inlineDefaults_ || (inlineDefaults_->customProps.empty() && inlineDefaults_->unresolvedProps.empty()));
 
 		uint64_t key = 0;
 		if (cacheable)
@@ -121,6 +123,7 @@ namespace ZenitUI
 			};
 
 			mix(theme.version);
+			mix(inheritedProps.versionId());
 			auto *ctx = node.context();
 			mix((uint64_t)(ctx ? ctx->viewportGeneration : 0u));
 			mix((uint64_t)reinterpret_cast<uintptr_t>(&node));
@@ -229,14 +232,8 @@ namespace ZenitUI
 		for (const auto &m : matches)
 			finalStyle.overlay(m.rule->style);
 
-		std::unordered_map<std::string, std::string> allCustomProps;
-		if (parent)
-			allCustomProps = parent->getStyle().customProps;
-		else
-			allCustomProps = theme.root.customProps;
-
-		for (const auto &[k, v] : finalStyle.customProps)
-			allCustomProps[k] = v;
+		SharedPropMap allCustomProps = inheritedProps;
+		allCustomProps.mergeFrom(finalStyle.customProps);
 
 		if (!finalStyle.unresolvedProps.empty())
 		{
@@ -588,5 +585,5 @@ namespace ZenitUI
 			return;
 		if (node.getLayoutType() == LayoutType::Stack)
 			result.alignItems = Align::Start;
-	}	
+	}
 } // namespace ZenitUI
