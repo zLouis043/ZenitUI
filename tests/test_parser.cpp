@@ -82,7 +82,7 @@ TEST(Parser_calc, percent_minus_px) {
     CHECK(t.rules.size() == 1);
     auto& w = t.rules[0].style.width;
     CHECK(w.is_set);
-    CHECK(w.value.terms.size() == 2);
+    CHECK(w.value.termCount() == 2);
     CHECK_NEAR(w.value.resolveH(200, 100, {1280.0f, 720.0f}), 180.0f, 1e-4);
 }
 

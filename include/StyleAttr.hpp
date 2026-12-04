@@ -287,39 +287,35 @@ namespace ZenitUI
                             return Value::px(0.0f);
                         }
                         advance();
-
-                        Value r;
-                        r.args = std::make_shared<std::vector<Value>>(std::move(fargs));
-                        if (func == "calc")
+if (func == "calc")
                         {
-                            if (r.args->size() == 1)
-                                return r.args->at(0);
-                            else
-                            {
-                                error();
-                                return Value::px(0.0f);
-                            }
+                            if (fargs.size() == 1)
+                                return fargs[0];
+                            error();
+                            return Value::px(0.0f);
                         }
-                        else if (func == "min")
-                            r.op = ValueOp::Min;
+
+                        ValueOp vop = ValueOp::None;
+                        if (func == "min")
+                            vop = ValueOp::Min;
                         else if (func == "max")
-                            r.op = ValueOp::Max;
+                            vop = ValueOp::Max;
                         else if (func == "clamp")
-                            r.op = ValueOp::Clamp;
+                            vop = ValueOp::Clamp;
                         else if (func == "round")
-                            r.op = ValueOp::Round;
+                            vop = ValueOp::Round;
                         else if (func == "floor")
-                            r.op = ValueOp::Floor;
+                            vop = ValueOp::Floor;
                         else if (func == "ceil")
-                            r.op = ValueOp::Ceil;
+                            vop = ValueOp::Ceil;
                         else if (func == "mod")
-                            r.op = ValueOp::Mod;
+                            vop = ValueOp::Mod;
                         else
                         {
                             error();
                             return Value::px(0.0f);
                         }
-                        return r;
+                        return Value::makeOp(vop, std::move(fargs));
                     }
                     error();
                     return Value::px(0.0f);

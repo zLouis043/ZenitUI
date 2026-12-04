@@ -692,33 +692,37 @@ namespace ZenitUI
         if (a.isAuto() || b.isAuto())
             return t > 0.0f ? b : a;
 
-        if (a.op != ValueOp::None || b.op != ValueOp::None)
-        {
+        if (!a.isComplex() && !b.isComplex() && a.unit() == b.unit())
+            return Value(a.scalar() + (b.scalar() - a.scalar()) * t, a.unit());
+
+        if (a.getOp() != ValueOp::None || b.getOp() != ValueOp::None)
             return a + (b - a).mulWith(Value::number(t));
-        }
 
         float ca[7] = {0}, cb[7] = {0};
-        for (const auto &term : a.terms)
+        for (size_t i = 0; i < a.termCount(); ++i)
         {
-            int i = static_cast<int>(term.unit);
-            if (i >= 0 && i < 7)
-                ca[i] += term.coeff;
+            const auto term = a.termAt(i);
+            int idx = static_cast<int>(term.unit);
+            if (idx >= 0 && idx < 7)
+                ca[idx] += term.coeff;
         }
-        for (const auto &term : b.terms)
+        for (size_t i = 0; i < b.termCount(); ++i)
         {
-            int i = static_cast<int>(term.unit);
-            if (i >= 0 && i < 7)
-                cb[i] += term.coeff;
+            const auto term = b.termAt(i);
+            int idx = static_cast<int>(term.unit);
+            if (idx >= 0 && idx < 7)
+                cb[idx] += term.coeff;
         }
 
-        Value r;
+        Value::Term buf[7];
+        size_t count = 0;
         for (int i = 0; i < 7; ++i)
         {
             float v = ca[i] + (cb[i] - ca[i]) * t;
             if (v != 0.0f)
-                r.terms.push_back({v, static_cast<Unit>(i)});
+                buf[count++] = {v, static_cast<Unit>(i)};
         }
-        return r;
+        return Value::fromLinearTerms(buf, count);
     }
 
     inline Spacing lerpProp(const Spacing &a, const Spacing &b, float t)

@@ -74,10 +74,45 @@ namespace ZenitUI::Debug
     {
         if (v.isAuto())
             return "auto";
-        std::ostringstream os;
-        for (size_t i = 0; i < v.terms.size(); ++i)
+        if (v.getOp() != ValueOp::None)
         {
-            const auto &t = v.terms[i];
+            auto opName = [](ValueOp op) -> const char *
+            {
+                switch (op)
+                {
+                case ValueOp::Add:   return "add";
+                case ValueOp::Sub:   return "sub";
+                case ValueOp::Mul:   return "mul";
+                case ValueOp::Div:   return "div";
+                case ValueOp::Min:   return "min";
+                case ValueOp::Max:   return "max";
+                case ValueOp::Clamp: return "clamp";
+                case ValueOp::Round: return "round";
+                case ValueOp::Floor: return "floor";
+                case ValueOp::Ceil:  return "ceil";
+                case ValueOp::Mod:   return "mod";
+                default:             return "calc";
+                }
+            };
+            std::ostringstream os;
+            os << opName(v.getOp()) << "(";
+            if (const auto *args = v.astArgs())
+            {
+                for (size_t i = 0; i < args->size(); ++i)
+                {
+                    if (i > 0)
+                        os << ", ";
+                    os << valueToString((*args)[i]);
+                }
+            }
+            os << ")";
+            return os.str();
+        }
+        std::ostringstream os;
+        const size_t n = v.termCount();
+        for (size_t i = 0; i < n; ++i)
+        {
+            const auto t = v.termAt(i);
             if (i == 0)
             {
                 if (t.coeff < 0.0f)
