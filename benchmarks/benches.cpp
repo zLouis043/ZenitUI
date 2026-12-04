@@ -162,7 +162,7 @@ namespace Bench
               {
               static int i = 0;
               Value v = Value::px(100.0f + (float)(i++ & 0xFF));
-              g_sink += v.terms[0].coeff; });
+              g_sink += v.termAt(0).coeff; });
 
         R.add("micro.Value.construct_2term", "value",
               /*iterations=*/1'000'000,
@@ -171,7 +171,7 @@ namespace Bench
               {
               static int i = 0;
               Value v = Value::percent(100.0f) - Value::px(20.0f + (float)(i++ & 0xF));
-              g_sink += v.terms[0].coeff; });
+              g_sink += v.termAt(0).coeff; });
 
         R.add("micro.Value.lerp", "value",
               /*iterations=*/1'000'000,
@@ -182,7 +182,7 @@ namespace Bench
               Value a = Value::px(0.0f);
               Value b = Value::percent(100.0f);
               Value c = lerpProp(a, b, (float)(i++ & 0xFF) / 255.0f);
-              g_sink += c.terms[0].coeff; });
+              g_sink += c.termAt(0).coeff; });
 
         // =======================================================================
         //  ComputedStyle
@@ -201,7 +201,7 @@ namespace Bench
               s.margin   = Spacing(Value::px(4.0f));
               s.fontSize = Value::px(16.0f);
               ComputedStyle c = ComputedStyle::from(s, nullptr, nullptr);
-              g_sink += c.width.terms[0].coeff; });
+              g_sink += c.width.termAt(0).coeff; });
 
         R.add("micro.ComputedStyle.copy", "computed_style",
               /*iterations=*/200'000,
@@ -214,7 +214,7 @@ namespace Bench
               s.height   = Value::px(50.0f);
               ComputedStyle a = ComputedStyle::from(s, nullptr, nullptr);
               ComputedStyle b = a;
-              g_sink += b.width.terms[0].coeff; });
+              g_sink += b.width.termAt(0).coeff; });
 
         R.add("micro.ComputedStyle.from_with_parent", "computed_style",
               /*iterations=*/200'000,
@@ -246,7 +246,7 @@ namespace Bench
           s.background = Color{40, 40, 45, 255};
 
           ComputedStyle c = ComputedStyle::from(s, &parent, nullptr);
-          g_sink += c.width.terms[0].coeff; });
+          g_sink += c.width.termAt(0).coeff; });
 
         // =======================================================================
         //  Animation
