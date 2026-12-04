@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1796332856640,
+  "lastUpdate": 1796385575648,
   "repoUrl": "https://github.com/zLouis043/ZenitUI",
   "entries": {
     "ZenitUI backend benchmarks (Raylib & SDL3)": [
@@ -3477,6 +3477,80 @@ window.BENCHMARK_DATA = {
           {
             "name": "sdl3.frame.filters_10",
             "value": 2889.63,
+            "unit": "us"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "louis.003.lt@gmail.com",
+            "name": "zLouis043",
+            "username": "zLouis043"
+          },
+          "committer": {
+            "email": "louis.003.lt@gmail.com",
+            "name": "zLouis043",
+            "username": "zLouis043"
+          },
+          "distinct": true,
+          "id": "7adf1291759ea9d8f599e25bab9062df11c8a5a3",
+          "message": "feat(widgets): add TreeView, TreeItem lazy-expand, and header-only FlatTreeModel\n\n- TreeView/TreeItem: add scrollable hierarchical tree widget with per-depth indentation, :checked row selection, keyboard navigation, ZMarkup tags, and setForceExpandable() for lazy-loaded branches (Each/async)\n- FlatTreeModel: add header-only non-owning tree-to-flat-row projection supporting value and pointer children, O(1) collapsed branches, persistent expanded/selected state, and keyboard navigation for virtualized trees\n- Tests: add TreeView hierarchy/keyboard/ZMarkup/Each lazy-load tests and FlatTreeModel projection tests",
+          "timestamp": "2026-12-04T12:52:59+01:00",
+          "tree_id": "a8defdfc4daea0d82a78b6c3d227285bb192ef47",
+          "url": "https://github.com/zLouis043/ZenitUI/commit/7adf1291759ea9d8f599e25bab9062df11c8a5a3"
+        },
+        "date": 1796385573824,
+        "tool": "customSmallerIsBetter",
+        "benches": [
+          {
+            "name": "raylib.frame.static_dashboard",
+            "value": 5308.13,
+            "unit": "us"
+          },
+          {
+            "name": "raylib.render.static_dashboard",
+            "value": 5238.53,
+            "unit": "us"
+          },
+          {
+            "name": "raylib.frame.rounded_cards_200",
+            "value": 10823.1,
+            "unit": "us"
+          },
+          {
+            "name": "raylib.frame.virtual_scroll_10k",
+            "value": 5346.17,
+            "unit": "us"
+          },
+          {
+            "name": "raylib.frame.filters_10",
+            "value": 2989.98,
+            "unit": "us"
+          },
+          {
+            "name": "sdl3.frame.static_dashboard",
+            "value": 5708.48,
+            "unit": "us"
+          },
+          {
+            "name": "sdl3.render.static_dashboard",
+            "value": 5701.69,
+            "unit": "us"
+          },
+          {
+            "name": "sdl3.frame.rounded_cards_200",
+            "value": 10764.9,
+            "unit": "us"
+          },
+          {
+            "name": "sdl3.frame.virtual_scroll_10k",
+            "value": 5012.39,
+            "unit": "us"
+          },
+          {
+            "name": "sdl3.frame.filters_10",
+            "value": 2650.94,
             "unit": "us"
           }
         ]
