@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1796393814128,
+  "lastUpdate": 1796407656790,
   "repoUrl": "https://github.com/zLouis043/ZenitUI",
   "entries": {
     "ZenitUI backend benchmarks (Raylib & SDL3)": [
@@ -3847,6 +3847,80 @@ window.BENCHMARK_DATA = {
           {
             "name": "sdl3.frame.filters_10",
             "value": 3453.78,
+            "unit": "us"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "louis.003.lt@gmail.com",
+            "name": "zLouis043",
+            "username": "zLouis043"
+          },
+          "committer": {
+            "email": "louis.003.lt@gmail.com",
+            "name": "zLouis043",
+            "username": "zLouis043"
+          },
+          "distinct": true,
+          "id": "130116a7c6b25e2e4e5f1a82c51f5f3d181a91e1",
+          "message": "fix(VirtualView): size horizontally-scrollable rows to content width and prevent idle dirty loops\n\n- VirtualView: size materialized rows to max(viewport, naturalWidth) when overflow-x is auto/scroll so rows are not culled or unclickable past one viewport width\n- VirtualView: cache appliedWidth per Entry so computeIntrinsicSize() avoids dirtying idle rows via non-const getInlineBase()\n- Layout: invalidate lastMeasureW_/lastMeasureH_ in snapStyleImmediate() so subsequent measure() observes snapped inline values\n- Tests: add Table.horizontal_scroll_past_viewport_width_keeps_rows_visible_and_clickable",
+          "timestamp": "2026-12-04T19:00:36+01:00",
+          "tree_id": "8a966baf66ed70e4e40714d577f2579df25277a5",
+          "url": "https://github.com/zLouis043/ZenitUI/commit/130116a7c6b25e2e4e5f1a82c51f5f3d181a91e1"
+        },
+        "date": 1796407652985,
+        "tool": "customSmallerIsBetter",
+        "benches": [
+          {
+            "name": "raylib.frame.static_dashboard",
+            "value": 6978.35,
+            "unit": "us"
+          },
+          {
+            "name": "raylib.render.static_dashboard",
+            "value": 6822.52,
+            "unit": "us"
+          },
+          {
+            "name": "raylib.frame.rounded_cards_200",
+            "value": 14644.8,
+            "unit": "us"
+          },
+          {
+            "name": "raylib.frame.virtual_scroll_10k",
+            "value": 6883.65,
+            "unit": "us"
+          },
+          {
+            "name": "raylib.frame.filters_10",
+            "value": 3797.38,
+            "unit": "us"
+          },
+          {
+            "name": "sdl3.frame.static_dashboard",
+            "value": 7424.85,
+            "unit": "us"
+          },
+          {
+            "name": "sdl3.render.static_dashboard",
+            "value": 7081.89,
+            "unit": "us"
+          },
+          {
+            "name": "sdl3.frame.rounded_cards_200",
+            "value": 13238.9,
+            "unit": "us"
+          },
+          {
+            "name": "sdl3.frame.virtual_scroll_10k",
+            "value": 6277.99,
+            "unit": "us"
+          },
+          {
+            "name": "sdl3.frame.filters_10",
+            "value": 3339.96,
             "unit": "us"
           }
         ]
