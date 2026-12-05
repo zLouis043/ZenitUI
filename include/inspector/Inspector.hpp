@@ -43,14 +43,35 @@ namespace ZenitUI
     struct InspectorConfig
     {
         InspectorDock dock{InspectorDock::Right};
-        float initialSize{360.0f};      ///< Initial width (Right) or height (Bottom) in logical px.
-        float minSize{220.0f};          ///< Minimum dock dimension when resizing.
-        float maxFraction{0.75f};       ///< Maximum fraction of viewport occupied by the dock.
-        bool openOnAttach{false};       ///< Start with the DevTools panel open.
-        bool showBoxModel{true};        ///< Draw margin/border/padding/content overlay on selection.
-        bool showGridOverlay{true};     ///< Draw cell outlines when inspecting a `LayoutType::Grid`.
-        bool showDimensionsBadge{true}; ///< Draw floating tag + size label near highlighted node.
-        bool showHiddenNodes{true};     ///< Show `setVisible(false)` nodes dimmed in the Elements tree.
+        float initialSize{360.0f};        ///< Initial width (Right) or height (Bottom) in logical px.
+        float minSize{220.0f};            ///< Minimum dock dimension when resizing.
+        float maxFraction{0.75f};         ///< Maximum fraction of viewport occupied by the dock.
+        bool openOnAttach{false};         ///< Start with the DevTools panel open.
+        bool showBoxModel{true};          ///< Draw margin/border/padding/content overlay on selection.
+        bool showGridOverlay{true};       ///< Draw cell outlines when inspecting a `LayoutType::Grid`.
+        bool showDimensionsBadge{true};   ///< Draw floating tag + size label near highlighted node.
+        bool showHiddenNodes{true};       ///< Show `setVisible(false)` nodes dimmed in the Elements tree.
+        bool showDefaultStyleProps{false}; ///< Show default-valued properties in the Computed Style list.
+    };
+
+    /** \brief One entry in the Inspector's Computed Style list (or custom property in scope). */
+    struct InspectedStyleProp
+    {
+        std::string name;         ///< Kebab-case CSS name (or `--custom-prop`).
+        std::string camelName;    ///< Original camelCase C++ name (empty for custom properties).
+        std::string value;        ///< Human-readable formatted value.
+        bool isCustomProp{false};
+        bool isDefault{false};
+        bool hasColor{false};
+        Color color{};
+    };
+
+    /** \brief One matched stylesheet rule ordered by descending cascade priority. */
+    struct InspectedMatchedRule
+    {
+        std::string selector;
+        std::string specificity;  ///< Formatted `ids.classes.tags`.
+        std::string declarations;
     };
 
     /**
@@ -159,6 +180,33 @@ namespace ZenitUI
 
         size_t visibleTreeRowCount() const noexcept;
         std::shared_ptr<Layout> visibleTreeRowNode(size_t index) const;
+
+        // ---- Style Inspector & Live Editing ----
+
+        void setStyleSearchFilter(std::string_view query);
+        std::string_view styleSearchFilter() const noexcept;
+
+        void setShowDefaultStyleProps(bool show);
+        bool showDefaultStyleProps() const noexcept;
+
+        const std::vector<InspectedStyleProp> &inspectedStyleProps() const noexcept;
+        const std::vector<InspectedMatchedRule> &inspectedMatchedRules() const noexcept;
+
+        /**
+         * \brief Parse ZStyle declarations (e.g. `"background: #2563EB; padding: 12px"`)
+         *        and overlay them onto the selected node's `inlineBase`.
+         * \return `true` on success; on failure populates \p errorOut with the parser diagnostic.
+         */
+        bool applyInlineStyle(std::string_view zstyleDecls, std::string *errorOut = nullptr);
+
+        /** \brief Clear a single property (camelCase, kebab-case, or `--custom`) from the selected node's `inlineBase`. */
+        bool clearInlineStyleProp(std::string_view propName);
+
+        bool toggleSelectedVisible();
+        bool toggleSelectedEnabled();
+        bool setSelectedOpacity(float opacity);
+        bool addClassToSelected(std::string_view className);
+        bool removeClassFromSelected(std::string_view className);
 
         /** \brief `true` if the Inspector panel, resize handle, or Element Picker consumed pointer input this frame. */
         bool wantsCapturePointer() const noexcept;

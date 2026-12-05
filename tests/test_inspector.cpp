@@ -561,4 +561,174 @@ TEST(Inspector_T1B, clicking_and_hovering_tree_rows_updates_selection_and_hover_
     appCtx.detachBackend();
 }
 
+TEST(Inspector_T1C, matched_rules_sorted_by_specificity_and_computed_props_searchable)
+{
+    InspectorTestPlatform plat;
+    MockRenderer renderer;
+    MockAssetProvider assets;
+    UIContext appCtx;
+    appCtx.attachBackend(&renderer, &plat, &assets);
+
+    ZMarkup::loadStyleString(R"zs(
+        :root { --accent: #3B82F6; }
+        Button { padding: 8px; background: #111111; }
+        .primary { background: var(--accent); radius: 6px; }
+        #hero-btn { opacity: 0.85; }
+    )zs", appCtx.theme);
+
+    auto root = UI::VStack();
+    root->size(Percent(100), Percent(100));
+    auto btn = UI::Btn("Go", nullptr);
+    btn->cls("primary");
+    btn->setId("hero-btn");
+    root->addChild(btn);
+    appCtx.mount(root);
+
+    InspectorConfig cfg;
+    cfg.openOnAttach = true;
+    Inspector insp(cfg);
+    insp.attach(appCtx);
+
+    stepBoth(plat, appCtx, insp);
+    insp.selectNode(btn);
+    stepBoth(plat, appCtx, insp);
+
+    // Matched rules ordered highest specificity first: #hero-btn (1.0.0) > .primary (0.1.0) > Button (0.0.1)
+    const auto &rules = insp.inspectedMatchedRules();
+    CHECK(rules.size() == 3);
+    CHECK(rules[0].selector == "#hero-btn");
+    CHECK(rules[0].specificity == "1.0.0");
+    CHECK(rules[1].selector == ".primary");
+    CHECK(rules[1].specificity == "0.1.0");
+    CHECK(rules[2].selector == "Button");
+    CHECK(rules[2].specificity == "0.0.1");
+
+    // Default mode (showDefaultStyleProps == false) includes custom vars + non-default props only
+    const size_t nonDefaultCount = insp.inspectedStyleProps().size();
+    CHECK(nonDefaultCount > 0);
+    CHECK(nonDefaultCount < propTable().size());
+    CHECK(insp.inspectedStyleProps().front().isCustomProp);
+    CHECK(insp.inspectedStyleProps().front().name == "--accent");
+
+    // Showing all props includes every entry in propTable() + custom vars
+    insp.setShowDefaultStyleProps(true);
+    CHECK(insp.inspectedStyleProps().size() == propTable().size() + 1);
+
+    // Search matches kebab-case, camelCase, custom vars, and values
+    insp.setStyleSearchFilter("font-size");
+    CHECK(insp.inspectedStyleProps().size() == 1);
+    CHECK(insp.inspectedStyleProps()[0].name == "font-size");
+
+    insp.setStyleSearchFilter("#3B82F6");
+    CHECK(insp.inspectedStyleProps().size() >= 2); // --accent and background
+
+    insp.setStyleSearchFilter("");
+    insp.detach();
+    appCtx.detachBackend();
+}
+
+TEST(Inspector_T1C, live_inline_style_edit_clear_and_error_reporting)
+{
+    InspectorTestPlatform plat;
+    MockRenderer renderer;
+    MockAssetProvider assets;
+    UIContext appCtx;
+    appCtx.attachBackend(&renderer, &plat, &assets);
+
+    auto root = UI::VStack();
+    root->size(Percent(100), Percent(100));
+    auto box = UI::Box();
+    box->size(Px(100), Px(60));
+    root->addChild(box);
+    appCtx.mount(root);
+
+    InspectorConfig cfg;
+    cfg.openOnAttach = true;
+    Inspector insp(cfg);
+    insp.attach(appCtx);
+    insp.selectNode(box);
+    stepBoth(plat, appCtx, insp);
+
+    // Apply valid inline declarations (without trailing semicolon)
+    std::string err;
+    CHECK(insp.applyInlineStyle("background: #2563EB; padding: 14px; --custom-gap: 9px", &err));
+    CHECK(err.empty());
+    stepBoth(plat, appCtx, insp);
+
+    CHECK((box->getStyle().background == Color{0x25, 0x63, 0xEB, 0xFF}));
+    CHECK(box->getStyle().padding.top == Px(14.0f));
+    CHECK(box->getStyle().customProps.contains("--custom-gap"));
+
+    // Invalid property rejected cleanly in strict mode with diagnostic message
+    CHECK(!insp.applyInlineStyle("backgrnd: #FF0000", &err));
+    CHECK(!err.empty());
+
+    // Clearing inline property restores default
+    CHECK(insp.clearInlineStyleProp("background"));
+    CHECK(insp.clearInlineStyleProp("--custom-gap"));
+    stepBoth(plat, appCtx, insp);
+    CHECK(box->getStyle().background == Colors::Blank);
+    CHECK(!box->getStyle().customProps.contains("--custom-gap"));
+
+    insp.detach();
+    appCtx.detachBackend();
+}
+
+TEST(Inspector_T1C, live_quick_toggles_opacity_and_class_editing)
+{
+    InspectorTestPlatform plat;
+    MockRenderer renderer;
+    MockAssetProvider assets;
+    UIContext appCtx;
+    appCtx.attachBackend(&renderer, &plat, &assets);
+
+    ZMarkup::loadStyleString(".highlight { background: #10B981; }", appCtx.theme);
+
+    auto root = UI::VStack();
+    root->size(Percent(100), Percent(100));
+    auto box = UI::Box();
+    box->size(Px(100), Px(60));
+    root->addChild(box);
+    appCtx.mount(root);
+
+    InspectorConfig cfg;
+    cfg.openOnAttach = true;
+    Inspector insp(cfg);
+    insp.attach(appCtx);
+    insp.selectNode(box);
+    stepBoth(plat, appCtx, insp);
+
+    // Toggle visible & enabled
+    CHECK(insp.toggleSelectedVisible());
+    CHECK(!box->isVisible());
+    CHECK(insp.toggleSelectedVisible());
+    CHECK(box->isVisible());
+
+    CHECK(insp.toggleSelectedEnabled());
+    CHECK(!box->getEnabled());
+    CHECK(insp.toggleSelectedEnabled());
+    CHECK(box->getEnabled());
+
+    // Live opacity edit
+    CHECK(insp.setSelectedOpacity(0.4f));
+    stepBoth(plat, appCtx, insp);
+    CHECK_NEAR(box->getStyle().opacity, 0.4f, 0.01f);
+
+    // Add & remove CSS class -> updates matched rules and computed background
+    CHECK(insp.addClassToSelected("highlight"));
+    stepBoth(plat, appCtx, insp);
+    CHECK(box->hasClass("highlight"));
+    CHECK((box->getStyle().background == Color{0x10, 0xB9, 0x81, 0xFF}));
+    CHECK(insp.inspectedMatchedRules().size() == 1);
+
+    CHECK(insp.removeClassFromSelected("highlight"));
+    stepBoth(plat, appCtx, insp);
+    CHECK(!box->hasClass("highlight"));
+    CHECK(box->getStyle().background == Colors::Blank);
+    CHECK(insp.inspectedMatchedRules().empty());
+
+    insp.detach();
+    appCtx.detachBackend();
+}
+
 #endif // ZENITUI_HAS_INSPECTOR

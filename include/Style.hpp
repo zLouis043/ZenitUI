@@ -1310,6 +1310,8 @@ namespace ZenitUI
         dst.name = src.name.value;
         BUBBLE_STYLE_PROPS(X)
 #undef X
+        if (!src.customProps.empty())
+            dst.customProps.mergeFrom(src.customProps);
     }
 
     template <typename F>

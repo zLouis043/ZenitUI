@@ -8,9 +8,9 @@
 #include <optional>
 #include <sstream>
 #include <string>
+#include <unordered_map>
 #include <unordered_set>
 #include <vector>
-#include <unordered_map>
 
 namespace ZenitUI
 {
@@ -122,7 +122,7 @@ namespace ZenitUI
             bool allowIme_{true};
         };
 
-        // ---- Standalone formatting & hashing helpers ----
+        // ---- Standalone formatting & hashing helpers (independent of ZENITUI_DEBUG) ----
 
         constexpr uint64_t kFnvOffset = 14695981039346656037ULL;
         constexpr uint64_t kFnvPrime = 1099511628211ULL;
@@ -143,6 +143,15 @@ namespace ZenitUI
             }
         }
 
+        std::string_view trimView(std::string_view s)
+        {
+            while (!s.empty() && std::isspace(static_cast<unsigned char>(s.front())))
+                s.remove_prefix(1);
+            while (!s.empty() && std::isspace(static_cast<unsigned char>(s.back())))
+                s.remove_suffix(1);
+            return s;
+        }
+
         std::string toLowerAscii(std::string_view s)
         {
             std::string out;
@@ -157,8 +166,13 @@ namespace ZenitUI
             if (std::fabs(v - std::round(v)) < 0.05f)
                 return std::to_string(static_cast<int>(std::lround(v)));
             std::ostringstream os;
-            os << std::fixed << std::setprecision(1) << v;
-            return os.str();
+            os << std::fixed << std::setprecision(2) << v;
+            std::string s = os.str();
+            while (s.size() > 1 && s.back() == '0')
+                s.pop_back();
+            if (!s.empty() && s.back() == '.')
+                s.pop_back();
+            return s;
         }
 
         std::string formatColorHex(Color c)
@@ -167,6 +181,425 @@ namespace ZenitUI
             std::snprintf(buf, sizeof(buf), "#%02X%02X%02X%02X",
                           (unsigned)c.r, (unsigned)c.g, (unsigned)c.b, (unsigned)c.a);
             return std::string(buf);
+        }
+
+        const char *unitSuffix(Unit u)
+        {
+            switch (u)
+            {
+            case Unit::Auto:    return "auto";
+            case Unit::Number:  return "";
+            case Unit::Pixel:   return "px";
+            case Unit::Percent: return "%";
+            case Unit::VW:      return "vw";
+            case Unit::VH:      return "vh";
+            case Unit::PW:      return "pw";
+            case Unit::PH:      return "ph";
+            }
+            return "";
+        }
+
+        std::string formatValue(const Value &v)
+        {
+            if (v.isAuto())
+                return "auto";
+            if (v.getOp() != ValueOp::None)
+            {
+                auto opName = [](ValueOp op) -> const char *
+                {
+                    switch (op)
+                    {
+                    case ValueOp::Add:   return "add";
+                    case ValueOp::Sub:   return "sub";
+                    case ValueOp::Mul:   return "mul";
+                    case ValueOp::Div:   return "div";
+                    case ValueOp::Min:   return "min";
+                    case ValueOp::Max:   return "max";
+                    case ValueOp::Clamp: return "clamp";
+                    case ValueOp::Round: return "round";
+                    case ValueOp::Floor: return "floor";
+                    case ValueOp::Ceil:  return "ceil";
+                    case ValueOp::Mod:   return "mod";
+                    default:             return "calc";
+                    }
+                };
+                std::string out = std::string(opName(v.getOp())) + "(";
+                if (const auto *args = v.astArgs())
+                {
+                    for (size_t i = 0; i < args->size(); ++i)
+                    {
+                        if (i > 0)
+                            out += ", ";
+                        out += formatValue((*args)[i]);
+                    }
+                }
+                out += ")";
+                return out;
+            }
+            std::string out;
+            const size_t n = v.termCount();
+            for (size_t i = 0; i < n; ++i)
+            {
+                const auto t = v.termAt(i);
+                if (i == 0)
+                {
+                    if (t.coeff < 0.0f)
+                        out += "-";
+                    out += formatFloat(std::fabs(t.coeff)) + unitSuffix(t.unit);
+                }
+                else
+                {
+                    out += (t.coeff < 0.0f ? " - " : " + ");
+                    out += formatFloat(std::fabs(t.coeff)) + unitSuffix(t.unit);
+                }
+            }
+            return out.empty() ? "0px" : out;
+        }
+
+        std::string formatSpacing(const Spacing &s)
+        {
+            if (s.top == s.right && s.right == s.bottom && s.bottom == s.left)
+                return formatValue(s.top);
+            if (s.top == s.bottom && s.left == s.right)
+                return formatValue(s.top) + " " + formatValue(s.right);
+            return formatValue(s.top) + " " + formatValue(s.right) + " " +
+                   formatValue(s.bottom) + " " + formatValue(s.left);
+        }
+
+        std::string formatStyleField(bool v) { return v ? "true" : "false"; }
+        std::string formatStyleField(float v) { return formatFloat(v); }
+        std::string formatStyleField(const Value &v) { return formatValue(v); }
+        std::string formatStyleField(const Color &c) { return formatColorHex(c); }
+        std::string formatStyleField(const Spacing &s) { return formatSpacing(s); }
+        std::string formatStyleField(const std::string &s) { return s.empty() ? "none" : s; }
+        std::string formatStyleField(const ZIndex &z) { return z.isAuto ? "auto" : std::to_string(z.value); }
+
+        std::string formatStyleField(const FontStack &fs)
+        {
+            if (fs.empty())
+                return "default";
+            std::string out;
+            for (size_t i = 0; i < fs.size(); ++i)
+            {
+                if (i > 0)
+                    out += ", ";
+                out += fs[i];
+            }
+            return out;
+        }
+
+        std::string formatStyleField(const TextureRef &t)
+        {
+            if (t.name.empty())
+                return "none";
+            if (!t.isNineSlice())
+                return t.name;
+            return t.name + " [" + std::to_string(t.left) + " " + std::to_string(t.top) +
+                   " " + std::to_string(t.right) + " " + std::to_string(t.bottom) + "]";
+        }
+
+        std::string formatStyleField(const SharedVector<FilterRef> &fs)
+        {
+            if (fs.empty())
+                return "none";
+            std::string out;
+            for (size_t i = 0; i < fs.size(); ++i)
+            {
+                if (i > 0)
+                    out += ", ";
+                out += fs[i].name;
+                if (!fs[i].args.empty())
+                {
+                    out += "(";
+                    for (size_t j = 0; j < fs[i].args.size(); ++j)
+                    {
+                        if (j > 0)
+                            out += ", ";
+                        out += fs[i].args[j];
+                    }
+                    out += ")";
+                }
+            }
+            return out;
+        }
+
+        std::string formatStyleField(const BoxShadow &b)
+        {
+            if (!b.enabled)
+                return "none";
+            return formatValue(b.x) + " " + formatValue(b.y) + " " +
+                   formatValue(b.blur) + " " + formatColorHex(b.color);
+        }
+
+        std::string formatStyleField(const SharedVector<GridTrack> &ts)
+        {
+            if (ts.empty())
+                return "none";
+            std::string out;
+            for (size_t i = 0; i < ts.size(); ++i)
+            {
+                if (i > 0)
+                    out += " ";
+                const auto &t = ts[i];
+                switch (t.kind)
+                {
+                case GridTrack::Kind::Auto:  out += "auto"; break;
+                case GridTrack::Kind::Fixed: out += formatValue(t.size); break;
+                case GridTrack::Kind::Flex:  out += formatFloat(t.fr) + "fr"; break;
+                }
+            }
+            return out;
+        }
+
+        std::string formatStyleField(const GridPlacement &p)
+        {
+            if (p.isAuto())
+                return (p.span <= 1) ? "auto" : ("span " + std::to_string(p.span));
+            if (p.span <= 1)
+                return std::to_string(p.start);
+            return std::to_string(p.start) + " / span " + std::to_string(p.span);
+        }
+
+        std::string formatStyleField(Align a)
+        {
+            switch (a)
+            {
+            case Align::Auto:    return "auto";
+            case Align::Start:   return "start";
+            case Align::Center:  return "center";
+            case Align::End:     return "end";
+            case Align::Stretch: return "stretch";
+            }
+            return "auto";
+        }
+
+        std::string formatStyleField(Justify j)
+        {
+            switch (j)
+            {
+            case Justify::Start:        return "start";
+            case Justify::Center:       return "center";
+            case Justify::End:          return "end";
+            case Justify::SpaceBetween: return "space-between";
+            }
+            return "start";
+        }
+
+        std::string formatStyleField(Position p)
+        {
+            switch (p)
+            {
+            case Position::Static:   return "static";
+            case Position::Relative: return "relative";
+            case Position::Absolute: return "absolute";
+            }
+            return "static";
+        }
+
+        std::string formatStyleField(Overflow o)
+        {
+            switch (o)
+            {
+            case Overflow::Visible: return "visible";
+            case Overflow::Hidden:  return "hidden";
+            case Overflow::Scroll:  return "scroll";
+            case Overflow::Auto:    return "auto";
+            }
+            return "visible";
+        }
+
+        std::string formatStyleField(WhiteSpace w)
+        {
+            return (w == WhiteSpace::Nowrap) ? "nowrap" : "normal";
+        }
+
+        std::string formatStyleField(TextOverflow t)
+        {
+            return (t == TextOverflow::Ellipsis) ? "ellipsis" : "visible";
+        }
+
+        std::string formatStyleField(Direction d)
+        {
+            switch (d)
+            {
+            case Direction::Auto:   return "auto";
+            case Direction::Row:    return "row";
+            case Direction::Column: return "column";
+            }
+            return "auto";
+        }
+
+        std::string formatStyleField(TextDirection d)
+        {
+            switch (d)
+            {
+            case TextDirection::Auto: return "auto";
+            case TextDirection::LTR:  return "ltr";
+            case TextDirection::RTL:  return "rtl";
+            }
+            return "auto";
+        }
+
+        std::string formatStyleField(CursorShape c)
+        {
+            switch (c)
+            {
+            case CursorShape::Auto:       return "auto";
+            case CursorShape::Default:    return "default";
+            case CursorShape::Pointer:    return "pointer";
+            case CursorShape::Text:       return "text";
+            case CursorShape::Move:       return "move";
+            case CursorShape::Grab:       return "grab";
+            case CursorShape::Grabbing:   return "grabbing";
+            case CursorShape::ResizeEW:   return "ew-resize";
+            case CursorShape::ResizeNS:   return "ns-resize";
+            case CursorShape::ResizeNESW: return "nesw-resize";
+            case CursorShape::ResizeNWSE: return "nwse-resize";
+            case CursorShape::NotAllowed: return "not-allowed";
+            case CursorShape::Crosshair:  return "crosshair";
+            case CursorShape::Wait:       return "wait";
+            }
+            return "auto";
+        }
+
+        std::string formatStyleField(TransitionFunction f)
+        {
+            switch (f)
+            {
+            case TransitionFunction::Linear:         return "linear";
+            case TransitionFunction::EaseInQuad:     return "ease-in-quad";
+            case TransitionFunction::EaseOutQuad:    return "ease-out-quad";
+            case TransitionFunction::EaseInOutQuad:  return "ease-in-out-quad";
+            case TransitionFunction::EaseInCubic:    return "ease-in-cubic";
+            case TransitionFunction::EaseOutCubic:   return "ease-out-cubic";
+            case TransitionFunction::EaseInOutCubic: return "ease-in-out-cubic";
+            case TransitionFunction::EaseInBack:     return "ease-in-back";
+            case TransitionFunction::EaseOutBack:    return "ease-out-back";
+            case TransitionFunction::EaseOutElastic: return "ease-out-elastic";
+            case TransitionFunction::EaseOutBounce:  return "ease-out-bounce";
+            }
+            return "linear";
+        }
+
+        std::string formatPropValue(const PropValue &pv)
+        {
+            return std::visit([](const auto &x) { return formatStyleField(x); }, pv);
+        }
+
+        std::string formatSelectorComponent(SimpleSelector::Kind kind, const std::string &name)
+        {
+            switch (kind)
+            {
+            case SimpleSelector::Kind::Class: return "." + name;
+            case SimpleSelector::Kind::Id:    return "#" + name;
+            case SimpleSelector::Kind::Any:   return "*";
+            case SimpleSelector::Kind::Tag:   return name;
+            }
+            return name;
+        }
+
+        std::string formatSelector(const ThemeRule &r)
+        {
+            std::string out;
+            for (size_t i = 0; i < r.chain.size(); ++i)
+            {
+                const auto &ss = r.chain[i];
+                if (i > 0)
+                {
+                    switch (ss.combinator)
+                    {
+                    case SelectorCombinator::Descendant:      out += " "; break;
+                    case SelectorCombinator::Child:           out += " > "; break;
+                    case SelectorCombinator::AdjacentSibling: out += " + "; break;
+                    case SelectorCombinator::GeneralSibling:  out += " ~ "; break;
+                    }
+                }
+                const bool implicitAny =
+                    ss.kind == SimpleSelector::Kind::Any &&
+                    (!ss.extras.empty() || !ss.negations.empty() ||
+                     ss.requireHover || ss.requirePressed || ss.requireFocus ||
+                     ss.requireDisabled || ss.requireChecked);
+                if (!implicitAny)
+                    out += formatSelectorComponent(ss.kind, ss.name);
+                for (const auto &[kind, name] : ss.extras)
+                    out += formatSelectorComponent(kind, name);
+
+                if (ss.requireHover)    out += ":hover";
+                if (ss.requirePressed)  out += ":pressed";
+                if (ss.requireFocus)    out += ":focus";
+                if (ss.requireDisabled) out += ":disabled";
+                if (ss.requireChecked)  out += ":checked";
+
+                for (const auto &neg : ss.negations)
+                {
+                    out += ":not(";
+                    for (size_t j = 0; j < neg.items.size(); ++j)
+                    {
+                        if (j > 0)
+                            out += ", ";
+                        const auto &it = neg.items[j];
+                        const bool imp =
+                            it.kind == SimpleSelector::Kind::Any &&
+                            (!it.extras.empty() || it.requireHover || it.requirePressed ||
+                             it.requireFocus || it.requireDisabled || it.requireChecked);
+                        if (!imp)
+                            out += formatSelectorComponent(it.kind, it.name);
+                        for (const auto &[k, n] : it.extras)
+                            out += formatSelectorComponent(k, n);
+                        if (it.requireHover)    out += ":hover";
+                        if (it.requirePressed)  out += ":pressed";
+                        if (it.requireFocus)    out += ":focus";
+                        if (it.requireDisabled) out += ":disabled";
+                        if (it.requireChecked)  out += ":checked";
+                    }
+                    out += ")";
+                }
+            }
+            if (!r.part.empty())
+                out += "::" + r.part;
+            return out;
+        }
+
+        std::string formatSparseStyle(const Style &s)
+        {
+            std::string out;
+            auto append = [&](std::string_view prop, const std::string &val)
+            {
+                if (!out.empty())
+                    out += "; ";
+                out += std::string(prop) + ": " + val;
+            };
+
+#define X(T, name, def) \
+    if (s.name.is_set)  \
+        append(camelToKebab(#name), formatStyleField(s.name.value));
+            BUBBLE_STYLE_PROPS(X)
+#undef X
+
+            if (s.transitions.is_set && !s.transitions.value.empty())
+                append("transition", std::to_string(s.transitions.value.size()) + " spec(s)");
+            if (s.animations.is_set && !s.animations.value.empty())
+                append("animation", std::to_string(s.animations.value.size()) + " anim(s)");
+
+            if (!s.customProps.empty())
+            {
+                std::vector<std::pair<std::string, std::string>> sorted(
+                    s.customProps.begin(), s.customProps.end());
+                std::sort(sorted.begin(), sorted.end(),
+                          [](const auto &a, const auto &b) { return a.first < b.first; });
+                for (const auto &[k, v] : sorted)
+                    append(k, v);
+            }
+            if (!s.unresolvedProps.empty())
+            {
+                std::vector<std::pair<std::string, std::string>> sorted(
+                    s.unresolvedProps.begin(), s.unresolvedProps.end());
+                std::sort(sorted.begin(), sorted.end(),
+                          [](const auto &a, const auto &b) { return a.first < b.first; });
+                for (const auto &[k, v] : sorted)
+                    append(k, v);
+            }
+            return out.empty() ? "(empty)" : out;
         }
 
         std::string formatNodeIdentity(const Layout &node)
@@ -184,20 +617,13 @@ namespace ZenitUI
         std::string formatCompactStateBadges(const Layout &node)
         {
             std::string s;
-            if (node.isHoveredState())
-                s += "H";
-            if (node.isPressedState())
-                s += "P";
-            if (node.isFocusedState())
-                s += "F";
-            if (node.isCheckedState())
-                s += "C";
-            if (node.isDisabledState())
-                s += "D";
-            if (node.isPortal())
-                s += (s.empty() ? "Ptl" : " Ptl");
-            if (!node.isVisible())
-                s += (s.empty() ? "Hid" : " Hid");
+            if (node.isHoveredState())  s += "H";
+            if (node.isPressedState())  s += "P";
+            if (node.isFocusedState())  s += "F";
+            if (node.isCheckedState())  s += "C";
+            if (node.isDisabledState()) s += "D";
+            if (node.isPortal())        s += (s.empty() ? "Ptl" : " Ptl");
+            if (!node.isVisible())      s += (s.empty() ? "Hid" : " Hid");
             return s;
         }
 
@@ -211,14 +637,10 @@ namespace ZenitUI
         {
             switch (t)
             {
-            case LayoutType::Stack:
-                return "Stack";
-            case LayoutType::Vertical:
-                return "Vertical";
-            case LayoutType::Horizontal:
-                return "Horizontal";
-            case LayoutType::Grid:
-                return "Grid";
+            case LayoutType::Stack:      return "Stack";
+            case LayoutType::Vertical:   return "Vertical";
+            case LayoutType::Horizontal: return "Horizontal";
+            case LayoutType::Grid:       return "Grid";
             }
             return "Layout";
         }
@@ -362,19 +784,19 @@ namespace ZenitUI
                 parentH = pr.height;
             }
 
-            m.margin.left = st.margin.left.isAuto() ? 0.0f : std::max(0.0f, st.margin.left.resolveH(parentW, parentH, vp));
-            m.margin.right = st.margin.right.isAuto() ? 0.0f : std::max(0.0f, st.margin.right.resolveH(parentW, parentH, vp));
-            m.margin.top = st.margin.top.isAuto() ? 0.0f : std::max(0.0f, st.margin.top.resolveV(parentW, parentH, vp));
+            m.margin.left   = st.margin.left.isAuto()   ? 0.0f : std::max(0.0f, st.margin.left.resolveH(parentW, parentH, vp));
+            m.margin.right  = st.margin.right.isAuto()  ? 0.0f : std::max(0.0f, st.margin.right.resolveH(parentW, parentH, vp));
+            m.margin.top    = st.margin.top.isAuto()    ? 0.0f : std::max(0.0f, st.margin.top.resolveV(parentW, parentH, vp));
             m.margin.bottom = st.margin.bottom.isAuto() ? 0.0f : std::max(0.0f, st.margin.bottom.resolveV(parentW, parentH, vp));
 
-            m.border.left = std::max(0.0f, st.borderWidth.left.resolveH(r.width, r.height, vp));
-            m.border.right = std::max(0.0f, st.borderWidth.right.resolveH(r.width, r.height, vp));
-            m.border.top = std::max(0.0f, st.borderWidth.top.resolveV(r.width, r.height, vp));
+            m.border.left   = std::max(0.0f, st.borderWidth.left.resolveH(r.width, r.height, vp));
+            m.border.right  = std::max(0.0f, st.borderWidth.right.resolveH(r.width, r.height, vp));
+            m.border.top    = std::max(0.0f, st.borderWidth.top.resolveV(r.width, r.height, vp));
             m.border.bottom = std::max(0.0f, st.borderWidth.bottom.resolveV(r.width, r.height, vp));
 
-            m.padding.left = std::max(0.0f, st.padding.left.resolveH(r.width, r.height, vp));
-            m.padding.right = std::max(0.0f, st.padding.right.resolveH(r.width, r.height, vp));
-            m.padding.top = std::max(0.0f, st.padding.top.resolveV(r.width, r.height, vp));
+            m.padding.left   = std::max(0.0f, st.padding.left.resolveH(r.width, r.height, vp));
+            m.padding.right  = std::max(0.0f, st.padding.right.resolveH(r.width, r.height, vp));
+            m.padding.top    = std::max(0.0f, st.padding.top.resolveV(r.width, r.height, vp));
             m.padding.bottom = std::max(0.0f, st.padding.bottom.resolveV(r.width, r.height, vp));
 
             m.borderBox = r;
@@ -671,6 +1093,16 @@ namespace ZenitUI
                 color: #94A3B8;
             }
 
+            .insp-status-ok {
+                font-size: 11px;
+                color: #4ADE80;
+            }
+
+            .insp-status-err {
+                font-size: 11px;
+                color: #F87171;
+            }
+
             TabView {
                 width: 100%;
                 grow: 1;
@@ -814,7 +1246,7 @@ namespace ZenitUI
                 background: #161C2B;
                 border-width: 1px;
                 border-color: #252E42;
-                gap: 3px;
+                gap: 4px;
             }
 
             .insp-card-title {
@@ -826,6 +1258,91 @@ namespace ZenitUI
             .insp-mono {
                 font-size: 11px;
                 color: #E2E8F0;
+            }
+
+            /* ---- T1C Style Inspector rows & rule cards ---- */
+            .insp-prop-row {
+                width: 100%;
+                height: 100%;
+                padding: 2px 6px;
+                gap: 6px;
+                align-items: center;
+                border-width: 0px 0px 1px 0px;
+                border-color: #161D2C;
+            }
+            .insp-prop-row.default-prop {
+                opacity: 0.62;
+            }
+            .insp-prop-name {
+                width: 46%;
+                min-width: 0;
+                font-size: 11px;
+                color: #93C5FD;
+                white-space: nowrap;
+                text-overflow: ellipsis;
+                overflow: hidden;
+            }
+            .insp-prop-name.custom-var {
+                color: #C084FC;
+            }
+            .insp-prop-swatch {
+                width: 10px;
+                height: 10px;
+                radius: 2px;
+                border-width: 1px;
+                border-color: #64748B;
+            }
+            .insp-prop-val {
+                grow: 1;
+                min-width: 0;
+                font-size: 11px;
+                color: #E2E8F0;
+                white-space: nowrap;
+                text-overflow: ellipsis;
+                overflow: hidden;
+            }
+
+            .insp-rules-scroll {
+                width: 100%;
+                grow: 1;
+                min-height: 80px;
+                background: #0C1018;
+                border-width: 1px;
+                border-color: #232C40;
+                radius: 5px;
+                padding: 6px;
+            }
+
+            .insp-rule-card {
+                width: 100%;
+                padding: 6px 8px;
+                radius: 5px;
+                background: #141A28;
+                border-width: 1px;
+                border-color: #242E44;
+                gap: 3px;
+            }
+
+            .insp-rule-head {
+                width: 100%;
+                gap: 6px;
+                align-items: center;
+            }
+
+            .insp-rule-sel {
+                grow: 1;
+                min-width: 0;
+                font: inspector-bold, inspector, inter-semibold;
+                font-size: 11px;
+                color: #38BDF8;
+            }
+
+            .insp-rule-spec {
+                padding: 1px 5px;
+                radius: 3px;
+                background: #1E293B;
+                color: #94A3B8;
+                font-size: 10px;
             }
         )zs";
 
@@ -869,14 +1386,40 @@ namespace ZenitUI
                             }
 
                             Tab title="Styles" {
-                                ScrollView width="100%" grow="1" min-height="0" {
-                                    VStack width="100%" gap="8px" {
-                                        VStack.insp-card {
-                                            Text.insp-card-title "COMPUTED OVERVIEW (Full Inspector in T1C)"
-                                            Text.insp-mono@style-summary wrap="true" "-"
-                                        }
+                                VStack.insp-card {
+                                    Text.insp-card-title "LIVE EDIT (SELECTED NODE)"
+                                    HStack.insp-tree-bar {
+                                        Button.insp-mini@btn-edit-vis "Vis"
+                                        Button.insp-mini@btn-edit-en "En"
+                                        Button.insp-mini@btn-edit-op-dec "Op-"
+                                        Button.insp-mini@btn-edit-op-inc "Op+"
+                                        TextInput.insp-search@class-edit-input placeholder="class..."
+                                        Button.insp-mini@btn-cls-add "+Cls"
+                                        Button.insp-mini@btn-cls-rem "-Cls"
                                     }
+                                    HStack.insp-tree-bar {
+                                        TextInput.insp-search@style-edit-input placeholder="background: #2563EB; padding: 12px;"
+                                        Button.insp-mini@btn-style-apply "Apply"
+                                    }
+                                    Text.insp-muted@style-edit-status wrap="true" ""
                                 }
+
+                                HStack.insp-tree-bar {
+                                    Button.insp-mini@btn-sub-computed "Computed"
+                                    Button.insp-mini@btn-sub-rules "Rules"
+                                    TextInput.insp-search@style-search placeholder="Filter prop or value..."
+                                    Button.insp-mini@btn-style-defaults "All"
+                                }
+
+                                Stack.insp-tree-host@style-computed-pane {
+                                    VirtualView@style-props-list uniform-height="22" width="100%" height="100%"
+                                }
+
+                                ScrollView.insp-rules-scroll@style-rules-pane {
+                                    VStack@style-rules-list width="100%" gap="6px" {}
+                                }
+
+                                Text.insp-muted@style-footer "Select a node to inspect styles."
                             }
 
                             Tab title="Perf" {
@@ -898,6 +1441,14 @@ namespace ZenitUI
 
     struct Inspector::Impl
     {
+        struct MaterializedRowWidgets
+        {
+            std::weak_ptr<Layout> row;
+            std::weak_ptr<UI::Text> label;
+            std::weak_ptr<UI::Text> badge;
+            std::weak_ptr<UI::Text> size;
+        };
+
         InspectorConfig cfg;
         UIContext *appCtx{nullptr};
         std::weak_ptr<Layout> explicitRoot;
@@ -916,6 +1467,16 @@ namespace ZenitUI
         std::shared_ptr<UI::VirtualView> treeView;
         std::shared_ptr<UI::TextInput> searchInput;
 
+        // ---- T1C Style Inspector widget refs ----
+        std::shared_ptr<UI::VirtualView> stylePropsView;
+        std::shared_ptr<Layout> styleComputedPane;
+        std::shared_ptr<Layout> styleRulesPane;
+        std::shared_ptr<Layout> styleRulesList;
+        std::shared_ptr<UI::TextInput> styleSearchInput;
+        std::shared_ptr<UI::TextInput> styleEditInput;
+        std::shared_ptr<UI::TextInput> classEditInput;
+        std::shared_ptr<UI::Text> styleEditStatus;
+
         bool attached{false};
         bool open{false};
         bool picking{false};
@@ -930,19 +1491,11 @@ namespace ZenitUI
         std::weak_ptr<Layout> hoveredNode;
         std::weak_ptr<Layout> treeHoveredNode;
 
-        // ---- Live Tree Explorer stat  ----
+        // ---- Live Tree Explorer state (T1B) ----
         std::string searchQuery;
         std::string searchQueryLower;
         std::unordered_set<uintptr_t> expandedNodes;
         std::vector<TreeRowEntry> treeRows;
-        struct MaterializedRowWidgets
-        {
-            std::weak_ptr<Layout> row;
-            std::weak_ptr<UI::Text> label;
-            std::weak_ptr<UI::Text> badge;
-            std::weak_ptr<UI::Text> size;
-        };
-
         std::unordered_map<uintptr_t, MaterializedRowWidgets> materializedTreeRows;
         uint64_t lastStructFingerprint{0};
         uint64_t lastMetaFingerprint{0};
@@ -954,6 +1507,20 @@ namespace ZenitUI
         size_t totalNodeCount{0};
         size_t visibleNodeCount{0};
 
+        // ---- Style Inspector state (T1C) ----
+        std::string styleSearchQuery;
+        std::string styleSearchLower;
+        bool showingRulesSubtab{false};
+        std::vector<InspectedStyleProp> styleProps;
+        std::vector<InspectedMatchedRule> matchedRules;
+        const Layout *lastStyleTargetPtr{nullptr};
+        uint64_t lastStyleMetaFp{0};
+        ComputedStyle lastInspectedComputed{};
+        SharedPropMap lastInspectedCustomProps{};
+        bool styleModelDirty{true};
+        bool stylePropsViewDirty{true};
+        bool styleRulesViewDirty{true};
+
         explicit Impl(InspectorConfig c)
             : cfg(c), panelSize(std::max(c.minSize, c.initialSize)) {}
 
@@ -962,6 +1529,18 @@ namespace ZenitUI
             if (auto r = explicitRoot.lock())
                 return r.get();
             return appCtx ? appCtx->mountedRoot() : nullptr;
+        }
+
+        void setEditStatus(const std::string &msg, bool isError)
+        {
+            if (!styleEditStatus)
+                return;
+            styleEditStatus->setText(msg);
+            styleEditStatus->setVisible(!msg.empty());
+            styleEditStatus->removeClass("insp-status-ok");
+            styleEditStatus->removeClass("insp-status-err");
+            if (!msg.empty())
+                styleEditStatus->addClass(isError ? "insp-status-err" : "insp-status-ok");
         }
 
         void buildUi()
@@ -982,6 +1561,18 @@ namespace ZenitUI
             treeView = ui->ref<UI::VirtualView>("elem-tree");
             searchInput = ui->ref<UI::TextInput>("tree-search");
 
+            stylePropsView = ui->ref<UI::VirtualView>("style-props-list");
+            styleComputedPane = ui->ref("style-computed-pane");
+            styleRulesPane = ui->ref("style-rules-pane");
+            styleRulesList = ui->ref("style-rules-list");
+            styleSearchInput = ui->ref<UI::TextInput>("style-search");
+            styleEditInput = ui->ref<UI::TextInput>("style-edit-input");
+            classEditInput = ui->ref<UI::TextInput>("class-edit-input");
+            styleEditStatus = ui->ref<UI::Text>("style-edit-status");
+
+            if (styleEditStatus)
+                styleEditStatus->setVisible(false);
+
             if (dockNode)
             {
                 dockNode->setInteractive(true);
@@ -1001,54 +1592,169 @@ namespace ZenitUI
                 };
             }
 
-            ui->onClickRef("btn-tree-expand", [this]()
-                           { expandAll(); });
-            ui->onClickRef("btn-tree-collapse", [this]()
-                           { collapseAll(); });
+            if (styleSearchInput)
+            {
+                styleSearchInput->onTextChanged = [this](const std::string &q)
+                {
+                    setStyleFilter(q, /*syncWidget=*/false);
+                };
+            }
+
+            ui->onClickRef("btn-tree-expand", [this]() { expandAll(); });
+            ui->onClickRef("btn-tree-collapse", [this]() { collapseAll(); });
             ui->onClickRef("btn-tree-hidden", [this]()
-                           {
+            {
                 cfg.showHiddenNodes = !cfg.showHiddenNodes;
                 treeModelDirty = true;
                 rebuildTreeRows();
-                syncToolbarButtons(); });
+                syncToolbarButtons();
+            });
 
             if (treeView)
             {
                 treeView->setItemFactory([this](int index) -> std::shared_ptr<Layout>
-                                         { return buildTreeRowWidget(index); });
+                {
+                    return buildTreeRowWidget(index);
+                });
             }
 
+            if (stylePropsView)
+            {
+                stylePropsView->setItemFactory([this](int index) -> std::shared_ptr<Layout>
+                {
+                    return buildStylePropRowWidget(index);
+                });
+            }
+
+            // ---- T1C Live Edit & Sub-tab controls ----
+            ui->onClickRef("btn-edit-vis", [this]()
+            {
+                if (toggleVisible())
+                    setEditStatus("Toggled visibility", false);
+            });
+            ui->onClickRef("btn-edit-en", [this]()
+            {
+                if (toggleEnabled())
+                    setEditStatus("Toggled enabled state", false);
+            });
+            ui->onClickRef("btn-edit-op-dec", [this]()
+            {
+                if (auto target = selectedNode.lock())
+                {
+                    const float next = std::clamp(target->getStyle().opacity - 0.1f, 0.0f, 1.0f);
+                    if (setOpacity(next))
+                        setEditStatus("opacity -> " + formatFloat(next), false);
+                }
+            });
+            ui->onClickRef("btn-edit-op-inc", [this]()
+            {
+                if (auto target = selectedNode.lock())
+                {
+                    const float next = std::clamp(target->getStyle().opacity + 0.1f, 0.0f, 1.0f);
+                    if (setOpacity(next))
+                        setEditStatus("opacity -> " + formatFloat(next), false);
+                }
+            });
+            ui->onClickRef("btn-cls-add", [this]()
+            {
+                if (!classEditInput)
+                    return;
+                const std::string cls(trimView(classEditInput->getText()));
+                if (cls.empty())
+                    return;
+                if (addClass(cls))
+                    setEditStatus("Added ." + cls, false);
+            });
+            ui->onClickRef("btn-cls-rem", [this]()
+            {
+                if (!classEditInput)
+                    return;
+                const std::string cls(trimView(classEditInput->getText()));
+                if (cls.empty())
+                    return;
+                if (removeClass(cls))
+                    setEditStatus("Removed ." + cls, false);
+            });
+            ui->onClickRef("btn-style-apply", [this]()
+            {
+                if (!styleEditInput)
+                    return;
+                std::string err;
+                if (applyInlineStyleDecls(styleEditInput->getText(), &err))
+                    setEditStatus("Applied inline style", false);
+                else
+                    setEditStatus(err.empty() ? "Invalid style" : err, true);
+            });
+            ui->onClickRef("btn-sub-computed", [this]()
+            {
+                showingRulesSubtab = false;
+                syncStyleSubtabs();
+            });
+            ui->onClickRef("btn-sub-rules", [this]()
+            {
+                showingRulesSubtab = true;
+                syncStyleSubtabs();
+            });
+            ui->onClickRef("btn-style-defaults", [this]()
+            {
+                cfg.showDefaultStyleProps = !cfg.showDefaultStyleProps;
+                styleModelDirty = true;
+                rebuildStyleData();
+                syncToolbarButtons();
+            });
+
+            // ---- Top toolbar controls ----
             ui->onClickRef("btn-pick", [this]()
-                           {
+            {
                 if (picking)
                     stopPicking();
                 else
-                    startPicking(); });
+                    startPicking();
+            });
 
             ui->onClickRef("btn-box", [this]()
-                           {
+            {
                 cfg.showBoxModel = !cfg.showBoxModel;
-                syncToolbarButtons(); });
+                syncToolbarButtons();
+            });
 
             ui->onClickRef("btn-dock", [this]()
-                           {
+            {
                 cfg.dock = (cfg.dock == InspectorDock::Right)
                                ? InspectorDock::Bottom
                                : InspectorDock::Right;
                 applyDockLayout();
-                syncToolbarButtons(); });
+                syncToolbarButtons();
+            });
 
             ui->onClickRef("btn-close", [this]()
-                           {
+            {
                 open = false;
                 picking = false;
                 resizing = false;
                 treeHoveredNode.reset();
-                syncToolbarButtons(); });
+                syncToolbarButtons();
+            });
 
             inspectorCtx.mount(root);
             applyDockLayout();
+            syncStyleSubtabs();
             syncToolbarButtons();
+        }
+
+        void syncStyleSubtabs()
+        {
+            if (styleComputedPane)
+                styleComputedPane->setVisible(!showingRulesSubtab);
+            if (styleRulesPane)
+                styleRulesPane->setVisible(showingRulesSubtab);
+            if (ui && ui->root())
+            {
+                if (auto b = ui->ref<UI::Button>("btn-sub-computed"))
+                    b->setChecked(!showingRulesSubtab);
+                if (auto b = ui->ref<UI::Button>("btn-sub-rules"))
+                    b->setChecked(showingRulesSubtab);
+            }
         }
 
         void syncTreeRowSelectionInPlace()
@@ -1186,6 +1892,8 @@ namespace ZenitUI
                 {
                     selectedNode = target;
                     syncTreeRowSelectionInPlace();
+                    styleModelDirty = true;
+                    setEditStatus("", false);
                 }
             };
             row->onHoverEnter = [this, weakTarget]()
@@ -1203,6 +1911,50 @@ namespace ZenitUI
             materializedTreeRows[key] = {row, label, badge, sz};
             return row;
         }
+
+        std::shared_ptr<Layout> buildStylePropRowWidget(int index)
+        {
+            if (index < 0 || static_cast<size_t>(index) >= styleProps.size())
+                return nullptr;
+
+            const InspectedStyleProp &p = styleProps[static_cast<size_t>(index)];
+
+            auto row = UI::HStack();
+            row->addClass("insp-prop-row");
+            if (p.isDefault)
+                row->addClass("default-prop");
+            row->setInteractive(false);
+            row->setBlocksRaycast(false);
+            row->setSize(Percent(100.0f), Px(22.0f));
+
+            auto name = UI::Text::create(p.name);
+            name->addClass("insp-prop-name");
+            if (p.isCustomProp)
+                name->addClass("custom-var");
+            name->setInteractive(false);
+            name->setBlocksRaycast(false);
+            row->addChild(name);
+
+            if (p.hasColor)
+            {
+                auto sw = UI::Box();
+                sw->addClass("insp-prop-swatch");
+                sw->getInlineBase().background = p.color;
+                sw->setInteractive(false);
+                sw->setBlocksRaycast(false);
+                row->addChild(sw);
+            }
+
+            auto val = UI::Text::create(p.value);
+            val->addClass("insp-prop-val");
+            val->setInteractive(false);
+            val->setBlocksRaycast(false);
+            row->addChild(val);
+
+            return row;
+        }
+
+        // ---- T1B Tree Explorer helpers ----
 
         void setSearchFilter(std::string_view q, bool syncWidget)
         {
@@ -1382,6 +2134,371 @@ namespace ZenitUI
             }
         }
 
+        // ---- T1C Style Inspector & Live Editing helpers ----
+
+        void setStyleFilter(std::string_view q, bool syncWidget)
+        {
+            if (styleSearchQuery == q)
+                return;
+            styleSearchQuery = std::string(q);
+            styleSearchLower = toLowerAscii(styleSearchQuery);
+            if (syncWidget && styleSearchInput && styleSearchInput->getText() != styleSearchQuery)
+                styleSearchInput->setText(styleSearchQuery);
+            styleModelDirty = true;
+            rebuildStyleData();
+        }
+
+        uint64_t computeStyleMetaFp(const Layout &target) const
+        {
+            uint64_t h = kFnvOffset;
+            mixU64(h, reinterpret_cast<uintptr_t>(&target));
+            mixU64(h, appCtx ? appCtx->theme.version : 0u);
+            mixU64(h, appCtx ? appCtx->viewportGeneration : 0u);
+            mixU64(h, (target.isVisible() ? 1ULL : 0ULL) |
+                          (target.getEnabled() ? 2ULL : 0ULL) |
+                          (target.isHoveredState() ? 4ULL : 0ULL) |
+                          (target.isPressedState() ? 8ULL : 0ULL) |
+                          (target.isFocusedState() ? 16ULL : 0ULL) |
+                          (target.isCheckedState() ? 32ULL : 0ULL) |
+                          (target.hasActiveAnimations() ? 64ULL : 0ULL));
+            mixStr(h, target.getStyleTag());
+            mixStr(h, target.nodeId);
+            const auto &classes = target.getStyleClasses();
+            mixU64(h, classes.size());
+            for (const auto &c : classes)
+                mixStr(h, c);
+            return h;
+        }
+
+        void rebuildStyleData()
+        {
+            styleProps.clear();
+            matchedRules.clear();
+
+            auto target = selectedNode.lock();
+            if (!target)
+            {
+                lastStyleTargetPtr = nullptr;
+                lastStyleMetaFp = 0;
+                styleModelDirty = false;
+                stylePropsViewDirty = true;
+                styleRulesViewDirty = true;
+                return;
+            }
+
+            const ComputedStyle &st = target->getStyle();
+            static const ComputedStyle kDefaultComputed{};
+
+            lastStyleTargetPtr = target.get();
+            lastStyleMetaFp = computeStyleMetaFp(*target);
+            lastInspectedComputed = st;
+            lastInspectedCustomProps = st.customProps;
+
+            auto matchesFilter = [&](std::string_view kebab, std::string_view camel, std::string_view val)
+            {
+                if (styleSearchLower.empty())
+                    return true;
+                if (toLowerAscii(kebab).find(styleSearchLower) != std::string::npos)
+                    return true;
+                if (!camel.empty() && toLowerAscii(camel).find(styleSearchLower) != std::string::npos)
+                    return true;
+                return toLowerAscii(val).find(styleSearchLower) != std::string::npos;
+            };
+
+            // 1. Custom properties (--*) in scope first (sorted)
+            if (!st.customProps.empty())
+            {
+                std::vector<std::pair<std::string, std::string>> vars(
+                    st.customProps.begin(), st.customProps.end());
+                std::sort(vars.begin(), vars.end(),
+                          [](const auto &a, const auto &b) { return a.first < b.first; });
+                for (const auto &[k, v] : vars)
+                {
+                    if (!matchesFilter(k, "", v))
+                        continue;
+                    InspectedStyleProp entry;
+                    entry.name = k;
+                    entry.value = v;
+                    entry.isCustomProp = true;
+                    entry.isDefault = false;
+                    styleProps.push_back(std::move(entry));
+                }
+            }
+
+            // 2. All computed properties via propTable()
+            for (const auto &desc : propTable())
+            {
+                const PropValue curVal = desc.get(st);
+                const PropValue defVal = desc.get(kDefaultComputed);
+                const bool isDef = (curVal == defVal);
+                if (isDef && !cfg.showDefaultStyleProps && styleSearchLower.empty())
+                    continue;
+
+                const std::string kebab = camelToKebab(desc.name);
+                const std::string formatted = formatPropValue(curVal);
+                if (!matchesFilter(kebab, desc.name, formatted))
+                    continue;
+
+                InspectedStyleProp entry;
+                entry.name = kebab;
+                entry.camelName = desc.name;
+                entry.value = formatted;
+                entry.isDefault = isDef;
+                if (const auto *col = std::get_if<Color>(&curVal))
+                {
+                    entry.hasColor = true;
+                    entry.color = *col;
+                }
+                styleProps.push_back(std::move(entry));
+            }
+
+            // 3. Matched stylesheet rules ordered by descending specificity & source order
+            auto rules = target->getMatchingRules();
+            std::sort(rules.begin(), rules.end(), [](const ThemeRule *a, const ThemeRule *b)
+            {
+                if (a->specificity.ids != b->specificity.ids)
+                    return a->specificity.ids > b->specificity.ids;
+                if (a->specificity.classes != b->specificity.classes)
+                    return a->specificity.classes > b->specificity.classes;
+                if (a->specificity.tags != b->specificity.tags)
+                    return a->specificity.tags > b->specificity.tags;
+                return a->order > b->order;
+            });
+
+            matchedRules.reserve(rules.size());
+            for (const ThemeRule *r : rules)
+            {
+                if (!r)
+                    continue;
+                InspectedMatchedRule mr;
+                mr.selector = formatSelector(*r);
+                mr.specificity = std::to_string(r->specificity.ids) + "." +
+                                 std::to_string(r->specificity.classes) + "." +
+                                 std::to_string(r->specificity.tags);
+                mr.declarations = formatSparseStyle(r->style);
+                matchedRules.push_back(std::move(mr));
+            }
+
+            styleModelDirty = false;
+            stylePropsViewDirty = true;
+            styleRulesViewDirty = true;
+        }
+
+        void checkAndSyncStyles()
+        {
+            auto target = selectedNode.lock();
+            if (!target)
+            {
+                if (lastStyleTargetPtr != nullptr)
+                    styleModelDirty = true;
+            }
+            else if (!styleModelDirty)
+            {
+                const uint64_t metaFp = computeStyleMetaFp(*target);
+                const ComputedStyle &st = target->getStyle();
+                if (target.get() != lastStyleTargetPtr ||
+                    metaFp != lastStyleMetaFp ||
+                    st != lastInspectedComputed ||
+                    st.customProps != lastInspectedCustomProps)
+                {
+                    styleModelDirty = true;
+                }
+            }
+
+            if (styleModelDirty)
+                rebuildStyleData();
+        }
+
+        void flushStyleViews()
+        {
+            if (stylePropsView && stylePropsViewDirty)
+            {
+                stylePropsViewDirty = false;
+                const int count = static_cast<int>(styleProps.size());
+                stylePropsView->removeAllChildren();
+                if (stylePropsView->getItemCount() == count)
+                    stylePropsView->setItemCount(0);
+                stylePropsView->setItemCount(count);
+            }
+
+            if (styleRulesList && styleRulesViewDirty)
+            {
+                styleRulesViewDirty = false;
+                styleRulesList->removeAllChildren();
+
+                if (matchedRules.empty())
+                {
+                    auto emptyLbl = UI::Text::create(
+                        selectedNode.expired()
+                            ? "No element selected."
+                            : "No stylesheet rules match this node.");
+                    emptyLbl->addClass("insp-muted");
+                    emptyLbl->setWrap(true);
+                    styleRulesList->addChild(emptyLbl);
+                }
+                else
+                {
+                    for (const auto &mr : matchedRules)
+                    {
+                        auto card = UI::VStack();
+                        card->addClass("insp-rule-card");
+
+                        auto head = UI::HStack();
+                        head->addClass("insp-rule-head");
+
+                        auto sel = UI::Text::create(mr.selector);
+                        sel->addClass("insp-rule-sel");
+                        sel->setWrap(true);
+                        head->addChild(sel);
+
+                        auto spec = UI::Text::create(mr.specificity);
+                        spec->addClass("insp-rule-spec");
+                        head->addChild(spec);
+
+                        auto decls = UI::Text::create(mr.declarations);
+                        decls->addClass("insp-mono");
+                        decls->setWrap(true);
+
+                        card->addChild(head);
+                        card->addChild(decls);
+                        styleRulesList->addChild(card);
+                    }
+                }
+            }
+        }
+
+        bool applyInlineStyleDecls(std::string_view zstyleDecls, std::string *errorOut)
+        {
+            auto target = selectedNode.lock();
+            if (!target)
+            {
+                if (errorOut)
+                    *errorOut = "No node selected";
+                return false;
+            }
+            const std::string_view trimmed = trimView(zstyleDecls);
+            if (trimmed.empty())
+            {
+                if (errorOut)
+                    *errorOut = "Empty style declaration";
+                return false;
+            }
+
+            std::string body(trimmed);
+            if (body.back() != ';')
+                body.push_back(';');
+            const std::string css = "* { " + body + " }";
+
+            Theme tmpTheme;
+            CollectingDiagnosticSink sink;
+            const ZMarkup::Registry *reg = appCtx ? appCtx->markupRegistryPtr() : nullptr;
+            const bool ok = ZMarkup::loadStyleString(css, tmpTheme, "inspector-edit", &sink, /*strict=*/true, reg);
+            if (!ok || tmpTheme.rules.empty())
+            {
+                if (errorOut)
+                {
+                    const auto &diags = sink.diagnostics();
+                    *errorOut = diags.empty() ? "Failed to parse style declaration" : diags.front().message;
+                }
+                return false;
+            }
+
+            target->getInlineBase().overlay(tmpTheme.rules.front().style);
+            if (appCtx)
+                appCtx->invalidateStyles();
+            styleModelDirty = true;
+            return true;
+        }
+
+        bool clearInlineProp(std::string_view propName)
+        {
+            auto target = selectedNode.lock();
+            if (!target)
+                return false;
+            const std::string_view trimmed = trimView(propName);
+            if (trimmed.empty())
+                return false;
+
+            Style &inlineStyle = target->getInlineBase();
+            bool cleared = false;
+            if (trimmed.size() >= 2 && trimmed[0] == '-' && trimmed[1] == '-')
+            {
+                cleared = inlineStyle.customProps.erase(std::string(trimmed)) > 0;
+            }
+            else
+            {
+                cleared = clearStyleProp(inlineStyle, trimmed);
+                const std::string camel = kebabToCamel(trimmed);
+                const std::string kebab = camelToKebab(camel);
+                cleared |= inlineStyle.unresolvedProps.erase(std::string(trimmed)) > 0;
+                cleared |= inlineStyle.unresolvedProps.erase(camel) > 0;
+                cleared |= inlineStyle.unresolvedProps.erase(kebab) > 0;
+            }
+
+            if (cleared && appCtx)
+                appCtx->invalidateStyles();
+            if (cleared)
+                styleModelDirty = true;
+            return cleared;
+        }
+
+        bool toggleVisible()
+        {
+            auto target = selectedNode.lock();
+            if (!target)
+                return false;
+            target->setVisible(!target->isVisible());
+            treeModelDirty = true;
+            styleModelDirty = true;
+            return true;
+        }
+
+        bool toggleEnabled()
+        {
+            auto target = selectedNode.lock();
+            if (!target)
+                return false;
+            target->setEnabled(!target->getEnabled());
+            styleModelDirty = true;
+            return true;
+        }
+
+        bool setOpacity(float opacity)
+        {
+            auto target = selectedNode.lock();
+            if (!target)
+                return false;
+            target->getInlineBase().opacity = std::clamp(opacity, 0.0f, 1.0f);
+            if (appCtx)
+                appCtx->invalidateStyles();
+            styleModelDirty = true;
+            return true;
+        }
+
+        bool addClass(std::string_view className)
+        {
+            auto target = selectedNode.lock();
+            const std::string_view trimmed = trimView(className);
+            if (!target || trimmed.empty())
+                return false;
+            target->addClass(std::string(trimmed));
+            styleModelDirty = true;
+            return true;
+        }
+
+        bool removeClass(std::string_view className)
+        {
+            auto target = selectedNode.lock();
+            const std::string_view trimmed = trimView(className);
+            if (!target || trimmed.empty())
+                return false;
+            target->removeClass(std::string(trimmed));
+            styleModelDirty = true;
+            return true;
+        }
+
+        // ---- Dock & Panel sync ----
+
         void clampPanelSize()
         {
             const float axis = (cfg.dock == InspectorDock::Right)
@@ -1444,6 +2561,11 @@ namespace ZenitUI
                 b->setText(cfg.dock == InspectorDock::Right ? "Bottom" : "Right");
             if (auto b = ui->ref<UI::Button>("btn-tree-hidden"))
                 b->setChecked(cfg.showHiddenNodes);
+            if (auto b = ui->ref<UI::Button>("btn-style-defaults"))
+            {
+                b->setChecked(cfg.showDefaultStyleProps);
+                b->setText(cfg.showDefaultStyleProps ? "All" : "Diff");
+            }
         }
 
         void startPicking()
@@ -1472,24 +2594,26 @@ namespace ZenitUI
             checkAndSyncTree();
             flushTreeView();
 
-            auto target = picking ? hoveredNode.lock() : treeHoveredNode.lock();
-            if (!target)
-                target = selectedNode.lock();
+            checkAndSyncStyles();
+            flushStyleViews();
 
-            if (target)
+            auto headerTarget = picking ? hoveredNode.lock() : treeHoveredNode.lock();
+            if (!headerTarget)
+                headerTarget = selectedNode.lock();
+
+            if (headerTarget)
             {
-                const Rect r = target->getRect();
-                const ComputedStyle &st = target->getStyle();
-                const BoxMetrics bm = computeBoxMetrics(*target, snap.viewport);
-                const auto rules = target->getMatchingRules();
+                const Rect r = headerTarget->getRect();
+                const BoxMetrics bm = computeBoxMetrics(*headerTarget, snap.viewport);
+                const auto rules = headerTarget->getMatchingRules();
 
-                ui->setTextRef("sel-id", formatNodeIdentity(*target));
+                ui->setTextRef("sel-id", formatNodeIdentity(*headerTarget));
                 ui->setTextRef(
                     "sel-meta",
-                    std::string(layoutTypeName(target->getEffectiveLayoutType())) +
+                    std::string(layoutTypeName(headerTarget->getEffectiveLayoutType())) +
                         " | " + formatFloat(r.width) + "x" + formatFloat(r.height) +
                         " @ (" + formatFloat(r.x) + ", " + formatFloat(r.y) + ")" +
-                        " | " + formatStateFlags(*target) +
+                        " | " + formatStateFlags(*headerTarget) +
                         " | rules: " + std::to_string(rules.size()));
 
                 std::ostringstream boxOs;
@@ -1501,22 +2625,37 @@ namespace ZenitUI
                       << "margin  : " << formatFloat(bm.margin.top) << " " << formatFloat(bm.margin.right) << " "
                       << formatFloat(bm.margin.bottom) << " " << formatFloat(bm.margin.left);
                 ui->setTextRef("elem-box-summary", boxOs.str());
-
-                std::ostringstream stOs;
-                stOs << "background : " << formatColorHex(st.background) << "\n"
-                     << "color      : " << formatColorHex(st.color) << "\n"
-                     << "opacity    : " << formatFloat(st.opacity) << "\n"
-                     << "font-size  : " << formatFloat(st.fontSize.resolveH(r.width, r.height, snap.viewport)) << "px\n"
-                     << "customVars : " << st.customProps.size() << "\n"
-                     << "matched    : " << rules.size() << " rule(s)";
-                ui->setTextRef("style-summary", stOs.str());
             }
             else
             {
                 ui->setTextRef("sel-id", "No element selected");
                 ui->setTextRef("sel-meta", "Click Pick or select a node in Elements.");
                 ui->setTextRef("elem-box-summary", "-");
-                ui->setTextRef("style-summary", "-");
+            }
+
+            // Sync Styles tab live-edit toggles and counts against selectedNode
+            auto sel = selectedNode.lock();
+            if (auto b = ui->ref<UI::Button>("btn-edit-vis"))
+                b->setChecked(sel && sel->isVisible());
+            if (auto b = ui->ref<UI::Button>("btn-edit-en"))
+                b->setChecked(sel && sel->getEnabled());
+            if (auto b = ui->ref<UI::Button>("btn-sub-computed"))
+                b->setText("Computed (" + std::to_string(styleProps.size()) + ")");
+            if (auto b = ui->ref<UI::Button>("btn-sub-rules"))
+                b->setText("Rules (" + std::to_string(matchedRules.size()) + ")");
+
+            if (sel)
+            {
+                std::string footer = "Vars: " + std::to_string(sel->getStyle().customProps.size()) +
+                                     " | Rules: " + std::to_string(matchedRules.size()) +
+                                     " | Opacity: " + formatFloat(sel->getStyle().opacity);
+                if (sel->hasActiveAnimations())
+                    footer += " | Animating";
+                ui->setTextRef("style-footer", footer);
+            }
+            else
+            {
+                ui->setTextRef("style-footer", "Select a node to inspect and edit styles.");
             }
 
             std::string treeSummary =
@@ -1651,7 +2790,9 @@ namespace ZenitUI
         impl_->open = impl_->cfg.openOnAttach;
         impl_->initialExpandDone = false;
         impl_->treeModelDirty = true;
+        impl_->styleModelDirty = true;
         impl_->rebuildTreeRows();
+        impl_->rebuildStyleData();
     }
 
     void Inspector::detach()
@@ -1669,6 +2810,14 @@ namespace ZenitUI
         impl_->resizeHandle.reset();
         impl_->treeView.reset();
         impl_->searchInput.reset();
+        impl_->stylePropsView.reset();
+        impl_->styleComputedPane.reset();
+        impl_->styleRulesPane.reset();
+        impl_->styleRulesList.reset();
+        impl_->styleSearchInput.reset();
+        impl_->styleEditInput.reset();
+        impl_->classEditInput.reset();
+        impl_->styleEditStatus.reset();
         impl_->selectedNode.reset();
         impl_->hoveredNode.reset();
         impl_->treeHoveredNode.reset();
@@ -1676,8 +2825,12 @@ namespace ZenitUI
         impl_->expandedNodes.clear();
         impl_->treeRows.clear();
         impl_->materializedTreeRows.clear();
+        impl_->styleProps.clear();
+        impl_->matchedRules.clear();
         impl_->searchQuery.clear();
         impl_->searchQueryLower.clear();
+        impl_->styleSearchQuery.clear();
+        impl_->styleSearchLower.clear();
 
         impl_->appCtx = nullptr;
         impl_->realPlatform = nullptr;
@@ -1686,9 +2839,14 @@ namespace ZenitUI
         impl_->lastRootPtr = nullptr;
         impl_->lastStructFingerprint = 0;
         impl_->lastMetaFingerprint = 0;
+        impl_->lastStyleTargetPtr = nullptr;
+        impl_->lastStyleMetaFp = 0;
         impl_->initialExpandDone = false;
         impl_->treeModelDirty = true;
         impl_->treeViewDirty = true;
+        impl_->styleModelDirty = true;
+        impl_->stylePropsViewDirty = true;
+        impl_->styleRulesViewDirty = true;
         impl_->pendingScrollRow = -1;
         impl_->attached = false;
         impl_->picking = false;
@@ -1816,10 +2974,10 @@ namespace ZenitUI
             impl_->syncPanels(dt);
             impl_->inspectorCtx.runFrame(dt);
 
-            // If an inspector button/toggle mutated the tree model during runFrame,
-            // keep treeRows immediately coherent for callers/tests (VirtualView flushes next frame).
             if (impl_->treeModelDirty)
                 impl_->rebuildTreeRows();
+            if (impl_->styleModelDirty)
+                impl_->rebuildStyleData();
         }
 
         // 5. Handle Element Picker when active at the start of this frame
@@ -1852,6 +3010,7 @@ namespace ZenitUI
                     {
                         impl_->selectedNode = picked;
                         impl_->revealNode(picked);
+                        impl_->styleModelDirty = true;
                     }
                     impl_->stopPicking();
                     impl_->open = true;
@@ -1925,6 +3084,7 @@ namespace ZenitUI
             return;
         impl_->open = true;
         impl_->treeModelDirty = true;
+        impl_->styleModelDirty = true;
         impl_->syncToolbarButtons();
     }
 
@@ -2005,6 +3165,8 @@ namespace ZenitUI
             impl_->revealNode(node);
         else
             impl_->syncTreeRowSelectionInPlace();
+        impl_->styleModelDirty = true;
+        impl_->rebuildStyleData();
     }
 
     void Inspector::clearSelection()
@@ -2013,6 +3175,8 @@ namespace ZenitUI
             return;
         impl_->selectedNode.reset();
         impl_->syncTreeRowSelectionInPlace();
+        impl_->styleModelDirty = true;
+        impl_->rebuildStyleData();
     }
 
     std::shared_ptr<Layout> Inspector::selectedNode() const
@@ -2116,6 +3280,77 @@ namespace ZenitUI
         if (!impl_ || index >= impl_->treeRows.size())
             return nullptr;
         return impl_->treeRows[index].node.lock();
+    }
+
+    void Inspector::setStyleSearchFilter(std::string_view query)
+    {
+        if (impl_)
+            impl_->setStyleFilter(query, /*syncWidget=*/true);
+    }
+
+    std::string_view Inspector::styleSearchFilter() const noexcept
+    {
+        return impl_ ? std::string_view(impl_->styleSearchQuery) : std::string_view{};
+    }
+
+    void Inspector::setShowDefaultStyleProps(bool show)
+    {
+        if (!impl_ || impl_->cfg.showDefaultStyleProps == show)
+            return;
+        impl_->cfg.showDefaultStyleProps = show;
+        impl_->styleModelDirty = true;
+        impl_->rebuildStyleData();
+        impl_->syncToolbarButtons();
+    }
+
+    bool Inspector::showDefaultStyleProps() const noexcept
+    {
+        return impl_ && impl_->cfg.showDefaultStyleProps;
+    }
+
+    const std::vector<InspectedStyleProp> &Inspector::inspectedStyleProps() const noexcept
+    {
+        return impl_->styleProps;
+    }
+
+    const std::vector<InspectedMatchedRule> &Inspector::inspectedMatchedRules() const noexcept
+    {
+        return impl_->matchedRules;
+    }
+
+    bool Inspector::applyInlineStyle(std::string_view zstyleDecls, std::string *errorOut)
+    {
+        return impl_ && impl_->applyInlineStyleDecls(zstyleDecls, errorOut);
+    }
+
+    bool Inspector::clearInlineStyleProp(std::string_view propName)
+    {
+        return impl_ && impl_->clearInlineProp(propName);
+    }
+
+    bool Inspector::toggleSelectedVisible()
+    {
+        return impl_ && impl_->toggleVisible();
+    }
+
+    bool Inspector::toggleSelectedEnabled()
+    {
+        return impl_ && impl_->toggleEnabled();
+    }
+
+    bool Inspector::setSelectedOpacity(float opacity)
+    {
+        return impl_ && impl_->setOpacity(opacity);
+    }
+
+    bool Inspector::addClassToSelected(std::string_view className)
+    {
+        return impl_ && impl_->addClass(className);
+    }
+
+    bool Inspector::removeClassFromSelected(std::string_view className)
+    {
+        return impl_ && impl_->removeClass(className);
     }
 
     bool Inspector::wantsCapturePointer() const noexcept
