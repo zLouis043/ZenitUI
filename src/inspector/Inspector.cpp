@@ -1,13 +1,16 @@
 #include "Inspector.hpp"
 
 #include <algorithm>
+#include <cctype>
 #include <cmath>
 #include <cstdio>
 #include <iomanip>
+#include <optional>
 #include <sstream>
 #include <string>
+#include <unordered_set>
 #include <vector>
-#include <optional>
+#include <unordered_map>
 
 namespace ZenitUI
 {
@@ -119,7 +122,35 @@ namespace ZenitUI
             bool allowIme_{true};
         };
 
-        // ---- Standalone formatting helpers (independent of ZENITUI_DEBUG) ----
+        // ---- Standalone formatting & hashing helpers ----
+
+        constexpr uint64_t kFnvOffset = 14695981039346656037ULL;
+        constexpr uint64_t kFnvPrime = 1099511628211ULL;
+
+        inline void mixU64(uint64_t &h, uint64_t v) noexcept
+        {
+            h ^= v;
+            h *= kFnvPrime;
+        }
+
+        inline void mixStr(uint64_t &h, std::string_view s) noexcept
+        {
+            mixU64(h, s.size());
+            for (unsigned char c : s)
+            {
+                h ^= c;
+                h *= kFnvPrime;
+            }
+        }
+
+        std::string toLowerAscii(std::string_view s)
+        {
+            std::string out;
+            out.reserve(s.size());
+            for (unsigned char c : s)
+                out.push_back(static_cast<char>(std::tolower(c)));
+            return out;
+        }
 
         std::string formatFloat(float v)
         {
@@ -150,7 +181,7 @@ namespace ZenitUI
             return out;
         }
 
-        std::string formatStateFlags(const Layout &node)
+        std::string formatCompactStateBadges(const Layout &node)
         {
             std::string s;
             if (node.isHoveredState())
@@ -163,10 +194,16 @@ namespace ZenitUI
                 s += "C";
             if (node.isDisabledState())
                 s += "D";
-            if (!node.isVisible())
-                s += (s.empty() ? "hidden" : " hidden");
             if (node.isPortal())
-                s += (s.empty() ? "portal" : " portal");
+                s += (s.empty() ? "Ptl" : " Ptl");
+            if (!node.isVisible())
+                s += (s.empty() ? "Hid" : " Hid");
+            return s;
+        }
+
+        std::string formatStateFlags(const Layout &node)
+        {
+            std::string s = formatCompactStateBadges(node);
             return s.empty() ? "idle" : s;
         }
 
@@ -209,10 +246,6 @@ namespace ZenitUI
             return tr;
         }
 
-        /**
-         * Deepest-visible node hit-test for the Element Picker.
-         * Unlike `Layout::hitTest`, matches non-interactive containers and labels too.
-         */
         std::shared_ptr<Layout> pickNodeRecursive(Layout &node,
                                                   Vec2 p,
                                                   Vec2 vp,
@@ -363,15 +396,165 @@ namespace ZenitUI
             return m;
         }
 
-        void countTreeNodes(const Layout &node, size_t &total, size_t &visible)
+        void fingerprintAndCountTree(const Layout &node,
+                                     bool showHidden,
+                                     bool filtering,
+                                     uint64_t &structFp,
+                                     uint64_t &metaFp,
+                                     size_t &total,
+                                     size_t &visible)
         {
             ++total;
-            if (!node.isVisible())
+            const bool vis = node.isVisible();
+            if (vis)
+                ++visible;
+
+            if (!vis && !showHidden)
                 return;
-            ++visible;
+
+            mixU64(structFp, reinterpret_cast<uintptr_t>(&node));
+            mixU64(structFp, node.children.size());
+
+            const uint64_t flags =
+                (vis ? 1ULL : 0ULL) |
+                (node.isPortal() ? 2ULL : 0ULL) |
+                (node.isHoveredState() ? 4ULL : 0ULL) |
+                (node.isPressedState() ? 8ULL : 0ULL) |
+                (node.isFocusedState() ? 16ULL : 0ULL) |
+                (node.isCheckedState() ? 32ULL : 0ULL) |
+                (node.isDisabledState() ? 64ULL : 0ULL);
+            mixU64(metaFp, flags);
+
+            const Rect r = node.getRect();
+            mixU64(metaFp, static_cast<uint64_t>(static_cast<int32_t>(std::lround(r.width))));
+            mixU64(metaFp, static_cast<uint64_t>(static_cast<int32_t>(std::lround(r.height))));
+
+            mixStr(metaFp, node.getStyleTag());
+            mixStr(metaFp, node.nodeId);
+            mixStr(metaFp, node.ref);
+            const auto &classes = node.getStyleClasses();
+            mixU64(metaFp, classes.size());
+            for (const auto &c : classes)
+                mixStr(metaFp, c);
+
+            if (filtering)
+            {
+                mixStr(structFp, node.getStyleTag());
+                mixStr(structFp, node.nodeId);
+                mixStr(structFp, node.ref);
+                mixU64(structFp, classes.size());
+                for (const auto &c : classes)
+                    mixStr(structFp, c);
+            }
+
+            for (const auto &c : node.children)
+            {
+                if (c)
+                    fingerprintAndCountTree(*c, showHidden, filtering, structFp, metaFp, total, visible);
+            }
+        }
+
+        struct TreeRowEntry
+        {
+            uintptr_t key{0};
+            std::weak_ptr<Layout> node;
+            int depth{0};
+            bool hasChildren{false};
+            bool expanded{false};
+            bool visible{true};
+            bool directMatch{false};
+            std::string identity;
+            std::string badges;
+            std::string sizeLabel;
+        };
+
+        bool nodeMatchesQuery(const Layout &node, const std::string &lowerQuery)
+        {
+            if (lowerQuery.empty())
+                return true;
+            const std::string idLower = toLowerAscii(formatNodeIdentity(node));
+            return idLower.find(lowerQuery) != std::string::npos;
+        }
+
+        bool hasDisplayableChildren(const Layout &node, bool showHidden)
+        {
+            for (const auto &c : node.children)
+            {
+                if (c && (showHidden || c->isVisible()))
+                    return true;
+            }
+            return false;
+        }
+
+        bool collectTreeRows(Layout &node,
+                             int depth,
+                             bool showHidden,
+                             const std::string &lowerQuery,
+                             const std::unordered_set<uintptr_t> &expandedNodes,
+                             std::unordered_set<uintptr_t> &liveKeys,
+                             std::vector<TreeRowEntry> &out)
+        {
+            const bool vis = node.isVisible();
+            if (!vis && !showHidden)
+                return false;
+
+            const uintptr_t key = reinterpret_cast<uintptr_t>(&node);
+            liveKeys.insert(key);
+
+            const bool filtering = !lowerQuery.empty();
+            const bool directMatch = nodeMatchesQuery(node, lowerQuery);
+            const bool hasKids = hasDisplayableChildren(node, showHidden);
+            const bool isExpanded = filtering ? true : (expandedNodes.find(key) != expandedNodes.end());
+
+            const size_t selfIndex = out.size();
+            TreeRowEntry entry;
+            entry.key = key;
+            entry.node = node.weak_from_this();
+            entry.depth = depth;
+            entry.hasChildren = hasKids;
+            entry.expanded = isExpanded;
+            entry.visible = vis;
+            entry.directMatch = filtering && directMatch;
+            entry.identity = formatNodeIdentity(node);
+            entry.badges = formatCompactStateBadges(node);
+            const Rect r = node.getRect();
+            entry.sizeLabel = formatFloat(r.width) + "x" + formatFloat(r.height);
+            out.push_back(std::move(entry));
+
+            bool anyChildMatched = false;
+            if (hasKids && (isExpanded || filtering))
+            {
+                for (const auto &c : node.children)
+                {
+                    if (!c)
+                        continue;
+                    if (collectTreeRows(*c, depth + 1, showHidden, lowerQuery,
+                                        expandedNodes, liveKeys, out))
+                    {
+                        anyChildMatched = true;
+                    }
+                }
+            }
+
+            if (filtering && !directMatch && !anyChildMatched)
+            {
+                out.resize(selfIndex);
+                return false;
+            }
+            return true;
+        }
+
+        void collectAllExpandableKeys(const Layout &node,
+                                      bool showHidden,
+                                      std::unordered_set<uintptr_t> &expandedNodes)
+        {
+            if (!node.isVisible() && !showHidden)
+                return;
+            if (hasDisplayableChildren(node, showHidden))
+                expandedNodes.insert(reinterpret_cast<uintptr_t>(&node));
             for (const auto &c : node.children)
                 if (c)
-                    countTreeNodes(*c, total, visible);
+                    collectAllExpandableKeys(*c, showHidden, expandedNodes);
         }
 
         static constexpr const char *kInspectorStyle = R"zs(
@@ -447,10 +630,31 @@ namespace ZenitUI
                 color: #FFFFFF;
             }
 
+            Button.insp-mini {
+                padding: 3px 6px;
+                radius: 4px;
+                background: #1B2233;
+                border-width: 1px;
+                border-color: #2C364F;
+                color: #CBD5E1;
+                font-size: 11px;
+                cursor: pointer;
+            }
+            Button.insp-mini:hover {
+                background: #253048;
+                border-color: #38BDF8;
+                color: #FFFFFF;
+            }
+            Button.insp-mini:checked {
+                background: #1D4ED8;
+                border-color: #60A5FA;
+                color: #FFFFFF;
+            }
+
             .insp-selection {
                 width: 100%;
-                padding: 8px 10px;
-                gap: 3px;
+                padding: 7px 10px;
+                gap: 2px;
                 background: #141926;
                 border-width: 0px 0px 1px 0px;
                 border-color: #252E42;
@@ -500,7 +704,7 @@ namespace ZenitUI
             }
 
             TabContent {
-                padding: 10px;
+                padding: 8px;
                 min-height: 0;
             }
 
@@ -508,17 +712,109 @@ namespace ZenitUI
                 width: 100%;
                 height: 100%;
                 min-height: 0;
-                gap: 8px;
+                gap: 6px;
+            }
+
+            .insp-tree-bar {
+                width: 100%;
+                gap: 4px;
+                align-items: center;
+            }
+
+            TextInput.insp-search {
+                grow: 1;
+                min-width: 0;
+                height: 26px;
+                padding: 4px 8px;
+                radius: 4px;
+                background: #0D111B;
+                border-width: 1px;
+                border-color: #28324A;
+                color: #F1F5F9;
+                font-size: 11px;
+            }
+            TextInput.insp-search:focus {
+                border-color: #38BDF8;
+            }
+
+            .insp-tree-host {
+                width: 100%;
+                grow: 1;
+                min-height: 80px;
+                background: #0C1018;
+                border-width: 1px;
+                border-color: #232C40;
+                radius: 5px;
+                padding: 3px;
+            }
+
+            .insp-tree-row {
+                width: 100%;
+                height: 100%;
+                align-items: center;
+                gap: 4px;
+                radius: 3px;
+                cursor: pointer;
+            }
+            .insp-tree-row:hover {
+                background: #1B2336;
+            }
+            .insp-tree-row:checked {
+                background: #1D4ED8;
+                color: #FFFFFF;
+            }
+            .insp-tree-row.hidden-node {
+                opacity: 0.55;
+            }
+            .insp-tree-row.search-match {
+                border-width: 0px 0px 0px 2px;
+                border-color: #38BDF8;
+            }
+
+            Button.insp-tree-toggle {
+                width: 16px;
+                height: 16px;
+                padding: 0px;
+                background: transparent;
+                border-width: 0px;
+                color: #94A3B8;
+                font-size: 10px;
+            }
+            Button.insp-tree-toggle:hover {
+                color: #FFFFFF;
+            }
+
+            .insp-tree-label {
+                grow: 1;
+                min-width: 0;
+                font-size: 11px;
+                color: #E2E8F0;
+                white-space: nowrap;
+                text-overflow: ellipsis;
+                overflow: hidden;
+            }
+
+            .insp-tree-badge {
+                padding: 1px 4px;
+                radius: 3px;
+                background: #1E293B;
+                color: #FBBF24;
+                font-size: 10px;
+            }
+
+            .insp-tree-size {
+                font-size: 10px;
+                color: #64748B;
             }
 
             .insp-card {
                 width: 100%;
-                padding: 8px 10px;
+                padding: 7px 9px;
                 radius: 6px;
                 background: #161C2B;
                 border-width: 1px;
                 border-color: #252E42;
-                gap: 4px;
+                gap: 3px;
             }
 
             .insp-card-title {
@@ -548,22 +844,27 @@ namespace ZenitUI
 
                         VStack.insp-selection {
                             Text.insp-sel-id@sel-id wrap="true" "No element selected"
-                            Text.insp-muted@sel-meta wrap="true" "Click Pick to inspect any node in the scene."
+                            Text.insp-muted@sel-meta wrap="true" "Click Pick or select a node in Elements."
                         }
 
                         TabView@insp-tabs selected="0" position="top" {
                             Tab title="Elements" {
-                                ScrollView width="100%" grow="1" min-height="0" {
-                                    VStack width="100%" gap="8px" {
-                                        VStack.insp-card {
-                                            Text.insp-card-title "SELECTION & BOX MODEL"
-                                            Text.insp-mono@elem-box-summary wrap="true" "-"
-                                        }
-                                        VStack.insp-card {
-                                            Text.insp-card-title "TREE SUMMARY (Live TreeView in T1B)"
-                                            Text.insp-muted@elem-tree-summary wrap="true" "-"
-                                        }
-                                    }
+                                HStack.insp-tree-bar {
+                                    TextInput.insp-search@tree-search placeholder="Filter tag, #id, .class, @ref..."
+                                    Button.insp-mini@btn-tree-expand "+"
+                                    Button.insp-mini@btn-tree-collapse "-"
+                                    Button.insp-mini@btn-tree-hidden "Hid"
+                                }
+
+                                Stack.insp-tree-host {
+                                    VirtualView@elem-tree uniform-height="24" width="100%" height="100%"
+                                }
+
+                                Text.insp-muted@elem-tree-summary "Nodes: 0"
+
+                                VStack.insp-card {
+                                    Text.insp-card-title "BOX MODEL"
+                                    Text.insp-mono@elem-box-summary wrap="true" "-"
                                 }
                             }
 
@@ -612,6 +913,8 @@ namespace ZenitUI
         std::optional<ZMarkup::UINode> ui;
         std::shared_ptr<Layout> dockNode;
         std::shared_ptr<Layout> resizeHandle;
+        std::shared_ptr<UI::VirtualView> treeView;
+        std::shared_ptr<UI::TextInput> searchInput;
 
         bool attached{false};
         bool open{false};
@@ -625,6 +928,31 @@ namespace ZenitUI
 
         std::weak_ptr<Layout> selectedNode;
         std::weak_ptr<Layout> hoveredNode;
+        std::weak_ptr<Layout> treeHoveredNode;
+
+        // ---- Live Tree Explorer stat  ----
+        std::string searchQuery;
+        std::string searchQueryLower;
+        std::unordered_set<uintptr_t> expandedNodes;
+        std::vector<TreeRowEntry> treeRows;
+        struct MaterializedRowWidgets
+        {
+            std::weak_ptr<Layout> row;
+            std::weak_ptr<UI::Text> label;
+            std::weak_ptr<UI::Text> badge;
+            std::weak_ptr<UI::Text> size;
+        };
+
+        std::unordered_map<uintptr_t, MaterializedRowWidgets> materializedTreeRows;
+        uint64_t lastStructFingerprint{0};
+        uint64_t lastMetaFingerprint{0};
+        const Layout *lastRootPtr{nullptr};
+        bool initialExpandDone{false};
+        bool treeModelDirty{true};
+        bool treeViewDirty{true};
+        int pendingScrollRow{-1};
+        size_t totalNodeCount{0};
+        size_t visibleNodeCount{0};
 
         explicit Impl(InspectorConfig c)
             : cfg(c), panelSize(std::max(c.minSize, c.initialSize)) {}
@@ -646,12 +974,14 @@ namespace ZenitUI
             if (!root)
                 return;
 
-            // Root fills viewport transparently and passes hit-tests through outside the dock
             root->setInteractive(false);
             root->setBlocksRaycast(false);
 
             dockNode = ui->ref("dock");
             resizeHandle = ui->ref("resize-handle");
+            treeView = ui->ref<UI::VirtualView>("elem-tree");
+            searchInput = ui->ref<UI::TextInput>("tree-search");
+
             if (dockNode)
             {
                 dockNode->setInteractive(true);
@@ -661,6 +991,31 @@ namespace ZenitUI
             {
                 resizeHandle->setInteractive(true);
                 resizeHandle->setBlocksRaycast(true);
+            }
+
+            if (searchInput)
+            {
+                searchInput->onTextChanged = [this](const std::string &q)
+                {
+                    setSearchFilter(q, /*syncWidget=*/false);
+                };
+            }
+
+            ui->onClickRef("btn-tree-expand", [this]()
+                           { expandAll(); });
+            ui->onClickRef("btn-tree-collapse", [this]()
+                           { collapseAll(); });
+            ui->onClickRef("btn-tree-hidden", [this]()
+                           {
+                cfg.showHiddenNodes = !cfg.showHiddenNodes;
+                treeModelDirty = true;
+                rebuildTreeRows();
+                syncToolbarButtons(); });
+
+            if (treeView)
+            {
+                treeView->setItemFactory([this](int index) -> std::shared_ptr<Layout>
+                                         { return buildTreeRowWidget(index); });
             }
 
             ui->onClickRef("btn-pick", [this]()
@@ -688,11 +1043,343 @@ namespace ZenitUI
                 open = false;
                 picking = false;
                 resizing = false;
+                treeHoveredNode.reset();
                 syncToolbarButtons(); });
 
             inspectorCtx.mount(root);
             applyDockLayout();
             syncToolbarButtons();
+        }
+
+        void syncTreeRowSelectionInPlace()
+        {
+            auto sel = selectedNode.lock();
+            const uintptr_t selKey = sel ? reinterpret_cast<uintptr_t>(sel.get()) : 0;
+            for (auto it = materializedTreeRows.begin(); it != materializedTreeRows.end();)
+            {
+                if (auto row = it->second.row.lock())
+                {
+                    row->setChecked(selKey != 0 && it->first == selKey);
+                    ++it;
+                }
+                else
+                {
+                    it = materializedTreeRows.erase(it);
+                }
+            }
+        }
+
+        void syncTreeRowsMetadataInPlace()
+        {
+            auto sel = selectedNode.lock();
+            const uintptr_t selKey = sel ? reinterpret_cast<uintptr_t>(sel.get()) : 0;
+
+            for (auto &entry : treeRows)
+            {
+                auto target = entry.node.lock();
+                if (!target)
+                    continue;
+
+                entry.visible = target->isVisible();
+                entry.identity = formatNodeIdentity(*target);
+                entry.badges = formatCompactStateBadges(*target);
+                const Rect r = target->getRect();
+                entry.sizeLabel = formatFloat(r.width) + "x" + formatFloat(r.height);
+
+                auto it = materializedTreeRows.find(entry.key);
+                if (it == materializedTreeRows.end())
+                    continue;
+
+                auto row = it->second.row.lock();
+                if (!row)
+                {
+                    materializedTreeRows.erase(it);
+                    continue;
+                }
+
+                row->setChecked(selKey != 0 && entry.key == selKey);
+                if (!entry.visible && !row->hasClass("hidden-node"))
+                    row->addClass("hidden-node");
+                else if (entry.visible && row->hasClass("hidden-node"))
+                    row->removeClass("hidden-node");
+
+                if (auto lbl = it->second.label.lock(); lbl && lbl->getText() != entry.identity)
+                    lbl->setText(entry.identity);
+                if (auto bdg = it->second.badge.lock())
+                {
+                    if (bdg->getText() != entry.badges)
+                        bdg->setText(entry.badges);
+                    bdg->setVisible(!entry.badges.empty());
+                }
+                if (auto sz = it->second.size.lock(); sz && sz->getText() != entry.sizeLabel)
+                    sz->setText(entry.sizeLabel);
+            }
+        }
+
+        std::shared_ptr<Layout> buildTreeRowWidget(int index)
+        {
+            if (index < 0 || static_cast<size_t>(index) >= treeRows.size())
+                return nullptr;
+
+            const TreeRowEntry &entry = treeRows[static_cast<size_t>(index)];
+            const uintptr_t key = entry.key;
+            const std::weak_ptr<Layout> weakTarget = entry.node;
+
+            auto row = UI::HStack();
+            row->addClass("insp-tree-row");
+            if (!entry.visible)
+                row->addClass("hidden-node");
+            if (entry.directMatch)
+                row->addClass("search-match");
+
+            row->setInteractive(true);
+            row->setBlocksRaycast(true);
+            row->setSize(Percent(100.0f), Px(24.0f));
+            const float indentPx = 4.0f + static_cast<float>(entry.depth) * 14.0f;
+            row->getInlineBase().padding = Spacing(Px(2.0f), Px(6.0f), Px(2.0f), Px(indentPx));
+
+            auto curSel = selectedNode.lock();
+            row->setChecked(curSel && reinterpret_cast<uintptr_t>(curSel.get()) == key);
+
+            const bool canToggle = entry.hasChildren && searchQueryLower.empty();
+            auto toggle = UI::Button::create(nullptr);
+            toggle->addClass("insp-tree-toggle");
+            toggle->setFocusable(false);
+            toggle->setInteractive(canToggle);
+            toggle->setBlocksRaycast(canToggle);
+            toggle->setText(entry.hasChildren ? (entry.expanded ? "v" : ">") : "");
+            if (canToggle)
+            {
+                toggle->onClick = [this, key]()
+                {
+                    if (expandedNodes.find(key) != expandedNodes.end())
+                        expandedNodes.erase(key);
+                    else
+                        expandedNodes.insert(key);
+                    treeModelDirty = true;
+                };
+            }
+            row->addChild(toggle);
+
+            auto label = UI::Text::create(entry.identity);
+            label->addClass("insp-tree-label");
+            label->setInteractive(false);
+            label->setBlocksRaycast(false);
+            row->addChild(label);
+
+            auto badge = UI::Text::create(entry.badges);
+            badge->addClass("insp-tree-badge");
+            badge->setInteractive(false);
+            badge->setBlocksRaycast(false);
+            badge->setVisible(!entry.badges.empty());
+            row->addChild(badge);
+
+            auto sz = UI::Text::create(entry.sizeLabel);
+            sz->addClass("insp-tree-size");
+            sz->setInteractive(false);
+            sz->setBlocksRaycast(false);
+            row->addChild(sz);
+
+            row->onClick = [this, weakTarget]()
+            {
+                if (auto target = weakTarget.lock())
+                {
+                    selectedNode = target;
+                    syncTreeRowSelectionInPlace();
+                }
+            };
+            row->onHoverEnter = [this, weakTarget]()
+            {
+                treeHoveredNode = weakTarget;
+            };
+            row->onHoverExit = [this, weakTarget]()
+            {
+                auto cur = treeHoveredNode.lock();
+                auto left = weakTarget.lock();
+                if (cur && left && cur.get() == left.get())
+                    treeHoveredNode.reset();
+            };
+
+            materializedTreeRows[key] = {row, label, badge, sz};
+            return row;
+        }
+
+        void setSearchFilter(std::string_view q, bool syncWidget)
+        {
+            if (searchQuery == q)
+                return;
+            searchQuery = std::string(q);
+            searchQueryLower = toLowerAscii(searchQuery);
+            if (syncWidget && searchInput && searchInput->getText() != searchQuery)
+                searchInput->setText(searchQuery);
+            treeModelDirty = true;
+            rebuildTreeRows();
+        }
+
+        void expandAll()
+        {
+            if (Layout *appRoot = resolveAppRoot())
+                collectAllExpandableKeys(*appRoot, cfg.showHiddenNodes, expandedNodes);
+            initialExpandDone = true;
+            treeModelDirty = true;
+            rebuildTreeRows();
+        }
+
+        void collapseAll()
+        {
+            expandedNodes.clear();
+            initialExpandDone = true;
+            treeModelDirty = true;
+            rebuildTreeRows();
+        }
+
+        void setNodeExpanded(const Layout *node, bool expanded)
+        {
+            if (!node)
+                return;
+            const uintptr_t key = reinterpret_cast<uintptr_t>(node);
+            if (expanded)
+                expandedNodes.insert(key);
+            else
+                expandedNodes.erase(key);
+            initialExpandDone = true;
+            treeModelDirty = true;
+            rebuildTreeRows();
+        }
+
+        bool isNodeExpanded(const Layout *node) const
+        {
+            if (!node)
+                return false;
+            return expandedNodes.find(reinterpret_cast<uintptr_t>(node)) != expandedNodes.end();
+        }
+
+        void revealNode(const std::shared_ptr<Layout> &node)
+        {
+            if (!node)
+                return;
+            auto cur = node->getParent();
+            while (cur)
+            {
+                expandedNodes.insert(reinterpret_cast<uintptr_t>(cur.get()));
+                cur = cur->getParent();
+            }
+            initialExpandDone = true;
+            treeModelDirty = true;
+            rebuildTreeRows();
+
+            const uintptr_t targetKey = reinterpret_cast<uintptr_t>(node.get());
+            for (size_t i = 0; i < treeRows.size(); ++i)
+            {
+                if (treeRows[i].key == targetKey)
+                {
+                    pendingScrollRow = static_cast<int>(i);
+                    break;
+                }
+            }
+        }
+
+        void rebuildTreeRows()
+        {
+            Layout *appRoot = resolveAppRoot();
+            if (appRoot != lastRootPtr)
+            {
+                lastRootPtr = appRoot;
+                initialExpandDone = false;
+                expandedNodes.clear();
+            }
+
+            treeRows.clear();
+            totalNodeCount = 0;
+            visibleNodeCount = 0;
+
+            if (!appRoot)
+            {
+                lastStructFingerprint = 0;
+                lastMetaFingerprint = 0;
+                treeModelDirty = false;
+                treeViewDirty = true;
+                return;
+            }
+
+            if (!initialExpandDone)
+            {
+                expandedNodes.insert(reinterpret_cast<uintptr_t>(appRoot));
+                initialExpandDone = true;
+            }
+
+            uint64_t structFp = kFnvOffset;
+            uint64_t metaFp = kFnvOffset;
+            fingerprintAndCountTree(*appRoot, cfg.showHiddenNodes, !searchQueryLower.empty(),
+                                    structFp, metaFp, totalNodeCount, visibleNodeCount);
+            lastStructFingerprint = structFp;
+            lastMetaFingerprint = metaFp;
+
+            std::unordered_set<uintptr_t> liveKeys;
+            collectTreeRows(*appRoot, 0, cfg.showHiddenNodes, searchQueryLower,
+                            expandedNodes, liveKeys, treeRows);
+
+            for (auto it = expandedNodes.begin(); it != expandedNodes.end();)
+            {
+                if (liveKeys.find(*it) == liveKeys.end())
+                    it = expandedNodes.erase(it);
+                else
+                    ++it;
+            }
+
+            treeModelDirty = false;
+            treeViewDirty = true;
+        }
+
+        void checkAndSyncTree()
+        {
+            Layout *appRoot = resolveAppRoot();
+            if (appRoot != lastRootPtr)
+                treeModelDirty = true;
+
+            if (!treeModelDirty && appRoot)
+            {
+                uint64_t structFp = kFnvOffset;
+                uint64_t metaFp = kFnvOffset;
+                size_t total = 0;
+                size_t visible = 0;
+                fingerprintAndCountTree(*appRoot, cfg.showHiddenNodes, !searchQueryLower.empty(),
+                                        structFp, metaFp, total, visible);
+                totalNodeCount = total;
+                visibleNodeCount = visible;
+                if (structFp != lastStructFingerprint)
+                {
+                    treeModelDirty = true;
+                }
+                else if (metaFp != lastMetaFingerprint)
+                {
+                    lastMetaFingerprint = metaFp;
+                    syncTreeRowsMetadataInPlace();
+                }
+            }
+
+            if (treeModelDirty)
+                rebuildTreeRows();
+        }
+
+        void flushTreeView()
+        {
+            if (!treeView || !treeViewDirty)
+                return;
+            treeViewDirty = false;
+
+            materializedTreeRows.clear();
+            const int count = static_cast<int>(treeRows.size());
+            treeView->removeAllChildren();
+            if (treeView->getItemCount() == count)
+                treeView->setItemCount(0);
+            treeView->setItemCount(count);
+
+            if (pendingScrollRow >= 0 && pendingScrollRow < count)
+            {
+                treeView->scrollToItem(pendingScrollRow);
+                pendingScrollRow = -1;
+            }
         }
 
         void clampPanelSize()
@@ -755,12 +1442,15 @@ namespace ZenitUI
                 b->setChecked(cfg.showBoxModel);
             if (auto b = ui->ref<UI::Button>("btn-dock"))
                 b->setText(cfg.dock == InspectorDock::Right ? "Bottom" : "Right");
+            if (auto b = ui->ref<UI::Button>("btn-tree-hidden"))
+                b->setChecked(cfg.showHiddenNodes);
         }
 
         void startPicking()
         {
             picking = true;
             hoveredNode.reset();
+            treeHoveredNode.reset();
             syncToolbarButtons();
         }
 
@@ -779,7 +1469,10 @@ namespace ZenitUI
             if (dt > 0.0f && dt < 1.0f)
                 smoothedDt = smoothedDt * 0.9f + dt * 0.1f;
 
-            auto target = picking ? hoveredNode.lock() : selectedNode.lock();
+            checkAndSyncTree();
+            flushTreeView();
+
+            auto target = picking ? hoveredNode.lock() : treeHoveredNode.lock();
             if (!target)
                 target = selectedNode.lock();
 
@@ -806,8 +1499,7 @@ namespace ZenitUI
                       << "border  : " << formatFloat(bm.border.top) << " " << formatFloat(bm.border.right) << " "
                       << formatFloat(bm.border.bottom) << " " << formatFloat(bm.border.left) << "\n"
                       << "margin  : " << formatFloat(bm.margin.top) << " " << formatFloat(bm.margin.right) << " "
-                      << formatFloat(bm.margin.bottom) << " " << formatFloat(bm.margin.left) << "\n"
-                      << "children: " << target->children.size();
+                      << formatFloat(bm.margin.bottom) << " " << formatFloat(bm.margin.left);
                 ui->setTextRef("elem-box-summary", boxOs.str());
 
                 std::ostringstream stOs;
@@ -822,21 +1514,18 @@ namespace ZenitUI
             else
             {
                 ui->setTextRef("sel-id", "No element selected");
-                ui->setTextRef("sel-meta", "Click Pick to inspect any node in the scene.");
+                ui->setTextRef("sel-meta", "Click Pick or select a node in Elements.");
                 ui->setTextRef("elem-box-summary", "-");
                 ui->setTextRef("style-summary", "-");
             }
 
-            size_t totalNodes = 0;
-            size_t visibleNodes = 0;
-            if (Layout *appRoot = resolveAppRoot())
-                countTreeNodes(*appRoot, totalNodes, visibleNodes);
-
-            ui->setTextRef(
-                "elem-tree-summary",
-                "Total nodes: " + std::to_string(totalNodes) +
-                    " | Visible: " + std::to_string(visibleNodes) +
-                    " | Active portals: " + std::to_string(appCtx ? appCtx->activePortals.size() : 0u));
+            std::string treeSummary =
+                "Rows: " + std::to_string(treeRows.size()) +
+                " | Total: " + std::to_string(totalNodeCount) +
+                " | Visible: " + std::to_string(visibleNodeCount);
+            if (appCtx && !appCtx->activePortals.empty())
+                treeSummary += " | Portals: " + std::to_string(appCtx->activePortals.size());
+            ui->setTextRef("elem-tree-summary", treeSummary);
 
             if (appCtx)
             {
@@ -864,7 +1553,6 @@ namespace ZenitUI
             if (bm.borderBox.width <= 0.0f && bm.borderBox.height <= 0.0f)
                 return;
 
-            // Margin (orange), Border (yellow), Padding (green), Content (cyan)
             if (!bm.margin.empty())
                 r.fillBorder(bm.marginBox, bm.margin, Color{249, 115, 22, 85});
             if (!bm.border.empty())
@@ -961,6 +1649,9 @@ namespace ZenitUI
 
         impl_->attached = true;
         impl_->open = impl_->cfg.openOnAttach;
+        impl_->initialExpandDone = false;
+        impl_->treeModelDirty = true;
+        impl_->rebuildTreeRows();
     }
 
     void Inspector::detach()
@@ -976,14 +1667,29 @@ namespace ZenitUI
         impl_->ui.reset();
         impl_->dockNode.reset();
         impl_->resizeHandle.reset();
+        impl_->treeView.reset();
+        impl_->searchInput.reset();
         impl_->selectedNode.reset();
         impl_->hoveredNode.reset();
+        impl_->treeHoveredNode.reset();
         impl_->explicitRoot.reset();
+        impl_->expandedNodes.clear();
+        impl_->treeRows.clear();
+        impl_->materializedTreeRows.clear();
+        impl_->searchQuery.clear();
+        impl_->searchQueryLower.clear();
 
         impl_->appCtx = nullptr;
         impl_->realPlatform = nullptr;
         impl_->realRenderer = nullptr;
         impl_->realAssets = nullptr;
+        impl_->lastRootPtr = nullptr;
+        impl_->lastStructFingerprint = 0;
+        impl_->lastMetaFingerprint = 0;
+        impl_->initialExpandDone = false;
+        impl_->treeModelDirty = true;
+        impl_->treeViewDirty = true;
+        impl_->pendingScrollRow = -1;
         impl_->attached = false;
         impl_->picking = false;
         impl_->resizing = false;
@@ -1021,7 +1727,6 @@ namespace ZenitUI
         if (!impl_ || !impl_->attached || !impl_->appCtx)
             return;
 
-        // Keep renderer/assets synced if app attached them after attach()
         if (impl_->appCtx->renderer != impl_->realRenderer)
         {
             impl_->realRenderer = impl_->appCtx->renderer;
@@ -1029,7 +1734,6 @@ namespace ZenitUI
             impl_->inspectorCtx.attachBackend(impl_->realRenderer, &impl_->inspectorProxy, impl_->realAssets);
         }
 
-        // Poll real platform ONCE for both contexts
         if (impl_->realPlatform)
         {
             impl_->snap.viewport = impl_->realPlatform->viewportSize();
@@ -1051,6 +1755,7 @@ namespace ZenitUI
         {
             impl_->wantsCapturePointer = false;
             impl_->wantsCaptureKeyboard = false;
+            impl_->treeHoveredNode.reset();
             impl_->appProxy.setMasks(false, false, true, true);
             impl_->inspectorProxy.setMasks(true, true, false, false);
             return;
@@ -1095,6 +1800,9 @@ namespace ZenitUI
              !impl_->inspectorCtx.pointerCapture.expired() ||
              (inspRoot && inspRoot->hitTest(impl_->snap.pointer.pos, false, nullptr) != nullptr));
 
+        if (!pointerOverInspector)
+            impl_->treeHoveredNode.reset();
+
         // 4. Advance Inspector UI when open
         if (impl_->open)
         {
@@ -1107,6 +1815,11 @@ namespace ZenitUI
             impl_->inspectorProxy.setMasks(maskInspPtr, maskInspKeys, allowInspCursor, allowInspIme);
             impl_->syncPanels(dt);
             impl_->inspectorCtx.runFrame(dt);
+
+            // If an inspector button/toggle mutated the tree model during runFrame,
+            // keep treeRows immediately coherent for callers/tests (VirtualView flushes next frame).
+            if (impl_->treeModelDirty)
+                impl_->rebuildTreeRows();
         }
 
         // 5. Handle Element Picker when active at the start of this frame
@@ -1136,7 +1849,10 @@ namespace ZenitUI
                 if (leftBtn.pressed)
                 {
                     if (auto picked = impl_->hoveredNode.lock())
+                    {
                         impl_->selectedNode = picked;
+                        impl_->revealNode(picked);
+                    }
                     impl_->stopPicking();
                     impl_->open = true;
                     impl_->syncPanels(dt);
@@ -1185,7 +1901,9 @@ namespace ZenitUI
         // 1. Box-model overlay over the inspected app
         if (impl_->cfg.showBoxModel || impl_->picking)
         {
-            auto target = impl_->picking ? impl_->hoveredNode.lock() : impl_->selectedNode.lock();
+            auto target = impl_->picking ? impl_->hoveredNode.lock() : impl_->treeHoveredNode.lock();
+            if (!target && !impl_->picking)
+                target = impl_->selectedNode.lock();
             if (target && target->isVisible())
                 impl_->drawOverlayForNode(r, *target);
         }
@@ -1206,6 +1924,7 @@ namespace ZenitUI
         if (!impl_)
             return;
         impl_->open = true;
+        impl_->treeModelDirty = true;
         impl_->syncToolbarButtons();
     }
 
@@ -1216,6 +1935,7 @@ namespace ZenitUI
         impl_->open = false;
         impl_->picking = false;
         impl_->resizing = false;
+        impl_->treeHoveredNode.reset();
         impl_->syncToolbarButtons();
     }
 
@@ -1278,14 +1998,21 @@ namespace ZenitUI
 
     void Inspector::selectNode(const std::shared_ptr<Layout> &node)
     {
-        if (impl_)
-            impl_->selectedNode = node;
+        if (!impl_)
+            return;
+        impl_->selectedNode = node;
+        if (node)
+            impl_->revealNode(node);
+        else
+            impl_->syncTreeRowSelectionInPlace();
     }
 
     void Inspector::clearSelection()
     {
-        if (impl_)
-            impl_->selectedNode.reset();
+        if (!impl_)
+            return;
+        impl_->selectedNode.reset();
+        impl_->syncTreeRowSelectionInPlace();
     }
 
     std::shared_ptr<Layout> Inspector::selectedNode() const
@@ -1295,7 +2022,9 @@ namespace ZenitUI
 
     std::shared_ptr<Layout> Inspector::hoveredNode() const
     {
-        return impl_ ? impl_->hoveredNode.lock() : nullptr;
+        if (!impl_)
+            return nullptr;
+        return impl_->picking ? impl_->hoveredNode.lock() : impl_->treeHoveredNode.lock();
     }
 
     void Inspector::setShowBoxModel(bool show)
@@ -1320,6 +2049,73 @@ namespace ZenitUI
     bool Inspector::showGridOverlay() const noexcept
     {
         return impl_ && impl_->cfg.showGridOverlay;
+    }
+
+    void Inspector::setTreeSearchFilter(std::string_view query)
+    {
+        if (impl_)
+            impl_->setSearchFilter(query, /*syncWidget=*/true);
+    }
+
+    std::string_view Inspector::treeSearchFilter() const noexcept
+    {
+        return impl_ ? std::string_view(impl_->searchQuery) : std::string_view{};
+    }
+
+    void Inspector::setShowHiddenNodes(bool show)
+    {
+        if (!impl_ || impl_->cfg.showHiddenNodes == show)
+            return;
+        impl_->cfg.showHiddenNodes = show;
+        impl_->treeModelDirty = true;
+        impl_->rebuildTreeRows();
+        impl_->syncToolbarButtons();
+    }
+
+    bool Inspector::showHiddenNodes() const noexcept
+    {
+        return impl_ ? impl_->cfg.showHiddenNodes : false;
+    }
+
+    void Inspector::expandAllTreeNodes()
+    {
+        if (impl_)
+            impl_->expandAll();
+    }
+
+    void Inspector::collapseAllTreeNodes()
+    {
+        if (impl_)
+            impl_->collapseAll();
+    }
+
+    void Inspector::setTreeNodeExpanded(const Layout *node, bool expanded)
+    {
+        if (impl_)
+            impl_->setNodeExpanded(node, expanded);
+    }
+
+    bool Inspector::isTreeNodeExpanded(const Layout *node) const
+    {
+        return impl_ && impl_->isNodeExpanded(node);
+    }
+
+    void Inspector::revealNodeInTree(const std::shared_ptr<Layout> &node)
+    {
+        if (impl_)
+            impl_->revealNode(node);
+    }
+
+    size_t Inspector::visibleTreeRowCount() const noexcept
+    {
+        return impl_ ? impl_->treeRows.size() : 0u;
+    }
+
+    std::shared_ptr<Layout> Inspector::visibleTreeRowNode(size_t index) const
+    {
+        if (!impl_ || index >= impl_->treeRows.size())
+            return nullptr;
+        return impl_->treeRows[index].node.lock();
     }
 
     bool Inspector::wantsCapturePointer() const noexcept

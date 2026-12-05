@@ -50,6 +50,7 @@ namespace ZenitUI
         bool showBoxModel{true};        ///< Draw margin/border/padding/content overlay on selection.
         bool showGridOverlay{true};     ///< Draw cell outlines when inspecting a `LayoutType::Grid`.
         bool showDimensionsBadge{true}; ///< Draw floating tag + size label near highlighted node.
+        bool showHiddenNodes{true};     ///< Show `setVisible(false)` nodes dimmed in the Elements tree.
     };
 
     /**
@@ -139,6 +140,25 @@ namespace ZenitUI
 
         void setShowGridOverlay(bool show);
         bool showGridOverlay() const noexcept;
+
+        // ---- Live Tree Explorer ----
+
+        void setTreeSearchFilter(std::string_view query);
+        std::string_view treeSearchFilter() const noexcept;
+
+        void setShowHiddenNodes(bool show);
+        bool showHiddenNodes() const noexcept;
+
+        void expandAllTreeNodes();
+        void collapseAllTreeNodes();
+        void setTreeNodeExpanded(const Layout *node, bool expanded);
+        bool isTreeNodeExpanded(const Layout *node) const;
+
+        /** \brief Expand ancestors of \p node in the Elements tree and scroll its row into view. */
+        void revealNodeInTree(const std::shared_ptr<Layout> &node);
+
+        size_t visibleTreeRowCount() const noexcept;
+        std::shared_ptr<Layout> visibleTreeRowNode(size_t index) const;
 
         /** \brief `true` if the Inspector panel, resize handle, or Element Picker consumed pointer input this frame. */
         bool wantsCapturePointer() const noexcept;

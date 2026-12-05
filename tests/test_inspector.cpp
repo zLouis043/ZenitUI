@@ -294,4 +294,271 @@ TEST(Inspector_T1A, dock_resize_drag_clamps_panel_size_and_overlay_keeps_app_sta
     appCtx.detachBackend();
 }
 
+TEST(Inspector_T1B, live_tree_syncs_expand_collapse_mutations_and_hidden_toggle)
+{
+    InspectorTestPlatform plat;
+    MockRenderer renderer;
+    MockAssetProvider assets;
+    UIContext appCtx;
+    appCtx.attachBackend(&renderer, &plat, &assets);
+
+    auto root = UI::VStack();
+    root->setId("app-root");
+    root->size(Percent(100), Percent(100));
+
+    auto branch = UI::VStack();
+    branch->cls("sidebar");
+    auto leaf = UI::Text::create("Item A");
+    leaf->setRef("item-a");
+    branch->addChild(leaf);
+
+    auto hiddenNode = UI::Box();
+    hiddenNode->setId("secret");
+    hiddenNode->setVisible(false);
+
+    root->addChild(branch);
+    root->addChild(hiddenNode);
+    appCtx.mount(root);
+
+    InspectorConfig cfg;
+    cfg.openOnAttach = true;
+    Inspector insp(cfg);
+    insp.attach(appCtx);
+    stepBoth(plat, appCtx, insp);
+
+    // Root auto-expanded: root, branch, hiddenNode (leaf collapsed under branch)
+    CHECK(insp.isTreeNodeExpanded(root.get()));
+    CHECK(!insp.isTreeNodeExpanded(branch.get()));
+    CHECK(insp.visibleTreeRowCount() == 3);
+    CHECK(insp.visibleTreeRowNode(0).get() == root.get());
+    CHECK(insp.visibleTreeRowNode(1).get() == branch.get());
+    CHECK(insp.visibleTreeRowNode(2).get() == hiddenNode.get());
+
+    // Hide hidden nodes from the explorer
+    insp.setShowHiddenNodes(false);
+    CHECK(insp.visibleTreeRowCount() == 2);
+
+    // Expand all -> reveals leaf
+    insp.expandAllTreeNodes();
+    CHECK(insp.visibleTreeRowCount() == 3);
+    CHECK(insp.visibleTreeRowNode(2).get() == leaf.get());
+
+    // Dynamic add + remove detected automatically on next frame
+    auto extra = UI::Text::create("Dynamic");
+    branch->addChild(extra);
+    stepBoth(plat, appCtx, insp);
+    CHECK(insp.visibleTreeRowCount() == 4);
+    CHECK(insp.visibleTreeRowNode(3).get() == extra.get());
+
+    branch->removeChild(extra.get());
+    stepBoth(plat, appCtx, insp);
+    CHECK(insp.visibleTreeRowCount() == 3);
+
+    // Collapse all keeps only root row visible
+    insp.collapseAllTreeNodes();
+    stepBoth(plat, appCtx, insp);
+    CHECK(insp.visibleTreeRowCount() == 1);
+    CHECK(!insp.isTreeNodeExpanded(root.get()));
+
+    insp.detach();
+    appCtx.detachBackend();
+}
+
+TEST(Inspector_T1B, search_filters_by_tag_id_class_ref_and_preserves_expansion)
+{
+    InspectorTestPlatform plat;
+    MockRenderer renderer;
+    MockAssetProvider assets;
+    UIContext appCtx;
+    appCtx.attachBackend(&renderer, &plat, &assets);
+
+    auto root = UI::VStack();
+    root->size(Percent(100), Percent(100));
+
+    auto panelA = UI::VStack();
+    panelA->cls("panel-a");
+    auto deepTarget = UI::Btn("Save", nullptr);
+    deepTarget->setId("save-btn");
+    deepTarget->setRef("primary-save");
+    panelA->addChild(deepTarget);
+
+    auto panelB = UI::VStack();
+    panelB->cls("panel-b");
+    auto other = UI::Text::create("Unrelated");
+    panelB->addChild(other);
+
+    root->addChild(panelA);
+    root->addChild(panelB);
+    appCtx.mount(root);
+
+    InspectorConfig cfg;
+    cfg.openOnAttach = true;
+    Inspector insp(cfg);
+    insp.attach(appCtx);
+    stepBoth(plat, appCtx, insp);
+
+    // Initially panelA is collapsed -> 3 rows (root, panelA, panelB)
+    CHECK(insp.visibleTreeRowCount() == 3);
+    CHECK(!insp.isTreeNodeExpanded(panelA.get()));
+
+    // Case-insensitive search by @ref auto-shows ancestor chain (root -> panelA -> deepTarget)
+    insp.setTreeSearchFilter("PRIMARY-SAVE");
+    CHECK(insp.visibleTreeRowCount() == 3);
+    CHECK(insp.visibleTreeRowNode(0).get() == root.get());
+    CHECK(insp.visibleTreeRowNode(1).get() == panelA.get());
+    CHECK(insp.visibleTreeRowNode(2).get() == deepTarget.get());
+
+    // Search by #id
+    insp.setTreeSearchFilter("#save-btn");
+    CHECK(insp.visibleTreeRowCount() == 3);
+    CHECK(insp.visibleTreeRowNode(2).get() == deepTarget.get());
+
+    // Search by .class
+    insp.setTreeSearchFilter(".panel-b");
+    CHECK(insp.visibleTreeRowCount() == 2);
+    CHECK(insp.visibleTreeRowNode(1).get() == panelB.get());
+
+    // Clearing search restores original collapsed state of panelA
+    insp.setTreeSearchFilter("");
+    CHECK(!insp.isTreeNodeExpanded(panelA.get()));
+    CHECK(insp.visibleTreeRowCount() == 3);
+
+    insp.detach();
+    appCtx.detachBackend();
+}
+
+TEST(Inspector_T1B, picker_auto_expands_ancestors_and_reveals_deep_node)
+{
+    InspectorTestPlatform plat;
+    MockRenderer renderer;
+    MockAssetProvider assets;
+    UIContext appCtx;
+    appCtx.attachBackend(&renderer, &plat, &assets);
+
+    auto root = std::make_shared<Layout>(LayoutType::Stack);
+    root->size(Percent(100), Percent(100));
+
+    auto outer = UI::VStack();
+    outer->getInlineBase().position = Position::Absolute;
+    outer->getInlineBase().left = Px(40);
+    outer->getInlineBase().top = Px(40);
+    outer->size(Px(220), Px(140));
+
+    auto inner = UI::VStack();
+    inner->size(Px(200), Px(100));
+
+    auto deepLabel = UI::Text::create("Deep Node");
+    deepLabel->size(Px(160), Px(40));
+
+    inner->addChild(deepLabel);
+    outer->addChild(inner);
+    root->addChild(outer);
+    appCtx.mount(root);
+
+    Inspector insp;
+    insp.attach(appCtx);
+    stepBoth(plat, appCtx, insp);
+
+    // Outer & inner start collapsed
+    CHECK(!insp.isTreeNodeExpanded(outer.get()));
+    CHECK(!insp.isTreeNodeExpanded(inner.get()));
+
+    // Pick deepLabel in the scene
+    insp.startPicking();
+    plat.move({80.0f, 60.0f});
+    stepBoth(plat, appCtx, insp);
+    plat.pressLeft();
+    stepBoth(plat, appCtx, insp);
+    plat.releaseLeft();
+    stepBoth(plat, appCtx, insp);
+
+    CHECK(insp.selectedNode().get() == deepLabel.get());
+    CHECK(insp.isTreeNodeExpanded(root.get()));
+    CHECK(insp.isTreeNodeExpanded(outer.get()));
+    CHECK(insp.isTreeNodeExpanded(inner.get()));
+    CHECK(insp.visibleTreeRowCount() == 4);
+    CHECK(insp.visibleTreeRowNode(3).get() == deepLabel.get());
+
+    insp.detach();
+    appCtx.detachBackend();
+}
+
+TEST(Inspector_T1B, clicking_and_hovering_tree_rows_updates_selection_and_hover_preview)
+{
+    InspectorTestPlatform plat;
+    MockRenderer renderer;
+    MockAssetProvider assets;
+    UIContext appCtx;
+    appCtx.attachBackend(&renderer, &plat, &assets);
+
+    auto root = UI::VStack();
+    root->size(Percent(100), Percent(100));
+    auto childA = UI::Box();
+    childA->setId("child-a");
+    childA->size(Px(100), Px(40));
+    auto childB = UI::Box();
+    childB->setId("child-b");
+    childB->size(Px(100), Px(40));
+    root->addChild(childA);
+    root->addChild(childB);
+    appCtx.mount(root);
+
+    InspectorConfig cfg;
+    cfg.initialSize = 360.0f;
+    cfg.openOnAttach = true;
+    Inspector insp(cfg);
+    insp.attach(appCtx);
+
+    // Warm up 3 frames:
+    // 1) app lays out root/children, 2) VirtualView materializes rows, 3) rows arrange their rects
+    stepBoth(plat, appCtx, insp);
+    stepBoth(plat, appCtx, insp);
+    stepBoth(plat, appCtx, insp);
+
+    // Locate the materialized row for childB inside the inspector's VirtualView
+    auto inspRoot = insp.inspectorContext().mountedRoot();
+    CHECK(inspRoot != nullptr);
+
+    Layout *rowForB = nullptr;
+    auto findVirtualView = [](auto &self, Layout *n) -> UI::VirtualView *
+    {
+        if (!n)
+            return nullptr;
+        if (auto *vv = dynamic_cast<UI::VirtualView *>(n))
+            return vv;
+        for (const auto &c : n->children)
+            if (auto *found = self(self, c.get()))
+                return found;
+        return nullptr;
+    };
+    UI::VirtualView *vv = findVirtualView(findVirtualView, inspRoot);
+    CHECK(vv != nullptr);
+    CHECK(vv->children.size() >= 3);
+    rowForB = vv->children[2].get(); // 0: root, 1: childA, 2: childB
+    CHECK(rowForB->getRect().width > 0.0f);
+    CHECK(rowForB->getRect().height > 0.0f);
+    const Vec2 centerB = rowForB->getRect().center();
+
+    // Hovering row B previews childB via hoveredNode()
+    plat.move(centerB);
+    stepBoth(plat, appCtx, insp);
+    CHECK(insp.hoveredNode().get() == childB.get());
+
+    // Clicking row B selects childB
+    plat.pressLeft();
+    stepBoth(plat, appCtx, insp);
+    plat.releaseLeft();
+    stepBoth(plat, appCtx, insp);
+    CHECK(insp.selectedNode().get() == childB.get());
+
+    // Moving pointer outside dock clears tree hover preview
+    plat.move({100.0f, 100.0f});
+    stepBoth(plat, appCtx, insp);
+    CHECK(insp.hoveredNode() == nullptr);
+    CHECK(insp.selectedNode().get() == childB.get());
+
+    insp.detach();
+    appCtx.detachBackend();
+}
+
 #endif // ZENITUI_HAS_INSPECTOR
