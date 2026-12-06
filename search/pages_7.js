@@ -13,8 +13,9 @@ var searchData=
   ['border_10',['Border',['../page_zstyle_reference.html#zstyle_g_Border',1,'']]],
   ['box_11',['Box',['../page_zmarkup_reference.html#zm_tag_Box',1,'']]],
   ['browse_20by_20topic_12',['Browse by Topic',['../index.html#sec_modules',1,'']]],
-  ['built_20in_20reference_20implementations_13',['5. Built-in Reference Implementations',['../page_custom_backends.html#sec_backend_refs',1,'']]],
-  ['built_20in_20widgets_14',['Built-in Widgets',['../page_zmarkup_reference.html#zm_builtin',1,'']]],
-  ['button_15',['Button',['../page_zmarkup_reference.html#zm_tag_Button',1,'']]],
-  ['by_20topic_16',['Browse by Topic',['../index.html#sec_modules',1,'']]]
+  ['built_20in_20devtools_20panels_13',['4. Built-in DevTools Panels',['../page_inspector.html#sec_insp_panels',1,'']]],
+  ['built_20in_20reference_20implementations_14',['5. Built-in Reference Implementations',['../page_custom_backends.html#sec_backend_refs',1,'']]],
+  ['built_20in_20widgets_15',['Built-in Widgets',['../page_zmarkup_reference.html#zm_builtin',1,'']]],
+  ['button_16',['Button',['../page_zmarkup_reference.html#zm_tag_Button',1,'']]],
+  ['by_20topic_17',['Browse by Topic',['../index.html#sec_modules',1,'']]]
 ];

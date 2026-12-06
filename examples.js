@@ -16,5 +16,6 @@ var examples =
     [ "13_i18n_rtl/main.cpp", "13_i18n_rtl_2main_8cpp-example.html", null ],
     [ "14_desktop_workspace/main.cpp", "14_desktop_workspace_2main_8cpp-example.html", null ],
     [ "15_grid_dashboard/main.cpp", "15_grid_dashboard_2main_8cpp-example.html", null ],
-    [ "16_data_table/main.cpp", "16_data_table_2main_8cpp-example.html", null ]
+    [ "16_data_table/main.cpp", "16_data_table_2main_8cpp-example.html", null ],
+    [ "17_inspector/main.cpp", "17_inspector_2main_8cpp-example.html", null ]
 ];

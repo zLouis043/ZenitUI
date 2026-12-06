@@ -1,4 +1,4 @@
 var searchData=
 [
-  ['whitespace_0',['WhiteSpace',['../group__grp__zstyle.html#gae295a4683d154b9d3dbb42d583bdeeb6',1,'ZenitUI']]]
+  ['uistate_0',['UIState',['../group__grp__core.html#gacb7b732cdbb119e2e85a6d39dad99c23',1,'ZenitUI']]]
 ];

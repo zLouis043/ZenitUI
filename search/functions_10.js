@@ -20,11 +20,14 @@ var searchData=
   ['time_17',['time',['../classZenitUI_1_1IPlatform.html#aaf9c903d4b0b70e742c06bfc8095339d',1,'ZenitUI::IPlatform::time()'],['../classZenitUI_1_1Test_1_1MockPlatform.html#a2db7597be2da2a157a5c410a4e0f8644',1,'ZenitUI::Test::MockPlatform::time()'],['../classZenitUI_1_1RaylibPlatform.html#a88da7baa67734d5ee9926721a9897f0a',1,'ZenitUI::RaylibPlatform::time()'],['../classZenitUI_1_1SDL3Platform.html#a57416f2b1010a28999cdcdddeba3ef09',1,'ZenitUI::SDL3Platform::time()']]],
   ['tlayout_18',['TLayout',['../classZenitUI_1_1TLayout.html#a4225e5714ee6a1e6f804daae8d0fa319',1,'ZenitUI::TLayout']]],
   ['toggle_19',['Toggle',['../classZenitUI_1_1UI_1_1Toggle.html#aeeffc5fe0771b56a3635a999248ce5f8',1,'ZenitUI::UI::Toggle']]],
-  ['toggle_20',['toggle',['../classZenitUI_1_1UI_1_1Checkbox.html#a78f2b9d750c298d97db31c70af955724',1,'ZenitUI::UI::Checkbox::toggle()'],['../classZenitUI_1_1UI_1_1FlatTreeModel.html#a4904c60fd11da445625abd4c3a13705a',1,'ZenitUI::UI::FlatTreeModel::toggle()'],['../classZenitUI_1_1UI_1_1Toggle.html#a384a3e8cd4fd134b8c798114a256666d',1,'ZenitUI::UI::Toggle::toggle()']]],
-  ['tooltip_21',['Tooltip',['../classZenitUI_1_1UI_1_1Tooltip.html#a5bbc7888e10be08a0cdd078fbf9811bf',1,'ZenitUI::UI::Tooltip']]],
-  ['transitionprogress_22',['transitionProgress',['../structZenitUI_1_1StyleResolver.html#abfacd74d11e32d37c92f5605fd2ec08f',1,'ZenitUI::StyleResolver']]],
-  ['translatesubtree_23',['translateSubtree',['../classZenitUI_1_1UI_1_1Dropdown.html#afa638f14816b42df0471cfa77f7aa02f',1,'ZenitUI::UI::Dropdown::translateSubtree()'],['../classZenitUI_1_1Layout.html#a7e36c2d73ad2298c4cf330a86715c2e7',1,'ZenitUI::Layout::translateSubtree()']]],
-  ['trigger_24',['trigger',['../classZenitUI_1_1UI_1_1MenuItem.html#a1f84a785f313994470193c14782afc44',1,'ZenitUI::UI::MenuItem']]],
-  ['trim_25',['trim',['../group__grp__zstyle.html#gaefe5d21f5a53c4bee62772282c260974',1,'ZenitUI::ZMarkup']]],
-  ['typography_26',['typography',['../classZenitUI_1_1CodepointSet.html#a7650c656823aefdcad9d7f1a3a4aae9b',1,'ZenitUI::CodepointSet']]]
+  ['toggle_20',['toggle',['../classZenitUI_1_1UI_1_1Checkbox.html#a78f2b9d750c298d97db31c70af955724',1,'ZenitUI::UI::Checkbox::toggle()'],['../classZenitUI_1_1UI_1_1FlatTreeModel.html#a4904c60fd11da445625abd4c3a13705a',1,'ZenitUI::UI::FlatTreeModel::toggle()'],['../classZenitUI_1_1UI_1_1Toggle.html#a384a3e8cd4fd134b8c798114a256666d',1,'ZenitUI::UI::Toggle::toggle()'],['../classZenitUI_1_1Inspector.html#aa79de74ee169d57e42c2012f41591b92',1,'ZenitUI::Inspector::toggle()']]],
+  ['toggleselectedenabled_21',['toggleSelectedEnabled',['../classZenitUI_1_1Inspector.html#af3d21034b65bafe2180404b8673f7489',1,'ZenitUI::Inspector']]],
+  ['toggleselectedvisible_22',['toggleSelectedVisible',['../classZenitUI_1_1Inspector.html#abcabd5adc25fd4b4bd3e4509d96d5d98',1,'ZenitUI::Inspector']]],
+  ['tooltip_23',['Tooltip',['../classZenitUI_1_1UI_1_1Tooltip.html#a5bbc7888e10be08a0cdd078fbf9811bf',1,'ZenitUI::UI::Tooltip']]],
+  ['transitionprogress_24',['transitionProgress',['../structZenitUI_1_1StyleResolver.html#abfacd74d11e32d37c92f5605fd2ec08f',1,'ZenitUI::StyleResolver']]],
+  ['translatesubtree_25',['translateSubtree',['../classZenitUI_1_1UI_1_1Dropdown.html#afa638f14816b42df0471cfa77f7aa02f',1,'ZenitUI::UI::Dropdown::translateSubtree()'],['../classZenitUI_1_1Layout.html#a7e36c2d73ad2298c4cf330a86715c2e7',1,'ZenitUI::Layout::translateSubtree()']]],
+  ['treesearchfilter_26',['treeSearchFilter',['../classZenitUI_1_1Inspector.html#a4caf8903545a27410bea876d0e7e37af',1,'ZenitUI::Inspector']]],
+  ['trigger_27',['trigger',['../classZenitUI_1_1UI_1_1MenuItem.html#a1f84a785f313994470193c14782afc44',1,'ZenitUI::UI::MenuItem']]],
+  ['trim_28',['trim',['../group__grp__zstyle.html#gaefe5d21f5a53c4bee62772282c260974',1,'ZenitUI::ZMarkup']]],
+  ['typography_29',['typography',['../classZenitUI_1_1CodepointSet.html#a7650c656823aefdcad9d7f1a3a4aae9b',1,'ZenitUI::CodepointSet']]]
 ];

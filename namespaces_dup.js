@@ -48,6 +48,11 @@ var namespaces_dup =
       [ "FilterRegistry", "classZenitUI_1_1FilterRegistry.html", "classZenitUI_1_1FilterRegistry" ],
       [ "InputAccumulator", "classZenitUI_1_1InputAccumulator.html", "classZenitUI_1_1InputAccumulator" ],
       [ "InputController", "structZenitUI_1_1InputController.html", "structZenitUI_1_1InputController" ],
+      [ "InspectorConfig", "structZenitUI_1_1InspectorConfig.html", "structZenitUI_1_1InspectorConfig" ],
+      [ "InspectedStyleProp", "structZenitUI_1_1InspectedStyleProp.html", "structZenitUI_1_1InspectedStyleProp" ],
+      [ "InspectedMatchedRule", "structZenitUI_1_1InspectedMatchedRule.html", "structZenitUI_1_1InspectedMatchedRule" ],
+      [ "InspectorPerfStats", "structZenitUI_1_1InspectorPerfStats.html", "structZenitUI_1_1InspectorPerfStats" ],
+      [ "Inspector", "classZenitUI_1_1Inspector.html", "classZenitUI_1_1Inspector" ],
       [ "NodeState", "structZenitUI_1_1NodeState.html", "structZenitUI_1_1NodeState" ],
       [ "NodeConfig", "structZenitUI_1_1NodeConfig.html", "structZenitUI_1_1NodeConfig" ],
       [ "NodeInternal", "structZenitUI_1_1NodeInternal.html", "structZenitUI_1_1NodeInternal" ],
@@ -156,6 +161,10 @@ var namespaces_dup =
         [ "Separable", "group__grp__anim.html#ggaef504487c3a2b15a5acb476bbacba4faa218140cc94a645f77dd15a2af6f640c2", null ],
         [ "Silhouette", "group__grp__anim.html#ggaef504487c3a2b15a5acb476bbacba4faad1b62f6f4bba8a77ff028a6a3d348bcb", null ],
         [ "Custom", "group__grp__anim.html#ggaef504487c3a2b15a5acb476bbacba4faa90589c47f06eb971d548591f23c285af", null ]
+      ] ],
+      [ "InspectorDock", "group__grp__inspector.html#ga518e6f186014236f0d76330b432f995b", [
+        [ "Right", "group__grp__inspector.html#gga518e6f186014236f0d76330b432f995ba92b09c7c48c520c3c55e497875da437c", null ],
+        [ "Bottom", "group__grp__inspector.html#gga518e6f186014236f0d76330b432f995ba2ad9d63b69c4a10a5cc9cad923133bc4", null ]
       ] ],
       [ "Justify", "group__grp__core.html#ga5966a02cd13c9189b3d96de00023ae74", [
         [ "Start", "group__grp__core.html#gga5966a02cd13c9189b3d96de00023ae74aa6122a65eaa676f700ae68d393054a37", null ],

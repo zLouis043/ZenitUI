@@ -1,7 +1,7 @@
 var searchData=
 [
-  ['tabbarposition_0',['TabBarPosition',['../group__grp__widgets.html#ga25c3deb1297f8cbce79eeec869e5d83b',1,'ZenitUI::UI']]],
-  ['textdirection_1',['TextDirection',['../group__grp__core.html#gac28fa96e54442ae1067808809aa83e9f',1,'ZenitUI']]],
-  ['textoverflow_2',['TextOverflow',['../group__grp__zstyle.html#ga2dd627b11ba3b67e21485a9e819ade62',1,'ZenitUI']]],
-  ['transitionfunction_3',['TransitionFunction',['../group__grp__anim.html#gae27ff9cac1e9b8ddc267881d389bcdf8',1,'ZenitUI']]]
+  ['selectorcombinator_0',['SelectorCombinator',['../group__grp__zstyle.html#ga1e94c9e3ede7978b49aecf7d05c96e21',1,'ZenitUI']]],
+  ['shaderlanguage_1',['ShaderLanguage',['../group__grp__core.html#ga544be25d4522a6a93f8e7a6300def03e',1,'ZenitUI']]],
+  ['sortdirection_2',['SortDirection',['../group__grp__widgets.html#ga5ef00057a63d961d3a8910e091498734',1,'ZenitUI::UI']]],
+  ['splitorientation_3',['SplitOrientation',['../group__grp__widgets.html#ga3803efe341002e9f34bcc30291313855',1,'ZenitUI::UI']]]
 ];

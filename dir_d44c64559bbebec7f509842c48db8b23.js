@@ -1,6 +1,7 @@
 var dir_d44c64559bbebec7f509842c48db8b23 =
 [
     [ "components", "dir_d66e8d5a7776834ccee339fd5fd3e729.html", "dir_d66e8d5a7776834ccee339fd5fd3e729" ],
+    [ "inspector", "dir_7645f5daab152a8365105b6128cf9b69.html", "dir_7645f5daab152a8365105b6128cf9b69" ],
     [ "AnimationPlayer.hpp", "AnimationPlayer_8hpp.html", "AnimationPlayer_8hpp" ],
     [ "AnimPrimitives.hpp", "AnimPrimitives_8hpp.html", "AnimPrimitives_8hpp" ],
     [ "Backend.hpp", "Backend_8hpp.html", null ],

@@ -1,4 +1,4 @@
 var searchData=
 [
-  ['kind_0',['Kind',['../structZenitUI_1_1SimpleSelector.html#a084cf5d7373661fef15f76c79c95837b',1,'ZenitUI::SimpleSelector::Kind'],['../structZenitUI_1_1GridTrack.html#a08d115f7c7132a4cc9e6c9b047395576',1,'ZenitUI::GridTrack::Kind']]]
+  ['justify_0',['Justify',['../group__grp__core.html#ga5966a02cd13c9189b3d96de00023ae74',1,'ZenitUI']]]
 ];

@@ -25,5 +25,6 @@ var searchData=
   ['ontoggle_22',['onToggle',['../classZenitUI_1_1UI_1_1Checkbox.html#a621bcd9de3a305be55fa09dd1a8ccd69',1,'ZenitUI::UI::Checkbox::onToggle'],['../classZenitUI_1_1UI_1_1MenuItem.html#aaf675050f475efedd88ac94af0a80534',1,'ZenitUI::UI::MenuItem::onToggle'],['../classZenitUI_1_1UI_1_1Toggle.html#a2234311a1b6a47a9b6f9d8a95455a795',1,'ZenitUI::UI::Toggle::onToggle']]],
   ['ontriggered_23',['onTriggered',['../classZenitUI_1_1UI_1_1MenuItem.html#a959667565e0b064b35bc0f35657c930a',1,'ZenitUI::UI::MenuItem']]],
   ['onvaluechanged_24',['onValueChanged',['../classZenitUI_1_1UI_1_1Slider.html#a4e0cdd0584233f327e86a8ec1be617de',1,'ZenitUI::UI::Slider']]],
-  ['opacity_25',['opacity',['../structZenitUI_1_1FilterContext.html#ae4b07d0f3a29e19e482c56d24da8db76',1,'ZenitUI::FilterContext']]]
+  ['opacity_25',['opacity',['../structZenitUI_1_1FilterContext.html#ae4b07d0f3a29e19e482c56d24da8db76',1,'ZenitUI::FilterContext']]],
+  ['openonattach_26',['openOnAttach',['../structZenitUI_1_1InspectorConfig.html#a3ed7231a3729acf151becd008ee4578b',1,'ZenitUI::InspectorConfig']]]
 ];

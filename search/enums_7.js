@@ -1,5 +1,4 @@
 var searchData=
 [
-  ['layouttype_0',['LayoutType',['../group__grp__core.html#ga77a5f90f8994cfc7161ace78d995c309',1,'ZenitUI']]],
-  ['loglevel_1',['LogLevel',['../group__grp__backends.html#gab65de980c193bb23cf24aa29c1881402',1,'ZenitUI']]]
+  ['kind_0',['Kind',['../structZenitUI_1_1SimpleSelector.html#a084cf5d7373661fef15f76c79c95837b',1,'ZenitUI::SimpleSelector::Kind'],['../structZenitUI_1_1GridTrack.html#a08d115f7c7132a4cc9e6c9b047395576',1,'ZenitUI::GridTrack::Kind']]]
 ];

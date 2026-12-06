@@ -23,5 +23,6 @@ var searchData=
   ['hittestline_20',['hitTestLine',['../classZenitUI_1_1TextEngine.html#a7169372696e43ffd9f313f3715eb7fc1',1,'ZenitUI::TextEngine']]],
   ['hittestpoint_21',['hitTestPoint',['../classZenitUI_1_1TextEngine.html#a8a206acf0608ae05076b6d85fb0f21f7',1,'ZenitUI::TextEngine']]],
   ['horizontalthumb_22',['horizontalThumb',['../structZenitUI_1_1ScrollController.html#a91adcacaa7e90116c259f17873c0a0df',1,'ZenitUI::ScrollController']]],
-  ['hstack_23',['HStack',['../group__grp__widgets.html#gab7c2e63fd323f4eaa177e7066f415db8',1,'ZenitUI::UI']]]
+  ['hoverednode_23',['hoveredNode',['../classZenitUI_1_1Inspector.html#a1aa6f7040cb1239a13b9d37791d85542',1,'ZenitUI::Inspector']]],
+  ['hstack_24',['HStack',['../group__grp__widgets.html#gab7c2e63fd323f4eaa177e7066f415db8',1,'ZenitUI::UI']]]
 ];

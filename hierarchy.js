@@ -136,6 +136,11 @@ var hierarchy =
     [ "ZenitUI::InputAccumulator", "classZenitUI_1_1InputAccumulator.html", null ],
     [ "ZenitUI::InputController", "structZenitUI_1_1InputController.html", null ],
     [ "ZenitUI::InputEvents", "structZenitUI_1_1InputEvents.html", null ],
+    [ "ZenitUI::InspectedMatchedRule", "structZenitUI_1_1InspectedMatchedRule.html", null ],
+    [ "ZenitUI::InspectedStyleProp", "structZenitUI_1_1InspectedStyleProp.html", null ],
+    [ "ZenitUI::Inspector", "classZenitUI_1_1Inspector.html", null ],
+    [ "ZenitUI::InspectorConfig", "structZenitUI_1_1InspectorConfig.html", null ],
+    [ "ZenitUI::InspectorPerfStats", "structZenitUI_1_1InspectorPerfStats.html", null ],
     [ "ZenitUI::IPlatform", "classZenitUI_1_1IPlatform.html", [
       [ "ZenitUI::RaylibPlatform", "classZenitUI_1_1RaylibPlatform.html", null ],
       [ "ZenitUI::SDL3Platform", "classZenitUI_1_1SDL3Platform.html", null ],

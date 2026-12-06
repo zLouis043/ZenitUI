@@ -41,7 +41,7 @@ var NAVTREE =
       [ "Class Members", "functions.html", [
         [ "All", "functions.html", "functions_dup" ],
         [ "Functions", "functions_func.html", "functions_func" ],
-        [ "Variables", "functions_vars.html", null ],
+        [ "Variables", "functions_vars.html", "functions_vars" ],
         [ "Typedefs", "functions_type.html", null ],
         [ "Enumerations", "functions_enum.html", null ]
       ] ]
@@ -56,12 +56,13 @@ var NAVTREE =
 var NAVTREEINDEX =
 [
 "00_demo_2main_8cpp-example.html",
-"classZenitUI_1_1IRenderer.html#aa40df2c3b70f02e44c7cb13044f9a371",
-"classZenitUI_1_1SDL3Renderer.html#a8acbf9bf5a542148bfe4823e6cdb6fc9",
-"classZenitUI_1_1UI_1_1Popup.html#a887151502baa1fe56318bf59d6bc5020",
-"functions.html",
-"group__grp__zstyle.html#gaefe5d21f5a53c4bee62772282c260974",
-"structZenitUI_1_1ScrollController.html#a8197ec70351c1104c61d7985f05a8a50"
+"classZenitUI_1_1IRenderer.html#a8ce877d4bad538b62df8d32177a7e9c2",
+"classZenitUI_1_1RaylibRenderer.html#a3b6985681beddcc578b55dfd8ffa9583",
+"classZenitUI_1_1UI_1_1Dropdown.html#afa638f14816b42df0471cfa77f7aa02f",
+"classZenitUI_1_1UI_1_1VirtualList.html#a866e58c57f1fcdc06e60ebb342f29294",
+"group__grp__core.html#ggac7381a394932a6d9ab7b3a01aa984a8ba6bc362dbf494c61ea117fe3c71ca48a5",
+"structZenitUI_1_1FilterContext.html#a4eee27f7dbe9927f3c24eaf3156cf931",
+"structZenitUI_1_1UIContext.html"
 ];
 
 var SYNCONMSG = 'click to disable panel synchronization';

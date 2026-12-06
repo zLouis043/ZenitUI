@@ -77,5 +77,12 @@ var index =
       [ "Mock (Headless) (<span class=\"tt\">backends/mock/MockBackend.hpp</span>)", "page_available_backends.html#sec_backend_mock", null ],
       [ "Raylib (<span class=\"tt\">backends/raylib/RaylibBackend.hpp</span>)", "page_available_backends.html#sec_backend_raylib", null ],
       [ "SDL3 + OpenGL 3.3 (<span class=\"tt\">backends/sdl3/SDL3Backend.hpp</span>)", "page_available_backends.html#sec_backend_sdl3", null ]
+    ] ],
+    [ "Runtime Visual Debugger (Inspector / DevTools)", "page_inspector.html", [
+      [ "1. Enabling &amp; Linking in CMake", "page_inspector.html#sec_insp_cmake", null ],
+      [ "2. Frame Loop Integration", "page_inspector.html#sec_insp_wiring", null ],
+      [ "3. Isolation Architecture &amp; Critical Invariants", "page_inspector.html#sec_insp_architecture", null ],
+      [ "4. Built-in DevTools Panels", "page_inspector.html#sec_insp_panels", null ],
+      [ "5. Programmatic Control &amp; Headless Testing", "page_inspector.html#sec_insp_programmatic", null ]
     ] ]
 ];
