@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1796423689085,
+  "lastUpdate": 1796579044663,
   "repoUrl": "https://github.com/zLouis043/ZenitUI",
   "entries": {
     "ZenitUI benchmarks": [
@@ -25080,6 +25080,170 @@ window.BENCHMARK_DATA = {
           {
             "name": "system.frame.filtered50.rotAnim",
             "value": 50.091,
+            "unit": "us"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "louis.003.lt@gmail.com",
+            "name": "zLouis043",
+            "username": "zLouis043"
+          },
+          "committer": {
+            "email": "louis.003.lt@gmail.com",
+            "name": "zLouis043",
+            "username": "zLouis043"
+          },
+          "distinct": true,
+          "id": "38806a62a03fe097e97b35f9b7418ab004e4616d",
+          "message": "feat(inspector): complete T1D Perf/Diag tabs, UX polish, example 17, and full docs\n\n- Inspector: add 120-sample FrameTimeGraph, InspectorPerfStats, live DiagnosticSink tab, element.style per-property undo/reset, class chips, tooltips, and Push/Overlay app viewport shrinking\n- Inspector: fix VirtualView horizontal measurement explosion (overflow-x: hidden) and render Tooltip portals via inspectorCtx.renderFrame()\n- Examples & Tests: add responsive 17_inspector showcase and Inspector_T1D tests (14 Inspector tests total)\n- Docs: add dedicated docs/inspector.dox guide, grp_inspector Doxygen module, and README integration docs",
+          "timestamp": "2026-12-06T18:40:44+01:00",
+          "tree_id": "6777115c996248b55516ac82a5cd326215e88d8e",
+          "url": "https://github.com/zLouis043/ZenitUI/commit/38806a62a03fe097e97b35f9b7418ab004e4616d"
+        },
+        "date": 1796579042942,
+        "tool": "customSmallerIsBetter",
+        "benches": [
+          {
+            "name": "parse.zstyle.200rules",
+            "value": 277.538,
+            "unit": "us"
+          },
+          {
+            "name": "parse.zmarkup.100elements",
+            "value": 1.06569,
+            "unit": "us"
+          },
+          {
+            "name": "micro.Value.construct_1term",
+            "value": 0.00404319,
+            "unit": "us"
+          },
+          {
+            "name": "micro.Value.construct_2term",
+            "value": 0.0351129,
+            "unit": "us"
+          },
+          {
+            "name": "micro.Value.lerp",
+            "value": 0.0212291,
+            "unit": "us"
+          },
+          {
+            "name": "micro.ComputedStyle.from",
+            "value": 0.331447,
+            "unit": "us"
+          },
+          {
+            "name": "micro.ComputedStyle.copy",
+            "value": 0.429293,
+            "unit": "us"
+          },
+          {
+            "name": "micro.ComputedStyle.from_with_parent",
+            "value": 0.486016,
+            "unit": "us"
+          },
+          {
+            "name": "micro.evaluateKeyframes",
+            "value": 0.200313,
+            "unit": "us"
+          },
+          {
+            "name": "micro.tickCss.100",
+            "value": 0.671457,
+            "unit": "us"
+          },
+          {
+            "name": "micro.tickCssAndOverlay.100",
+            "value": 20.9158,
+            "unit": "us"
+          },
+          {
+            "name": "micro.tickImperative.100",
+            "value": 21.8207,
+            "unit": "us"
+          },
+          {
+            "name": "micro.tree.addChild.1000",
+            "value": 11.1242,
+            "unit": "us"
+          },
+          {
+            "name": "micro.tree.removeAllChildren.1000",
+            "value": 0.64461,
+            "unit": "us"
+          },
+          {
+            "name": "micro.tree.drawChildren.500",
+            "value": 39.3711,
+            "unit": "us"
+          },
+          {
+            "name": "micro.SmallVector.push_back_inline",
+            "value": 0.00373096,
+            "unit": "us"
+          },
+          {
+            "name": "system.frame.static100",
+            "value": 36.5511,
+            "unit": "us"
+          },
+          {
+            "name": "system.frame.200rules",
+            "value": 71.5492,
+            "unit": "us"
+          },
+          {
+            "name": "system.frame.transitions100",
+            "value": 42.9406,
+            "unit": "us"
+          },
+          {
+            "name": "system.frame.animated100",
+            "value": 70.8522,
+            "unit": "us"
+          },
+          {
+            "name": "system.frame.wide200",
+            "value": 74.8044,
+            "unit": "us"
+          },
+          {
+            "name": "system.frame.layout_stress",
+            "value": 51.03,
+            "unit": "us"
+          },
+          {
+            "name": "system.frame.mixed200",
+            "value": 82.7404,
+            "unit": "us"
+          },
+          {
+            "name": "system.frame.large1000",
+            "value": 391.216,
+            "unit": "us"
+          },
+          {
+            "name": "system.frame.classChange.1000",
+            "value": 388.422,
+            "unit": "us"
+          },
+          {
+            "name": "system.frame.filtered50.static",
+            "value": 38.0334,
+            "unit": "us"
+          },
+          {
+            "name": "system.frame.filtered50.scaleAnim",
+            "value": 57.5542,
+            "unit": "us"
+          },
+          {
+            "name": "system.frame.filtered50.rotAnim",
+            "value": 48.9097,
             "unit": "us"
           }
         ]
