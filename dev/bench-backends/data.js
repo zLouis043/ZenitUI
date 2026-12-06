@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1796423936019,
+  "lastUpdate": 1796579244504,
   "repoUrl": "https://github.com/zLouis043/ZenitUI",
   "entries": {
     "ZenitUI backend benchmarks (Raylib & SDL3)": [
@@ -4143,6 +4143,80 @@ window.BENCHMARK_DATA = {
           {
             "name": "sdl3.frame.filters_10",
             "value": 2798.53,
+            "unit": "us"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "louis.003.lt@gmail.com",
+            "name": "zLouis043",
+            "username": "zLouis043"
+          },
+          "committer": {
+            "email": "louis.003.lt@gmail.com",
+            "name": "zLouis043",
+            "username": "zLouis043"
+          },
+          "distinct": true,
+          "id": "38806a62a03fe097e97b35f9b7418ab004e4616d",
+          "message": "feat(inspector): complete T1D Perf/Diag tabs, UX polish, example 17, and full docs\n\n- Inspector: add 120-sample FrameTimeGraph, InspectorPerfStats, live DiagnosticSink tab, element.style per-property undo/reset, class chips, tooltips, and Push/Overlay app viewport shrinking\n- Inspector: fix VirtualView horizontal measurement explosion (overflow-x: hidden) and render Tooltip portals via inspectorCtx.renderFrame()\n- Examples & Tests: add responsive 17_inspector showcase and Inspector_T1D tests (14 Inspector tests total)\n- Docs: add dedicated docs/inspector.dox guide, grp_inspector Doxygen module, and README integration docs",
+          "timestamp": "2026-12-06T18:40:44+01:00",
+          "tree_id": "6777115c996248b55516ac82a5cd326215e88d8e",
+          "url": "https://github.com/zLouis043/ZenitUI/commit/38806a62a03fe097e97b35f9b7418ab004e4616d"
+        },
+        "date": 1796579242837,
+        "tool": "customSmallerIsBetter",
+        "benches": [
+          {
+            "name": "raylib.frame.static_dashboard",
+            "value": 5396.46,
+            "unit": "us"
+          },
+          {
+            "name": "raylib.render.static_dashboard",
+            "value": 5324,
+            "unit": "us"
+          },
+          {
+            "name": "raylib.frame.rounded_cards_200",
+            "value": 16932.7,
+            "unit": "us"
+          },
+          {
+            "name": "raylib.frame.virtual_scroll_10k",
+            "value": 5293.11,
+            "unit": "us"
+          },
+          {
+            "name": "raylib.frame.filters_10",
+            "value": 2971.04,
+            "unit": "us"
+          },
+          {
+            "name": "sdl3.frame.static_dashboard",
+            "value": 5702.3,
+            "unit": "us"
+          },
+          {
+            "name": "sdl3.render.static_dashboard",
+            "value": 5750.82,
+            "unit": "us"
+          },
+          {
+            "name": "sdl3.frame.rounded_cards_200",
+            "value": 11302.9,
+            "unit": "us"
+          },
+          {
+            "name": "sdl3.frame.virtual_scroll_10k",
+            "value": 4870.08,
+            "unit": "us"
+          },
+          {
+            "name": "sdl3.frame.filters_10",
+            "value": 2658.58,
             "unit": "us"
           }
         ]
