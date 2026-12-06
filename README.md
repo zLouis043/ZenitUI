@@ -164,6 +164,7 @@ All examples (`01`–`16` plus `00_demo`) are **backend-agnostic** and build aga
 | `15_grid_dashboard` | Responsive 2D `Grid` dashboard: live track presets (`Bento`, `Equal 4-Col`, `Mixed auto+fr`), `column-gap`/`row-gap`, nested grids, RTL mirroring, and `@media` breakpoints |
 | `16_data_table` | 10,000-row virtualized `Table`: declarative `TableColumn`s, sticky horizontally-synced header, drag column resize, multi-column sorting, live filters, and custom widget cells |
 | `00_demo` | Complete multi-tab **ShowcaseApp** combining widgets, theming, virtualization, overlays, effects, and motion |
+| `17_inspector` | Runtime DevTools (`ZenitUI::Inspector`): isolated `UIContext`, Push/Overlay viewport mode, Element Picker, Box-Model overlay, live `element.style` editing, Frame-Time graph, and `DiagnosticSink` log |
 
 Run any example directly with:
 
@@ -288,6 +289,33 @@ Then open `build/docs/html/index.html` in your browser. The documentation includ
 * **Writing a Custom Backend** (`docs/custom_backends.dox`) — wiring `UIContext`, minimal vs optional features, behavioral invariants, and `zenitui_register_backend()` auto-registration.
 * **Topic Modules** — Core & Layout, Built-in Widgets, ZMarkup & Data Binding, ZStyle & Diagnostics, Animations & Filters, and Backends & Debugging.
 * **Examples & Backends Galleries** — automatically assembled from `examples/` and `backends/` by `docs/gen_examples.cmake` and `docs/gen_backends.cmake`.
+
+---
+
+## Runtime Visual Debugger (`ZenitUI::Inspector`)
+
+ZenitUI ships an optional browser-style DevTools subsystem as a separate CMake target (`ZenitUI::Inspector`, controlled by `-DZENITUI_BUILD_INSPECTOR=ON`). It runs inside its **own isolated `UIContext`** (separate theme, markup registry, `TextEngine`, and `TargetPool`) via a single-poll `IPlatform` proxy so release builds that do not link it pay zero overhead.
+
+- **Elements & Picker:** deepest-node Element Picker, Box-Model & `Grid` overlay, virtualized live tree with search (`Tag`, `#id`, `.class`, `@ref`), and Push/Overlay viewport docking (live `@media` reflow while resizing).
+- **Styles & Live Edit:** `element.style` inline overrides with per-property undo and reset, CSS class chips, searchable `Computed` styles + `--custom` vars, and specificity-sorted `Matched Rules`.
+- **Perf & Diag:** 120-sample Frame-Time graph (`16.7ms` / `33.3ms` guidelines), `RenderStats` / `TextEngine` telemetry, and a live `DiagnosticSink` (`inspector.diagnosticSink()`).
+
+```cpp
+ZenitUI::Inspector inspector;
+inspector.loadFont("assets/fonts/Inter/Inter_18pt-Regular.ttf");
+inspector.attach(ctx);
+
+while (backend.pollFrame()) {
+    float dt = backend.deltaTime();
+    inspector.update(dt);   // polls platform once, updates DevTools & routes input
+    ctx.runFrame(dt);
+    backend.beginDraw(clearColor);
+    ctx.renderFrame();
+    inspector.render();     // draws Box-Model overlay + DevTools dock & tooltips
+    backend.endDraw();
+}
+inspector.detach();
+```
 
 ---
 

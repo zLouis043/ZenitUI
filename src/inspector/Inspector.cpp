@@ -1,6 +1,7 @@
 #include "Inspector.hpp"
 
 #include <algorithm>
+#include <array>
 #include <cctype>
 #include <cmath>
 #include <cstdio>
@@ -8,6 +9,7 @@
 #include <optional>
 #include <sstream>
 #include <string>
+#include <type_traits>
 #include <unordered_map>
 #include <unordered_set>
 #include <vector>
@@ -44,8 +46,15 @@ namespace ZenitUI
                 allowIme_ = allowIme;
             }
 
+            void setViewportOverride(std::optional<Vec2> vp) noexcept
+            {
+                viewportOverride_ = vp;
+            }
+
             Vec2 viewportSize() override
             {
+                if (viewportOverride_)
+                    return *viewportOverride_;
                 return snap_ ? snap_->viewport : Vec2{1280.0f, 720.0f};
             }
 
@@ -116,13 +125,166 @@ namespace ZenitUI
         private:
             IPlatform *real_{nullptr};
             const FrameSnapshot *snap_{nullptr};
+            std::optional<Vec2> viewportOverride_;
             bool maskPointer_{false};
             bool maskKeyboard_{false};
             bool allowCursor_{true};
             bool allowIme_{true};
         };
 
-        // ---- Standalone formatting & hashing helpers (independent of ZENITUI_DEBUG) ----
+        template <typename InputT, typename Fn>
+        void bindTextInputSubmit(const std::shared_ptr<InputT> &input, Fn &&fn)
+        {
+            if (!input)
+                return;
+            if constexpr (std::is_invocable_v<decltype(input->onSubmit), const std::string &>)
+                input->onSubmit = [f = std::forward<Fn>(fn)](const std::string &)
+                { f(); };
+            else
+                input->onSubmit = std::forward<Fn>(fn);
+        }
+
+        // ---- Live Frame-Time Bar Graph Widget (T1D) ----
+
+        class FrameTimeGraph final : public TLayout<FrameTimeGraph>
+        {
+        public:
+            static constexpr size_t kCapacity = 120;
+
+            FrameTimeGraph() : TLayout<FrameTimeGraph>(LayoutType::Stack)
+            {
+                setStyleTag("FrameTimeGraph");
+                setInteractive(false);
+                setBlocksRaycast(false);
+            }
+
+            void setContext(UIContext *ctx) noexcept { ownerCtx_ = ctx; }
+
+            void pushSample(float ms)
+            {
+                samples_[head_] = std::max(0.0f, ms);
+                head_ = (head_ + 1u) % kCapacity;
+                if (count_ < kCapacity)
+                    ++count_;
+            }
+
+            void clearSamples()
+            {
+                samples_.fill(0.0f);
+                head_ = 0;
+                count_ = 0;
+            }
+
+            size_t sampleCount() const noexcept { return count_; }
+
+            void computeStats(InspectorPerfStats &out) const
+            {
+                out.sampleCount = count_;
+                if (count_ == 0)
+                {
+                    out.lastFrameMs = 0.0f;
+                    out.avgFrameMs = 0.0f;
+                    out.minFrameMs = 0.0f;
+                    out.maxFrameMs = 0.0f;
+                    out.p95FrameMs = 0.0f;
+                    out.fps = 0.0f;
+                    return;
+                }
+
+                std::array<float, kCapacity> sorted{};
+                float sum = 0.0f;
+                float lo = 1e9f;
+                float hi = 0.0f;
+                for (size_t i = 0; i < count_; ++i)
+                {
+                    const float v = sampleChronological(i);
+                    sorted[i] = v;
+                    sum += v;
+                    if (v < lo)
+                        lo = v;
+                    if (v > hi)
+                        hi = v;
+                }
+                std::sort(sorted.begin(), sorted.begin() + static_cast<std::ptrdiff_t>(count_));
+
+                const size_t p95Idx = std::min(count_ - 1u, (count_ * 95u) / 100u);
+                out.lastFrameMs = sampleChronological(count_ - 1u);
+                out.avgFrameMs = sum / static_cast<float>(count_);
+                out.minFrameMs = lo;
+                out.maxFrameMs = hi;
+                out.p95FrameMs = sorted[p95Idx];
+                out.fps = (out.avgFrameMs > 1e-4f) ? (1000.0f / out.avgFrameMs) : 0.0f;
+            }
+
+            void renderContent(float op, const ComputedStyle & /*style*/) override
+            {
+                if (!ownerCtx_ || !ownerCtx_->renderer)
+                    return;
+                IRenderer &r = *ownerCtx_->renderer;
+
+                const Rect box = getRect();
+                const float inset = 4.0f;
+                const Rect plot{
+                    box.x + inset,
+                    box.y + inset,
+                    std::max(0.0f, box.width - inset * 2.0f),
+                    std::max(0.0f, box.height - inset * 2.0f)};
+                if (plot.width <= 2.0f || plot.height <= 2.0f)
+                    return;
+
+                float peak = 35.0f;
+                for (size_t i = 0; i < count_; ++i)
+                    peak = std::max(peak, sampleChronological(i));
+                const float scaleMax = std::clamp(peak * 1.12f, 35.0f, 120.0f);
+
+                auto drawRefLine = [&](float ms, Color col)
+                {
+                    const float frac = std::clamp(ms / scaleMax, 0.0f, 1.0f);
+                    const float y = plot.y + plot.height * (1.0f - frac);
+                    r.fillRect({plot.x, y, plot.width, 1.0f}, col.withAlpha(op));
+                };
+                drawRefLine(16.67f, Color{34, 197, 94, 110});
+                drawRefLine(33.33f, Color{245, 158, 11, 110});
+
+                if (count_ == 0)
+                    return;
+
+                const float stepW = plot.width / static_cast<float>(kCapacity);
+                const float barW = std::max(1.0f, stepW - 0.5f);
+                const size_t startSlot = kCapacity - count_;
+
+                for (size_t i = 0; i < count_; ++i)
+                {
+                    const float ms = sampleChronological(i);
+                    const float frac = std::clamp(ms / scaleMax, 0.0f, 1.0f);
+                    const float barH = std::max(1.0f, plot.height * frac);
+                    const float x = plot.x + static_cast<float>(startSlot + i) * stepW;
+                    const float y = plot.y + plot.height - barH;
+
+                    Color barCol{34, 197, 94, 225};
+                    if (ms > 33.33f)
+                        barCol = Color{239, 68, 68, 235};
+                    else if (ms > 16.67f)
+                        barCol = Color{245, 158, 11, 230};
+
+                    r.fillRect({x, y, barW, barH}, barCol.withAlpha(op));
+                }
+            }
+
+        private:
+            float sampleChronological(size_t i) const noexcept
+            {
+                const size_t base = (count_ == kCapacity) ? head_ : 0u;
+                return samples_[(base + i) % kCapacity];
+            }
+
+            UIContext *ownerCtx_{nullptr};
+            std::array<float, kCapacity> samples_{};
+            size_t head_{0};
+            size_t count_{0};
+        };
+
+        // ---- Standalone formatting & hashing helpers ----
 
         constexpr uint64_t kFnvOffset = 14695981039346656037ULL;
         constexpr uint64_t kFnvPrime = 1099511628211ULL;
@@ -187,14 +349,22 @@ namespace ZenitUI
         {
             switch (u)
             {
-            case Unit::Auto:    return "auto";
-            case Unit::Number:  return "";
-            case Unit::Pixel:   return "px";
-            case Unit::Percent: return "%";
-            case Unit::VW:      return "vw";
-            case Unit::VH:      return "vh";
-            case Unit::PW:      return "pw";
-            case Unit::PH:      return "ph";
+            case Unit::Auto:
+                return "auto";
+            case Unit::Number:
+                return "";
+            case Unit::Pixel:
+                return "px";
+            case Unit::Percent:
+                return "%";
+            case Unit::VW:
+                return "vw";
+            case Unit::VH:
+                return "vh";
+            case Unit::PW:
+                return "pw";
+            case Unit::PH:
+                return "ph";
             }
             return "";
         }
@@ -209,18 +379,30 @@ namespace ZenitUI
                 {
                     switch (op)
                     {
-                    case ValueOp::Add:   return "add";
-                    case ValueOp::Sub:   return "sub";
-                    case ValueOp::Mul:   return "mul";
-                    case ValueOp::Div:   return "div";
-                    case ValueOp::Min:   return "min";
-                    case ValueOp::Max:   return "max";
-                    case ValueOp::Clamp: return "clamp";
-                    case ValueOp::Round: return "round";
-                    case ValueOp::Floor: return "floor";
-                    case ValueOp::Ceil:  return "ceil";
-                    case ValueOp::Mod:   return "mod";
-                    default:             return "calc";
+                    case ValueOp::Add:
+                        return "add";
+                    case ValueOp::Sub:
+                        return "sub";
+                    case ValueOp::Mul:
+                        return "mul";
+                    case ValueOp::Div:
+                        return "div";
+                    case ValueOp::Min:
+                        return "min";
+                    case ValueOp::Max:
+                        return "max";
+                    case ValueOp::Clamp:
+                        return "clamp";
+                    case ValueOp::Round:
+                        return "round";
+                    case ValueOp::Floor:
+                        return "floor";
+                    case ValueOp::Ceil:
+                        return "ceil";
+                    case ValueOp::Mod:
+                        return "mod";
+                    default:
+                        return "calc";
                     }
                 };
                 std::string out = std::string(opName(v.getOp())) + "(";
@@ -343,9 +525,15 @@ namespace ZenitUI
                 const auto &t = ts[i];
                 switch (t.kind)
                 {
-                case GridTrack::Kind::Auto:  out += "auto"; break;
-                case GridTrack::Kind::Fixed: out += formatValue(t.size); break;
-                case GridTrack::Kind::Flex:  out += formatFloat(t.fr) + "fr"; break;
+                case GridTrack::Kind::Auto:
+                    out += "auto";
+                    break;
+                case GridTrack::Kind::Fixed:
+                    out += formatValue(t.size);
+                    break;
+                case GridTrack::Kind::Flex:
+                    out += formatFloat(t.fr) + "fr";
+                    break;
                 }
             }
             return out;
@@ -364,11 +552,16 @@ namespace ZenitUI
         {
             switch (a)
             {
-            case Align::Auto:    return "auto";
-            case Align::Start:   return "start";
-            case Align::Center:  return "center";
-            case Align::End:     return "end";
-            case Align::Stretch: return "stretch";
+            case Align::Auto:
+                return "auto";
+            case Align::Start:
+                return "start";
+            case Align::Center:
+                return "center";
+            case Align::End:
+                return "end";
+            case Align::Stretch:
+                return "stretch";
             }
             return "auto";
         }
@@ -377,10 +570,14 @@ namespace ZenitUI
         {
             switch (j)
             {
-            case Justify::Start:        return "start";
-            case Justify::Center:       return "center";
-            case Justify::End:          return "end";
-            case Justify::SpaceBetween: return "space-between";
+            case Justify::Start:
+                return "start";
+            case Justify::Center:
+                return "center";
+            case Justify::End:
+                return "end";
+            case Justify::SpaceBetween:
+                return "space-between";
             }
             return "start";
         }
@@ -389,9 +586,12 @@ namespace ZenitUI
         {
             switch (p)
             {
-            case Position::Static:   return "static";
-            case Position::Relative: return "relative";
-            case Position::Absolute: return "absolute";
+            case Position::Static:
+                return "static";
+            case Position::Relative:
+                return "relative";
+            case Position::Absolute:
+                return "absolute";
             }
             return "static";
         }
@@ -400,10 +600,14 @@ namespace ZenitUI
         {
             switch (o)
             {
-            case Overflow::Visible: return "visible";
-            case Overflow::Hidden:  return "hidden";
-            case Overflow::Scroll:  return "scroll";
-            case Overflow::Auto:    return "auto";
+            case Overflow::Visible:
+                return "visible";
+            case Overflow::Hidden:
+                return "hidden";
+            case Overflow::Scroll:
+                return "scroll";
+            case Overflow::Auto:
+                return "auto";
             }
             return "visible";
         }
@@ -422,9 +626,12 @@ namespace ZenitUI
         {
             switch (d)
             {
-            case Direction::Auto:   return "auto";
-            case Direction::Row:    return "row";
-            case Direction::Column: return "column";
+            case Direction::Auto:
+                return "auto";
+            case Direction::Row:
+                return "row";
+            case Direction::Column:
+                return "column";
             }
             return "auto";
         }
@@ -433,9 +640,12 @@ namespace ZenitUI
         {
             switch (d)
             {
-            case TextDirection::Auto: return "auto";
-            case TextDirection::LTR:  return "ltr";
-            case TextDirection::RTL:  return "rtl";
+            case TextDirection::Auto:
+                return "auto";
+            case TextDirection::LTR:
+                return "ltr";
+            case TextDirection::RTL:
+                return "rtl";
             }
             return "auto";
         }
@@ -444,20 +654,34 @@ namespace ZenitUI
         {
             switch (c)
             {
-            case CursorShape::Auto:       return "auto";
-            case CursorShape::Default:    return "default";
-            case CursorShape::Pointer:    return "pointer";
-            case CursorShape::Text:       return "text";
-            case CursorShape::Move:       return "move";
-            case CursorShape::Grab:       return "grab";
-            case CursorShape::Grabbing:   return "grabbing";
-            case CursorShape::ResizeEW:   return "ew-resize";
-            case CursorShape::ResizeNS:   return "ns-resize";
-            case CursorShape::ResizeNESW: return "nesw-resize";
-            case CursorShape::ResizeNWSE: return "nwse-resize";
-            case CursorShape::NotAllowed: return "not-allowed";
-            case CursorShape::Crosshair:  return "crosshair";
-            case CursorShape::Wait:       return "wait";
+            case CursorShape::Auto:
+                return "auto";
+            case CursorShape::Default:
+                return "default";
+            case CursorShape::Pointer:
+                return "pointer";
+            case CursorShape::Text:
+                return "text";
+            case CursorShape::Move:
+                return "move";
+            case CursorShape::Grab:
+                return "grab";
+            case CursorShape::Grabbing:
+                return "grabbing";
+            case CursorShape::ResizeEW:
+                return "ew-resize";
+            case CursorShape::ResizeNS:
+                return "ns-resize";
+            case CursorShape::ResizeNESW:
+                return "nesw-resize";
+            case CursorShape::ResizeNWSE:
+                return "nwse-resize";
+            case CursorShape::NotAllowed:
+                return "not-allowed";
+            case CursorShape::Crosshair:
+                return "crosshair";
+            case CursorShape::Wait:
+                return "wait";
             }
             return "auto";
         }
@@ -466,34 +690,111 @@ namespace ZenitUI
         {
             switch (f)
             {
-            case TransitionFunction::Linear:         return "linear";
-            case TransitionFunction::EaseInQuad:     return "ease-in-quad";
-            case TransitionFunction::EaseOutQuad:    return "ease-out-quad";
-            case TransitionFunction::EaseInOutQuad:  return "ease-in-out-quad";
-            case TransitionFunction::EaseInCubic:    return "ease-in-cubic";
-            case TransitionFunction::EaseOutCubic:   return "ease-out-cubic";
-            case TransitionFunction::EaseInOutCubic: return "ease-in-out-cubic";
-            case TransitionFunction::EaseInBack:     return "ease-in-back";
-            case TransitionFunction::EaseOutBack:    return "ease-out-back";
-            case TransitionFunction::EaseOutElastic: return "ease-out-elastic";
-            case TransitionFunction::EaseOutBounce:  return "ease-out-bounce";
+            case TransitionFunction::Linear:
+                return "linear";
+            case TransitionFunction::EaseInQuad:
+                return "ease-in-quad";
+            case TransitionFunction::EaseOutQuad:
+                return "ease-out-quad";
+            case TransitionFunction::EaseInOutQuad:
+                return "ease-in-out-quad";
+            case TransitionFunction::EaseInCubic:
+                return "ease-in-cubic";
+            case TransitionFunction::EaseOutCubic:
+                return "ease-out-cubic";
+            case TransitionFunction::EaseInOutCubic:
+                return "ease-in-out-cubic";
+            case TransitionFunction::EaseInBack:
+                return "ease-in-back";
+            case TransitionFunction::EaseOutBack:
+                return "ease-out-back";
+            case TransitionFunction::EaseOutElastic:
+                return "ease-out-elastic";
+            case TransitionFunction::EaseOutBounce:
+                return "ease-out-bounce";
             }
             return "linear";
         }
 
         std::string formatPropValue(const PropValue &pv)
         {
-            return std::visit([](const auto &x) { return formatStyleField(x); }, pv);
+            return std::visit([](const auto &x)
+                              { return formatStyleField(x); }, pv);
+        }
+
+        void collectInlineOverrides(const Style &s, std::vector<InspectedStyleProp> &out)
+        {
+            out.clear();
+
+            if (!s.customProps.empty())
+            {
+                std::vector<std::pair<std::string, std::string>> vars(
+                    s.customProps.begin(), s.customProps.end());
+                std::sort(vars.begin(), vars.end(),
+                          [](const auto &a, const auto &b)
+                          { return a.first < b.first; });
+                for (const auto &[k, v] : vars)
+                {
+                    InspectedStyleProp entry;
+                    entry.name = k;
+                    entry.value = v;
+                    entry.isCustomProp = true;
+                    out.push_back(std::move(entry));
+                }
+            }
+
+            if (!s.unresolvedProps.empty())
+            {
+                std::vector<std::pair<std::string, std::string>> unres(
+                    s.unresolvedProps.begin(), s.unresolvedProps.end());
+                std::sort(unres.begin(), unres.end(),
+                          [](const auto &a, const auto &b)
+                          { return a.first < b.first; });
+                for (const auto &[k, v] : unres)
+                {
+                    InspectedStyleProp entry;
+                    entry.name = camelToKebab(k);
+                    entry.camelName = k;
+                    entry.value = v;
+                    out.push_back(std::move(entry));
+                }
+            }
+
+            auto setColorIfMatch = [](InspectedStyleProp &e, const auto &val)
+            {
+                if constexpr (std::is_same_v<std::decay_t<decltype(val)>, Color>)
+                {
+                    e.hasColor = true;
+                    e.color = val;
+                }
+            };
+
+#define X(T, field, def)                               \
+    if (s.field.is_set)                                \
+    {                                                  \
+        InspectedStyleProp entry;                      \
+        entry.name = camelToKebab(#field);             \
+        entry.camelName = #field;                      \
+        entry.value = formatStyleField(s.field.value); \
+        setColorIfMatch(entry, s.field.value);         \
+        out.push_back(std::move(entry));               \
+    }
+            BUBBLE_STYLE_PROPS(X)
+#undef X
         }
 
         std::string formatSelectorComponent(SimpleSelector::Kind kind, const std::string &name)
         {
             switch (kind)
             {
-            case SimpleSelector::Kind::Class: return "." + name;
-            case SimpleSelector::Kind::Id:    return "#" + name;
-            case SimpleSelector::Kind::Any:   return "*";
-            case SimpleSelector::Kind::Tag:   return name;
+            case SimpleSelector::Kind::Class:
+                return "." + name;
+            case SimpleSelector::Kind::Id:
+                return "#" + name;
+            case SimpleSelector::Kind::Any:
+                return "*";
+            case SimpleSelector::Kind::Tag:
+                return name;
             }
             return name;
         }
@@ -508,10 +809,18 @@ namespace ZenitUI
                 {
                     switch (ss.combinator)
                     {
-                    case SelectorCombinator::Descendant:      out += " "; break;
-                    case SelectorCombinator::Child:           out += " > "; break;
-                    case SelectorCombinator::AdjacentSibling: out += " + "; break;
-                    case SelectorCombinator::GeneralSibling:  out += " ~ "; break;
+                    case SelectorCombinator::Descendant:
+                        out += " ";
+                        break;
+                    case SelectorCombinator::Child:
+                        out += " > ";
+                        break;
+                    case SelectorCombinator::AdjacentSibling:
+                        out += " + ";
+                        break;
+                    case SelectorCombinator::GeneralSibling:
+                        out += " ~ ";
+                        break;
                     }
                 }
                 const bool implicitAny =
@@ -524,11 +833,16 @@ namespace ZenitUI
                 for (const auto &[kind, name] : ss.extras)
                     out += formatSelectorComponent(kind, name);
 
-                if (ss.requireHover)    out += ":hover";
-                if (ss.requirePressed)  out += ":pressed";
-                if (ss.requireFocus)    out += ":focus";
-                if (ss.requireDisabled) out += ":disabled";
-                if (ss.requireChecked)  out += ":checked";
+                if (ss.requireHover)
+                    out += ":hover";
+                if (ss.requirePressed)
+                    out += ":pressed";
+                if (ss.requireFocus)
+                    out += ":focus";
+                if (ss.requireDisabled)
+                    out += ":disabled";
+                if (ss.requireChecked)
+                    out += ":checked";
 
                 for (const auto &neg : ss.negations)
                 {
@@ -546,11 +860,16 @@ namespace ZenitUI
                             out += formatSelectorComponent(it.kind, it.name);
                         for (const auto &[k, n] : it.extras)
                             out += formatSelectorComponent(k, n);
-                        if (it.requireHover)    out += ":hover";
-                        if (it.requirePressed)  out += ":pressed";
-                        if (it.requireFocus)    out += ":focus";
-                        if (it.requireDisabled) out += ":disabled";
-                        if (it.requireChecked)  out += ":checked";
+                        if (it.requireHover)
+                            out += ":hover";
+                        if (it.requirePressed)
+                            out += ":pressed";
+                        if (it.requireFocus)
+                            out += ":focus";
+                        if (it.requireDisabled)
+                            out += ":disabled";
+                        if (it.requireChecked)
+                            out += ":checked";
                     }
                     out += ")";
                 }
@@ -586,7 +905,8 @@ namespace ZenitUI
                 std::vector<std::pair<std::string, std::string>> sorted(
                     s.customProps.begin(), s.customProps.end());
                 std::sort(sorted.begin(), sorted.end(),
-                          [](const auto &a, const auto &b) { return a.first < b.first; });
+                          [](const auto &a, const auto &b)
+                          { return a.first < b.first; });
                 for (const auto &[k, v] : sorted)
                     append(k, v);
             }
@@ -595,7 +915,8 @@ namespace ZenitUI
                 std::vector<std::pair<std::string, std::string>> sorted(
                     s.unresolvedProps.begin(), s.unresolvedProps.end());
                 std::sort(sorted.begin(), sorted.end(),
-                          [](const auto &a, const auto &b) { return a.first < b.first; });
+                          [](const auto &a, const auto &b)
+                          { return a.first < b.first; });
                 for (const auto &[k, v] : sorted)
                     append(k, v);
             }
@@ -617,13 +938,20 @@ namespace ZenitUI
         std::string formatCompactStateBadges(const Layout &node)
         {
             std::string s;
-            if (node.isHoveredState())  s += "H";
-            if (node.isPressedState())  s += "P";
-            if (node.isFocusedState())  s += "F";
-            if (node.isCheckedState())  s += "C";
-            if (node.isDisabledState()) s += "D";
-            if (node.isPortal())        s += (s.empty() ? "Ptl" : " Ptl");
-            if (!node.isVisible())      s += (s.empty() ? "Hid" : " Hid");
+            if (node.isHoveredState())
+                s += "H";
+            if (node.isPressedState())
+                s += "P";
+            if (node.isFocusedState())
+                s += "F";
+            if (node.isCheckedState())
+                s += "C";
+            if (node.isDisabledState())
+                s += "D";
+            if (node.isPortal())
+                s += (s.empty() ? "Ptl" : " Ptl");
+            if (!node.isVisible())
+                s += (s.empty() ? "Hid" : " Hid");
             return s;
         }
 
@@ -637,10 +965,14 @@ namespace ZenitUI
         {
             switch (t)
             {
-            case LayoutType::Stack:      return "Stack";
-            case LayoutType::Vertical:   return "Vertical";
-            case LayoutType::Horizontal: return "Horizontal";
-            case LayoutType::Grid:       return "Grid";
+            case LayoutType::Stack:
+                return "Stack";
+            case LayoutType::Vertical:
+                return "Vertical";
+            case LayoutType::Horizontal:
+                return "Horizontal";
+            case LayoutType::Grid:
+                return "Grid";
             }
             return "Layout";
         }
@@ -784,19 +1116,19 @@ namespace ZenitUI
                 parentH = pr.height;
             }
 
-            m.margin.left   = st.margin.left.isAuto()   ? 0.0f : std::max(0.0f, st.margin.left.resolveH(parentW, parentH, vp));
-            m.margin.right  = st.margin.right.isAuto()  ? 0.0f : std::max(0.0f, st.margin.right.resolveH(parentW, parentH, vp));
-            m.margin.top    = st.margin.top.isAuto()    ? 0.0f : std::max(0.0f, st.margin.top.resolveV(parentW, parentH, vp));
+            m.margin.left = st.margin.left.isAuto() ? 0.0f : std::max(0.0f, st.margin.left.resolveH(parentW, parentH, vp));
+            m.margin.right = st.margin.right.isAuto() ? 0.0f : std::max(0.0f, st.margin.right.resolveH(parentW, parentH, vp));
+            m.margin.top = st.margin.top.isAuto() ? 0.0f : std::max(0.0f, st.margin.top.resolveV(parentW, parentH, vp));
             m.margin.bottom = st.margin.bottom.isAuto() ? 0.0f : std::max(0.0f, st.margin.bottom.resolveV(parentW, parentH, vp));
 
-            m.border.left   = std::max(0.0f, st.borderWidth.left.resolveH(r.width, r.height, vp));
-            m.border.right  = std::max(0.0f, st.borderWidth.right.resolveH(r.width, r.height, vp));
-            m.border.top    = std::max(0.0f, st.borderWidth.top.resolveV(r.width, r.height, vp));
+            m.border.left = std::max(0.0f, st.borderWidth.left.resolveH(r.width, r.height, vp));
+            m.border.right = std::max(0.0f, st.borderWidth.right.resolveH(r.width, r.height, vp));
+            m.border.top = std::max(0.0f, st.borderWidth.top.resolveV(r.width, r.height, vp));
             m.border.bottom = std::max(0.0f, st.borderWidth.bottom.resolveV(r.width, r.height, vp));
 
-            m.padding.left   = std::max(0.0f, st.padding.left.resolveH(r.width, r.height, vp));
-            m.padding.right  = std::max(0.0f, st.padding.right.resolveH(r.width, r.height, vp));
-            m.padding.top    = std::max(0.0f, st.padding.top.resolveV(r.width, r.height, vp));
+            m.padding.left = std::max(0.0f, st.padding.left.resolveH(r.width, r.height, vp));
+            m.padding.right = std::max(0.0f, st.padding.right.resolveH(r.width, r.height, vp));
+            m.padding.top = std::max(0.0f, st.padding.top.resolveV(r.width, r.height, vp));
             m.padding.bottom = std::max(0.0f, st.padding.bottom.resolveV(r.width, r.height, vp));
 
             m.borderBox = r;
@@ -818,18 +1150,31 @@ namespace ZenitUI
             return m;
         }
 
+        struct TreeCounts
+        {
+            size_t total{0};
+            size_t visible{0};
+            size_t animated{0};
+            size_t portals{0};
+        };
+
         void fingerprintAndCountTree(const Layout &node,
                                      bool showHidden,
                                      bool filtering,
                                      uint64_t &structFp,
                                      uint64_t &metaFp,
-                                     size_t &total,
-                                     size_t &visible)
+                                     TreeCounts &counts)
         {
-            ++total;
+            ++counts.total;
             const bool vis = node.isVisible();
             if (vis)
-                ++visible;
+            {
+                ++counts.visible;
+                if (node.hasActiveAnimations())
+                    ++counts.animated;
+                if (node.isPortal())
+                    ++counts.portals;
+            }
 
             if (!vis && !showHidden)
                 return;
@@ -872,7 +1217,7 @@ namespace ZenitUI
             for (const auto &c : node.children)
             {
                 if (c)
-                    fingerprintAndCountTree(*c, showHidden, filtering, structFp, metaFp, total, visible);
+                    fingerprintAndCountTree(*c, showHidden, filtering, structFp, metaFp, counts);
             }
         }
 
@@ -987,6 +1332,17 @@ namespace ZenitUI
                 color: #E2E8F0;
             }
 
+            Tooltip {
+                background: #0B1120;
+                border-width: 1px;
+                border-color: #38BDF8;
+                radius: 5px;
+                padding: 5px 8px;
+                color: #F1F5F9;
+                font-size: 11px;
+                box-shadow: 0px 4px 14px #000000BB;
+            }
+
             .insp-root {
                 width: 100%;
                 height: 100%;
@@ -995,7 +1351,7 @@ namespace ZenitUI
 
             .insp-dock {
                 position: absolute;
-                background: #111520F2;
+                background: #111520F5;
                 border-color: #2A3348;
                 box-shadow: 0px 0px 18px #00000099;
             }
@@ -1016,8 +1372,9 @@ namespace ZenitUI
 
             .insp-toolbar {
                 width: 100%;
-                padding: 6px 8px;
-                gap: 6px;
+                padding: 5px 8px;
+                gap: 4px;
+                wrap: true;
                 align-items: center;
                 background: #161B29;
                 border-width: 0px 0px 1px 0px;
@@ -1029,10 +1386,14 @@ namespace ZenitUI
                 font-size: 12px;
                 color: #7DD3FC;
                 grow: 1;
+                min-width: 56px;
+                white-space: nowrap;
+                text-overflow: ellipsis;
+                overflow: hidden;
             }
 
             Button.insp-btn {
-                padding: 4px 8px;
+                padding: 3px 7px;
                 radius: 4px;
                 background: #1E2638;
                 border-width: 1px;
@@ -1040,6 +1401,7 @@ namespace ZenitUI
                 color: #CBD5E1;
                 font-size: 11px;
                 cursor: pointer;
+                shrink: 0;
             }
             Button.insp-btn:hover {
                 background: #28334C;
@@ -1061,6 +1423,7 @@ namespace ZenitUI
                 color: #CBD5E1;
                 font-size: 11px;
                 cursor: pointer;
+                shrink: 0;
             }
             Button.insp-mini:hover {
                 background: #253048;
@@ -1073,9 +1436,42 @@ namespace ZenitUI
                 color: #FFFFFF;
             }
 
+            Button.insp-danger {
+                padding: 2px 6px;
+                radius: 4px;
+                background: #2B1820;
+                border-width: 1px;
+                border-color: #7F1D1D;
+                color: #FCA5A5;
+                font-size: 11px;
+                cursor: pointer;
+                shrink: 0;
+            }
+            Button.insp-danger:hover {
+                background: #7F1D1D;
+                border-color: #EF4444;
+                color: #FFFFFF;
+            }
+
+            Button.insp-chip {
+                padding: 2px 7px;
+                radius: 999px;
+                background: #1E293B;
+                border-width: 1px;
+                border-color: #334155;
+                color: #93C5FD;
+                font-size: 11px;
+                cursor: pointer;
+            }
+            Button.insp-chip:hover {
+                background: #7F1D1D;
+                border-color: #EF4444;
+                color: #FFFFFF;
+            }
+
             .insp-selection {
                 width: 100%;
-                padding: 7px 10px;
+                padding: 6px 10px;
                 gap: 2px;
                 background: #141926;
                 border-width: 0px 0px 1px 0px;
@@ -1119,7 +1515,7 @@ namespace ZenitUI
             }
 
             TabBar .tab-button {
-                padding: 4px 10px;
+                padding: 4px 9px;
                 radius: 4px;
                 background: transparent;
                 border-width: 0px;
@@ -1147,17 +1543,24 @@ namespace ZenitUI
                 gap: 6px;
             }
 
-            .insp-tree-bar {
+            .insp-bar {
                 width: 100%;
                 gap: 4px;
                 align-items: center;
             }
 
+            .insp-wrap-bar {
+                width: 100%;
+                gap: 4px;
+                wrap: true;
+                align-items: center;
+            }
+
             TextInput.insp-search {
                 grow: 1;
-                min-width: 0;
-                height: 26px;
-                padding: 4px 8px;
+                min-width: 90px;
+                height: 25px;
+                padding: 3px 8px;
                 radius: 4px;
                 background: #0D111B;
                 border-width: 1px;
@@ -1172,12 +1575,20 @@ namespace ZenitUI
             .insp-tree-host {
                 width: 100%;
                 grow: 1;
-                min-height: 80px;
+                min-height: 120px;
                 background: #0C1018;
                 border-width: 1px;
                 border-color: #232C40;
                 radius: 5px;
                 padding: 3px;
+            }
+
+            /* Critical: overflow-x: hidden keeps VirtualView rows bound to viewport width (no 1e9f % explosion) */
+            VirtualView.insp-vlist {
+                width: 100%;
+                height: 100%;
+                overflow-x: hidden;
+                overflow-y: auto;
             }
 
             .insp-tree-row {
@@ -1211,6 +1622,7 @@ namespace ZenitUI
                 border-width: 0px;
                 color: #94A3B8;
                 font-size: 10px;
+                shrink: 0;
             }
             Button.insp-tree-toggle:hover {
                 color: #FFFFFF;
@@ -1232,11 +1644,13 @@ namespace ZenitUI
                 background: #1E293B;
                 color: #FBBF24;
                 font-size: 10px;
+                shrink: 0;
             }
 
             .insp-tree-size {
                 font-size: 10px;
                 color: #64748B;
+                shrink: 0;
             }
 
             .insp-card {
@@ -1246,7 +1660,7 @@ namespace ZenitUI
                 background: #161C2B;
                 border-width: 1px;
                 border-color: #252E42;
-                gap: 4px;
+                gap: 5px;
             }
 
             .insp-card-title {
@@ -1260,7 +1674,39 @@ namespace ZenitUI
                 color: #E2E8F0;
             }
 
-            /* ---- T1C Style Inspector rows & rule cards ---- */
+            /* ---- Styles Tab: Inline Overrides + Computed + Rules ---- */
+            .insp-styles-scroll {
+                width: 100%;
+                grow: 1;
+                min-height: 0;
+                overflow-x: hidden;
+                overflow-y: auto;
+            }
+
+            .insp-inline-list {
+                width: 100%;
+                max-height: 96px;
+                overflow-x: hidden;
+                overflow-y: auto;
+                background: #0D111A;
+                border-width: 1px;
+                border-color: #212A3E;
+                radius: 4px;
+                padding: 4px;
+            }
+
+            .insp-inline-row {
+                width: 100%;
+                padding: 2px 4px;
+                gap: 6px;
+                align-items: center;
+                radius: 3px;
+                cursor: pointer;
+            }
+            .insp-inline-row:hover {
+                background: #1A2234;
+            }
+
             .insp-prop-row {
                 width: 100%;
                 height: 100%;
@@ -1269,13 +1715,18 @@ namespace ZenitUI
                 align-items: center;
                 border-width: 0px 0px 1px 0px;
                 border-color: #161D2C;
+                cursor: pointer;
+            }
+            .insp-prop-row:hover {
+                background: #192234;
             }
             .insp-prop-row.default-prop {
                 opacity: 0.62;
             }
             .insp-prop-name {
-                width: 46%;
+                width: 44%;
                 min-width: 0;
+                shrink: 0;
                 font-size: 11px;
                 color: #93C5FD;
                 white-space: nowrap;
@@ -1291,6 +1742,7 @@ namespace ZenitUI
                 radius: 2px;
                 border-width: 1px;
                 border-color: #64748B;
+                shrink: 0;
             }
             .insp-prop-val {
                 grow: 1;
@@ -1305,12 +1757,14 @@ namespace ZenitUI
             .insp-rules-scroll {
                 width: 100%;
                 grow: 1;
-                min-height: 80px;
+                min-height: 120px;
                 background: #0C1018;
                 border-width: 1px;
                 border-color: #232C40;
                 radius: 5px;
                 padding: 6px;
+                overflow-x: hidden;
+                overflow-y: auto;
             }
 
             .insp-rule-card {
@@ -1343,6 +1797,47 @@ namespace ZenitUI
                 background: #1E293B;
                 color: #94A3B8;
                 font-size: 10px;
+                shrink: 0;
+            }
+
+            /* ---- Perf Graph & Diagnostics ---- */
+            .insp-graph-host {
+                width: 100%;
+                height: 80px;
+                background: #0A0E17;
+                border-width: 1px;
+                border-color: #232C40;
+                radius: 5px;
+            }
+
+            .insp-diag-card {
+                width: 100%;
+                padding: 6px 8px;
+                radius: 5px;
+                background: #141A28;
+                border-width: 1px 1px 1px 3px;
+                border-color: #38BDF8;
+                gap: 2px;
+            }
+            .insp-diag-card.sev-error {
+                border-color: #EF4444;
+            }
+            .insp-diag-card.sev-warning {
+                border-color: #F59E0B;
+            }
+            .insp-diag-card.sev-info {
+                border-color: #38BDF8;
+            }
+
+            .insp-diag-head {
+                font: inspector-bold, inspector, inter-semibold;
+                font-size: 11px;
+                color: #F8FAFC;
+            }
+
+            .insp-diag-hint {
+                font-size: 11px;
+                color: #7DD3FC;
             }
         )zs";
 
@@ -1352,9 +1847,10 @@ namespace ZenitUI
                     Stack.insp-handle@resize-handle {}
                     VStack.insp-body@body {
                         HStack.insp-toolbar {
-                            Text.insp-title "ZenitUI DevTools"
+                            Text.insp-title "DevTools"
                             Button.insp-btn@btn-pick "Pick"
                             Button.insp-btn@btn-box "Box"
+                            Button.insp-btn@btn-push "Push"
                             Button.insp-btn@btn-dock "Bottom"
                             Button.insp-btn@btn-close "X"
                         }
@@ -1366,7 +1862,7 @@ namespace ZenitUI
 
                         TabView@insp-tabs selected="0" position="top" {
                             Tab title="Elements" {
-                                HStack.insp-tree-bar {
+                                HStack.insp-bar {
                                     TextInput.insp-search@tree-search placeholder="Filter tag, #id, .class, @ref..."
                                     Button.insp-mini@btn-tree-expand "+"
                                     Button.insp-mini@btn-tree-collapse "-"
@@ -1374,7 +1870,7 @@ namespace ZenitUI
                                 }
 
                                 Stack.insp-tree-host {
-                                    VirtualView@elem-tree uniform-height="24" width="100%" height="100%"
+                                    VirtualView.insp-vlist@elem-tree uniform-height="24"
                                 }
 
                                 Text.insp-muted@elem-tree-summary "Nodes: 0"
@@ -1386,51 +1882,94 @@ namespace ZenitUI
                             }
 
                             Tab title="Styles" {
-                                VStack.insp-card {
-                                    Text.insp-card-title "LIVE EDIT (SELECTED NODE)"
-                                    HStack.insp-tree-bar {
-                                        Button.insp-mini@btn-edit-vis "Vis"
-                                        Button.insp-mini@btn-edit-en "En"
-                                        Button.insp-mini@btn-edit-op-dec "Op-"
-                                        Button.insp-mini@btn-edit-op-inc "Op+"
-                                        TextInput.insp-search@class-edit-input placeholder="class..."
-                                        Button.insp-mini@btn-cls-add "+Cls"
-                                        Button.insp-mini@btn-cls-rem "-Cls"
+                                ScrollView.insp-styles-scroll {
+                                    VStack width="100%" gap="6px" {
+                                        VStack.insp-card {
+                                            HStack.insp-bar {
+                                                Text.insp-card-title grow="1" "STATE & CLASSES"
+                                                Text.insp-muted@lbl-edit-opacity "Op: 100%"
+                                            }
+                                            HStack.insp-wrap-bar {
+                                                Button.insp-mini@btn-edit-vis "Visible"
+                                                Button.insp-mini@btn-edit-en "Enabled"
+                                                Button.insp-mini@btn-edit-op-dec "Op -"
+                                                Button.insp-mini@btn-edit-op-inc "Op +"
+                                            }
+                                            HStack.insp-wrap-bar@class-chips-bar {}
+                                            HStack.insp-bar {
+                                                TextInput.insp-search@class-edit-input placeholder="Add CSS class..."
+                                                Button.insp-mini@btn-cls-add "+ Class"
+                                            }
+                                        }
+
+                                        VStack.insp-card {
+                                            HStack.insp-bar {
+                                                Text.insp-card-title grow="1" "element.style (INLINE)"
+                                                Button.insp-danger@btn-style-reset "Reset"
+                                            }
+                                            ScrollView.insp-inline-list {
+                                                VStack@inline-overrides-list width="100%" gap="2px" {}
+                                            }
+                                            HStack.insp-bar {
+                                                TextInput.insp-search@style-edit-input placeholder="background: #2563EB; padding: 12px;"
+                                                Button.insp-mini@btn-style-apply "Apply"
+                                            }
+                                            Text.insp-muted@style-edit-status wrap="true" ""
+                                        }
+
+                                        HStack.insp-wrap-bar {
+                                            Button.insp-mini@btn-sub-computed "Computed"
+                                            Button.insp-mini@btn-sub-rules "Rules"
+                                            TextInput.insp-search@style-search placeholder="Filter prop or value..."
+                                            Button.insp-mini@btn-style-defaults "Changed"
+                                        }
+
+                                        Stack.insp-tree-host@style-computed-pane height="220px" {
+                                            VirtualView.insp-vlist@style-props-list uniform-height="22"
+                                        }
+
+                                        ScrollView.insp-rules-scroll@style-rules-pane height="220px" {
+                                            VStack@style-rules-list width="100%" gap="6px" {}
+                                        }
+
+                                        Text.insp-muted@style-footer "Click any Computed property to edit it."
                                     }
-                                    HStack.insp-tree-bar {
-                                        TextInput.insp-search@style-edit-input placeholder="background: #2563EB; padding: 12px;"
-                                        Button.insp-mini@btn-style-apply "Apply"
-                                    }
-                                    Text.insp-muted@style-edit-status wrap="true" ""
                                 }
-
-                                HStack.insp-tree-bar {
-                                    Button.insp-mini@btn-sub-computed "Computed"
-                                    Button.insp-mini@btn-sub-rules "Rules"
-                                    TextInput.insp-search@style-search placeholder="Filter prop or value..."
-                                    Button.insp-mini@btn-style-defaults "All"
-                                }
-
-                                Stack.insp-tree-host@style-computed-pane {
-                                    VirtualView@style-props-list uniform-height="22" width="100%" height="100%"
-                                }
-
-                                ScrollView.insp-rules-scroll@style-rules-pane {
-                                    VStack@style-rules-list width="100%" gap="6px" {}
-                                }
-
-                                Text.insp-muted@style-footer "Select a node to inspect styles."
                             }
 
                             Tab title="Perf" {
                                 ScrollView width="100%" grow="1" min-height="0" {
                                     VStack width="100%" gap="8px" {
                                         VStack.insp-card {
-                                            Text.insp-card-title "FRAME & RENDER STATS"
+                                            HStack.insp-bar {
+                                                Text.insp-card-title grow="1" "FRAME TIME GRAPH (16.7ms / 33.3ms)"
+                                                Button.insp-mini@btn-perf-reset "Reset"
+                                            }
+                                            Stack.insp-graph-host@perf-graph-host {}
                                             Text.insp-mono@perf-summary wrap="true" "-"
+                                        }
+                                        VStack.insp-card {
+                                            Text.insp-card-title "RENDERER & TEXT ATLAS"
+                                            Text.insp-mono@perf-render-summary wrap="true" "-"
                                         }
                                     }
                                 }
+                            }
+
+                            Tab title="Diag" {
+                                HStack.insp-wrap-bar {
+                                    TextInput.insp-search@diag-search placeholder="Filter diagnostics..."
+                                    Button.insp-mini@btn-diag-err "E:0"
+                                    Button.insp-mini@btn-diag-warn "W:0"
+                                    Button.insp-mini@btn-diag-info "I:0"
+                                    Button.insp-mini@btn-diag-clear "Clear"
+                                }
+
+                                ScrollView.insp-rules-scroll {
+                                    VStack@diag-list width="100%" gap="6px" {}
+                                }
+
+                                Text.insp-muted@diag-footer "No diagnostics recorded."
                             }
                         }
                     }
@@ -1447,6 +1986,41 @@ namespace ZenitUI
             std::weak_ptr<UI::Text> label;
             std::weak_ptr<UI::Text> badge;
             std::weak_ptr<UI::Text> size;
+        };
+
+        class InspectorDiagnosticSink final : public DiagnosticSink
+        {
+        public:
+            explicit InspectorDiagnosticSink(Impl &owner) : owner_(owner) {}
+
+            void report(ZStyleDiagnostic d) override
+            {
+                owner_.recordDiagnostic(std::move(d));
+            }
+
+            bool hasErrors() const override
+            {
+                for (const auto &d : owner_.allDiagnostics)
+                {
+                    if (d.severity == DiagnosticSeverity::Error)
+                        return true;
+                }
+                return false;
+            }
+
+            std::vector<ZStyleDiagnostic> sorted() const override
+            {
+                std::vector<ZStyleDiagnostic> out = owner_.allDiagnostics;
+                std::sort(out.begin(), out.end(), [](const ZStyleDiagnostic &a, const ZStyleDiagnostic &b)
+                          {
+                    if (a.span.file != b.span.file) return a.span.file < b.span.file;
+                    if (a.span.line != b.span.line) return a.span.line < b.span.line;
+                    return a.span.column < b.span.column; });
+                return out;
+            }
+
+        private:
+            Impl &owner_;
         };
 
         InspectorConfig cfg;
@@ -1472,17 +2046,23 @@ namespace ZenitUI
         std::shared_ptr<Layout> styleComputedPane;
         std::shared_ptr<Layout> styleRulesPane;
         std::shared_ptr<Layout> styleRulesList;
+        std::shared_ptr<Layout> inlineOverridesList;
+        std::shared_ptr<Layout> classChipsBar;
         std::shared_ptr<UI::TextInput> styleSearchInput;
         std::shared_ptr<UI::TextInput> styleEditInput;
         std::shared_ptr<UI::TextInput> classEditInput;
         std::shared_ptr<UI::Text> styleEditStatus;
+
+        // ---- T1D Perf & Diagnostics widget refs ----
+        std::shared_ptr<FrameTimeGraph> frameTimeGraph;
+        std::shared_ptr<UI::TextInput> diagSearchInput;
+        std::shared_ptr<Layout> diagList;
 
         bool attached{false};
         bool open{false};
         bool picking{false};
         bool resizing{false};
         float panelSize{360.0f};
-        float smoothedDt{1.0f / 60.0f};
 
         bool wantsCapturePointer{false};
         bool wantsCaptureKeyboard{false};
@@ -1504,14 +2084,14 @@ namespace ZenitUI
         bool treeModelDirty{true};
         bool treeViewDirty{true};
         int pendingScrollRow{-1};
-        size_t totalNodeCount{0};
-        size_t visibleNodeCount{0};
+        TreeCounts treeCounts{};
 
         // ---- Style Inspector state (T1C) ----
         std::string styleSearchQuery;
         std::string styleSearchLower;
         bool showingRulesSubtab{false};
         std::vector<InspectedStyleProp> styleProps;
+        std::vector<InspectedStyleProp> inlineOverrides;
         std::vector<InspectedMatchedRule> matchedRules;
         const Layout *lastStyleTargetPtr{nullptr};
         uint64_t lastStyleMetaFp{0};
@@ -1520,15 +2100,45 @@ namespace ZenitUI
         bool styleModelDirty{true};
         bool stylePropsViewDirty{true};
         bool styleRulesViewDirty{true};
+        bool styleInlineViewDirty{true};
+        bool classChipsDirty{true};
+
+        // ---- Perf & Diagnostics state (T1D) ----
+        InspectorPerfStats perfStats{};
+        InspectorDiagnosticSink diagSink;
+        std::vector<ZStyleDiagnostic> allDiagnostics;
+        std::vector<ZStyleDiagnostic> filteredDiags;
+        std::string diagSearchQuery;
+        std::string diagSearchLower;
+        bool diagShowErrors{true};
+        bool diagShowWarnings{true};
+        bool diagShowInfo{true};
+        bool diagModelDirty{true};
+        bool diagViewDirty{true};
 
         explicit Impl(InspectorConfig c)
-            : cfg(c), panelSize(std::max(c.minSize, c.initialSize)) {}
+            : cfg(c),
+              frameTimeGraph(FrameTimeGraph::create()),
+              panelSize(std::max(c.minSize, c.initialSize)),
+              diagSink(*this)
+        {
+            if (frameTimeGraph)
+                frameTimeGraph->setContext(&inspectorCtx);
+        }
 
         Layout *resolveAppRoot() const
         {
             if (auto r = explicitRoot.lock())
                 return r.get();
             return appCtx ? appCtx->mountedRoot() : nullptr;
+        }
+
+        void attachTooltip(const std::string &refName, std::string text)
+        {
+            if (!ui)
+                return;
+            if (auto node = ui->ref(refName))
+                UI::Tooltip::attach(node, std::move(text), 0.35f);
         }
 
         void setEditStatus(const std::string &msg, bool isError)
@@ -1541,6 +2151,22 @@ namespace ZenitUI
             styleEditStatus->removeClass("insp-status-err");
             if (!msg.empty())
                 styleEditStatus->addClass(isError ? "insp-status-err" : "insp-status-ok");
+        }
+
+        void updateAppViewportOverride()
+        {
+            if (!open || !cfg.shrinkAppViewport)
+            {
+                appProxy.setViewportOverride(std::nullopt);
+                return;
+            }
+            clampPanelSize();
+            Vec2 appVp = snap.viewport;
+            if (cfg.dock == InspectorDock::Right)
+                appVp.x = std::max(1.0f, snap.viewport.x - panelSize);
+            else
+                appVp.y = std::max(1.0f, snap.viewport.y - panelSize);
+            appProxy.setViewportOverride(appVp);
         }
 
         void buildUi()
@@ -1565,10 +2191,25 @@ namespace ZenitUI
             styleComputedPane = ui->ref("style-computed-pane");
             styleRulesPane = ui->ref("style-rules-pane");
             styleRulesList = ui->ref("style-rules-list");
+            inlineOverridesList = ui->ref("inline-overrides-list");
+            classChipsBar = ui->ref("class-chips-bar");
             styleSearchInput = ui->ref<UI::TextInput>("style-search");
             styleEditInput = ui->ref<UI::TextInput>("style-edit-input");
             classEditInput = ui->ref<UI::TextInput>("class-edit-input");
             styleEditStatus = ui->ref<UI::Text>("style-edit-status");
+
+            diagSearchInput = ui->ref<UI::TextInput>("diag-search");
+            diagList = ui->ref("diag-list");
+
+            if (!frameTimeGraph)
+                frameTimeGraph = FrameTimeGraph::create();
+            frameTimeGraph->setContext(&inspectorCtx);
+            frameTimeGraph->setSize(Percent(100.0f), Percent(100.0f));
+            if (auto host = ui->ref("perf-graph-host"))
+            {
+                host->removeAllChildren();
+                host->addChild(frameTimeGraph);
+            }
 
             if (styleEditStatus)
                 styleEditStatus->setVisible(false);
@@ -1600,62 +2241,64 @@ namespace ZenitUI
                 };
             }
 
-            ui->onClickRef("btn-tree-expand", [this]() { expandAll(); });
-            ui->onClickRef("btn-tree-collapse", [this]() { collapseAll(); });
-            ui->onClickRef("btn-tree-hidden", [this]()
+            if (diagSearchInput)
             {
+                diagSearchInput->onTextChanged = [this](const std::string &q)
+                {
+                    setDiagFilter(q, /*syncWidget=*/false);
+                };
+            }
+
+            ui->onClickRef("btn-tree-expand", [this]()
+                           { expandAll(); });
+            ui->onClickRef("btn-tree-collapse", [this]()
+                           { collapseAll(); });
+            ui->onClickRef("btn-tree-hidden", [this]()
+                           {
                 cfg.showHiddenNodes = !cfg.showHiddenNodes;
                 treeModelDirty = true;
                 rebuildTreeRows();
-                syncToolbarButtons();
-            });
+                syncToolbarButtons(); });
 
             if (treeView)
             {
                 treeView->setItemFactory([this](int index) -> std::shared_ptr<Layout>
-                {
-                    return buildTreeRowWidget(index);
-                });
+                                         { return buildTreeRowWidget(index); });
             }
 
             if (stylePropsView)
             {
                 stylePropsView->setItemFactory([this](int index) -> std::shared_ptr<Layout>
-                {
-                    return buildStylePropRowWidget(index);
-                });
+                                               { return buildStylePropRowWidget(index); });
             }
 
             // ---- T1C Live Edit & Sub-tab controls ----
             ui->onClickRef("btn-edit-vis", [this]()
-            {
+                           {
                 if (toggleVisible())
-                    setEditStatus("Toggled visibility", false);
-            });
+                    setEditStatus("Toggled visibility", false); });
             ui->onClickRef("btn-edit-en", [this]()
-            {
+                           {
                 if (toggleEnabled())
-                    setEditStatus("Toggled enabled state", false);
-            });
+                    setEditStatus("Toggled enabled state", false); });
             ui->onClickRef("btn-edit-op-dec", [this]()
-            {
+                           {
                 if (auto target = selectedNode.lock())
                 {
                     const float next = std::clamp(target->getStyle().opacity - 0.1f, 0.0f, 1.0f);
                     if (setOpacity(next))
                         setEditStatus("opacity -> " + formatFloat(next), false);
-                }
-            });
+                } });
             ui->onClickRef("btn-edit-op-inc", [this]()
-            {
+                           {
                 if (auto target = selectedNode.lock())
                 {
                     const float next = std::clamp(target->getStyle().opacity + 0.1f, 0.0f, 1.0f);
                     if (setOpacity(next))
                         setEditStatus("opacity -> " + formatFloat(next), false);
-                }
-            });
-            ui->onClickRef("btn-cls-add", [this]()
+                } });
+
+            auto doAddClass = [this]()
             {
                 if (!classEditInput)
                     return;
@@ -1663,19 +2306,15 @@ namespace ZenitUI
                 if (cls.empty())
                     return;
                 if (addClass(cls))
-                    setEditStatus("Added ." + cls, false);
-            });
-            ui->onClickRef("btn-cls-rem", [this]()
-            {
-                if (!classEditInput)
-                    return;
-                const std::string cls(trimView(classEditInput->getText()));
-                if (cls.empty())
-                    return;
-                if (removeClass(cls))
-                    setEditStatus("Removed ." + cls, false);
-            });
-            ui->onClickRef("btn-style-apply", [this]()
+                {
+                    classEditInput->setText("");
+                    setEditStatus("Added class ." + cls, false);
+                }
+            };
+            ui->onClickRef("btn-cls-add", doAddClass);
+            bindTextInputSubmit(classEditInput, doAddClass);
+
+            auto doApplyStyle = [this]()
             {
                 if (!styleEditInput)
                     return;
@@ -1684,57 +2323,118 @@ namespace ZenitUI
                     setEditStatus("Applied inline style", false);
                 else
                     setEditStatus(err.empty() ? "Invalid style" : err, true);
-            });
+            };
+            ui->onClickRef("btn-style-apply", doApplyStyle);
+            bindTextInputSubmit(styleEditInput, doApplyStyle);
+
+            ui->onClickRef("btn-style-reset", [this]()
+                           {
+                if (resetInlineStyleAll())
+                    setEditStatus("Cleared all inline overrides", false); });
+
             ui->onClickRef("btn-sub-computed", [this]()
-            {
+                           {
                 showingRulesSubtab = false;
-                syncStyleSubtabs();
-            });
+                syncStyleSubtabs(); });
             ui->onClickRef("btn-sub-rules", [this]()
-            {
+                           {
                 showingRulesSubtab = true;
-                syncStyleSubtabs();
-            });
+                syncStyleSubtabs(); });
             ui->onClickRef("btn-style-defaults", [this]()
-            {
+                           {
                 cfg.showDefaultStyleProps = !cfg.showDefaultStyleProps;
                 styleModelDirty = true;
                 rebuildStyleData();
-                syncToolbarButtons();
-            });
+                syncToolbarButtons(); });
+
+            // ---- T1D Perf & Diag controls ----
+            ui->onClickRef("btn-perf-reset", [this]()
+                           { resetPerf(); });
+            ui->onClickRef("btn-diag-err", [this]()
+                           {
+                diagShowErrors = !diagShowErrors;
+                diagModelDirty = true;
+                rebuildFilteredDiagnostics();
+                syncToolbarButtons(); });
+            ui->onClickRef("btn-diag-warn", [this]()
+                           {
+                diagShowWarnings = !diagShowWarnings;
+                diagModelDirty = true;
+                rebuildFilteredDiagnostics();
+                syncToolbarButtons(); });
+            ui->onClickRef("btn-diag-info", [this]()
+                           {
+                diagShowInfo = !diagShowInfo;
+                diagModelDirty = true;
+                rebuildFilteredDiagnostics();
+                syncToolbarButtons(); });
+            ui->onClickRef("btn-diag-clear", [this]()
+                           { clearAllDiagnostics(); });
 
             // ---- Top toolbar controls ----
             ui->onClickRef("btn-pick", [this]()
-            {
+                           {
                 if (picking)
                     stopPicking();
                 else
-                    startPicking();
-            });
+                    startPicking(); });
 
             ui->onClickRef("btn-box", [this]()
-            {
+                           {
                 cfg.showBoxModel = !cfg.showBoxModel;
-                syncToolbarButtons();
-            });
+                syncToolbarButtons(); });
+
+            ui->onClickRef("btn-push", [this]()
+                           {
+                cfg.shrinkAppViewport = !cfg.shrinkAppViewport;
+                updateAppViewportOverride();
+                syncToolbarButtons(); });
 
             ui->onClickRef("btn-dock", [this]()
-            {
+                           {
                 cfg.dock = (cfg.dock == InspectorDock::Right)
                                ? InspectorDock::Bottom
                                : InspectorDock::Right;
                 applyDockLayout();
-                syncToolbarButtons();
-            });
+                updateAppViewportOverride();
+                syncToolbarButtons(); });
 
             ui->onClickRef("btn-close", [this]()
-            {
+                           {
                 open = false;
                 picking = false;
                 resizing = false;
                 treeHoveredNode.reset();
-                syncToolbarButtons();
-            });
+                updateAppViewportOverride();
+                syncToolbarButtons(); });
+
+            // ---- Descriptive tooltips on every control ----
+            attachTooltip("btn-pick", "Element Picker: hover and click any node in the app to inspect it (Esc to cancel)");
+            attachTooltip("btn-box", "Toggle Box-Model overlay (margin, border, padding, content & Grid lines)");
+            attachTooltip("btn-push", "Push: resize app viewport beside DevTools | Over: float DevTools over the app");
+            attachTooltip("btn-dock", "Switch dock position between Right and Bottom");
+            attachTooltip("btn-close", "Close DevTools panel");
+
+            attachTooltip("btn-tree-expand", "Expand all nodes in the Elements tree");
+            attachTooltip("btn-tree-collapse", "Collapse all nodes in the Elements tree");
+            attachTooltip("btn-tree-hidden", "Show or hide setVisible(false) nodes in the Elements tree");
+
+            attachTooltip("btn-edit-vis", "Toggle selected node visibility (setVisible)");
+            attachTooltip("btn-edit-en", "Toggle selected node enabled / interactive state");
+            attachTooltip("btn-edit-op-dec", "Decrease selected node opacity by 10%");
+            attachTooltip("btn-edit-op-inc", "Increase selected node opacity by 10%");
+            attachTooltip("btn-cls-add", "Add CSS class to the selected node (or press Enter)");
+            attachTooltip("btn-style-reset", "Clear all inline style overrides on the selected node");
+            attachTooltip("btn-style-apply", "Apply ZStyle declaration(s) to inlineBase (or press Enter)");
+            attachTooltip("btn-sub-computed", "Show resolved Computed Styles & CSS variables (click any row to edit)");
+            attachTooltip("btn-sub-rules", "Show matched .zstyle rules ordered by CSS specificity");
+            attachTooltip("btn-style-defaults", "Toggle between Changed (non-default) and All style properties");
+
+            attachTooltip("btn-perf-reset", "Clear frame-time graph history");
+            attachTooltip("btn-diag-err", "Show or hide Error diagnostics");
+            attachTooltip("btn-diag-warn", "Show or hide Warning diagnostics");
+            attachTooltip("btn-diag-info", "Show or hide Info diagnostics");
+            attachTooltip("btn-diag-clear", "Clear all recorded diagnostics");
 
             inspectorCtx.mount(root);
             applyDockLayout();
@@ -1918,16 +2618,18 @@ namespace ZenitUI
                 return nullptr;
 
             const InspectedStyleProp &p = styleProps[static_cast<size_t>(index)];
+            const std::string propName = p.name;
+            const std::string propVal = p.value;
 
             auto row = UI::HStack();
             row->addClass("insp-prop-row");
             if (p.isDefault)
                 row->addClass("default-prop");
-            row->setInteractive(false);
-            row->setBlocksRaycast(false);
+            row->setInteractive(true);
+            row->setBlocksRaycast(true);
             row->setSize(Percent(100.0f), Px(22.0f));
 
-            auto name = UI::Text::create(p.name);
+            auto name = UI::Text::create(propName);
             name->addClass("insp-prop-name");
             if (p.isCustomProp)
                 name->addClass("custom-var");
@@ -1945,11 +2647,18 @@ namespace ZenitUI
                 row->addChild(sw);
             }
 
-            auto val = UI::Text::create(p.value);
+            auto val = UI::Text::create(propVal);
             val->addClass("insp-prop-val");
             val->setInteractive(false);
             val->setBlocksRaycast(false);
             row->addChild(val);
+
+            row->onClick = [this, propName, propVal]()
+            {
+                if (styleEditInput)
+                    styleEditInput->setText(propName + ": " + propVal + ";");
+                setEditStatus("Loaded '" + propName + "' into editor — edit and click Apply", false);
+            };
 
             return row;
         }
@@ -2042,8 +2751,7 @@ namespace ZenitUI
             }
 
             treeRows.clear();
-            totalNodeCount = 0;
-            visibleNodeCount = 0;
+            treeCounts = {};
 
             if (!appRoot)
             {
@@ -2063,7 +2771,7 @@ namespace ZenitUI
             uint64_t structFp = kFnvOffset;
             uint64_t metaFp = kFnvOffset;
             fingerprintAndCountTree(*appRoot, cfg.showHiddenNodes, !searchQueryLower.empty(),
-                                    structFp, metaFp, totalNodeCount, visibleNodeCount);
+                                    structFp, metaFp, treeCounts);
             lastStructFingerprint = structFp;
             lastMetaFingerprint = metaFp;
 
@@ -2093,12 +2801,10 @@ namespace ZenitUI
             {
                 uint64_t structFp = kFnvOffset;
                 uint64_t metaFp = kFnvOffset;
-                size_t total = 0;
-                size_t visible = 0;
+                TreeCounts counts{};
                 fingerprintAndCountTree(*appRoot, cfg.showHiddenNodes, !searchQueryLower.empty(),
-                                        structFp, metaFp, total, visible);
-                totalNodeCount = total;
-                visibleNodeCount = visible;
+                                        structFp, metaFp, counts);
+                treeCounts = counts;
                 if (structFp != lastStructFingerprint)
                 {
                     treeModelDirty = true;
@@ -2148,7 +2854,7 @@ namespace ZenitUI
             rebuildStyleData();
         }
 
-        uint64_t computeStyleMetaFp(const Layout &target) const
+        uint64_t computeStyleMetaFp(Layout &target) const
         {
             uint64_t h = kFnvOffset;
             mixU64(h, reinterpret_cast<uintptr_t>(&target));
@@ -2167,12 +2873,14 @@ namespace ZenitUI
             mixU64(h, classes.size());
             for (const auto &c : classes)
                 mixStr(h, c);
+            mixStr(h, formatSparseStyle(target.getInlineBase()));
             return h;
         }
 
         void rebuildStyleData()
         {
             styleProps.clear();
+            inlineOverrides.clear();
             matchedRules.clear();
 
             auto target = selectedNode.lock();
@@ -2183,6 +2891,8 @@ namespace ZenitUI
                 styleModelDirty = false;
                 stylePropsViewDirty = true;
                 styleRulesViewDirty = true;
+                styleInlineViewDirty = true;
+                classChipsDirty = true;
                 return;
             }
 
@@ -2193,6 +2903,8 @@ namespace ZenitUI
             lastStyleMetaFp = computeStyleMetaFp(*target);
             lastInspectedComputed = st;
             lastInspectedCustomProps = st.customProps;
+
+            collectInlineOverrides(target->getInlineBase(), inlineOverrides);
 
             auto matchesFilter = [&](std::string_view kebab, std::string_view camel, std::string_view val)
             {
@@ -2205,13 +2917,13 @@ namespace ZenitUI
                 return toLowerAscii(val).find(styleSearchLower) != std::string::npos;
             };
 
-            // 1. Custom properties (--*) in scope first (sorted)
             if (!st.customProps.empty())
             {
                 std::vector<std::pair<std::string, std::string>> vars(
                     st.customProps.begin(), st.customProps.end());
                 std::sort(vars.begin(), vars.end(),
-                          [](const auto &a, const auto &b) { return a.first < b.first; });
+                          [](const auto &a, const auto &b)
+                          { return a.first < b.first; });
                 for (const auto &[k, v] : vars)
                 {
                     if (!matchesFilter(k, "", v))
@@ -2225,7 +2937,6 @@ namespace ZenitUI
                 }
             }
 
-            // 2. All computed properties via propTable()
             for (const auto &desc : propTable())
             {
                 const PropValue curVal = desc.get(st);
@@ -2252,18 +2963,16 @@ namespace ZenitUI
                 styleProps.push_back(std::move(entry));
             }
 
-            // 3. Matched stylesheet rules ordered by descending specificity & source order
             auto rules = target->getMatchingRules();
             std::sort(rules.begin(), rules.end(), [](const ThemeRule *a, const ThemeRule *b)
-            {
+                      {
                 if (a->specificity.ids != b->specificity.ids)
                     return a->specificity.ids > b->specificity.ids;
                 if (a->specificity.classes != b->specificity.classes)
                     return a->specificity.classes > b->specificity.classes;
                 if (a->specificity.tags != b->specificity.tags)
                     return a->specificity.tags > b->specificity.tags;
-                return a->order > b->order;
-            });
+                return a->order > b->order; });
 
             matchedRules.reserve(rules.size());
             for (const ThemeRule *r : rules)
@@ -2282,6 +2991,8 @@ namespace ZenitUI
             styleModelDirty = false;
             stylePropsViewDirty = true;
             styleRulesViewDirty = true;
+            styleInlineViewDirty = true;
+            classChipsDirty = true;
         }
 
         void checkAndSyncStyles()
@@ -2311,6 +3022,105 @@ namespace ZenitUI
 
         void flushStyleViews()
         {
+            // 1. Active CSS class chips
+            if (classChipsBar && classChipsDirty)
+            {
+                classChipsDirty = false;
+                classChipsBar->removeAllChildren();
+                auto target = selectedNode.lock();
+                if (!target || target->getStyleClasses().empty())
+                {
+                    auto noneLbl = UI::Text::create(target ? "No CSS classes" : "No element selected");
+                    noneLbl->addClass("insp-muted");
+                    classChipsBar->addChild(noneLbl);
+                }
+                else
+                {
+                    for (const auto &cls : target->getStyleClasses())
+                    {
+                        auto chip = UI::Btn("." + cls + " x", [this, cls]()
+                                            {
+                            if (removeClass(cls))
+                                setEditStatus("Removed class ." + cls, false); });
+                        chip->addClass("insp-chip");
+                        UI::Tooltip::attach(chip, "Click to remove class '." + cls + "'", 0.35f);
+                        classChipsBar->addChild(chip);
+                    }
+                }
+            }
+
+            // 2. element.style (active inline overrides with per-property undo)
+            if (inlineOverridesList && styleInlineViewDirty)
+            {
+                styleInlineViewDirty = false;
+                inlineOverridesList->removeAllChildren();
+                if (inlineOverrides.empty())
+                {
+                    auto emptyLbl = UI::Text::create(
+                        selectedNode.expired()
+                            ? "Select a node to inspect inline overrides."
+                            : "No inline overrides. Click any Computed row or enter ZStyle below.");
+                    emptyLbl->addClass("insp-muted");
+                    emptyLbl->setWrap(true);
+                    inlineOverridesList->addChild(emptyLbl);
+                }
+                else
+                {
+                    for (const auto &ov : inlineOverrides)
+                    {
+                        const std::string propName = ov.name;
+                        const std::string propVal = ov.value;
+
+                        auto row = UI::HStack();
+                        row->addClass("insp-inline-row");
+                        row->setInteractive(true);
+                        row->setBlocksRaycast(true);
+
+                        auto nameTxt = UI::Text::create(propName);
+                        nameTxt->addClass("insp-prop-name");
+                        if (ov.isCustomProp)
+                            nameTxt->addClass("custom-var");
+                        nameTxt->setInteractive(false);
+                        nameTxt->setBlocksRaycast(false);
+                        row->addChild(nameTxt);
+
+                        if (ov.hasColor)
+                        {
+                            auto sw = UI::Box();
+                            sw->addClass("insp-prop-swatch");
+                            sw->getInlineBase().background = ov.color;
+                            sw->setInteractive(false);
+                            sw->setBlocksRaycast(false);
+                            row->addChild(sw);
+                        }
+
+                        auto valTxt = UI::Text::create(propVal);
+                        valTxt->addClass("insp-prop-val");
+                        valTxt->setInteractive(false);
+                        valTxt->setBlocksRaycast(false);
+                        row->addChild(valTxt);
+
+                        auto undoBtn = UI::Btn("x", [this, propName]()
+                                               {
+                            if (clearInlineProp(propName))
+                                setEditStatus("Removed inline '" + propName + "'", false); });
+                        undoBtn->addClass("insp-danger");
+                        UI::Tooltip::attach(undoBtn, "Undo inline override '" + propName + "'", 0.35f);
+                        row->addChild(undoBtn);
+
+                        row->onClick = [this, propName, propVal]()
+                        {
+                            if (styleEditInput)
+                                styleEditInput->setText(propName + ": " + propVal + ";");
+                            setEditStatus("Editing '" + propName + "' — press Enter or Apply", false);
+                        };
+
+                        inlineOverridesList->addChild(row);
+                    }
+                }
+            }
+
+            // 3. Computed style virtualized list
             if (stylePropsView && stylePropsViewDirty)
             {
                 stylePropsViewDirty = false;
@@ -2321,6 +3131,7 @@ namespace ZenitUI
                 stylePropsView->setItemCount(count);
             }
 
+            // 4. Matched stylesheet rules
             if (styleRulesList && styleRulesViewDirty)
             {
                 styleRulesViewDirty = false;
@@ -2442,6 +3253,18 @@ namespace ZenitUI
             return cleared;
         }
 
+        bool resetInlineStyleAll()
+        {
+            auto target = selectedNode.lock();
+            if (!target)
+                return false;
+            target->getInlineBase() = Style{};
+            if (appCtx)
+                appCtx->invalidateStyles();
+            styleModelDirty = true;
+            return true;
+        }
+
         bool toggleVisible()
         {
             auto target = selectedNode.lock();
@@ -2495,6 +3318,156 @@ namespace ZenitUI
             target->removeClass(std::string(trimmed));
             styleModelDirty = true;
             return true;
+        }
+
+        // ---- T1D Perf & Diagnostics helpers ----
+
+        void recordFrameSample(float dt)
+        {
+            if (frameTimeGraph && dt > 0.0f && dt < 2.0f)
+                frameTimeGraph->pushSample(dt * 1000.0f);
+            refreshPerfStats();
+        }
+
+        void refreshPerfStats()
+        {
+            if (frameTimeGraph)
+                frameTimeGraph->computeStats(perfStats);
+            perfStats.totalNodes = treeCounts.total;
+            perfStats.visibleNodes = treeCounts.visible;
+            perfStats.animatedNodes = treeCounts.animated;
+            perfStats.portalNodes = treeCounts.portals;
+        }
+
+        void resetPerf()
+        {
+            if (frameTimeGraph)
+                frameTimeGraph->clearSamples();
+            refreshPerfStats();
+        }
+
+        void recordDiagnostic(ZStyleDiagnostic d)
+        {
+            allDiagnostics.push_back(std::move(d));
+            diagModelDirty = true;
+            rebuildFilteredDiagnostics();
+        }
+
+        void clearAllDiagnostics()
+        {
+            allDiagnostics.clear();
+            filteredDiags.clear();
+            diagModelDirty = false;
+            diagViewDirty = true;
+        }
+
+        void setDiagFilter(std::string_view q, bool syncWidget)
+        {
+            if (diagSearchQuery == q)
+                return;
+            diagSearchQuery = std::string(q);
+            diagSearchLower = toLowerAscii(diagSearchQuery);
+            if (syncWidget && diagSearchInput && diagSearchInput->getText() != diagSearchQuery)
+                diagSearchInput->setText(diagSearchQuery);
+            diagModelDirty = true;
+            rebuildFilteredDiagnostics();
+        }
+
+        void rebuildFilteredDiagnostics()
+        {
+            filteredDiags.clear();
+            for (const auto &d : allDiagnostics)
+            {
+                if (d.severity == DiagnosticSeverity::Error && !diagShowErrors)
+                    continue;
+                if (d.severity == DiagnosticSeverity::Warning && !diagShowWarnings)
+                    continue;
+                if (d.severity == DiagnosticSeverity::Info && !diagShowInfo)
+                    continue;
+
+                if (!diagSearchLower.empty())
+                {
+                    const bool match =
+                        toLowerAscii(d.message).find(diagSearchLower) != std::string::npos ||
+                        toLowerAscii(d.hint).find(diagSearchLower) != std::string::npos ||
+                        toLowerAscii(d.span.file).find(diagSearchLower) != std::string::npos ||
+                        toLowerAscii(toString(d.code)).find(diagSearchLower) != std::string::npos;
+                    if (!match)
+                        continue;
+                }
+                filteredDiags.push_back(d);
+            }
+            diagModelDirty = false;
+            diagViewDirty = true;
+        }
+
+        void flushDiagView()
+        {
+            if (diagModelDirty)
+                rebuildFilteredDiagnostics();
+            if (!diagList || !diagViewDirty)
+                return;
+            diagViewDirty = false;
+
+            diagList->removeAllChildren();
+            if (filteredDiags.empty())
+            {
+                auto emptyLbl = UI::Text::create(
+                    allDiagnostics.empty()
+                        ? "No diagnostics recorded. Pass inspector.diagnosticSink() to loadStyleString/build."
+                        : "No diagnostics match the active filter.");
+                emptyLbl->addClass("insp-muted");
+                emptyLbl->setWrap(true);
+                diagList->addChild(emptyLbl);
+                return;
+            }
+
+            for (const auto &d : filteredDiags)
+            {
+                auto card = UI::VStack();
+                card->addClass("insp-diag-card");
+                switch (d.severity)
+                {
+                case DiagnosticSeverity::Error:
+                    card->addClass("sev-error");
+                    break;
+                case DiagnosticSeverity::Warning:
+                    card->addClass("sev-warning");
+                    break;
+                case DiagnosticSeverity::Info:
+                    card->addClass("sev-info");
+                    break;
+                }
+
+                std::string header = std::string("[") + toString(d.severity) + "] " + toString(d.code);
+                if (!d.span.file.empty() || d.span.valid())
+                {
+                    header += "  ";
+                    header += d.span.file.empty() ? "<input>" : d.span.file;
+                    if (d.span.valid())
+                        header += ":" + std::to_string(d.span.line) + ":" + std::to_string(d.span.column);
+                }
+
+                auto headTxt = UI::Text::create(header);
+                headTxt->addClass("insp-diag-head");
+                headTxt->setWrap(true);
+                card->addChild(headTxt);
+
+                auto msgTxt = UI::Text::create(d.message);
+                msgTxt->addClass("insp-mono");
+                msgTxt->setWrap(true);
+                card->addChild(msgTxt);
+
+                if (!d.hint.empty())
+                {
+                    auto hintTxt = UI::Text::create("hint: " + d.hint);
+                    hintTxt->addClass("insp-diag-hint");
+                    hintTxt->setWrap(true);
+                    card->addChild(hintTxt);
+                }
+
+                diagList->addChild(card);
+            }
         }
 
         // ---- Dock & Panel sync ----
@@ -2557,6 +3530,11 @@ namespace ZenitUI
                 b->setChecked(picking);
             if (auto b = ui->ref<UI::Button>("btn-box"))
                 b->setChecked(cfg.showBoxModel);
+            if (auto b = ui->ref<UI::Button>("btn-push"))
+            {
+                b->setChecked(cfg.shrinkAppViewport);
+                b->setText(cfg.shrinkAppViewport ? "Push" : "Over");
+            }
             if (auto b = ui->ref<UI::Button>("btn-dock"))
                 b->setText(cfg.dock == InspectorDock::Right ? "Bottom" : "Right");
             if (auto b = ui->ref<UI::Button>("btn-tree-hidden"))
@@ -2564,8 +3542,14 @@ namespace ZenitUI
             if (auto b = ui->ref<UI::Button>("btn-style-defaults"))
             {
                 b->setChecked(cfg.showDefaultStyleProps);
-                b->setText(cfg.showDefaultStyleProps ? "All" : "Diff");
+                b->setText(cfg.showDefaultStyleProps ? "All" : "Changed");
             }
+            if (auto b = ui->ref<UI::Button>("btn-diag-err"))
+                b->setChecked(diagShowErrors);
+            if (auto b = ui->ref<UI::Button>("btn-diag-warn"))
+                b->setChecked(diagShowWarnings);
+            if (auto b = ui->ref<UI::Button>("btn-diag-info"))
+                b->setChecked(diagShowInfo);
         }
 
         void startPicking()
@@ -2583,19 +3567,21 @@ namespace ZenitUI
             syncToolbarButtons();
         }
 
-        void syncPanels(float dt)
+        void syncPanels()
         {
             if (!ui || !ui->root())
                 return;
-
-            if (dt > 0.0f && dt < 1.0f)
-                smoothedDt = smoothedDt * 0.9f + dt * 0.1f;
 
             checkAndSyncTree();
             flushTreeView();
 
             checkAndSyncStyles();
             flushStyleViews();
+
+            flushDiagView();
+            refreshPerfStats();
+
+            const Vec2 appVp = appCtx ? appCtx->viewport : snap.viewport;
 
             auto headerTarget = picking ? hoveredNode.lock() : treeHoveredNode.lock();
             if (!headerTarget)
@@ -2604,7 +3590,7 @@ namespace ZenitUI
             if (headerTarget)
             {
                 const Rect r = headerTarget->getRect();
-                const BoxMetrics bm = computeBoxMetrics(*headerTarget, snap.viewport);
+                const BoxMetrics bm = computeBoxMetrics(*headerTarget, appVp);
                 const auto rules = headerTarget->getMatchingRules();
 
                 ui->setTextRef("sel-id", formatNodeIdentity(*headerTarget));
@@ -2633,7 +3619,7 @@ namespace ZenitUI
                 ui->setTextRef("elem-box-summary", "-");
             }
 
-            // Sync Styles tab live-edit toggles and counts against selectedNode
+            // Styles tab counts & live toggles
             auto sel = selectedNode.lock();
             if (auto b = ui->ref<UI::Button>("btn-edit-vis"))
                 b->setChecked(sel && sel->isVisible());
@@ -2646,49 +3632,99 @@ namespace ZenitUI
 
             if (sel)
             {
-                std::string footer = "Vars: " + std::to_string(sel->getStyle().customProps.size()) +
-                                     " | Rules: " + std::to_string(matchedRules.size()) +
-                                     " | Opacity: " + formatFloat(sel->getStyle().opacity);
+                const int opPct = static_cast<int>(std::lround(sel->getStyle().opacity * 100.0f));
+                ui->setTextRef("lbl-edit-opacity", "Op: " + std::to_string(opPct) + "%");
+                std::string footer = "Inline: " + std::to_string(inlineOverrides.size()) +
+                                     " | Vars: " + std::to_string(sel->getStyle().customProps.size()) +
+                                     " | Rules: " + std::to_string(matchedRules.size());
                 if (sel->hasActiveAnimations())
                     footer += " | Animating";
                 ui->setTextRef("style-footer", footer);
             }
             else
             {
-                ui->setTextRef("style-footer", "Select a node to inspect and edit styles.");
+                ui->setTextRef("lbl-edit-opacity", "Op: -");
+                ui->setTextRef("style-footer", "Click any Computed property to edit it.");
             }
 
             std::string treeSummary =
                 "Rows: " + std::to_string(treeRows.size()) +
-                " | Total: " + std::to_string(totalNodeCount) +
-                " | Visible: " + std::to_string(visibleNodeCount);
+                " | Total: " + std::to_string(treeCounts.total) +
+                " | Visible: " + std::to_string(treeCounts.visible);
             if (appCtx && !appCtx->activePortals.empty())
                 treeSummary += " | Portals: " + std::to_string(appCtx->activePortals.size());
             ui->setTextRef("elem-tree-summary", treeSummary);
 
-            if (appCtx)
+            // Perf tab summaries
             {
-                const float fps = (smoothedDt > 1e-5f) ? (1.0f / smoothedDt) : 0.0f;
-                const auto &rs = appCtx->renderStats;
-                const auto ts = appCtx->textEngine.stats();
                 std::ostringstream perfOs;
-                perfOs << "FPS / frame : " << formatFloat(fps) << " FPS ("
-                       << formatFloat(smoothedDt * 1000.0f) << " ms)\n"
-                       << "Targets     : live=" << rs.liveTargets
-                       << " created=" << rs.targetsCreated
-                       << " destroyed=" << rs.targetsDestroyed << "\n"
-                       << "Passes      : pushTarget=" << rs.pushTargetCalls
-                       << " filterPasses=" << rs.filterPasses << "\n"
-                       << "Text Atlas  : pages=" << ts.pageCount
-                       << " glyphs=" << ts.cachedGlyphs
-                       << " layoutCache=" << ts.layoutCacheSize;
+                perfOs << "FPS     : " << formatFloat(perfStats.fps)
+                       << "  (last " << formatFloat(perfStats.lastFrameMs) << " ms)\n"
+                       << "Frame   : avg=" << formatFloat(perfStats.avgFrameMs)
+                       << "ms  p95=" << formatFloat(perfStats.p95FrameMs)
+                       << "ms  [" << formatFloat(perfStats.minFrameMs)
+                       << ".." << formatFloat(perfStats.maxFrameMs) << "]\n"
+                       << "Tree    : total=" << perfStats.totalNodes
+                       << "  visible=" << perfStats.visibleNodes
+                       << "  anim=" << perfStats.animatedNodes
+                       << "  portals=" << perfStats.portalNodes;
                 ui->setTextRef("perf-summary", perfOs.str());
             }
+
+            if (appCtx)
+            {
+                const auto &rs = appCtx->renderStats;
+                const auto ts = appCtx->textEngine.stats();
+                const uint64_t totalLookups = ts.layoutCacheHits + ts.layoutCacheMisses;
+                const float hitPct = totalLookups > 0
+                                         ? (100.0f * static_cast<float>(ts.layoutCacheHits) / static_cast<float>(totalLookups))
+                                         : 0.0f;
+
+                std::ostringstream renderOs;
+                renderOs << "Targets : live=" << rs.liveTargets
+                         << "  created=" << rs.targetsCreated
+                         << "  destroyed=" << rs.targetsDestroyed << "\n"
+                         << "Passes  : pushTarget=" << rs.pushTargetCalls
+                         << "  filterPasses=" << rs.filterPasses
+                         << "  pool=" << appCtx->targetPool.liveCount() << "\n"
+                         << "Atlas   : pages=" << ts.pageCount
+                         << "  glyphs=" << ts.cachedGlyphs << "\n"
+                         << "Layout  : cache=" << ts.layoutCacheSize
+                         << "  hitRate=" << formatFloat(hitPct) << "%";
+                ui->setTextRef("perf-render-summary", renderOs.str());
+            }
+
+            // Diag tab counts & footer
+            size_t errCnt = 0, warnCnt = 0, infoCnt = 0;
+            for (const auto &d : allDiagnostics)
+            {
+                if (d.severity == DiagnosticSeverity::Error)
+                    ++errCnt;
+                else if (d.severity == DiagnosticSeverity::Warning)
+                    ++warnCnt;
+                else
+                    ++infoCnt;
+            }
+            if (auto b = ui->ref<UI::Button>("btn-diag-err"))
+                b->setText("E:" + std::to_string(errCnt));
+            if (auto b = ui->ref<UI::Button>("btn-diag-warn"))
+                b->setText("W:" + std::to_string(warnCnt));
+            if (auto b = ui->ref<UI::Button>("btn-diag-info"))
+                b->setText("I:" + std::to_string(infoCnt));
+
+            ui->setTextRef(
+                "diag-footer",
+                "Showing " + std::to_string(filteredDiags.size()) + " / " +
+                    std::to_string(allDiagnostics.size()) +
+                    "  (E:" + std::to_string(errCnt) +
+                    " W:" + std::to_string(warnCnt) +
+                    " I:" + std::to_string(infoCnt) + ")");
         }
 
         void drawOverlayForNode(IRenderer &r, const Layout &node)
         {
-            const BoxMetrics bm = computeBoxMetrics(node, snap.viewport);
+            const Vec2 appVp = appCtx ? appCtx->viewport : snap.viewport;
+            const BoxMetrics bm = computeBoxMetrics(node, appVp);
             if (bm.borderBox.width <= 0.0f && bm.borderBox.height <= 0.0f)
                 return;
 
@@ -2791,8 +3827,11 @@ namespace ZenitUI
         impl_->initialExpandDone = false;
         impl_->treeModelDirty = true;
         impl_->styleModelDirty = true;
+        impl_->diagModelDirty = true;
         impl_->rebuildTreeRows();
         impl_->rebuildStyleData();
+        impl_->rebuildFilteredDiagnostics();
+        impl_->refreshPerfStats();
     }
 
     void Inspector::detach()
@@ -2800,6 +3839,7 @@ namespace ZenitUI
         if (!impl_ || !impl_->attached)
             return;
 
+        impl_->appProxy.setViewportOverride(std::nullopt);
         if (impl_->appCtx && impl_->appCtx->platform == &impl_->appProxy)
             impl_->appCtx->platform = impl_->realPlatform;
 
@@ -2814,10 +3854,14 @@ namespace ZenitUI
         impl_->styleComputedPane.reset();
         impl_->styleRulesPane.reset();
         impl_->styleRulesList.reset();
+        impl_->inlineOverridesList.reset();
+        impl_->classChipsBar.reset();
         impl_->styleSearchInput.reset();
         impl_->styleEditInput.reset();
         impl_->classEditInput.reset();
         impl_->styleEditStatus.reset();
+        impl_->diagSearchInput.reset();
+        impl_->diagList.reset();
         impl_->selectedNode.reset();
         impl_->hoveredNode.reset();
         impl_->treeHoveredNode.reset();
@@ -2826,6 +3870,7 @@ namespace ZenitUI
         impl_->treeRows.clear();
         impl_->materializedTreeRows.clear();
         impl_->styleProps.clear();
+        impl_->inlineOverrides.clear();
         impl_->matchedRules.clear();
         impl_->searchQuery.clear();
         impl_->searchQueryLower.clear();
@@ -2847,6 +3892,10 @@ namespace ZenitUI
         impl_->styleModelDirty = true;
         impl_->stylePropsViewDirty = true;
         impl_->styleRulesViewDirty = true;
+        impl_->styleInlineViewDirty = true;
+        impl_->classChipsDirty = true;
+        impl_->diagModelDirty = true;
+        impl_->diagViewDirty = true;
         impl_->pendingScrollRow = -1;
         impl_->attached = false;
         impl_->picking = false;
@@ -2909,11 +3958,14 @@ namespace ZenitUI
             impl_->snap.time += dt;
         }
 
+        impl_->recordFrameSample(dt);
+
         if (!impl_->open && !impl_->picking)
         {
             impl_->wantsCapturePointer = false;
             impl_->wantsCaptureKeyboard = false;
             impl_->treeHoveredNode.reset();
+            impl_->updateAppViewportOverride();
             impl_->appProxy.setMasks(false, false, true, true);
             impl_->inspectorProxy.setMasks(true, true, false, false);
             return;
@@ -2947,8 +3999,9 @@ namespace ZenitUI
             impl_->resizing = true;
         }
 
-        // 2. Keep dock clamped on viewport resize
+        // 2. Keep dock clamped & app viewport synchronized on resize
         impl_->applyDockLayout();
+        impl_->updateAppViewportOverride();
 
         // 3. Determine pointer hit over the Inspector UI
         auto inspRoot = impl_->ui ? impl_->ui->root() : nullptr;
@@ -2971,13 +4024,17 @@ namespace ZenitUI
             const bool allowInspIme = !impl_->inspectorCtx.focusedNode.expired();
 
             impl_->inspectorProxy.setMasks(maskInspPtr, maskInspKeys, allowInspCursor, allowInspIme);
-            impl_->syncPanels(dt);
+            impl_->syncPanels();
             impl_->inspectorCtx.runFrame(dt);
 
             if (impl_->treeModelDirty)
                 impl_->rebuildTreeRows();
             if (impl_->styleModelDirty)
                 impl_->rebuildStyleData();
+            if (impl_->diagModelDirty)
+                impl_->rebuildFilteredDiagnostics();
+            // Re-sync viewport if close/dock/push button was clicked during runFrame
+            impl_->updateAppViewportOverride();
         }
 
         // 5. Handle Element Picker when active at the start of this frame
@@ -3014,7 +4071,8 @@ namespace ZenitUI
                     }
                     impl_->stopPicking();
                     impl_->open = true;
-                    impl_->syncPanels(dt);
+                    impl_->updateAppViewportOverride();
+                    impl_->syncPanels();
                 }
             }
             else
@@ -3055,7 +4113,7 @@ namespace ZenitUI
 
         IRenderer &r = *impl_->realRenderer;
         r.setDpiScale(impl_->snap.dpiScale);
-        r.beginFrame();
+        impl_->inspectorCtx.textEngine.setDpiScale(impl_->snap.dpiScale);
 
         // 1. Box-model overlay over the inspected app
         if (impl_->cfg.showBoxModel || impl_->picking)
@@ -3064,18 +4122,16 @@ namespace ZenitUI
             if (!target && !impl_->picking)
                 target = impl_->selectedNode.lock();
             if (target && target->isVisible())
+            {
+                r.beginFrame();
                 impl_->drawOverlayForNode(r, *target);
+                r.endFrame();
+            }
         }
 
-        // 2. Docked DevTools UI
+        // 2. Docked DevTools UI (via renderFrame so Tooltip portals render on top)
         if (impl_->open)
-        {
-            if (auto root = impl_->ui ? impl_->ui->root() : nullptr)
-                root->draw(1.0f);
-            impl_->inspectorCtx.endFrame();
-        }
-
-        r.endFrame();
+            impl_->inspectorCtx.renderFrame();
     }
 
     void Inspector::open()
@@ -3085,6 +4141,8 @@ namespace ZenitUI
         impl_->open = true;
         impl_->treeModelDirty = true;
         impl_->styleModelDirty = true;
+        impl_->diagViewDirty = true;
+        impl_->updateAppViewportOverride();
         impl_->syncToolbarButtons();
     }
 
@@ -3096,6 +4154,7 @@ namespace ZenitUI
         impl_->picking = false;
         impl_->resizing = false;
         impl_->treeHoveredNode.reset();
+        impl_->updateAppViewportOverride();
         impl_->syncToolbarButtons();
     }
 
@@ -3118,6 +4177,7 @@ namespace ZenitUI
             return;
         impl_->cfg.dock = dock;
         impl_->applyDockLayout();
+        impl_->updateAppViewportOverride();
         impl_->syncToolbarButtons();
     }
 
@@ -3132,11 +4192,26 @@ namespace ZenitUI
             return;
         impl_->panelSize = px;
         impl_->applyDockLayout();
+        impl_->updateAppViewportOverride();
     }
 
     float Inspector::panelSize() const noexcept
     {
         return impl_ ? impl_->panelSize : 0.0f;
+    }
+
+    void Inspector::setShrinkAppViewport(bool shrink)
+    {
+        if (!impl_)
+            return;
+        impl_->cfg.shrinkAppViewport = shrink;
+        impl_->updateAppViewportOverride();
+        impl_->syncToolbarButtons();
+    }
+
+    bool Inspector::shrinkAppViewport() const noexcept
+    {
+        return impl_ && impl_->cfg.shrinkAppViewport;
     }
 
     void Inspector::startPicking()
@@ -3313,6 +4388,11 @@ namespace ZenitUI
         return impl_->styleProps;
     }
 
+    const std::vector<InspectedStyleProp> &Inspector::inspectedInlineOverrides() const noexcept
+    {
+        return impl_->inlineOverrides;
+    }
+
     const std::vector<InspectedMatchedRule> &Inspector::inspectedMatchedRules() const noexcept
     {
         return impl_->matchedRules;
@@ -3326,6 +4406,11 @@ namespace ZenitUI
     bool Inspector::clearInlineStyleProp(std::string_view propName)
     {
         return impl_ && impl_->clearInlineProp(propName);
+    }
+
+    bool Inspector::resetInlineStyle()
+    {
+        return impl_ && impl_->resetInlineStyleAll();
     }
 
     bool Inspector::toggleSelectedVisible()
@@ -3351,6 +4436,80 @@ namespace ZenitUI
     bool Inspector::removeClassFromSelected(std::string_view className)
     {
         return impl_ && impl_->removeClass(className);
+    }
+
+    const InspectorPerfStats &Inspector::perfStats() const noexcept
+    {
+        return impl_->perfStats;
+    }
+
+    void Inspector::resetPerfHistory()
+    {
+        if (impl_)
+            impl_->resetPerf();
+    }
+
+    DiagnosticSink &Inspector::diagnosticSink()
+    {
+        return impl_->diagSink;
+    }
+
+    void Inspector::addDiagnostic(ZStyleDiagnostic diag)
+    {
+        if (impl_)
+            impl_->recordDiagnostic(std::move(diag));
+    }
+
+    void Inspector::recordDiagnostics(const CollectingDiagnosticSink &sink)
+    {
+        if (!impl_)
+            return;
+        for (const auto &d : sink.diagnostics())
+            impl_->recordDiagnostic(d);
+    }
+
+    void Inspector::clearDiagnostics()
+    {
+        if (impl_)
+            impl_->clearAllDiagnostics();
+    }
+
+    void Inspector::setDiagSearchFilter(std::string_view query)
+    {
+        if (impl_)
+            impl_->setDiagFilter(query, /*syncWidget=*/true);
+    }
+
+    std::string_view Inspector::diagSearchFilter() const noexcept
+    {
+        return impl_ ? std::string_view(impl_->diagSearchQuery) : std::string_view{};
+    }
+
+    void Inspector::setDiagSeverityFilter(bool showErrors, bool showWarnings, bool showInfo)
+    {
+        if (!impl_)
+            return;
+        impl_->diagShowErrors = showErrors;
+        impl_->diagShowWarnings = showWarnings;
+        impl_->diagShowInfo = showInfo;
+        impl_->diagModelDirty = true;
+        impl_->rebuildFilteredDiagnostics();
+        impl_->syncToolbarButtons();
+    }
+
+    size_t Inspector::diagnosticCount() const noexcept
+    {
+        return impl_ ? impl_->allDiagnostics.size() : 0u;
+    }
+
+    size_t Inspector::filteredDiagnosticCount() const noexcept
+    {
+        return impl_ ? impl_->filteredDiags.size() : 0u;
+    }
+
+    const std::vector<ZStyleDiagnostic> &Inspector::filteredDiagnostics() const noexcept
+    {
+        return impl_->filteredDiags;
     }
 
     bool Inspector::wantsCapturePointer() const noexcept

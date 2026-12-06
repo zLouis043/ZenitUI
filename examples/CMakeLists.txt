@@ -36,6 +36,11 @@ file(GLOB EXAMPLE_MAINS CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/*/main.cp
 foreach(MAIN_SRC IN LISTS EXAMPLE_MAINS)
     get_filename_component(EXAMPLE_DIR  "${MAIN_SRC}" DIRECTORY)
     get_filename_component(EXAMPLE_NAME "${EXAMPLE_DIR}" NAME)
+
+    if(EXAMPLE_NAME STREQUAL "17_inspector" AND NOT TARGET ZenitUI::Inspector)
+        continue()
+    endif()
+
     file(GLOB EXAMPLE_SOURCES CONFIGURE_DEPENDS "${EXAMPLE_DIR}/*.cpp")
 
     add_executable(${EXAMPLE_NAME} ${EXAMPLE_SOURCES})
@@ -53,6 +58,11 @@ foreach(MAIN_SRC IN LISTS EXAMPLE_MAINS)
     else()
         target_link_libraries(${EXAMPLE_NAME}
             PRIVATE ZenitUI::ZenitUI ${_ex_target})
+
+        if(EXAMPLE_NAME STREQUAL "17_inspector")
+            target_link_libraries(${EXAMPLE_NAME} PRIVATE ZenitUI::Inspector)
+        endif()
+        
         target_compile_definitions(${EXAMPLE_NAME}
             PRIVATE
                 ${_ex_define}

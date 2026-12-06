@@ -731,4 +731,110 @@ TEST(Inspector_T1C, live_quick_toggles_opacity_and_class_editing)
     appCtx.detachBackend();
 }
 
+TEST(Inspector_T1D, perf_stats_tracks_frame_times_p95_node_counts_and_resets)
+{
+    InspectorTestPlatform plat;
+    MockRenderer renderer;
+    MockAssetProvider assets;
+    UIContext appCtx;
+    appCtx.attachBackend(&renderer, &plat, &assets);
+
+    auto root = UI::VStack();
+    root->size(Percent(100), Percent(100));
+    auto visibleChild = UI::Box();
+    visibleChild->size(Px(80), Px(40));
+    auto hiddenChild = UI::Box();
+    hiddenChild->setVisible(false);
+    root->addChild(visibleChild);
+    root->addChild(hiddenChild);
+    appCtx.mount(root);
+
+    InspectorConfig cfg;
+    cfg.openOnAttach = false; // starts closed, still collects frame samples
+    Inspector insp(cfg);
+    insp.attach(appCtx);
+
+    stepBoth(plat, appCtx, insp, 0.010f); // 10 ms
+    stepBoth(plat, appCtx, insp, 0.020f); // 20 ms
+    stepBoth(plat, appCtx, insp, 0.030f); // 30 ms
+
+    const auto &st = insp.perfStats();
+    CHECK(st.sampleCount == 3);
+    CHECK_NEAR(st.minFrameMs, 10.0f, 0.1f);
+    CHECK_NEAR(st.avgFrameMs, 20.0f, 0.1f);
+    CHECK_NEAR(st.maxFrameMs, 30.0f, 0.1f);
+    CHECK_NEAR(st.lastFrameMs, 30.0f, 0.1f);
+    CHECK_NEAR(st.fps, 50.0f, 0.5f);
+
+    // Opening inspector updates tree node counts & renders the graph
+    insp.open();
+    stepBoth(plat, appCtx, insp, 0.016f);
+    CHECK(insp.perfStats().totalNodes == 3);
+    CHECK(insp.perfStats().visibleNodes == 2);
+
+    insp.resetPerfHistory();
+    CHECK(insp.perfStats().sampleCount == 0);
+    CHECK_NEAR(insp.perfStats().avgFrameMs, 0.0f, 0.01f);
+
+    insp.detach();
+    appCtx.detachBackend();
+}
+
+TEST(Inspector_T1D, diagnostic_sink_captures_and_filters_by_severity_and_query)
+{
+    InspectorTestPlatform plat;
+    MockRenderer renderer;
+    MockAssetProvider assets;
+    UIContext appCtx;
+    appCtx.attachBackend(&renderer, &plat, &assets);
+
+    auto root = UI::VStack();
+    root->size(Percent(100), Percent(100));
+    appCtx.mount(root);
+
+    InspectorConfig cfg;
+    cfg.openOnAttach = true;
+    Inspector insp(cfg);
+    insp.attach(appCtx);
+
+    // Feed real ZStyle parser warning + error directly into inspector.diagnosticSink()
+    ZMarkup::loadStyleString("Button { colr: #FF0000; }", appCtx.theme, "app.zstyle", &insp.diagnosticSink());
+    ZMarkup::loadStyleString("Button { background: #123456;", appCtx.theme, "broken.zstyle", &insp.diagnosticSink());
+    insp.addDiagnostic(makeDiagnostic(
+        DiagnosticCode::UnusedVariable,
+        DiagnosticSeverity::Info,
+        {"tokens.zstyle", 2, 1, 8},
+        "Custom property '--unused' is never referenced"));
+
+    CHECK(insp.diagnosticCount() >= 3);
+    CHECK(insp.diagnosticSink().hasErrors());
+
+    // Filter to errors only
+    insp.setDiagSeverityFilter(/*err=*/true, /*warn=*/false, /*info=*/false);
+    CHECK(insp.filteredDiagnosticCount() >= 1);
+    for (const auto &d : insp.filteredDiagnostics())
+        CHECK(d.severity == DiagnosticSeverity::Error);
+
+    // Filter to warnings + query "colr"
+    insp.setDiagSeverityFilter(/*err=*/false, /*warn=*/true, /*info=*/false);
+    insp.setDiagSearchFilter("colr");
+    CHECK(insp.filteredDiagnosticCount() == 1);
+    CHECK(insp.filteredDiagnostics()[0].code == DiagnosticCode::UnknownProperty);
+
+    // Filter to info + query "tokens.zstyle"
+    insp.setDiagSeverityFilter(/*err=*/false, /*warn=*/false, /*info=*/true);
+    insp.setDiagSearchFilter("tokens.zstyle");
+    CHECK(insp.filteredDiagnosticCount() == 1);
+    CHECK(insp.filteredDiagnostics()[0].severity == DiagnosticSeverity::Info);
+
+    // Render one frame with Diag tab active/populated and verify clearDiagnostics()
+    stepBoth(plat, appCtx, insp);
+    insp.clearDiagnostics();
+    CHECK(insp.diagnosticCount() == 0);
+    CHECK(insp.filteredDiagnosticCount() == 0);
+
+    insp.detach();
+    appCtx.detachBackend();
+}
+
 #endif // ZENITUI_HAS_INSPECTOR

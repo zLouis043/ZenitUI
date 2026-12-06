@@ -43,6 +43,7 @@
  * | \ref grp_zstyle | `.zstyle` cascade, `>`, `+`, `~`, `*`, `:not()`, `Theme`, custom properties, `@media`, `dir:`, linting & diagnostics | \ref 03_selectors_theme/main.cpp "03_selectors_theme", \ref 02_layout_flex/main.cpp "02_layout_flex", \ref 15_grid_dashboard/main.cpp "15_grid_dashboard", \ref 13_i18n_rtl/main.cpp "13_i18n_rtl" |
  * | \ref grp_anim | Transitions, `@keyframes`, imperative `UIAnimation`, `FilterRegistry`, `LayerCache` & shaders | \ref 11_animations/main.cpp "11_animations", \ref 12_effects_canvas/main.cpp "12_effects_canvas" |
  * | \ref grp_backends | Pluggable backends (`IBackend`, `IRenderer`, `IPlatform`, `IAssetProvider`), `TextEngine` (FreeType/HarfBuzz/SheenBidi), `Utf8`, `Debug` | \ref 01_hello_markup/main.cpp "01_hello_markup", \ref 12_effects_canvas/main.cpp "12_effects_canvas", \ref 13_i18n_rtl/main.cpp "13_i18n_rtl", \ref 00_demo/main.cpp "00_demo" |
+ * * | \ref grp_inspector | Optional runtime DevTools (`Inspector`, `InspectorConfig`, Element Picker, Box-Model overlay, Style/Rules live editor, Perf graph, `DiagnosticSink`) | \ref 17_inspector/main.cpp "17_inspector" |
  *
  * \section sec_learning_path Suggested Reading Order
  *
@@ -52,7 +53,8 @@
  * 3. \ref 05_data_binding/main.cpp "05_data_binding", \ref 06_prefabs_slots/main.cpp "06_prefabs_slots", \ref 07_dynamic_lists/main.cpp "07_dynamic_lists" & \ref 08_virtual_list/main.cpp "08_virtual_list" — `Bindable<T>`, reusable prefabs/slots, keyed `Each`, and 50k-row virtualization.
  * 4. \ref 09_drag_drop/main.cpp "09_drag_drop", \ref 10_overlays_cursors/main.cpp "10_overlays_cursors", \ref 11_animations/main.cpp "11_animations", \ref 12_effects_canvas/main.cpp "12_effects_canvas" & \ref 13_i18n_rtl/main.cpp "13_i18n_rtl" — Drag & Drop, portals, cursors, animations, shaders/filters, and RTL/Bidi/CJK i18n.
  * 5. \ref 14_desktop_workspace/main.cpp "14_desktop_workspace", \ref 15_grid_dashboard/main.cpp "15_grid_dashboard" & \ref 16_data_table/main.cpp "16_data_table" — desktop workspace shell (`MenuBar`, `SplitPane`, `TabView`, `TreeView`, `FlatTreeModel`, `ImageContainer`), responsive 2D Grid layouts, and 10k-row virtualized data tables.
- * 6. \ref 00_demo/main.cpp "00_demo" — complete multi-tab end-to-end showcase.
+ * 6. \ref 17_inspector/main.cpp "17_inspector" — embedding the isolated runtime visual debugger (`ZenitUI::Inspector`) with live editing, performance telemetry, and diagnostics.
+ * 7. \ref 00_demo/main.cpp "00_demo" — complete multi-tab end-to-end showcase.
  *
  * \section sec_guides Topic Guides
  *
@@ -64,6 +66,9 @@
  *   `IAssetProvider`, and `IBackend` for your own engine or graphics API.
  * - \subpage page_available_backends — Auto-generated catalog of all built-in
  *   reference backends.
+ * - \subpage page_inspector — Embed the optional runtime visual debugger
+ *   (`ZenitUI::Inspector`) in an isolated `UIContext` with Push/Overlay
+ *   viewport modes, live style editing, and telemetry.
  */
 
 /**
@@ -205,4 +210,18 @@
  * \ref 12_effects_canvas/main.cpp "12_effects_canvas" ·
  * \ref 13_i18n_rtl/main.cpp "13_i18n_rtl" ·
  * \ref 00_demo/main.cpp "00_demo"
+ */
+ 
+ /**
+ * \defgroup grp_inspector Runtime Visual Debugger (Inspector)
+ * \brief Optional DevTools subsystem (`ZenitUI::Inspector`) running in an isolated `UIContext`.
+ *
+ * Built as a separate static library target (`ZENITUI_BUILD_INSPECTOR=ON`,
+ * `ZenitUI::Inspector`) so release builds that do not link it incur zero
+ * overhead. Provides an Element Picker, Box-Model & Grid overlay, virtualized
+ * Elements tree, live `element.style` / Computed / Matched Rules inspector,
+ * 120-sample Frame-Time graph, and a live `DiagnosticSink` log.
+ *
+ * **Guide:** \ref page_inspector
+ * **Live example:** \ref 17_inspector/main.cpp "17_inspector"
  */

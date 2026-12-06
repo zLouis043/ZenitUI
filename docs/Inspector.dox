@@ -1,0 +1,136 @@
+/**
+ * \page page_inspector Runtime Visual Debugger (Inspector / DevTools)
+ *
+ * `ZenitUI::Inspector` is an optional, self-contained runtime DevTools
+ * subsystem shipped as a separate CMake target (**`ZenitUI::Inspector`**).
+ * Applications that do not link it pay **zero** binary size and **zero**
+ * runtime overhead.
+ *
+ * Unlike a regular widget mounted inside your UI tree, the Inspector runs in
+ * its **own isolated `UIContext`** (dedicated `Theme`, `ZMarkup::Registry`,
+ * `TextEngine`, and `TargetPool`), sharing only the host `IRenderer` and
+ * `IPlatform`. Your `.zstyle` rules cannot break DevTools styling, and DevTools
+ * nodes never pollute your application's hit-testing, focus cycle, or
+ * `RenderStats`.
+ *
+ * All Inspector classes and structs are grouped under \ref grp_inspector.
+ *
+ * ---
+ *
+ * \section sec_insp_cmake 1. Enabling & Linking in CMake
+ *
+ * Enable `ZENITUI_BUILD_INSPECTOR=ON` (enabled by default in top-level builds)
+ * and link `ZenitUI::Inspector` to your target:
+ *
+ * \code{.cmake}
+ * target_link_libraries(my_app PRIVATE ZenitUI::ZenitUI ZenitUI::Inspector)
+ * \endcode
+ *
+ * Include `Inspector.hpp` alongside `ZenitUI.hpp`:
+ *
+ * \code{.cpp}
+ * #include "ZenitUI.hpp"
+ * #include "Inspector.hpp"
+ * \endcode
+ *
+ * ---
+ *
+ * \section sec_insp_wiring 2. Frame Loop Integration
+ *
+ * The Inspector hooks into your existing frame loop in four lines (`attach`,
+ * `update`, `render`, `detach`). Call order is strict:
+ *
+ * \code{.cpp}
+ * ZenitUI::InspectorConfig inspCfg;
+ * inspCfg.dock = ZenitUI::InspectorDock::Right;
+ * inspCfg.initialSize = 400.0f;
+ * inspCfg.openOnAttach = true;
+ * inspCfg.shrinkAppViewport = true; // Push mode: resize app viewport beside DevTools
+ *
+ * ZenitUI::Inspector inspector(inspCfg);
+ * inspector.loadFont("assets/fonts/Inter/Inter_18pt-Regular.ttf",
+ *                    "assets/fonts/Inter/Inter_18pt-SemiBold.ttf");
+ *
+ * // Optional: route ZStyle / ZMarkup diagnostics straight into the Diag tab
+ * ZenitUI::ZMarkup::loadStyleFile("app.zstyle", ctx.theme, &inspector.diagnosticSink(),
+ *                                 false, &ctx.markupRegistry());
+ *
+ * ctx.mount(root);
+ * inspector.attach(ctx);
+ *
+ * while (backend.pollFrame()) {
+ *     const float dt = backend.deltaTime();
+ *
+ *     inspector.update(dt);      // 1. Poll IPlatform once, update DevTools & route input
+ *     ctx.runFrame(dt);          // 2. Run app update / measure / arrange
+ *
+ *     backend.beginDraw(clearColor);
+ *     ctx.renderFrame();         // 3. Draw app scene
+ *     inspector.render();        // 4. Draw Box-Model overlay + DevTools dock & tooltips
+ *     backend.endDraw();
+ * }
+ *
+ * inspector.detach();            // 5. Restore ctx.platform & release Inspector GPU resources
+ * ctx.unmount();
+ * backend.shutdown();
+ * \endcode
+ *
+ * See \ref 17_inspector/main.cpp "examples/17_inspector/main.cpp" for a complete
+ * runnable showcase.
+ *
+ * ---
+ *
+ * \section sec_insp_architecture 3. Isolation Architecture & Critical Invariants
+ *
+ * Keep these four invariants in mind when integrating `Inspector`:
+ *
+ * 1. **Single-poll `IPlatform` proxy:**
+ *    `IPlatform::pollInputEvents()` drains edge-triggered keyboard queues once
+ *    per frame. On `attach(appCtx)`, the Inspector temporarily replaces
+ *    `appCtx.platform` with a lightweight snapshot proxy that polls the real
+ *    platform **once** inside `inspector.update(dt)` and distributes filtered
+ *    pointer, wheel, keyboard, cursor, and IME state to both contexts. Always
+ *    call `inspector.update(dt)` **before** `appCtx.runFrame(dt)`.
+ * 2. **Push vs Overlay viewport mode (`shrinkAppViewport`):**
+ *    - **Push mode (`true`, default):** the proxy reports a reduced logical
+ *      viewport to `appCtx` (`viewport.x - panelSize` when docked Right, or
+ *      `viewport.y - panelSize` when docked Bottom). Your application reflows
+ *      beside DevTools just like browser DevTools, triggering `@media` queries
+ *      live as you drag the splitter.
+ *    - **Overlay mode (`false`):** DevTools floats over the full app viewport
+ *      (useful for 3D game HUDs). Switch at runtime via the **Push / Over**
+ *      toolbar button or `setShrinkAppViewport(bool)`.
+ * 3. **Dedicated fonts:**
+ *    Because the Inspector owns a separate `TextEngine`, call
+ *    `inspector.loadFont(...)` (or `loadFontFromMemory(...)`) so its UI renders
+ *    with crisp glyphs instead of headless fallback text.
+ * 4. **Safe teardown order:**
+ *    Always call `inspector.detach()` (or destroy `Inspector`) **before**
+ *    `appCtx.detachBackend()` or `backend.shutdown()` so `appCtx.platform` is
+ *    restored and the Inspector's glyph atlas / pooled targets are released
+ *    while the graphics context is still alive.
+ *
+ * ---
+ *
+ * \section sec_insp_panels 4. Built-in DevTools Panels
+ *
+ * | Panel / Tool | Capabilities |
+ * | :--- | :--- |
+ * | **Toolbar & Overlay** | **Element Picker** (deepest-node hit-test including non-interactive nodes & portals; `Esc` / right-click cancels), **Box-Model Overlay** (margin, border, padding, content, floating dimensions badge, `LayoutType::Grid` cell outlines), **Push / Over** viewport toggle, **Right / Bottom** dock switch, and drag-to-resize handle. |
+ * | **Elements** | Virtualized live tree (`VirtualView`) synchronized via split structural/metadata fingerprinting (in-place badge/size updates without mid-click teardown), case-insensitive filter by `Tag`, `#id`, `.class`, or `@ref`, expand/collapse all, `setVisible(false)` toggle, auto-reveal on pick, and live Box-Model preview on row hover. |
+ * | **Styles** | **State & Classes** toggles (`Visible`, `Enabled`, `Opacity -/+`, removable `.class` chips), **`element.style` (Inline Overrides)** with per-property undo (`x`) and global `Reset`, strict ZStyle inline editor (`Enter` or `Apply` with diagnostic feedback), searchable **Computed** property table (`propTable()` + `--custom` variables with color swatches, `Changed` / `All` toggle, click any row to load into the editor), and specificity-sorted **Matched Rules**. |
+ * | **Perf** | 120-sample rolling **Frame Time Graph** with 60 FPS (`16.7 ms`) and 30 FPS (`33.3 ms`) reference lines, `FPS` / `avg` / `p95` / `min` / `max` stats, live tree counters (`total`, `visible`, `animated`, `portals`), `UIContext::renderStats`, `TargetPool` count, and `TextEngine` atlas & layout-cache hit rate. |
+ * | **Diag** | Built-in `DiagnosticSink` (`inspector.diagnosticSink()`) capturing ZStyle and ZMarkup errors, warnings, and info messages with source spans and typo hints, filterable by severity (`E` / `W` / `I`) and search query. |
+ *
+ * ---
+ *
+ * \section sec_insp_programmatic 5. Programmatic Control & Headless Testing
+ *
+ * Every DevTools action has a deterministic C++ counterpart for custom hotkeys,
+ * tooling scripts, and headless tests (`tests/test_inspector.cpp`):
+ *
+ * - Visibility & layout: `open()`, `close()`, `toggle()`, `setDock()`, `setPanelSize()`, `setShrinkAppViewport()`.
+ * - Selection & tree: `startPicking()`, `selectNode()`, `revealNodeInTree()`, `setTreeSearchFilter()`, `setShowHiddenNodes()`.
+ * - Live editing: `applyInlineStyle()`, `clearInlineStyleProp()`, `resetInlineStyle()`, `addClassToSelected()`, `removeClassFromSelected()`, `setSelectedOpacity()`.
+ * - Telemetry & diagnostics: `perfStats()`, `resetPerfHistory()`, `diagnosticSink()`, `recordDiagnostics()`, `setDiagSeverityFilter()`.
+ */
