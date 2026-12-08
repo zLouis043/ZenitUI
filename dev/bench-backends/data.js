@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1796579244504,
+  "lastUpdate": 1796740634880,
   "repoUrl": "https://github.com/zLouis043/ZenitUI",
   "entries": {
     "ZenitUI backend benchmarks (Raylib & SDL3)": [
@@ -4217,6 +4217,80 @@ window.BENCHMARK_DATA = {
           {
             "name": "sdl3.frame.filters_10",
             "value": 2658.58,
+            "unit": "us"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "louis.003.lt@gmail.com",
+            "name": "zLouis043",
+            "username": "zLouis043"
+          },
+          "committer": {
+            "email": "louis.003.lt@gmail.com",
+            "name": "zLouis043",
+            "username": "zLouis043"
+          },
+          "distinct": true,
+          "id": "8bf9b44314f71383231bc408ba14c9dfda512c74",
+          "message": "feat(text): add ZENITUI_TEXT_BACKEND=lite (stb_truetype) profile and zero-deps dist (T2)\n\n- TextEngine: split shaping, Bidi, and glyph rasterization behind internal detail::TextBackend (TextBackendFull.cpp vs TextBackendLite.cpp) while keeping atlas, LRU cache, layout, and batched draw shared\n- Third-party & CMake: vendor stb_truetype.h (STBTT_STATIC), gate FreeType/HarfBuzz/SheenBidi behind ZENITUI_TEXT_BACKEND=full, propagate profile in ZenitUIConfig.cmake, and emit dist/full + dist/lite packages\n- Tooling & CI: wire TEXT_BACKEND selection into Makefile and VS Code tasks, add offline zero-deps test-lite and package-smoke jobs in ci.yml, and update tests for both profiles\n- Docs & Repo: add THIRD_PARTY_NOTICES.md, update README.md, and tidy repository directory layout",
+          "timestamp": "2026-12-08T15:26:02+01:00",
+          "tree_id": "06378f798b5a45f48dc6094098b4dd9eecdbd50c",
+          "url": "https://github.com/zLouis043/ZenitUI/commit/8bf9b44314f71383231bc408ba14c9dfda512c74"
+        },
+        "date": 1796740632720,
+        "tool": "customSmallerIsBetter",
+        "benches": [
+          {
+            "name": "raylib.frame.static_dashboard",
+            "value": 4993.99,
+            "unit": "us"
+          },
+          {
+            "name": "raylib.render.static_dashboard",
+            "value": 5006.48,
+            "unit": "us"
+          },
+          {
+            "name": "raylib.frame.rounded_cards_200",
+            "value": 16831.6,
+            "unit": "us"
+          },
+          {
+            "name": "raylib.frame.virtual_scroll_10k",
+            "value": 4913.93,
+            "unit": "us"
+          },
+          {
+            "name": "raylib.frame.filters_10",
+            "value": 2934.42,
+            "unit": "us"
+          },
+          {
+            "name": "sdl3.frame.static_dashboard",
+            "value": 5198.4,
+            "unit": "us"
+          },
+          {
+            "name": "sdl3.render.static_dashboard",
+            "value": 5188.71,
+            "unit": "us"
+          },
+          {
+            "name": "sdl3.frame.rounded_cards_200",
+            "value": 11699.2,
+            "unit": "us"
+          },
+          {
+            "name": "sdl3.frame.virtual_scroll_10k",
+            "value": 4861.48,
+            "unit": "us"
+          },
+          {
+            "name": "sdl3.frame.filters_10",
+            "value": 2502.69,
             "unit": "us"
           }
         ]
