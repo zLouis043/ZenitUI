@@ -19,6 +19,7 @@ option(ZENITUI_BUILD_INSPECTOR "Build ZenitUI runtime visual inspector (ZenitUI:
 option(ZENITUI_INSTALL "Generate install rules" ${_zenit_top_level})
 option(ZENITUI_FIND_PACKAGES "Try find_package() for deps before FetchContent" OFF)
 option(ZENITUI_ALLOW_FETCH "Allow FetchContent fallback for missing deps" ON)
+option(ZENITUI_PIC "Build static libraries with position-independent code (-fPIC)" ON)
 
 set(ZENITUI_TEXT_BACKEND "full" CACHE STRING
     "Text shaping & rasterization profile: 'full' (FreeType+HarfBuzz+SheenBidi) or 'lite' (stb_truetype, zero external deps).")
@@ -33,13 +34,15 @@ if(NOT CMAKE_BUILD_TYPE AND NOT CMAKE_CONFIGURATION_TYPES)
     set(CMAKE_BUILD_TYPE Release CACHE STRING "" FORCE)
 endif()
 
+if(ZENITUI_PIC)
+    set(CMAKE_POSITION_INDEPENDENT_CODE ON)
+endif()
+
 file(GLOB ZENITUI_SOURCES CONFIGURE_DEPENDS
     "${CMAKE_CURRENT_SOURCE_DIR}/src/*.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/src/layout/*.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/src/components/*.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/src/internal/*.cpp"
-    "${CMAKE_CURRENT_SOURCE_DIR}/src/parsing/*.cpp"
-    "${CMAKE_CURRENT_SOURCE_DIR}/src/text/TextEngine.cpp"
 )
 
 if(_zenit_text_backend STREQUAL "full")
@@ -173,11 +176,18 @@ if(_zenit_text_backend STREQUAL "full")
         set(_zenit_sb_target SheenBidi)
     elseif(ZENITUI_FIND_PACKAGES)
         find_package(SheenBidi CONFIG QUIET)
+        if(NOT TARGET SheenBidi::SheenBidi AND NOT TARGET SheenBidi)
+            find_package(sheenbidi CONFIG QUIET)
+        endif()
 
         if(TARGET SheenBidi::SheenBidi)
             set(_zenit_sb_target SheenBidi::SheenBidi)
         elseif(TARGET SheenBidi)
             set(_zenit_sb_target SheenBidi)
+        elseif(TARGET sheenbidi::sheenbidi)
+            set(_zenit_sb_target sheenbidi::sheenbidi)
+        elseif(TARGET sheenbidi)
+            set(_zenit_sb_target sheenbidi)
         endif()
     endif()
 
@@ -386,10 +396,6 @@ if(ZENITUI_INSTALL)
         INCLUDES DESTINATION ${CMAKE_INSTALL_INCLUDEDIR}
     )
 
-    install(FILES LICENSE THIRD_PARTY_NOTICES.md
-        DESTINATION ${CMAKE_INSTALL_DATADIR}/doc/ZenitUI
-    )
-
     set(_zenit_install_deps "")
 
     if(_zenit_ft_fetched)
@@ -418,13 +424,22 @@ if(ZENITUI_INSTALL)
             ARCHIVE DESTINATION ${CMAKE_INSTALL_LIBDIR}
             LIBRARY DESTINATION ${CMAKE_INSTALL_LIBDIR}
             RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR}
-            INCLUDES DESTINATION ${CMAKE_INSTALL_INCLUDEDIR}
+            INCLUDES DESTINATION ${CMAKE_INSTALL_INCLUDEDIR}/inspector
         )
     endif()
 
     install(DIRECTORY include/
         DESTINATION ${CMAKE_INSTALL_INCLUDEDIR}
     )
+
+    if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/LICENSE")
+        install(FILES LICENSE
+            DESTINATION ${CMAKE_INSTALL_DATADIR}/doc/ZenitUI)
+    endif()
+    if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/THIRD_PARTY_NOTICES.md")
+        install(FILES THIRD_PARTY_NOTICES.md
+            DESTINATION ${CMAKE_INSTALL_DATADIR}/doc/ZenitUI)
+    endif()
 
     install(EXPORT ZenitUITargets
         FILE ZenitUITargets.cmake
@@ -471,4 +486,65 @@ if(ZENITUI_INSTALL)
         "${CMAKE_CURRENT_BINARY_DIR}/ZenitUIConfigVersion.cmake"
         DESTINATION ${CMAKE_INSTALL_LIBDIR}/cmake/ZenitUI
     )
+
+    # ---- Relocatable pkg-config files ----
+    file(RELATIVE_PATH _zenit_pc_prefix_rel
+        "${CMAKE_CURRENT_BINARY_DIR}/${CMAKE_INSTALL_LIBDIR}/pkgconfig"
+        "${CMAKE_CURRENT_BINARY_DIR}")
+    string(REGEX REPLACE "/$" "" _zenit_pc_prefix_rel "${_zenit_pc_prefix_rel}")
+
+    set(_zenit_pc_libs_private "")
+    set(_zenit_pc_requires_private "")
+    if(_zenit_text_backend STREQUAL "full")
+        set(ZENITUI_PC_CFLAGS "-DZENITUI_TEXT_BACKEND_FULL=1")
+        if(_zenit_ft_fetched)
+            list(APPEND _zenit_pc_libs_private "-lfreetype")
+        else()
+            list(APPEND _zenit_pc_requires_private "freetype2")
+        endif()
+
+        if(_zenit_hb_fetched)
+            list(APPEND _zenit_pc_libs_private "-lharfbuzz")
+            if(UNIX AND NOT APPLE)
+                list(APPEND _zenit_pc_libs_private "-lpthread")
+            endif()
+        else()
+            list(APPEND _zenit_pc_requires_private "harfbuzz")
+        endif()
+
+        if(_zenit_sb_fetched)
+            if(TARGET SheenBidi)
+                list(APPEND _zenit_pc_libs_private "-lSheenBidi")
+            else()
+                list(APPEND _zenit_pc_libs_private "-lsheenbidi")
+            endif()
+        else()
+            list(APPEND _zenit_pc_requires_private "sheenbidi")
+        endif()
+    else()
+        set(ZENITUI_PC_CFLAGS "-DZENITUI_TEXT_BACKEND_LITE=1")
+    endif()
+
+    string(JOIN " " ZENITUI_PC_LIBS_PRIVATE ${_zenit_pc_libs_private})
+    string(JOIN " " ZENITUI_PC_REQUIRES_PRIVATE ${_zenit_pc_requires_private})
+
+    configure_file(
+        "${CMAKE_CURRENT_SOURCE_DIR}/cmake/ZenitUI.pc.in"
+        "${CMAKE_CURRENT_BINARY_DIR}/ZenitUI.pc"
+        @ONLY
+    )
+    install(FILES "${CMAKE_CURRENT_BINARY_DIR}/ZenitUI.pc"
+        DESTINATION ${CMAKE_INSTALL_LIBDIR}/pkgconfig
+    )
+
+    if(ZENITUI_BUILD_INSPECTOR)
+        configure_file(
+            "${CMAKE_CURRENT_SOURCE_DIR}/cmake/ZenitUI-Inspector.pc.in"
+            "${CMAKE_CURRENT_BINARY_DIR}/ZenitUI-Inspector.pc"
+            @ONLY
+        )
+        install(FILES "${CMAKE_CURRENT_BINARY_DIR}/ZenitUI-Inspector.pc"
+            DESTINATION ${CMAKE_INSTALL_LIBDIR}/pkgconfig
+        )
+    endif()
 endif()

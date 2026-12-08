@@ -2,9 +2,9 @@ name: ZenitUI Tests
 
 on:
   push:
-    branches: [ "main", "master" ]
+    branches: [ "main", "master", "development" ]
   pull_request:
-    branches: [ "main", "master" ]
+    branches: [ "main", "master", "development" ]
 
 permissions:
   contents: read
@@ -223,18 +223,23 @@ jobs:
           cat > /tmp/zenit-consumer/CMakeLists.txt << 'EOF'
           cmake_minimum_required(VERSION 3.20)
           project(ZenitConsumer LANGUAGES CXX)
-          find_package(ZenitUI REQUIRED)
+          find_package(ZenitUI REQUIRED COMPONENTS Inspector)
           add_executable(consumer main.cpp)
-          target_link_libraries(consumer PRIVATE ZenitUI::ZenitUI)
+          target_link_libraries(consumer PRIVATE ZenitUI::ZenitUI ZenitUI::Inspector)
           EOF
           cat > /tmp/zenit-consumer/main.cpp << 'EOF'
           #include <ZenitUI.hpp>
+          #include <Inspector.hpp>
           int main() {
               ZenitUI::UIContext ctx;
               auto root = ZenitUI::UI::VStack();
               root->addChild(ZenitUI::UI::Label("smoke"));
               ctx.mount(root);
               ctx.runFrame(0.016f);
+              ZenitUI::Inspector insp;
+              insp.attach(ctx);
+              insp.update(0.016f);
+              insp.detach();
               return root->children.size() == 1 ? 0 : 1;
           }
           EOF
@@ -289,6 +294,28 @@ jobs:
             -DCMAKE_PREFIX_PATH=/tmp/zenit-dist-lite
           cmake --build /tmp/zenit-consumer-lite --parallel
           /tmp/zenit-consumer-lite/consumer
+          
+      - name: Test FetchContent consumer integration (lite + Inspector)
+        run: |
+          mkdir -p /tmp/zenit-fc
+          cat > /tmp/zenit-fc/CMakeLists.txt << 'EOF'
+          cmake_minimum_required(VERSION 3.20)
+          project(ZenitFetchConsumer LANGUAGES CXX)
+          include(FetchContent)
+          set(ZENITUI_TEXT_BACKEND lite CACHE STRING "" FORCE)
+          set(ZENITUI_ALLOW_FETCH OFF CACHE BOOL "" FORCE)
+          set(ZENITUI_BUILD_INSPECTOR ON CACHE BOOL "" FORCE)
+          FetchContent_Declare(zenitui SOURCE_DIR "${ZENITUI_LOCAL_DIR}")
+          FetchContent_MakeAvailable(zenitui)
+          add_executable(fc_consumer main.cpp)
+          target_link_libraries(fc_consumer PRIVATE ZenitUI::ZenitUI ZenitUI::Inspector)
+          EOF
+          cp /tmp/zenit-consumer/main.cpp /tmp/zenit-fc/main.cpp
+          cmake -S /tmp/zenit-fc -B /tmp/zenit-fc-build -G Ninja \
+            -DCMAKE_BUILD_TYPE=Release \
+            -DZENITUI_LOCAL_DIR="$PWD"
+          cmake --build /tmp/zenit-fc-build --parallel
+          /tmp/zenit-fc-build/fc_consumer
 
   test-lite:
     name: Text backend lite (zero-deps offline) - ${{ matrix.os }}

@@ -1,0 +1,115 @@
+{
+    "version": 2,
+    "cmakeMinimumRequired": {
+        "major": 3,
+        "minor": 20,
+        "patch": 0
+    },
+    "configurePresets": [
+        {
+            "name": "base",
+            "hidden": true,
+            "generator": "Ninja",
+            "binaryDir": "${sourceDir}/build/${presetName}",
+            "cacheVariables": {
+                "CMAKE_BUILD_TYPE": "Release"
+            }
+        },
+        {
+            "name": "full",
+            "displayName": "Full (FreeType + HarfBuzz + SheenBidi + Tests)",
+            "inherits": "base",
+            "cacheVariables": {
+                "ZENITUI_TEXT_BACKEND": "full",
+                "ZENITUI_BUILD_TESTS": "ON",
+                "ZENITUI_BUILD_INSPECTOR": "ON",
+                "ZENITUI_BUILD_EXAMPLES": "OFF"
+            }
+        },
+        {
+            "name": "lite",
+            "displayName": "Lite (stb_truetype, offline zero-deps + Tests)",
+            "inherits": "base",
+            "cacheVariables": {
+                "ZENITUI_TEXT_BACKEND": "lite",
+                "ZENITUI_ALLOW_FETCH": "OFF",
+                "ZENITUI_BUILD_TESTS": "ON",
+                "ZENITUI_BUILD_INSPECTOR": "ON",
+                "ZENITUI_BUILD_EXAMPLES": "OFF"
+            }
+        },
+        {
+            "name": "examples-raylib",
+            "displayName": "Examples (Raylib + Full Text)",
+            "inherits": "base",
+            "cacheVariables": {
+                "ZENITUI_TEXT_BACKEND": "full",
+                "ZENITUI_BUILD_TESTS": "OFF",
+                "ZENITUI_BUILD_EXAMPLES": "ON",
+                "ZENITUI_BUILD_INSPECTOR": "ON",
+                "ZENITUI_EXAMPLES_BACKEND": "raylib",
+                "ZENITUI_DEMO_BACKEND": "raylib"
+            }
+        },
+        {
+            "name": "examples-sdl3",
+            "displayName": "Examples (SDL3 + OpenGL 3.3 + Full Text)",
+            "inherits": "base",
+            "cacheVariables": {
+                "ZENITUI_TEXT_BACKEND": "full",
+                "ZENITUI_BUILD_TESTS": "OFF",
+                "ZENITUI_BUILD_EXAMPLES": "ON",
+                "ZENITUI_BUILD_INSPECTOR": "ON",
+                "ZENITUI_EXAMPLES_BACKEND": "sdl3",
+                "ZENITUI_DEMO_BACKEND": "sdl3"
+            }
+        },
+        {
+            "name": "dist-full",
+            "displayName": "Dist Package (Full)",
+            "inherits": "base",
+            "cacheVariables": {
+                "ZENITUI_TEXT_BACKEND": "full",
+                "ZENITUI_BUILD_TESTS": "OFF",
+                "ZENITUI_BUILD_EXAMPLES": "OFF",
+                "ZENITUI_BUILD_BENCHMARKS": "OFF",
+                "ZENITUI_BUILD_INSPECTOR": "ON",
+                "ZENITUI_INSTALL": "ON"
+            }
+        },
+        {
+            "name": "dist-lite",
+            "displayName": "Dist Package (Lite, offline zero-deps)",
+            "inherits": "base",
+            "cacheVariables": {
+                "ZENITUI_TEXT_BACKEND": "lite",
+                "ZENITUI_ALLOW_FETCH": "OFF",
+                "ZENITUI_BUILD_TESTS": "OFF",
+                "ZENITUI_BUILD_EXAMPLES": "OFF",
+                "ZENITUI_BUILD_BENCHMARKS": "OFF",
+                "ZENITUI_BUILD_INSPECTOR": "ON",
+                "ZENITUI_INSTALL": "ON"
+            }
+        }
+    ],
+    "buildPresets": [
+        { "name": "full",            "configurePreset": "full" },
+        { "name": "lite",            "configurePreset": "lite" },
+        { "name": "examples-raylib", "configurePreset": "examples-raylib" },
+        { "name": "examples-sdl3",   "configurePreset": "examples-sdl3" },
+        { "name": "dist-full",       "configurePreset": "dist-full" },
+        { "name": "dist-lite",       "configurePreset": "dist-lite" }
+    ],
+    "testPresets": [
+        {
+            "name": "full",
+            "configurePreset": "full",
+            "output": { "outputOnFailure": true }
+        },
+        {
+            "name": "lite",
+            "configurePreset": "lite",
+            "output": { "outputOnFailure": true }
+        }
+    ]
+}

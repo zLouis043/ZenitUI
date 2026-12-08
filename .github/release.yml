@@ -1,0 +1,212 @@
+name: Release
+
+on:
+  push:
+    branches: [ "master", "development" ]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  check:
+    name: Check release eligibility
+    runs-on: ubuntu-latest
+    outputs:
+      should_release: ${{ steps.meta.outputs.should_release }}
+      tag: ${{ steps.meta.outputs.tag }}
+      release_name: ${{ steps.meta.outputs.release_name }}
+      prerelease: ${{ steps.meta.outputs.prerelease }}
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+
+      - name: Resolve version and release mode
+        id: meta
+        shell: bash
+        run: |
+          set -euo pipefail
+          VER=$(sed -nE 's/^[[:space:]]*project\(ZenitUI[[:space:]]+VERSION[[:space:]]+([0-9]+\.[0-9]+\.[0-9]+).*/\1/p' CMakeLists.txt | head -n1)
+          if [ -z "$VER" ]; then
+            echo "::error::Could not parse project(ZenitUI VERSION ...) from CMakeLists.txt"
+            exit 1
+          fi
+
+          if [ "${GITHUB_REF}" = "refs/heads/development" ]; then
+            echo "should_release=true" >> "$GITHUB_OUTPUT"
+            echo "tag=dev" >> "$GITHUB_OUTPUT"
+            echo "release_name=ZenitUI Development Snapshot (${VER}-dev)" >> "$GITHUB_OUTPUT"
+            echo "prerelease=true" >> "$GITHUB_OUTPUT"
+          else
+            TAG="v${VER}"
+            if git ls-remote --exit-code --tags origin "refs/tags/${TAG}" >/dev/null 2>&1; then
+              echo "Tag ${TAG} already exists on origin — skipping release."
+              echo "should_release=false" >> "$GITHUB_OUTPUT"
+            else
+              echo "New release version detected: ${TAG}"
+              echo "should_release=true" >> "$GITHUB_OUTPUT"
+            fi
+            echo "tag=${TAG}" >> "$GITHUB_OUTPUT"
+            echo "release_name=ZenitUI ${TAG}" >> "$GITHUB_OUTPUT"
+            echo "prerelease=false" >> "$GITHUB_OUTPUT"
+          fi
+
+  build:
+    name: Build dist (${{ matrix.platform }})
+    needs: check
+    if: needs.check.outputs.should_release == 'true'
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-latest
+            platform: linux-x64
+            ext: tar.gz
+          - os: macos-latest
+            platform: macos-arm64
+            ext: tar.gz
+          - os: windows-latest
+            platform: windows-x64-msvc
+            ext: zip
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+
+      - name: Setup MSVC (Windows)
+        if: runner.os == 'Windows'
+        uses: ilammy/msvc-dev-cmd@v1
+
+      - name: Install Ninja (Linux / macOS)
+        if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y ninja-build
+
+      - name: Install Ninja (macOS)
+        if: runner.os == 'macOS'
+        run: brew install ninja
+
+      - name: Install Ninja (Windows)
+        if: runner.os == 'Windows'
+        shell: cmd
+        run: choco install ninja -y --no-progress
+
+      - name: Build and archive dist/full & dist/lite (Unix)
+        if: runner.os != 'Windows'
+        shell: bash
+        env:
+          TAG: ${{ needs.check.outputs.tag }}
+          PLATFORM: ${{ matrix.platform }}
+        run: |
+          set -euo pipefail
+          mkdir -p release-assets
+          for profile in full lite; do
+            FETCH_OPT="ON"
+            if [ "$profile" = "lite" ]; then
+              FETCH_OPT="OFF"
+            fi
+            cmake -S . -B "build-${profile}" -G Ninja -Wno-deprecated \
+              -DCMAKE_BUILD_TYPE=Release \
+              -DZENITUI_TEXT_BACKEND="${profile}" \
+              -DZENITUI_ALLOW_FETCH="${FETCH_OPT}" \
+              -DZENITUI_BUILD_TESTS=OFF \
+              -DZENITUI_BUILD_EXAMPLES=OFF \
+              -DZENITUI_BUILD_BENCHMARKS=OFF \
+              -DZENITUI_BUILD_INSPECTOR=ON \
+              -DZENITUI_INSTALL=ON
+            cmake --build "build-${profile}" --parallel
+            cmake --install "build-${profile}" --prefix "dist/${profile}"
+            tar -czf "release-assets/ZenitUI-${TAG}-${PLATFORM}-${profile}.tar.gz" -C "dist/${profile}" .
+          done
+
+      - name: Build and archive dist/full & dist/lite (Windows MSVC)
+        if: runner.os == 'Windows'
+        shell: cmd
+        env:
+          TAG: ${{ needs.check.outputs.tag }}
+          PLATFORM: ${{ matrix.platform }}
+        run: |
+          mkdir release-assets
+          cmake -S . -B build-full -G Ninja -Wno-deprecated ^
+            -DCMAKE_BUILD_TYPE=Release ^
+            -DZENITUI_TEXT_BACKEND=full ^
+            -DZENITUI_BUILD_TESTS=OFF ^
+            -DZENITUI_BUILD_EXAMPLES=OFF ^
+            -DZENITUI_BUILD_BENCHMARKS=OFF ^
+            -DZENITUI_BUILD_INSPECTOR=ON ^
+            -DZENITUI_INSTALL=ON
+          if errorlevel 1 exit /b 1
+          cmake --build build-full --parallel
+          if errorlevel 1 exit /b 1
+          cmake --install build-full --prefix dist\full
+          if errorlevel 1 exit /b 1
+
+          cmake -S . -B build-lite -G Ninja -Wno-deprecated ^
+            -DCMAKE_BUILD_TYPE=Release ^
+            -DZENITUI_TEXT_BACKEND=lite ^
+            -DZENITUI_ALLOW_FETCH=OFF ^
+            -DZENITUI_BUILD_TESTS=OFF ^
+            -DZENITUI_BUILD_EXAMPLES=OFF ^
+            -DZENITUI_BUILD_BENCHMARKS=OFF ^
+            -DZENITUI_BUILD_INSPECTOR=ON ^
+            -DZENITUI_INSTALL=ON
+          if errorlevel 1 exit /b 1
+          cmake --build build-lite --parallel
+          if errorlevel 1 exit /b 1
+          cmake --install build-lite --prefix dist\lite
+          if errorlevel 1 exit /b 1
+
+          pwsh -NoProfile -Command "Compress-Archive -Path 'dist/full/*' -DestinationPath 'release-assets/ZenitUI-%TAG%-%PLATFORM%-full.zip' -Force"
+          pwsh -NoProfile -Command "Compress-Archive -Path 'dist/lite/*' -DestinationPath 'release-assets/ZenitUI-%TAG%-%PLATFORM%-lite.zip' -Force"
+
+      - name: Upload release artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: dist-${{ matrix.platform }}
+          path: release-assets/*
+
+  publish:
+    name: Publish GitHub Release
+    needs: [ check, build ]
+    if: needs.check.outputs.should_release == 'true'
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+
+      - name: Download all artifacts
+        uses: actions/download-artifact@v4
+        with:
+          path: all-assets
+          merge-multiple: true
+
+      - name: Generate SHA256SUMS
+        shell: bash
+        run: |
+          cd all-assets
+          sha256sum ZenitUI-* > SHA256SUMS.txt
+
+      - name: Move rolling dev tag
+        if: needs.check.outputs.prerelease == 'true'
+        shell: bash
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git tag -f dev "${GITHUB_SHA}"
+          git push -f origin refs/tags/dev
+
+      - name: Create or update GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ needs.check.outputs.tag }}
+          name: ${{ needs.check.outputs.release_name }}
+          prerelease: ${{ needs.check.outputs.prerelease == 'true' }}
+          make_latest: ${{ needs.check.outputs.prerelease != 'true' }}
+          generate_release_notes: ${{ needs.check.outputs.prerelease != 'true' }}
+          files: all-assets/*

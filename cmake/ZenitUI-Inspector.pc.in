@@ -1,0 +1,10 @@
+prefix=${pcfiledir}/@_zenit_pc_prefix_rel@
+libdir=${prefix}/@CMAKE_INSTALL_LIBDIR@
+includedir=${prefix}/@CMAKE_INSTALL_INCLUDEDIR@
+
+Name: ZenitUI-Inspector
+Description: Optional runtime visual debugger (DevTools) for ZenitUI
+Version: @PROJECT_VERSION@
+Requires: ZenitUI = @PROJECT_VERSION@
+Libs: -L${libdir} -lZenitInspector
+Cflags: -I${includedir}/inspector
