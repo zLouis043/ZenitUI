@@ -92,6 +92,16 @@ namespace ZenitUI
 	};
 
 	/**
+	 * \enum GeometryMode
+	 * \brief Controls how 2D UI chrome primitives are rasterized on backends that support GPU SDF.
+	 */
+	enum class GeometryMode
+	{
+		CpuTessellated, ///< Emit CPU-tessellated triangles via `Geometry2D` (`drawGeometry()`).
+		GpuSdf,         ///< Render rounded rects, borders, circles, and box-shadows analytically via GPU SDF Uber-Shader.
+	};
+
+	/**
 	 * \class IRenderer
 	 * \brief Abstract 2D rendering backend.
 	 *
@@ -186,6 +196,49 @@ namespace ZenitUI
 			const auto m = Geometry2D::buildBorder(r, sides, c);
 			if (!m.empty())
 				drawGeometry(m.vertexSpan(), m.indexSpan());
+		}
+
+		/**
+		 * \brief Draw a drop shadow behind \p r with corner radius \p radiusPx, offset \p offset, and blur radius \p blurPx.
+		 *
+		 * Default implementation emits a multi-layer CPU fallback via `fillRoundedRect` / `fillRect`;
+		 * GPU SDF backends override this to draw an analytical Gaussian shadow in a single quad.
+		 */
+		virtual void drawBoxShadow(Rect r, float radiusPx, Vec2 offset, float blurPx, Color c)
+		{
+			if (c.a == 0 || r.width <= 0.0f || r.height <= 0.0f)
+				return;
+
+			const float blur = std::max(0.0f, blurPx);
+			const int layers = (blur > 0.5f)
+								   ? std::clamp(static_cast<int>(std::ceil(blur * 0.5f)), 2, 12)
+								   : 1;
+
+			for (int i = layers - 1; i >= 0; --i)
+			{
+				const float t = (layers > 1)
+									? (static_cast<float>(i) / static_cast<float>(layers - 1))
+									: 0.0f;
+				const float expand = blur * t;
+				const float alphaFactor = (layers > 1)
+											  ? ((1.0f - t * 0.85f) / static_cast<float>(layers))
+											  : 1.0f;
+				Color lc = c;
+				lc.a = static_cast<uint8_t>(std::clamp(
+					std::lround(static_cast<float>(c.a) * alphaFactor), 0L, 255L));
+				if (lc.a == 0)
+					continue;
+
+				const Rect sr{
+					r.x + offset.x - expand,
+					r.y + offset.y - expand,
+					r.width + expand * 2.0f,
+					r.height + expand * 2.0f};
+				if (radiusPx > 0.0f || expand > 0.0f)
+					fillRoundedRect(sr, radiusPx + expand, lc);
+				else
+					fillRect(sr, lc);
+			}
 		}
 		/// @}
 
@@ -368,6 +421,12 @@ namespace ZenitUI
 
 		/** \brief Notify the renderer of the active logical-to-physical DPI scale factor for the current frame. */
 		virtual void setDpiScale(float scale) = 0;
+
+		/** \brief Select CPU-tessellated or GPU SDF geometry rendering (no-op on CPU-only backends). */
+		virtual void setGeometryMode(GeometryMode /*mode*/) {}
+
+		/** \brief Return the active geometry rendering mode of this backend. */
+		virtual GeometryMode geometryMode() const { return GeometryMode::CpuTessellated; }
 		/// @}
 	};
 

@@ -1,18 +1,13 @@
-#version 330
+#version 330 core
 
-in vec2 fragTexCoord;
-in vec4 fragColor;
-uniform sampler2D texture0;
-uniform vec4 colDiffuse;
+in vec2 v_UV;
+in vec4 v_Color;
 
-out vec4 finalColor;
+uniform sampler2D u_Texture;
+
+out vec4 o_Color;
 
 void main() {
-    // 1) Riproduci la composizione di default di Raylib:
-    //    texture * colDiffuse * fragColor. Per un fill: bianco * 1.0 * colore = colore.
-    vec4 base = texture(texture0, fragTexCoord) * colDiffuse * fragColor;
-
-    // 2) Ora agisci sul colore finale. Swap R <-> B.
-    //    Il blu #0079F1 = (0, 121, 241) diventa (241, 121, 0) → arancio.
-    finalColor = vec4(base.b, base.g, base.r, base.a);
+    vec4 base = texture(u_Texture, v_UV) * v_Color;
+    o_Color = vec4(base.b, base.g, base.r, base.a);
 }

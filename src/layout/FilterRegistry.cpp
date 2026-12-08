@@ -17,6 +17,12 @@ namespace ZenitUI
         return {c.dst.width, c.dst.height};
     }
 
+    static void setTexSizeUniform(IRenderer *r, EffectHandle fx, Vec2 sz)
+    {
+        r->setEffectVec2(fx, "u_TexSize", sz);
+        r->setEffectVec2(fx, "texSize", sz); // legacy compatibility
+    }
+
     static Color premultipliedWhite(float opacity)
     {
         const uint8_t v = static_cast<uint8_t>(
@@ -226,7 +232,7 @@ namespace ZenitUI
     {
         RenderStats *stats = c.ui ? &c.ui->renderStats : nullptr;
         c.renderer->pushEffect(fx);
-        c.renderer->setEffectVec2(fx, "texSize", resolveTexSize(c, c.src));
+        setTexSizeUniform(c.renderer, fx, resolveTexSize(c, c.src));
 
         if (c.write_target.valid())
         {
@@ -281,7 +287,7 @@ namespace ZenitUI
             stats->pushTargetCalls++;
         c.renderer->setBlendMode(BlendMode::Replace);
         c.renderer->pushEffect(fx);
-        c.renderer->setEffectVec2(fx, "texSize", {srcTex.x / layerScale, srcTex.y / layerScale});
+        setTexSizeUniform(c.renderer, fx, {srcTex.x / layerScale, srcTex.y / layerScale});
         c.renderer->setEffectVec2(fx, "direction", {1.0f, 0.0f});
         c.renderer->drawTarget(c.src, c.dst, midDst, Colors::White);
         c.renderer->popEffect();
@@ -293,7 +299,7 @@ namespace ZenitUI
         // Vertical pass: read midTarget -> write write_target or screen (bilinear upscale).
         const Vec2 midTex = resolveTexSize(c, midTarget);
         c.renderer->pushEffect(fx);
-        c.renderer->setEffectVec2(fx, "texSize", {midTex.x / layerScale, midTex.y / layerScale});
+        setTexSizeUniform(c.renderer, fx, {midTex.x / layerScale, midTex.y / layerScale});
         c.renderer->setEffectVec2(fx, "direction", {0.0f, 1.0f});
 
         if (c.write_target.valid())
@@ -346,7 +352,7 @@ namespace ZenitUI
             Rect shadowDst = {c.dst.x + dx * layerScale, c.dst.y + dy * layerScale,
                               c.dst.width, c.dst.height};
             c.renderer->pushEffect(fx);
-            c.renderer->setEffectVec2(fx, "texSize", ts);
+            setTexSizeUniform(c.renderer, fx, ts);
             c.renderer->drawTarget(c.src, c.dst, shadowDst, Colors::White);
             c.renderer->popEffect();
 
@@ -364,7 +370,7 @@ namespace ZenitUI
             Rect shadowRegion = {c.region.x + dx, c.region.y + dy,
                                  c.region.width, c.region.height};
             c.renderer->pushEffect(fx);
-            c.renderer->setEffectVec2(fx, "texSize", ts);
+            setTexSizeUniform(c.renderer, fx, ts);
             c.renderer->drawTarget(c.src, c.dst, shadowRegion,
                                    Colors::White.withAlpha(c.opacity));
             c.renderer->popEffect();

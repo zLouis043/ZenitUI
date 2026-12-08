@@ -1,16 +1,14 @@
-#version 330
+#version 330 core
 
-in vec2 fragTexCoord;
-in vec4 fragColor;
-uniform sampler2D texture0;
-uniform vec4 colDiffuse;
+in vec2 v_UV;
+in vec4 v_Color;
+
+uniform sampler2D u_Texture;
 uniform vec4 shadowColor;
 
-out vec4 finalColor;
+out vec4 o_Color;
 
 void main() {
-    vec4 texel = texture(texture0, fragTexCoord);
-    // Prendi la silhouette: alpha del texel * alpha dello shadow color,
-    // RGB = shadow color.
-    finalColor = vec4(shadowColor.rgb, texel.a * shadowColor.a) * colDiffuse * fragColor;
+    vec4 texel = texture(u_Texture, v_UV);
+    o_Color = vec4(shadowColor.rgb, texel.a * shadowColor.a) * v_Color;
 }

@@ -84,6 +84,7 @@ namespace ZenitUI
 			shutdown();
 			return false;
 		}
+		renderer_->setGeometryMode(config.geometryMode);
 		assets_ = std::make_unique<SDL3AssetProvider>(*renderer_);
 
 		lastTicksNs_ = SDL_GetTicksNS();

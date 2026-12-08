@@ -1,16 +1,16 @@
-#version 330
+#version 330 core
 
-in vec2 fragTexCoord;
-in vec4 fragColor;
-uniform sampler2D texture0;
-uniform vec4 colDiffuse;
-uniform vec2 texSize;
+in vec2 v_UV;
+in vec4 v_Color;
+
+uniform sampler2D u_Texture;
+uniform vec2 u_TexSize;
 uniform float amount;
 
-out vec4 finalColor;
+out vec4 o_Color;
 
 void main() {
-    vec4 texel = texture(texture0, fragTexCoord);
+    vec4 texel = texture(u_Texture, v_UV);
     float r = texel.r;
     float g = texel.g;
     float b = texel.b;
@@ -19,5 +19,5 @@ void main() {
     float sb = 0.272 * r + 0.534 * g + 0.131 * b;
     vec3 sepia = min(vec3(sr, sg, sb), vec3(texel.a));
     vec3 mixed = mix(texel.rgb, sepia, amount);
-    finalColor = vec4(mixed, texel.a) * colDiffuse * fragColor;
+    o_Color = vec4(mixed, texel.a) * v_Color;
 }

@@ -38,6 +38,7 @@ namespace ZenitUI
 		bool resizable{true};
 		bool vsync{true};
 		bool msaa{true};
+		GeometryMode geometryMode{GeometryMode::GpuSdf}; ///< Preferred 2D chrome mode for GPU-capable backends.
 	};
 
 	/**

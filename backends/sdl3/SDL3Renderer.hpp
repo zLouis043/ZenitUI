@@ -42,6 +42,17 @@ namespace ZenitUI
 		void drawGeometry(std::span<const Vertex2D> vertices,
 						  std::span<const uint32_t> indices,
 						  TextureHandle tex = {}) override;
+		void setGeometryMode(GeometryMode mode) override;
+		GeometryMode geometryMode() const override;
+
+		void fillRect(Rect r, Color c) override;
+		void fillRoundedRect(Rect r, float radiusPx, Color c) override;
+		void fillCircle(Vec2 center, float radius, Color c) override;
+		void strokeRect(Rect r, float thickness, Color c) override;
+		void strokeRoundedRect(Rect r, float radiusPx, float thickness, Color c) override;
+		void fillBorder(Rect r, EdgeInsets sides, Color c) override;
+		void drawBoxShadow(Rect r, float radiusPx, Vec2 offset, float blurPx, Color c) override;
+		
 		TextureHandle createTexture(int w, int h, const uint8_t *rgbaPixels = nullptr) override;
 		void updateTexture(TextureHandle t, Rect region, const uint8_t *rgbaPixels) override;
 		void destroyTexture(TextureHandle h) override;

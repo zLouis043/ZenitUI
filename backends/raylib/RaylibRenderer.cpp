@@ -105,6 +105,31 @@ namespace ZenitUI
 			SetTextureWrap(target.texture, TEXTURE_WRAP_CLAMP);
 			return target;
 		}
+
+		bool isLegacyRaylibFragment(std::string_view fs)
+		{
+			return fs.find("fragTexCoord") != std::string_view::npos ||
+				   fs.find("texture0") != std::string_view::npos ||
+				   fs.find("colDiffuse") != std::string_view::npos;
+		}
+
+		constexpr const char *kRaylibCanonicalBridgeVS = R"glsl(
+#version 330 core
+in vec3 vertexPosition;
+in vec2 vertexTexCoord;
+in vec4 vertexColor;
+
+uniform mat4 mvp;
+
+out vec2 v_UV;
+out vec4 v_Color;
+
+void main() {
+    v_UV = vertexTexCoord;
+    v_Color = vertexColor;
+    gl_Position = mvp * vec4(vertexPosition, 1.0);
+}
+)glsl";
 	} // namespace
 
 	struct RaylibRenderer::Resources
@@ -315,12 +340,23 @@ namespace ZenitUI
 		if (fsSource.empty())
 			return {};
 
+		const bool useBridge = vsSource.empty() && !isLegacyRaylibFragment(fsSource);
 		const std::string fsStr(fsSource);
 		const std::string vsStr(vsSource);
-		const char *vsPtr = vsStr.empty() ? nullptr : vsStr.c_str();
-		const ::Shader s = LoadShaderFromMemory(vsPtr, fsStr.c_str());
+		const char *vsPtr = useBridge
+								? kRaylibCanonicalBridgeVS
+								: (vsStr.empty() ? nullptr : vsStr.c_str());
+
+		::Shader s = LoadShaderFromMemory(vsPtr, fsStr.c_str());
 		if (s.id == 0 || s.id == rlGetShaderIdDefault())
 			return {};
+
+		if (s.locs)
+		{
+			const int texLoc = GetShaderLocation(s, "u_Texture");
+			if (texLoc >= 0)
+				s.locs[SHADER_LOC_MAP_DIFFUSE] = texLoc;
+		}
 
 		const uint32_t id = res_->nextId++;
 		res_->shaders[id] = s;
