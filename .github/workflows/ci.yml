@@ -113,10 +113,10 @@ jobs:
 
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
 
       - name: Cache FetchContent sources (core + backends)
-        uses: actions/cache@v4
+        uses: actions/cache@v5
         with:
           path: |
             build/_deps/freetype-src
@@ -294,7 +294,7 @@ jobs:
             -DCMAKE_PREFIX_PATH=/tmp/zenit-dist-lite
           cmake --build /tmp/zenit-consumer-lite --parallel
           /tmp/zenit-consumer-lite/consumer
-          
+
       - name: Test FetchContent consumer integration (lite + Inspector)
         run: |
           mkdir -p /tmp/zenit-fc

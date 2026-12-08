@@ -38,12 +38,11 @@ if(ZENITUI_PIC)
     set(CMAKE_POSITION_INDEPENDENT_CODE ON)
 endif()
 
-file(GLOB ZENITUI_SOURCES CONFIGURE_DEPENDS
+file(GLOB_RECURSE ZENITUI_SOURCES CONFIGURE_DEPENDS
     "${CMAKE_CURRENT_SOURCE_DIR}/src/*.cpp"
-    "${CMAKE_CURRENT_SOURCE_DIR}/src/layout/*.cpp"
-    "${CMAKE_CURRENT_SOURCE_DIR}/src/components/*.cpp"
-    "${CMAKE_CURRENT_SOURCE_DIR}/src/internal/*.cpp"
 )
+list(FILTER ZENITUI_SOURCES EXCLUDE REGEX "/src/inspector/")
+list(FILTER ZENITUI_SOURCES EXCLUDE REGEX "/src/text/TextBackend(Full|Lite)\\.cpp$")
 
 if(_zenit_text_backend STREQUAL "full")
     list(APPEND ZENITUI_SOURCES "${CMAKE_CURRENT_SOURCE_DIR}/src/text/TextBackendFull.cpp")
@@ -271,6 +270,7 @@ if(ZENITUI_BUILD_INSPECTOR)
     )
     add_library(ZenitInspector STATIC ${ZENITUI_INSPECTOR_SOURCES})
     add_library(ZenitUI::Inspector ALIAS ZenitInspector)
+    set_target_properties(ZenitInspector PROPERTIES EXPORT_NAME Inspector)
     target_link_libraries(ZenitInspector PUBLIC ZenitUI::ZenitUI)
     target_include_directories(ZenitInspector
         PUBLIC
