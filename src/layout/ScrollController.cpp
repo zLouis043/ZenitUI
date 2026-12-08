@@ -211,9 +211,16 @@ namespace ZenitUI
             }
         }
 
-        state.tickInertia(ctx->dt);
+       state.tickInertia(ctx->dt);
 
-        scrolling = node.hasPointerCapture() || std::abs(state.velocity.x) > ScrollState::VELOCITY_MIN || std::abs(state.velocity.y) > ScrollState::VELOCITY_MIN;
+     if ((state.offset.x <= 0.0f && state.velocity.x < 0.0f) ||
+         (state.offset.x >= state.maxScroll.x && state.velocity.x > 0.0f))
+         state.velocity.x = 0.0f;
+     if ((state.offset.y <= 0.0f && state.velocity.y < 0.0f) ||
+         (state.offset.y >= state.maxScroll.y && state.velocity.y > 0.0f))
+         state.velocity.y = 0.0f;
+
+     scrolling = node.hasPointerCapture() || std::abs(state.velocity.x) > ScrollState::VELOCITY_MIN || std::abs(state.velocity.y) > ScrollState::VELOCITY_MIN;
     }
 
     void ScrollController::drawScrollbar(const Layout &node, float parentOpacity) const

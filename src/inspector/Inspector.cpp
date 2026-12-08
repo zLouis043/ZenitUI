@@ -1359,7 +1359,8 @@ namespace ZenitUI
             .insp-handle {
                 background: #1B2233;
             }
-            .insp-handle:hover {
+            .insp-handle:hover,
+            .insp-handle.active {
                 background: #38BDF8;
             }
 
@@ -2064,6 +2065,13 @@ namespace ZenitUI
         bool resizing{false};
         float panelSize{360.0f};
 
+        float resizeGrabOffset{0.0f};
+        bool wasPickingOrResizing{false};
+        bool wasPointerOverInspector{false};
+        InspectorDock lastAppliedDock{InspectorDock::Right};
+        float lastAppliedPanelSize{-1.0f};
+        Vec2 lastAppliedViewport{-1.0f, -1.0f};
+
         bool wantsCapturePointer{false};
         bool wantsCaptureKeyboard{false};
 
@@ -2437,7 +2445,7 @@ namespace ZenitUI
             attachTooltip("btn-diag-clear", "Clear all recorded diagnostics");
 
             inspectorCtx.mount(root);
-            applyDockLayout();
+            applyDockLayout(true);
             syncStyleSubtabs();
             syncToolbarButtons();
         }
@@ -3481,14 +3489,41 @@ namespace ZenitUI
             panelSize = std::clamp(panelSize, cfg.minSize, maxAllowed);
         }
 
-        void applyDockLayout()
+        Rect resizeGrabRect() const
+        {
+            if (!open || !dockNode)
+                return {0.0f, 0.0f, 0.0f, 0.0f};
+            const Rect dr = dockNode->getRect();
+            if (dr.width <= 0.0f || dr.height <= 0.0f)
+                return {0.0f, 0.0f, 0.0f, 0.0f};
+            constexpr float kHalfGrab = 6.0f;
+            if (cfg.dock == InspectorDock::Right)
+                return {dr.x - kHalfGrab, dr.y, kHalfGrab * 2.0f, dr.height};
+            return {dr.x, dr.y - kHalfGrab, dr.width, kHalfGrab * 2.0f};
+        }
+
+        void applyDockLayout(bool force = false)
         {
             if (!dockNode || !resizeHandle)
                 return;
             clampPanelSize();
 
+            if (!force &&
+                cfg.dock == lastAppliedDock &&
+                std::abs(panelSize - lastAppliedPanelSize) <= 0.01f &&
+                snap.viewport.x == lastAppliedViewport.x &&
+                snap.viewport.y == lastAppliedViewport.y)
+            {
+                return;
+            }
+
+            lastAppliedDock = cfg.dock;
+            lastAppliedPanelSize = panelSize;
+            lastAppliedViewport = snap.viewport;
+
             auto &ds = dockNode->getInlineBase();
             auto &hs = resizeHandle->getInlineBase();
+            hs.shrink = 0.0f;
 
             if (cfg.dock == InspectorDock::Right)
             {
@@ -3520,6 +3555,7 @@ namespace ZenitUI
                 hs.height = Px(6.0f);
                 hs.cursor = CursorShape::ResizeNS;
             }
+            inspectorCtx.invalidateStyles();
         }
 
         void syncToolbarButtons()
@@ -3900,6 +3936,15 @@ namespace ZenitUI
         impl_->attached = false;
         impl_->picking = false;
         impl_->resizing = false;
+        impl_->pendingScrollRow = -1;
+        impl_->attached = false;
+        impl_->picking = false;
+        impl_->resizing = false;
+        impl_->resizeGrabOffset = 0.0f;
+        impl_->wasPickingOrResizing = false;
+        impl_->wasPointerOverInspector = false;
+        impl_->lastAppliedPanelSize = -1.0f;
+        impl_->lastAppliedViewport = {-1.0f, -1.0f};
         impl_->wantsCapturePointer = false;
         impl_->wantsCaptureKeyboard = false;
     }
@@ -3976,6 +4021,11 @@ namespace ZenitUI
         const auto &leftBtn = impl_->snap.pointer[MouseButton::Left];
         const auto &rightBtn = impl_->snap.pointer[MouseButton::Right];
 
+        const Rect grabRect = impl_->resizeGrabRect();
+        const bool overResizeGrab =
+            impl_->open && !wasPicking && !appHasCapture &&
+            grabRect.width > 0.0f && grabRect.contains(impl_->snap.pointer.pos);
+
         // 1. Handle dock resize handle drag
         if (impl_->resizing)
         {
@@ -3992,11 +4042,18 @@ namespace ZenitUI
                 impl_->applyDockLayout();
             }
         }
-        else if (impl_->open && !wasPicking && !appHasCapture &&
-                 leftBtn.pressed && impl_->resizeHandle &&
-                 impl_->resizeHandle->getRect().contains(impl_->snap.pointer.pos))
+        else if (overResizeGrab && leftBtn.pressed)
         {
             impl_->resizing = true;
+        }
+
+        if (impl_->resizeHandle)
+        {
+            const bool highlightHandle = impl_->resizing || overResizeGrab;
+            if (highlightHandle && !impl_->resizeHandle->hasClass("active"))
+                impl_->resizeHandle->addClass("active");
+            else if (!highlightHandle && impl_->resizeHandle->hasClass("active"))
+                impl_->resizeHandle->removeClass("active");
         }
 
         // 2. Keep dock clamped & app viewport synchronized on resize
@@ -4008,6 +4065,7 @@ namespace ZenitUI
         const bool pointerOverInspector =
             impl_->open &&
             (impl_->resizing ||
+             overResizeGrab ||
              !impl_->inspectorCtx.pointerCapture.expired() ||
              (inspRoot && inspRoot->hitTest(impl_->snap.pointer.pos, false, nullptr) != nullptr));
 
@@ -4017,10 +4075,11 @@ namespace ZenitUI
         // 4. Advance Inspector UI when open
         if (impl_->open)
         {
-            const bool maskInspPtr = (appHasCapture && !wasPicking && !impl_->resizing) ||
+            const bool maskInspPtr = impl_->resizing ||
+                                     (appHasCapture && !wasPicking) ||
                                      (wasPicking && !pointerOverInspector);
             const bool maskInspKeys = wasPicking;
-            const bool allowInspCursor = pointerOverInspector && !wasPicking;
+            const bool allowInspCursor = pointerOverInspector && !wasPicking && !impl_->resizing && !overResizeGrab;
             const bool allowInspIme = !impl_->inspectorCtx.focusedNode.expired();
 
             impl_->inspectorProxy.setMasks(maskInspPtr, maskInspKeys, allowInspCursor, allowInspIme);
@@ -4033,7 +4092,6 @@ namespace ZenitUI
                 impl_->rebuildStyleData();
             if (impl_->diagModelDirty)
                 impl_->rebuildFilteredDiagnostics();
-            // Re-sync viewport if close/dock/push button was clicked during runFrame
             impl_->updateAppViewportOverride();
         }
 
@@ -4093,15 +4151,26 @@ namespace ZenitUI
 
         impl_->appProxy.setMasks(capturePtr, captureKeys, !capturePtr, !captureKeys);
 
-        if ((wasPicking || impl_->picking) && impl_->realPlatform)
+        const bool wantsOverrideCursor = wasPicking || impl_->picking || impl_->resizing || overResizeGrab;
+        if (impl_->realPlatform)
         {
-            impl_->realPlatform->setCursor(CursorShape::Crosshair);
+            if (wasPicking || impl_->picking)
+            {
+                impl_->realPlatform->setCursor(CursorShape::Crosshair);
+            }
+            else if (impl_->resizing || overResizeGrab)
+            {
+                impl_->realPlatform->setCursor(
+                    impl_->cfg.dock == InspectorDock::Right ? CursorShape::ResizeEW : CursorShape::ResizeNS);
+            }
+            else if (impl_->wasPickingOrResizing || impl_->wasPointerOverInspector != pointerOverInspector)
+            {
+                impl_->realPlatform->setCursor(
+                    pointerOverInspector ? impl_->inspectorCtx.activeCursor : impl_->appCtx->activeCursor);
+            }
         }
-        else if (impl_->resizing && impl_->realPlatform)
-        {
-            impl_->realPlatform->setCursor(
-                impl_->cfg.dock == InspectorDock::Right ? CursorShape::ResizeEW : CursorShape::ResizeNS);
-        }
+        impl_->wasPickingOrResizing = wantsOverrideCursor;
+        impl_->wasPointerOverInspector = pointerOverInspector;
     }
 
     void Inspector::render()

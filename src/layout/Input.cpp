@@ -11,17 +11,6 @@ namespace ZenitUI
 			return;
 		auto &pointer = ctx->pointer;
 
-		if (scrolling)
-		{
-			bool focusNow = ctx->hasFocus(&node);
-			if (focusNow != node.state.focused)
-			{
-				node.state.focused = focusNow;
-				node.internal_.pendingTransition = 1;
-			}
-			return;
-		}
-
 		node.state.hovered = 0;
 		if (!selfBlocked && ctx->hoverTarget && node.rect.width > 0 && node.rect.height > 0 &&
 			node.rect.contains(pointer.pos))
@@ -31,7 +20,7 @@ namespace ZenitUI
 		}
 
 		node.state.pressed = 0;
-		if (pointer[MouseButton::Left].down && ctx->pressTarget)
+		if (!scrolling && pointer[MouseButton::Left].down && ctx->pressTarget)
 		{
 			Layout *n = ctx->pressTarget;
 			while (n)

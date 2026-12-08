@@ -264,14 +264,21 @@ namespace ZenitUI::UI
 
     void VirtualView::arrange(Rect space)
     {
+        const bool rectChanged = (space.x != rect.x || space.y != rect.y ||
+                                  space.width != rect.width || space.height != rect.height);
+        const bool widthChanged = (std::abs(space.width - rect.width) > 0.5f);
         rect = space;
 
-        if (updateMaterialization())
+        if (updateMaterialization() || widthChanged)
         {
             internal_.subtreeDirty = 1;
-            const float pw = lastParentW_ > 0.0f ? lastParentW_ : space.width;
-            const float ph = lastParentH_ > 0.0f ? lastParentH_ : space.height;
+            const float pw = space.width > 0.0f ? space.width : lastParentW_;
+            const float ph = space.height > 0.0f ? space.height : lastParentH_;
             TLayout<VirtualView, ScrollView>::measure(pw, ph);
+        }
+        else if (rectChanged)
+        {
+            internal_.subtreeDirty = 1;
         }
 
         TLayout<VirtualView, ScrollView>::arrange(space);
