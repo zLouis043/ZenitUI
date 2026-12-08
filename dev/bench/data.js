@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1796579044663,
+  "lastUpdate": 1796740417071,
   "repoUrl": "https://github.com/zLouis043/ZenitUI",
   "entries": {
     "ZenitUI benchmarks": [
@@ -25244,6 +25244,170 @@ window.BENCHMARK_DATA = {
           {
             "name": "system.frame.filtered50.rotAnim",
             "value": 48.9097,
+            "unit": "us"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "louis.003.lt@gmail.com",
+            "name": "zLouis043",
+            "username": "zLouis043"
+          },
+          "committer": {
+            "email": "louis.003.lt@gmail.com",
+            "name": "zLouis043",
+            "username": "zLouis043"
+          },
+          "distinct": true,
+          "id": "8bf9b44314f71383231bc408ba14c9dfda512c74",
+          "message": "feat(text): add ZENITUI_TEXT_BACKEND=lite (stb_truetype) profile and zero-deps dist (T2)\n\n- TextEngine: split shaping, Bidi, and glyph rasterization behind internal detail::TextBackend (TextBackendFull.cpp vs TextBackendLite.cpp) while keeping atlas, LRU cache, layout, and batched draw shared\n- Third-party & CMake: vendor stb_truetype.h (STBTT_STATIC), gate FreeType/HarfBuzz/SheenBidi behind ZENITUI_TEXT_BACKEND=full, propagate profile in ZenitUIConfig.cmake, and emit dist/full + dist/lite packages\n- Tooling & CI: wire TEXT_BACKEND selection into Makefile and VS Code tasks, add offline zero-deps test-lite and package-smoke jobs in ci.yml, and update tests for both profiles\n- Docs & Repo: add THIRD_PARTY_NOTICES.md, update README.md, and tidy repository directory layout",
+          "timestamp": "2026-12-08T15:26:02+01:00",
+          "tree_id": "06378f798b5a45f48dc6094098b4dd9eecdbd50c",
+          "url": "https://github.com/zLouis043/ZenitUI/commit/8bf9b44314f71383231bc408ba14c9dfda512c74"
+        },
+        "date": 1796740415066,
+        "tool": "customSmallerIsBetter",
+        "benches": [
+          {
+            "name": "parse.zstyle.200rules",
+            "value": 178.243,
+            "unit": "us"
+          },
+          {
+            "name": "parse.zmarkup.100elements",
+            "value": 0.634455,
+            "unit": "us"
+          },
+          {
+            "name": "micro.Value.construct_1term",
+            "value": 0.0026381,
+            "unit": "us"
+          },
+          {
+            "name": "micro.Value.construct_2term",
+            "value": 0.0254088,
+            "unit": "us"
+          },
+          {
+            "name": "micro.Value.lerp",
+            "value": 0.0166824,
+            "unit": "us"
+          },
+          {
+            "name": "micro.ComputedStyle.from",
+            "value": 0.23254,
+            "unit": "us"
+          },
+          {
+            "name": "micro.ComputedStyle.copy",
+            "value": 0.298192,
+            "unit": "us"
+          },
+          {
+            "name": "micro.ComputedStyle.from_with_parent",
+            "value": 0.315531,
+            "unit": "us"
+          },
+          {
+            "name": "micro.evaluateKeyframes",
+            "value": 0.130887,
+            "unit": "us"
+          },
+          {
+            "name": "micro.tickCss.100",
+            "value": 0.80773,
+            "unit": "us"
+          },
+          {
+            "name": "micro.tickCssAndOverlay.100",
+            "value": 15.031,
+            "unit": "us"
+          },
+          {
+            "name": "micro.tickImperative.100",
+            "value": 14.3072,
+            "unit": "us"
+          },
+          {
+            "name": "micro.tree.addChild.1000",
+            "value": 8.30463,
+            "unit": "us"
+          },
+          {
+            "name": "micro.tree.removeAllChildren.1000",
+            "value": 0.392085,
+            "unit": "us"
+          },
+          {
+            "name": "micro.tree.drawChildren.500",
+            "value": 21.0265,
+            "unit": "us"
+          },
+          {
+            "name": "micro.SmallVector.push_back_inline",
+            "value": 0.00207667,
+            "unit": "us"
+          },
+          {
+            "name": "system.frame.static100",
+            "value": 23.6685,
+            "unit": "us"
+          },
+          {
+            "name": "system.frame.200rules",
+            "value": 45.9483,
+            "unit": "us"
+          },
+          {
+            "name": "system.frame.transitions100",
+            "value": 27.3046,
+            "unit": "us"
+          },
+          {
+            "name": "system.frame.animated100",
+            "value": 46.3707,
+            "unit": "us"
+          },
+          {
+            "name": "system.frame.wide200",
+            "value": 47.4285,
+            "unit": "us"
+          },
+          {
+            "name": "system.frame.layout_stress",
+            "value": 33.5421,
+            "unit": "us"
+          },
+          {
+            "name": "system.frame.mixed200",
+            "value": 51.7832,
+            "unit": "us"
+          },
+          {
+            "name": "system.frame.large1000",
+            "value": 231.56,
+            "unit": "us"
+          },
+          {
+            "name": "system.frame.classChange.1000",
+            "value": 238.035,
+            "unit": "us"
+          },
+          {
+            "name": "system.frame.filtered50.static",
+            "value": 27.0289,
+            "unit": "us"
+          },
+          {
+            "name": "system.frame.filtered50.scaleAnim",
+            "value": 36.8741,
+            "unit": "us"
+          },
+          {
+            "name": "system.frame.filtered50.rotAnim",
+            "value": 31.6281,
             "unit": "us"
           }
         ]
