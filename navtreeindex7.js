@@ -1,5 +1,7 @@
 var NAVTREEINDEX7 =
 {
+"structZenitUI_1_1UIAnimation_1_1TrackBase.html":[1,4,2,0],
+"structZenitUI_1_1UIAnimation_1_1TrackBase.html#a412036480d3701fd62eaec29caa4e679":[1,4,2,0,0],
 "structZenitUI_1_1UIContext.html":[1,0,45],
 "structZenitUI_1_1UIContext.html#a03704ff1e8843dc3b4ee0f7c13030d09":[1,0,45,47],
 "structZenitUI_1_1UIContext.html#a04a381149f98a82d083d11d9a86634c1":[1,0,45,40],

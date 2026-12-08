@@ -1,5 +1,7 @@
 var NAVTREEINDEX6 =
 {
+"structZenitUI_1_1FilterContext.html#a2c2d5c0b5d06f7913c24c91aa40daff7":[1,4,8,6],
+"structZenitUI_1_1FilterContext.html#a4a1e85fa2c8467cc8c6ccd79801c7711":[1,4,8,8],
 "structZenitUI_1_1FilterContext.html#a4eee27f7dbe9927f3c24eaf3156cf931":[1,4,8,9],
 "structZenitUI_1_1FilterContext.html#a5f9f505034c42dd8e22ba699d4030e0a":[1,4,8,5],
 "structZenitUI_1_1FilterContext.html#a8cc2dbcdc54dd727d039c6892bee85d7":[1,4,8,10],
@@ -247,7 +249,5 @@ var NAVTREEINDEX6 =
 "structZenitUI_1_1Transform2D.html":[1,0,14],
 "structZenitUI_1_1TransitionSpec.html":[1,3,11],
 "structZenitUI_1_1UIAnimation_1_1Track.html":[1,4,2,1],
-"structZenitUI_1_1UIAnimation_1_1Track.html#ad7889c5dbd01e8e0dbd92cd733f5794a":[1,4,2,1,0],
-"structZenitUI_1_1UIAnimation_1_1TrackBase.html":[1,4,2,0],
-"structZenitUI_1_1UIAnimation_1_1TrackBase.html#a412036480d3701fd62eaec29caa4e679":[1,4,2,0,0]
+"structZenitUI_1_1UIAnimation_1_1Track.html#ad7889c5dbd01e8e0dbd92cd733f5794a":[1,4,2,1,0]
 };
