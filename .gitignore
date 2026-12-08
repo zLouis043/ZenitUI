@@ -1,5 +1,6 @@
 bin/
 build/
+build-lite/
 out/
 obj/
 lib/

@@ -1,6 +1,6 @@
 #include "TestFramework.hpp"
 #include "Mocks.hpp"
-#include "TextEngine.hpp"
+#include "text/TextEngine.hpp"
 
 #include <filesystem>
 
@@ -57,8 +57,13 @@ TEST(TextEngine_shaping, harfbuzz_kerning_and_utf8_clusters)
     const float wV = engine.measureText("V", spec).x;
     const float wAV = engine.measureText("AV", spec).x;
     CHECK(wA > 0.0f && wV > 0.0f);
+#ifdef ZENITUI_TEXT_BACKEND_FULL
     // OpenType GPOS kerning tightens the "AV" pair compared to independent glyphs.
     CHECK(wAV < wA + wV);
+#else
+    CHECK(wAV > 0.0f);
+    CHECK(wAV <= wA + wV + 0.01f);
+#endif
 
     const std::string utf8 = "caf\xC3\xA9"; // "café" (5 bytes, 4 clusters)
     TextLayout lo = engine.layout(utf8, spec);
@@ -239,4 +244,30 @@ TEST(TextEngine_cache, lru_hits_and_invalidates_on_dpi_change)
     auto third = engine.layoutCached("Cached line", spec);
     CHECK(third.get() != first.get());
     CHECK(engine.stats().layoutCacheMisses == 2);
+}
+
+TEST(TextEngine_profile, active_backend_macro_and_ltr_fallback)
+{
+#if defined(ZENITUI_TEXT_BACKEND_FULL)
+    CHECK(TextEngine::detectDirection("שלום") == TextDirection::RTL);
+#elif defined(ZENITUI_TEXT_BACKEND_LITE)
+    // Lite backend is deterministic LTR-only with zero external font/Bidi deps.
+    CHECK(TextEngine::detectDirection("Hello") == TextDirection::LTR);
+    CHECK(TextEngine::detectDirection("שלום") == TextDirection::LTR);
+
+    TextEngine engine;
+    FontHandle h = engine.loadFont("inter", findInterFontPath());
+    CHECK(h.id != 0);
+
+    TextMeasureSpec spec;
+    spec.font = h;
+    spec.fontSize = 18.0f;
+    spec.direction = TextDirection::RTL;
+    TextLayout lo = engine.layout("Hello", spec);
+    CHECK(lo.resolvedDirection == TextDirection::LTR);
+    CHECK(!lo.lines.empty());
+    CHECK(!lo.lines[0].isRtl);
+#else
+    CHECK(false); // One of ZENITUI_TEXT_BACKEND_FULL / LITE must be defined
+#endif
 }

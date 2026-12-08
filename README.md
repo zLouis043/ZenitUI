@@ -80,7 +80,7 @@ the same per-context ZStyle cascade, input routing, and rendering pipeline.
 | **Widgets** | `Text`, `Button`, `Panel`, `Toggle`, `Checkbox`, `Slider`, `ProgressBar`, `TextInput`, `TextArea`, `ScrollView`, `VirtualView`, `VirtualList` (50k+ rows with FIFO prefab recycling), **`Table`** (virtualized 10k+ rows, sorting, column resize, sticky synced header, custom cells), **`TabView`**, **`SplitPane`**, **`TreeView`**, **`MenuBar`**, `Dropdown`, `Modal`, `Tooltip`, `Popup`, `ContextMenu`, `CanvasLayout`, `ImageContainer` |
 | **Data binding** | `Bindable<T>` — observable values with lifetime-safe RAII `Bindable<T>::Subscription` handles and zero external dependencies |
 | **Performance** | Compact 8-byte tagged `Value`, Copy-on-Write `SharedPropMap` / `FontStack` / cold style vectors, lazy `StyleResolver` & `AnimationPlayer`, `ThemeCache` with `:root` token versioning, and zero-alloc `drawChildren` fast path |
-| **i18n, Unicode & Text** | UTF-8 (`Utf8`), HarfBuzz OpenType shaping, **SheenBidi (UAX #9)** Bidi visual reordering and split selection rects, multi-script font fallback chains (Latin, Arabic, Hebrew, CJK), and FreeType on-demand HiDPI glyph atlas (`TextEngine`) |
+| **i18n, Unicode & Text** | Dual text backend (`-DZENITUI_TEXT_BACKEND=full \| lite`): **`full`** (default) pairs HarfBuzz OpenType shaping, **SheenBidi (UAX #9)** Bidi visual reordering and split selection rects, multi-script font fallback (Latin, Arabic, Hebrew, CJK), and FreeType HiDPI glyph atlas; **`lite`** uses vendored `stb_truetype` for a zero-external-dependency, offline-ready core build |
 | **Backends & Assets** | Backend-agnostic `IBackend` / `IPlatform` / `IRenderer` / `IAssetProvider` architecture with unified `UIContext` asset facade (`loadFont`, `loadTexture`, `loadEffectAsset`) and `zenitui_register_backend()` auto-discovery. Ships with **Raylib**, **SDL3 + OpenGL 3.3** (HiDPI), and headless **Mock** backends |
 | **Debugging** | Optional `Debug::dumpStyle` / `dumpTree` / `dumpTheme` / `dumpParts` / `dumpRenderStats` and structured `Logger` with source locations |
 
@@ -147,6 +147,7 @@ All examples (`01`–`16` plus `00_demo`) are **backend-agnostic** and build aga
 
 | Example | Focus |
 | --- | --- |
+| `00_demo` | Complete multi-tab **ShowcaseApp** combining widgets, theming, virtualization, overlays, effects, and motion |
 | `01_hello_markup` | Minimal 1.0 app: `IBackend` + `UIContext`, unified font loading, ZMarkup/ZStyle, `@ref` wiring |
 | `02_layout_flex` | Responsive Flexbox dashboard: `flex: 1`, `wrap` + `min-width`, `margin: auto`, `@media` breakpoints, ellipsis |
 | `03_selectors_theme` | Runtime `:root` CSS variable themes (`Dark` / `Light` / `Forest`) and `>`, `+`, `~`, `*`, `:not()` selectors |
@@ -163,7 +164,6 @@ All examples (`01`–`16` plus `00_demo`) are **backend-agnostic** and build aga
 | `14_desktop_workspace` | IDE-style desktop shell: `MenuBar` with checkable items & submenus, nested `SplitPane`s, lazy-loaded `TreeView` + structured `ContextMenu`, `TabView` (`Top`/`Bottom`), `ImageContainer` (`ObjectFit` + `sourceRect`), and a 5,550-node `FlatTreeModel` + `VirtualView` |
 | `15_grid_dashboard` | Responsive 2D `Grid` dashboard: live track presets (`Bento`, `Equal 4-Col`, `Mixed auto+fr`), `column-gap`/`row-gap`, nested grids, RTL mirroring, and `@media` breakpoints |
 | `16_data_table` | 10,000-row virtualized `Table`: declarative `TableColumn`s, sticky horizontally-synced header, drag column resize, multi-column sorting, live filters, and custom widget cells |
-| `00_demo` | Complete multi-tab **ShowcaseApp** combining widgets, theming, virtualization, overlays, effects, and motion |
 | `17_inspector` | Runtime DevTools (`ZenitUI::Inspector`): isolated `UIContext`, Push/Overlay viewport mode, Element Picker, Box-Model overlay, live `element.style` editing, Frame-Time graph, and `DiagnosticSink` log |
 
 Run any example directly with:
@@ -185,44 +185,62 @@ at the repository root delegates every step to CMake so the two never drift.
 * CMake ≥ 3.20
 * A C++20 compiler (GCC, Clang, Apple Clang, MSVC, or MinGW-w64)
 * Ninja (recommended; falls back to the default generator if absent)
-* Git (used by `FetchContent` to pull FreeType, HarfBuzz, SheenBidi, and optional backends like Raylib or SDL3 on demand)
+* Git (used by `FetchContent` in `full` mode for FreeType, HarfBuzz, SheenBidi, and optional backends; **not required** for core builds with `-DZENITUI_TEXT_BACKEND=lite -DZENITUI_ALLOW_FETCH=OFF`)
 * Doxygen + Graphviz (optional — only needed for `make docs`)
 
 ### From source
 
 ```bash
-git clone https://github.com/zLouis043/ZenitUI.git
+git clone [https://github.com/zLouis043/ZenitUI.git](https://github.com/zLouis043/ZenitUI.git)
 cd ZenitUI
 
-make                              # build libZenitUI + unit tests
-make test                         # run the headless unit test suite
-make examples                     # build all examples (default: raylib)
-make examples BACKEND=sdl3        # build all examples with SDL3 + GL 3.3
-make run-00_demo BACKEND=sdl3     # build + run ShowcaseApp on SDL3
-make docs                         # generate the Doxygen HTML documentation
-make bench                        # build the benchmark harness
-make dist                         # install headers, lib, and CMake config into dist/
+make                                  # build libZenitUI + unit tests (full text backend)
+make test                             # run headless tests (full)
+make test TEXT_BACKEND=lite           # run headless tests (lite, zero external deps)
+make examples                         # build all examples (default: raylib)
+make examples BACKEND=sdl3            # build all examples with SDL3 + GL 3.3
+make run-00_demo BACKEND=sdl3         # build + run ShowcaseApp on SDL3
+make docs                             # generate the Doxygen HTML documentation
+make bench                            # build the benchmark harness
+make dist                             # install current TEXT_BACKEND into dist/<profile>/
+make dist-all                         # install both dist/full/ and dist/lite/
+
 ```
 
 ### Without the Makefile
 
 ```bash
+# Full profile (FreeType + HarfBuzz + SheenBidi)
 cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release
 cmake --build build
 ctest --test-dir build --output-on-failure
+
+# Lite profile (vendored stb_truetype, zero external deps, offline-ready)
+cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release \
+  -DZENITUI_TEXT_BACKEND=lite -DZENITUI_ALLOW_FETCH=OFF
+cmake --build build
+ctest --test-dir build --output-on-failure
+
 ```
 
 ### `dist/` — consumable artifacts
 
 ```bash
-make dist          # → dist/ with headers, libZenitUI.a, and CMake package config
+make dist-all      # → dist/full/ and dist/lite/
+
 ```
 
 ```text
 dist/
-├── include/...                   # public headers
-├── lib/libZenitUI.a              # static library
-└── lib/cmake/ZenitUI/...         # CMake package files
+├── full/                         # FreeType + HarfBuzz + SheenBidi profile
+│   ├── include/...               # public headers
+│   ├── lib/libZenitUI.a          # static library (+ bundled text deps)
+│   └── lib/cmake/ZenitUI/...     # CMake package files
+└── lite/                         # stb_truetype profile (zero external deps)
+    ├── include/...               # public headers
+    ├── lib/libZenitUI.a          # standalone static library
+    └── lib/cmake/ZenitUI/...     # CMake package files
+
 ```
 
 ---
@@ -335,4 +353,4 @@ Contributions, bug reports, and custom backend ports are welcome. See [CONTRIBUT
 
 ## License
 
-[MIT](LICENSE) © 2026 zLouis043 — Bundled font assets (Inter, Noto Sans Arabic, Noto Sans Hebrew) are licensed under the [SIL Open Font License 1.1](assets/fonts/OFL.txt).
+[MIT](LICENSE) © 2026 zLouis043 — Vendored `stb_truetype` (`lite` text backend) is dual-licensed under Public Domain (Unlicense) / MIT, and bundled font assets (Inter, Noto Sans Arabic, Noto Sans Hebrew) are licensed under the [SIL Open Font License 1.1](assets/fonts/OFL.txt). See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) for full third-party license details.

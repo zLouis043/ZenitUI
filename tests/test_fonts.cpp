@@ -1,5 +1,5 @@
 #include "TestFramework.hpp"
-#include "TextEngine.hpp"
+#include "text/TextEngine.hpp"
 #include "StyleAttr.hpp"
 #include "Style.hpp"
 

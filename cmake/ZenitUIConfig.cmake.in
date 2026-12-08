@@ -2,24 +2,27 @@
 
 include(CMakeFindDependencyMacro)
 
+set(ZENITUI_TEXT_BACKEND "@ZENITUI_TEXT_BACKEND_CONFIG@")
 set(_zenit_external_freetype @ZENITUI_EXTERNAL_FREETYPE@)
 set(_zenit_external_harfbuzz @ZENITUI_EXTERNAL_HARFBUZZ@)
 set(_zenit_external_sheenbidi @ZENITUI_EXTERNAL_SHEENBIDI@)
 
-if(_zenit_external_freetype AND NOT TARGET Freetype::Freetype AND NOT TARGET freetype)
-    find_dependency(Freetype)
-endif()
-
-if(_zenit_external_harfbuzz)
-    if(NOT TARGET harfbuzz::harfbuzz AND NOT TARGET harfbuzz)
-        find_dependency(harfbuzz CONFIG)
+if(ZENITUI_TEXT_BACKEND STREQUAL "full")
+    if(_zenit_external_freetype AND NOT TARGET Freetype::Freetype AND NOT TARGET freetype)
+        find_dependency(Freetype)
     endif()
-elseif(NOT TARGET Threads::Threads)
-    find_dependency(Threads)
-endif()
 
-if(_zenit_external_sheenbidi AND NOT TARGET SheenBidi::SheenBidi AND NOT TARGET SheenBidi)
-    find_dependency(SheenBidi CONFIG)
+    if(_zenit_external_harfbuzz)
+        if(NOT TARGET harfbuzz::harfbuzz AND NOT TARGET harfbuzz)
+            find_dependency(harfbuzz CONFIG)
+        endif()
+    elseif(NOT TARGET Threads::Threads)
+        find_dependency(Threads)
+    endif()
+
+    if(_zenit_external_sheenbidi AND NOT TARGET SheenBidi::SheenBidi AND NOT TARGET SheenBidi)
+        find_dependency(SheenBidi CONFIG)
+    endif()
 endif()
 
 unset(_zenit_external_freetype)

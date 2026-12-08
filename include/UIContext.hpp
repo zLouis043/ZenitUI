@@ -31,7 +31,7 @@
 #include "Geometry2D.hpp"
 #include "FilterRegistry.hpp"
 #include "Theme.hpp"
-#include "TextEngine.hpp"
+#include "text/TextEngine.hpp"
 #include "UIEnums.hpp"
 
 #include <span>

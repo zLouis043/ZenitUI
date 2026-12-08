@@ -20,6 +20,15 @@ option(ZENITUI_INSTALL "Generate install rules" ${_zenit_top_level})
 option(ZENITUI_FIND_PACKAGES "Try find_package() for deps before FetchContent" OFF)
 option(ZENITUI_ALLOW_FETCH "Allow FetchContent fallback for missing deps" ON)
 
+set(ZENITUI_TEXT_BACKEND "full" CACHE STRING
+    "Text shaping & rasterization profile: 'full' (FreeType+HarfBuzz+SheenBidi) or 'lite' (stb_truetype, zero external deps).")
+set_property(CACHE ZENITUI_TEXT_BACKEND PROPERTY STRINGS full lite)
+string(TOLOWER "${ZENITUI_TEXT_BACKEND}" _zenit_text_backend)
+if(NOT _zenit_text_backend STREQUAL "full" AND NOT _zenit_text_backend STREQUAL "lite")
+    message(FATAL_ERROR
+        "Invalid ZENITUI_TEXT_BACKEND='${ZENITUI_TEXT_BACKEND}'. Expected 'full' or 'lite'.")
+endif()
+
 if(NOT CMAKE_BUILD_TYPE AND NOT CMAKE_CONFIGURATION_TYPES)
     set(CMAKE_BUILD_TYPE Release CACHE STRING "" FORCE)
 endif()
@@ -29,193 +38,207 @@ file(GLOB ZENITUI_SOURCES CONFIGURE_DEPENDS
     "${CMAKE_CURRENT_SOURCE_DIR}/src/layout/*.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/src/components/*.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/src/internal/*.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/src/parsing/*.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/src/text/TextEngine.cpp"
 )
+
+if(_zenit_text_backend STREQUAL "full")
+    list(APPEND ZENITUI_SOURCES "${CMAKE_CURRENT_SOURCE_DIR}/src/text/TextBackendFull.cpp")
+else()
+    list(APPEND ZENITUI_SOURCES "${CMAKE_CURRENT_SOURCE_DIR}/src/text/TextBackendLite.cpp")
+endif()
 
 add_library(ZenitUI STATIC ${ZENITUI_SOURCES})
 add_library(ZenitUI::ZenitUI ALIAS ZenitUI)
 
-# ---- FreeType (existing target -> find_package -> FetchContent) ----
+# ---- Text backend dependencies (full: FreeType + HarfBuzz + SheenBidi | lite: vendored stb_truetype) ----
 set(_zenit_ft_target "")
 set(_zenit_ft_fetched OFF)
+set(_zenit_hb_target "")
+set(_zenit_hb_fetched OFF)
+set(_zenit_sb_target "")
+set(_zenit_sb_fetched OFF)
 
-if(TARGET Freetype::Freetype)
-    set(_zenit_ft_target Freetype::Freetype)
-elseif(TARGET freetype)
-    set(_zenit_ft_target freetype)
-elseif(ZENITUI_FIND_PACKAGES)
-    find_package(Freetype QUIET)
-
+if(_zenit_text_backend STREQUAL "full")
+    # ---- FreeType (existing target -> find_package -> FetchContent) ----
     if(TARGET Freetype::Freetype)
         set(_zenit_ft_target Freetype::Freetype)
     elseif(TARGET freetype)
         set(_zenit_ft_target freetype)
-    endif()
-endif()
+    elseif(ZENITUI_FIND_PACKAGES)
+        find_package(Freetype QUIET)
 
-if(NOT _zenit_ft_target)
-    if(NOT ZENITUI_ALLOW_FETCH AND NOT FETCHCONTENT_SOURCE_DIR_SHEENBIDI)
-        message(FATAL_ERROR
-            "FreeType not found and ZENITUI_ALLOW_FETCH=OFF. "
-            "Install FreeType or provide a Freetype::Freetype / freetype target.")
-    endif()
-
-    include(FetchContent)
-    set(FT_DISABLE_ZLIB ON CACHE BOOL "" FORCE)
-    set(FT_DISABLE_BZIP2 ON CACHE BOOL "" FORCE)
-    set(FT_DISABLE_PNG ON CACHE BOOL "" FORCE)
-    set(FT_DISABLE_HARFBUZZ ON CACHE BOOL "" FORCE)
-    set(FT_DISABLE_BROTLI ON CACHE BOOL "" FORCE)
-    set(SKIP_INSTALL_ALL ON CACHE BOOL "" FORCE)
-
-    FetchContent_Declare(
-        freetype
-        GIT_REPOSITORY https://github.com/freetype/freetype.git
-        GIT_TAG VER-2-13-3
-        GIT_SHALLOW TRUE
-    )
-    set(_zenit_prev_log_level "${CMAKE_MESSAGE_LOG_LEVEL}")
-    set(CMAKE_MESSAGE_LOG_LEVEL WARNING)
-    FetchContent_MakeAvailable(freetype)
-
-    if(NOT _zenit_prev_log_level STREQUAL "")
-        set(CMAKE_MESSAGE_LOG_LEVEL "${_zenit_prev_log_level}")
-    else()
-        unset(CMAKE_MESSAGE_LOG_LEVEL)
+        if(TARGET Freetype::Freetype)
+            set(_zenit_ft_target Freetype::Freetype)
+        elseif(TARGET freetype)
+            set(_zenit_ft_target freetype)
+        endif()
     endif()
 
-    set(_zenit_ft_target freetype)
-    set(_zenit_ft_fetched ON)
-endif()
+    if(NOT _zenit_ft_target)
+        if(NOT ZENITUI_ALLOW_FETCH AND (NOT DEFINED FETCHCONTENT_SOURCE_DIR_FREETYPE OR FETCHCONTENT_SOURCE_DIR_FREETYPE STREQUAL ""))
+            message(FATAL_ERROR
+                "FreeType not found and ZENITUI_ALLOW_FETCH=OFF. "
+                "Install FreeType or provide a Freetype::Freetype / freetype target.")
+        endif()
 
-# ---- HarfBuzz (existing target -> find_package -> FetchContent) ----
-set(_zenit_hb_target "")
-set(_zenit_hb_fetched OFF)
+        include(FetchContent)
+        set(FT_DISABLE_ZLIB ON CACHE BOOL "" FORCE)
+        set(FT_DISABLE_BZIP2 ON CACHE BOOL "" FORCE)
+        set(FT_DISABLE_PNG ON CACHE BOOL "" FORCE)
+        set(FT_DISABLE_HARFBUZZ ON CACHE BOOL "" FORCE)
+        set(FT_DISABLE_BROTLI ON CACHE BOOL "" FORCE)
+        set(SKIP_INSTALL_ALL ON CACHE BOOL "" FORCE)
 
-if(TARGET harfbuzz::harfbuzz)
-    set(_zenit_hb_target harfbuzz::harfbuzz)
-elseif(TARGET harfbuzz)
-    set(_zenit_hb_target harfbuzz)
-elseif(ZENITUI_FIND_PACKAGES)
-    find_package(harfbuzz CONFIG QUIET)
+        FetchContent_Declare(
+            freetype
+            GIT_REPOSITORY https://github.com/freetype/freetype.git
+            GIT_TAG VER-2-13-3
+            GIT_SHALLOW TRUE
+        )
+        set(_zenit_prev_log_level "${CMAKE_MESSAGE_LOG_LEVEL}")
+        set(CMAKE_MESSAGE_LOG_LEVEL WARNING)
+        FetchContent_MakeAvailable(freetype)
 
+        if(NOT _zenit_prev_log_level STREQUAL "")
+            set(CMAKE_MESSAGE_LOG_LEVEL "${_zenit_prev_log_level}")
+        else()
+            unset(CMAKE_MESSAGE_LOG_LEVEL)
+        endif()
+
+        set(_zenit_ft_target freetype)
+        set(_zenit_ft_fetched ON)
+    endif()
+
+    # ---- HarfBuzz (existing target -> find_package -> FetchContent) ----
     if(TARGET harfbuzz::harfbuzz)
         set(_zenit_hb_target harfbuzz::harfbuzz)
     elseif(TARGET harfbuzz)
         set(_zenit_hb_target harfbuzz)
-    endif()
-endif()
+    elseif(ZENITUI_FIND_PACKAGES)
+        find_package(harfbuzz CONFIG QUIET)
 
-if(NOT _zenit_hb_target)
-    if(NOT ZENITUI_ALLOW_FETCH)
-        message(FATAL_ERROR
-            "HarfBuzz not found and ZENITUI_ALLOW_FETCH=OFF. "
-            "Install HarfBuzz or provide a harfbuzz::harfbuzz / harfbuzz target.")
-    endif()
-
-    include(FetchContent)
-    set(HB_HAVE_FREETYPE OFF CACHE BOOL "" FORCE)
-    set(HB_HAVE_GLIB OFF CACHE BOOL "" FORCE)
-    set(HB_HAVE_ICU OFF CACHE BOOL "" FORCE)
-    set(HB_HAVE_GOBJECT OFF CACHE BOOL "" FORCE)
-    set(HB_HAVE_GRAPHITE2 OFF CACHE BOOL "" FORCE)
-    set(HB_HAVE_CORETEXT OFF CACHE BOOL "" FORCE)
-    set(HB_HAVE_DIRECTWRITE OFF CACHE BOOL "" FORCE)
-    set(HB_HAVE_GDI OFF CACHE BOOL "" FORCE)
-    set(HB_BUILD_SUBSET OFF CACHE BOOL "" FORCE)
-    set(HB_BUILD_UTILS OFF CACHE BOOL "" FORCE)
-    set(HB_BUILD_TESTS OFF CACHE BOOL "" FORCE)
-    set(HB_BUILD_BENCHMARK OFF CACHE BOOL "" FORCE)
-
-    FetchContent_Declare(
-        harfbuzz
-        GIT_REPOSITORY https://github.com/harfbuzz/harfbuzz.git
-        GIT_TAG 10.4.0
-        GIT_SHALLOW TRUE
-    )
-    set(_zenit_prev_log_level "${CMAKE_MESSAGE_LOG_LEVEL}")
-    set(CMAKE_MESSAGE_LOG_LEVEL WARNING)
-    FetchContent_MakeAvailable(harfbuzz)
-
-    if(NOT _zenit_prev_log_level STREQUAL "")
-        set(CMAKE_MESSAGE_LOG_LEVEL "${_zenit_prev_log_level}")
-    else()
-        unset(CMAKE_MESSAGE_LOG_LEVEL)
+        if(TARGET harfbuzz::harfbuzz)
+            set(_zenit_hb_target harfbuzz::harfbuzz)
+        elseif(TARGET harfbuzz)
+            set(_zenit_hb_target harfbuzz)
+        endif()
     endif()
 
-    set(_zenit_hb_target harfbuzz)
-    set(_zenit_hb_fetched ON)
-endif()
-
-# ---- SheenBidi (existing target -> find_package -> FetchContent) ----
-set(_zenit_sb_target "")
-set(_zenit_sb_fetched OFF)
-
-if(TARGET SheenBidi::SheenBidi)
-    set(_zenit_sb_target SheenBidi::SheenBidi)
-elseif(TARGET SheenBidi)
-    set(_zenit_sb_target SheenBidi)
-elseif(ZENITUI_FIND_PACKAGES)
-    find_package(SheenBidi CONFIG QUIET)
-
-    if(TARGET SheenBidi::SheenBidi)
-        set(_zenit_sb_target SheenBidi::SheenBidi)
-    elseif(TARGET SheenBidi)
-        set(_zenit_sb_target SheenBidi)
-    endif()
-endif()
-
-if(NOT _zenit_sb_target)
-    if(NOT ZENITUI_ALLOW_FETCH AND(NOT DEFINED FETCHCONTENT_SOURCE_DIR_SHEENBIDI OR FETCHCONTENT_SOURCE_DIR_SHEENBIDI STREQUAL ""))
-        message(FATAL_ERROR
-            "SheenBidi not found and ZENITUI_ALLOW_FETCH=OFF. "
-            "Install SheenBidi or provide a SheenBidi::SheenBidi / SheenBidi target.")
-    endif()
-
-    include(FetchContent)
-
-    FetchContent_Declare(
-        sheenbidi
-        GIT_REPOSITORY https://github.com/Tehreer/SheenBidi.git
-        GIT_TAG v2.7
-        GIT_SHALLOW TRUE
-    )
-    set(_zenit_prev_log_level "${CMAKE_MESSAGE_LOG_LEVEL}")
-    set(CMAKE_MESSAGE_LOG_LEVEL WARNING)
-    FetchContent_MakeAvailable(sheenbidi)
-
-    if(NOT _zenit_prev_log_level STREQUAL "")
-        set(CMAKE_MESSAGE_LOG_LEVEL "${_zenit_prev_log_level}")
-    else()
-        unset(CMAKE_MESSAGE_LOG_LEVEL)
-    endif()
-
-    if(TARGET SheenBidi::SheenBidi)
-        set(_zenit_sb_target SheenBidi::SheenBidi)
-    elseif(TARGET SheenBidi)
-        set(_zenit_sb_target SheenBidi)
-    elseif(TARGET sheenbidi)
-        set(_zenit_sb_target sheenbidi)
-    else()
-        add_library(SheenBidi STATIC "${sheenbidi_SOURCE_DIR}/Source/SheenBidi.c")
-        target_compile_definitions(SheenBidi PRIVATE SB_CONFIG_UNITY)
-        target_include_directories(SheenBidi
-            PUBLIC
-            $<BUILD_INTERFACE:${sheenbidi_SOURCE_DIR}/Headers>
-            PRIVATE
-            "${sheenbidi_SOURCE_DIR}/Source"
-        )
-
-        if(CMAKE_C_COMPILER_ID STREQUAL "GNU")
-            target_compile_options(SheenBidi PRIVATE -Wno-stringop-overflow)
+    if(NOT _zenit_hb_target)
+        if(NOT ZENITUI_ALLOW_FETCH AND (NOT DEFINED FETCHCONTENT_SOURCE_DIR_HARFBUZZ OR FETCHCONTENT_SOURCE_DIR_HARFBUZZ STREQUAL ""))
+            message(FATAL_ERROR
+                "HarfBuzz not found and ZENITUI_ALLOW_FETCH=OFF. "
+                "Install HarfBuzz or provide a harfbuzz::harfbuzz / harfbuzz target.")
         endif()
 
-        set(_zenit_sb_target SheenBidi)
+        include(FetchContent)
+        set(HB_HAVE_FREETYPE OFF CACHE BOOL "" FORCE)
+        set(HB_HAVE_GLIB OFF CACHE BOOL "" FORCE)
+        set(HB_HAVE_ICU OFF CACHE BOOL "" FORCE)
+        set(HB_HAVE_GOBJECT OFF CACHE BOOL "" FORCE)
+        set(HB_HAVE_GRAPHITE2 OFF CACHE BOOL "" FORCE)
+        set(HB_HAVE_CORETEXT OFF CACHE BOOL "" FORCE)
+        set(HB_HAVE_DIRECTWRITE OFF CACHE BOOL "" FORCE)
+        set(HB_HAVE_GDI OFF CACHE BOOL "" FORCE)
+        set(HB_BUILD_SUBSET OFF CACHE BOOL "" FORCE)
+        set(HB_BUILD_UTILS OFF CACHE BOOL "" FORCE)
+        set(HB_BUILD_TESTS OFF CACHE BOOL "" FORCE)
+        set(HB_BUILD_BENCHMARK OFF CACHE BOOL "" FORCE)
+
+        FetchContent_Declare(
+            harfbuzz
+            GIT_REPOSITORY https://github.com/harfbuzz/harfbuzz.git
+            GIT_TAG 10.4.0
+            GIT_SHALLOW TRUE
+        )
+        set(_zenit_prev_log_level "${CMAKE_MESSAGE_LOG_LEVEL}")
+        set(CMAKE_MESSAGE_LOG_LEVEL WARNING)
+        FetchContent_MakeAvailable(harfbuzz)
+
+        if(NOT _zenit_prev_log_level STREQUAL "")
+            set(CMAKE_MESSAGE_LOG_LEVEL "${_zenit_prev_log_level}")
+        else()
+            unset(CMAKE_MESSAGE_LOG_LEVEL)
+        endif()
+
+        set(_zenit_hb_target harfbuzz)
+        set(_zenit_hb_fetched ON)
     endif()
 
-    set(_zenit_sb_fetched ON)
+    # ---- SheenBidi (existing target -> find_package -> FetchContent) ----
+    if(TARGET SheenBidi::SheenBidi)
+        set(_zenit_sb_target SheenBidi::SheenBidi)
+    elseif(TARGET SheenBidi)
+        set(_zenit_sb_target SheenBidi)
+    elseif(ZENITUI_FIND_PACKAGES)
+        find_package(SheenBidi CONFIG QUIET)
+
+        if(TARGET SheenBidi::SheenBidi)
+            set(_zenit_sb_target SheenBidi::SheenBidi)
+        elseif(TARGET SheenBidi)
+            set(_zenit_sb_target SheenBidi)
+        endif()
+    endif()
+
+    if(NOT _zenit_sb_target)
+        if(NOT ZENITUI_ALLOW_FETCH AND (NOT DEFINED FETCHCONTENT_SOURCE_DIR_SHEENBIDI OR FETCHCONTENT_SOURCE_DIR_SHEENBIDI STREQUAL ""))
+            message(FATAL_ERROR
+                "SheenBidi not found and ZENITUI_ALLOW_FETCH=OFF. "
+                "Install SheenBidi or provide a SheenBidi::SheenBidi / SheenBidi target.")
+        endif()
+
+        include(FetchContent)
+
+        FetchContent_Declare(
+            sheenbidi
+            GIT_REPOSITORY https://github.com/Tehreer/SheenBidi.git
+            GIT_TAG v2.7
+            GIT_SHALLOW TRUE
+        )
+        set(_zenit_prev_log_level "${CMAKE_MESSAGE_LOG_LEVEL}")
+        set(CMAKE_MESSAGE_LOG_LEVEL WARNING)
+        FetchContent_MakeAvailable(sheenbidi)
+
+        if(NOT _zenit_prev_log_level STREQUAL "")
+            set(CMAKE_MESSAGE_LOG_LEVEL "${_zenit_prev_log_level}")
+        else()
+            unset(CMAKE_MESSAGE_LOG_LEVEL)
+        endif()
+
+        if(TARGET SheenBidi::SheenBidi)
+            set(_zenit_sb_target SheenBidi::SheenBidi)
+        elseif(TARGET SheenBidi)
+            set(_zenit_sb_target SheenBidi)
+        elseif(TARGET sheenbidi)
+            set(_zenit_sb_target sheenbidi)
+        else()
+            add_library(SheenBidi STATIC "${sheenbidi_SOURCE_DIR}/Source/SheenBidi.c")
+            target_compile_definitions(SheenBidi PRIVATE SB_CONFIG_UNITY)
+            target_include_directories(SheenBidi
+                PUBLIC
+                $<BUILD_INTERFACE:${sheenbidi_SOURCE_DIR}/Headers>
+                PRIVATE
+                "${sheenbidi_SOURCE_DIR}/Source"
+            )
+
+            if(CMAKE_C_COMPILER_ID STREQUAL "GNU")
+                target_compile_options(SheenBidi PRIVATE -Wno-stringop-overflow)
+            endif()
+
+            set(_zenit_sb_target SheenBidi)
+        endif()
+
+        set(_zenit_sb_fetched ON)
+    endif()
+
+    target_link_libraries(ZenitUI PRIVATE ${_zenit_ft_target} ${_zenit_hb_target} ${_zenit_sb_target})
+    target_compile_definitions(ZenitUI INTERFACE ZENITUI_TEXT_BACKEND_FULL=1)
+else()
+    target_include_directories(ZenitUI PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/third_party/stb")
+    target_compile_definitions(ZenitUI INTERFACE ZENITUI_TEXT_BACKEND_LITE=1)
 endif()
 
-target_link_libraries(ZenitUI PRIVATE ${_zenit_ft_target} ${_zenit_hb_target} ${_zenit_sb_target})
 target_compile_features(ZenitUI PUBLIC cxx_std_20)
 
 if(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
@@ -363,6 +386,10 @@ if(ZENITUI_INSTALL)
         INCLUDES DESTINATION ${CMAKE_INSTALL_INCLUDEDIR}
     )
 
+    install(FILES LICENSE THIRD_PARTY_NOTICES.md
+        DESTINATION ${CMAKE_INSTALL_DATADIR}/doc/ZenitUI
+    )
+
     set(_zenit_install_deps "")
 
     if(_zenit_ft_fetched)
@@ -405,21 +432,26 @@ if(ZENITUI_INSTALL)
         DESTINATION ${CMAKE_INSTALL_LIBDIR}/cmake/ZenitUI
     )
 
-    set(ZENITUI_EXTERNAL_FREETYPE ON)
+    set(ZENITUI_TEXT_BACKEND_CONFIG "${_zenit_text_backend}")
 
-    if(_zenit_ft_fetched)
+    if(_zenit_text_backend STREQUAL "full")
+        set(ZENITUI_EXTERNAL_FREETYPE ON)
+        if(_zenit_ft_fetched)
+            set(ZENITUI_EXTERNAL_FREETYPE OFF)
+        endif()
+
+        set(ZENITUI_EXTERNAL_HARFBUZZ ON)
+        if(_zenit_hb_fetched)
+            set(ZENITUI_EXTERNAL_HARFBUZZ OFF)
+        endif()
+
+        set(ZENITUI_EXTERNAL_SHEENBIDI ON)
+        if(_zenit_sb_fetched)
+            set(ZENITUI_EXTERNAL_SHEENBIDI OFF)
+        endif()
+    else()
         set(ZENITUI_EXTERNAL_FREETYPE OFF)
-    endif()
-
-    set(ZENITUI_EXTERNAL_HARFBUZZ ON)
-
-    if(_zenit_hb_fetched)
         set(ZENITUI_EXTERNAL_HARFBUZZ OFF)
-    endif()
-
-    set(ZENITUI_EXTERNAL_SHEENBIDI ON)
-
-    if(_zenit_sb_fetched)
         set(ZENITUI_EXTERNAL_SHEENBIDI OFF)
     endif()
 

@@ -272,3 +272,43 @@ jobs:
             -DCMAKE_PREFIX_PATH=/tmp/zenit-dist-sys
           cmake --build /tmp/zenit-consumer-sys --parallel
           /tmp/zenit-consumer-sys/consumer
+
+      - name: Test lite-profile dist install + find_package (zero external deps)
+        run: |
+          cmake -S . -B build-lite-pkg -G Ninja -Wno-deprecated \
+            -DCMAKE_BUILD_TYPE=Release \
+            -DZENITUI_TEXT_BACKEND=lite \
+            -DZENITUI_ALLOW_FETCH=OFF \
+            -DZENITUI_BUILD_TESTS=OFF \
+            -DZENITUI_BUILD_EXAMPLES=OFF \
+            -DZENITUI_BUILD_BENCHMARKS=OFF \
+            -DZENITUI_INSTALL=ON
+          cmake --build build-lite-pkg --parallel
+          cmake --install build-lite-pkg --prefix /tmp/zenit-dist-lite
+          cmake -S /tmp/zenit-consumer -B /tmp/zenit-consumer-lite -G Ninja \
+            -DCMAKE_PREFIX_PATH=/tmp/zenit-dist-lite
+          cmake --build /tmp/zenit-consumer-lite --parallel
+          /tmp/zenit-consumer-lite/consumer
+
+  test-lite:
+    name: Text backend lite (zero-deps offline) - ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ ubuntu-latest, macos-latest ]
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+
+      - name: Configure, build & test (ZENITUI_TEXT_BACKEND=lite, offline)
+        run: |
+          cmake -S . -B build-lite -G Ninja -Wno-deprecated \
+            -DCMAKE_BUILD_TYPE=Release \
+            -DZENITUI_TEXT_BACKEND=lite \
+            -DZENITUI_ALLOW_FETCH=OFF \
+            -DZENITUI_BUILD_TESTS=ON \
+            -DZENITUI_BUILD_EXAMPLES=OFF \
+            -DZENITUI_BUILD_BENCHMARKS=OFF
+          cmake --build build-lite --parallel
+          ctest --test-dir build-lite --output-on-failure --no-tests=error

@@ -6,7 +6,9 @@
 #  the developer workflow is unchanged.
 # =============================================================================
 
+TEXT_BACKEND ?= full
 BUILD_DIR    ?= build
+
 BUILD_TYPE   ?= Release
 CMAKE        ?= cmake
 BACKEND      ?= raylib
@@ -20,7 +22,7 @@ else
   NPROC := $(shell nproc 2>/dev/null || sysctl -n hw.ncpu 2>/dev/null || echo 4)
 endif
 
-JOBS      ?= $(NPROC)
+JOBS       ?= $(NPROC)
 CTEST_JOBS ?= 1
 
 ifeq ($(VERBOSE),1)
@@ -39,7 +41,7 @@ ifneq ($(shell command -v ninja 2>/dev/null),)
   CMAKE_GEN := -G Ninja
 endif
 
-CMAKE_FLAGS := $(CMAKE_GEN) -DCMAKE_BUILD_TYPE=$(BUILD_TYPE) -Wno-deprecated
+CMAKE_FLAGS := $(CMAKE_GEN) -DCMAKE_BUILD_TYPE=$(BUILD_TYPE) -DZENITUI_TEXT_BACKEND=$(TEXT_BACKEND) -Wno-deprecated
 BUILD_CMD   := $(CMAKE) --build $(BUILD_DIR) --parallel $(JOBS)
 
 # --- Compiler forwarding ------------------------------------------------
@@ -105,7 +107,7 @@ endef
 # Ninja still auto-reconfigures whenever any CMakeLists.txt is edited.
 define configure
 	$(call ensure_compiler)
-	@WANT_CFG="$(BUILD_TYPE)|$(ZENITUI_COMPILER)|$(1)"; \
+	@WANT_CFG="$(BUILD_TYPE)|$(ZENITUI_COMPILER)|$(TEXT_BACKEND)|$(1)"; \
 	if [ "$(FORCE_CONFIG)" = "1" ] || [ ! -f "$(BUILD_DIR)/CMakeCache.txt" ] || [ ! -f "$(CONFIG_MARKER)" ] || [ "$$(cat $(CONFIG_MARKER))" != "$$WANT_CFG" ]; then \
 	    $(CMAKE) -S . -B $(BUILD_DIR) $(CMAKE_FLAGS) $(1) && \
 	    printf '%s' "$$WANT_CFG" > $(CONFIG_MARKER); \
@@ -126,7 +128,7 @@ tests:
 test: tests
 	@ctest --test-dir $(BUILD_DIR) -j$(CTEST_JOBS) -Q || \
 	    (ctest --test-dir $(BUILD_DIR) --rerun-failed --output-on-failure; exit 1)
-	@echo "All tests passed"
+	@echo "All tests passed (TEXT_BACKEND=$(TEXT_BACKEND))"
 
 test-verbose: tests
 	@ctest --test-dir $(BUILD_DIR) $(CTEST_FLAGS) -j$(CTEST_JOBS)
@@ -165,7 +167,13 @@ rebuild: clean all
 dist:
 	$(call configure,-DZENITUI_BUILD_TESTS=OFF -DZENITUI_BUILD_EXAMPLES=OFF -DZENITUI_BUILD_BENCHMARKS=OFF -DZENITUI_INSTALL=ON -DZENITUI_BACKENDS="")
 	@$(BUILD_CMD)
-	@$(CMAKE) --install $(BUILD_DIR) --prefix $(CURDIR)/dist
+	@rm -rf "$(CURDIR)/dist/$(TEXT_BACKEND)"
+	@$(CMAKE) --install $(BUILD_DIR) --prefix "$(CURDIR)/dist/$(TEXT_BACKEND)"
+	@echo "Installed ZenitUI ($(TEXT_BACKEND)) -> dist/$(TEXT_BACKEND)"
+
+dist-all:
+	@$(MAKE) dist TEXT_BACKEND=full
+	@$(MAKE) dist TEXT_BACKEND=lite
 
 docgen:
 	$(call configure,-DZENITUI_BUILD_TESTS=OFF -DZENITUI_BUILD_EXAMPLES=OFF -DZENITUI_BUILD_BENCHMARKS=OFF -DZENITUI_BACKENDS="")
@@ -177,4 +185,4 @@ docs: docgen
 	cmake -P docs/gen_backends.cmake
 	doxygen Doxyfile
 
-.PHONY: all libzenit tests test-verbose test examples run-% bench bench-run bench-backend bench-backend-run bench-update clean rebuild dist docgen docs
+.PHONY: all libzenit tests test-verbose test examples run-% bench bench-run bench-backend bench-backend-run bench-update clean rebuild dist dist-all docgen docs

@@ -1,6 +1,6 @@
 #include "TestFramework.hpp"
 #include "Mocks.hpp"
-#include "TextEngine.hpp"
+#include "text/TextEngine.hpp"
 
 #include <cmath>
 #include <string>
@@ -8,6 +8,7 @@
 using namespace ZenitUI;
 using namespace ZenitUI::Test;
 
+#ifndef ZENITUI_TEXT_BACKEND_LITE
 TEST(Bidi_text, detect_direction_ltr_rtl_and_neutral)
 {
     CHECK(TextEngine::detectDirection("Hello world") == TextDirection::LTR);
@@ -122,6 +123,7 @@ TEST(Bidi_text, text_align_start_and_end_respect_line_direction)
     CHECK(cLtr->resolvedDirection == TextDirection::LTR);
     CHECK(cRtl->resolvedDirection == TextDirection::RTL);
 }
+#endif
 
 TEST(Bidi_layout, dir_property_inherits_via_zstyle_and_zmarkup)
 {
@@ -244,6 +246,7 @@ TEST(Bidi_layout, vstack_and_stack_rtl_align_start_and_end)
     CHECK_NEAR(itemEnd->getRect().x, 0.0f, 0.5f);
 }
 
+#ifndef ZENITUI_TEXT_BACKEND_LITE
 TEST(Bidi_widgets, textinput_rtl_click_and_ime_rect_use_right_aligned_origin)
 {
     Env env;
@@ -296,3 +299,5 @@ TEST(Bidi_widgets, textarea_rtl_hittest_and_caret_respect_inner_width)
 
     CHECK_NEAR(env.platform.textInputCursorOffset, 200.0f, 1.0f);
 }
+
+#endif
