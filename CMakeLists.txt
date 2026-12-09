@@ -242,9 +242,10 @@ if(_zenit_text_backend STREQUAL "full")
     endif()
 
     target_link_libraries(ZenitUI PRIVATE ${_zenit_ft_target} ${_zenit_hb_target} ${_zenit_sb_target})
+    target_include_directories(ZenitUI SYSTEM PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/third_party/stb")
     target_compile_definitions(ZenitUI INTERFACE ZENITUI_TEXT_BACKEND_FULL=1)
 else()
-    target_include_directories(ZenitUI PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/third_party/stb")
+    target_include_directories(ZenitUI SYSTEM PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/third_party/stb")
     target_compile_definitions(ZenitUI INTERFACE ZENITUI_TEXT_BACKEND_LITE=1)
 endif()
 
