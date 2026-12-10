@@ -39,11 +39,12 @@ int main()
     auto &assets = backend->assets();
 
     // 2. Load shared nine-slice texture and post-processing shaders.
+    const std::string shaderDir = ZenitExample::assetPath("assets/shaders");
     assets.loadTexture("npatches", ZenitExample::assetPath("assets/images/npatches_y.png"));
-    assets.loadEffect("blur", ZenitExample::assetPath("assets/shaders/blur.fs"));
-    assets.loadEffect("dropShadow", ZenitExample::assetPath("assets/shaders/drop_shadow.fs"));
-    assets.loadEffect("hueShift", ZenitExample::assetPath("assets/shaders/hue_shift.fs"));
-    assets.loadEffect("sepia", ZenitExample::assetPath("assets/shaders/sepia.fs"));
+    ctx.loadEffectAsset("blur", shaderDir, "blur");
+    ctx.loadEffectAsset("dropShadow", shaderDir, "drop_shadow");
+    ctx.loadEffectAsset("hueShift", shaderDir, "hue_shift");
+    ctx.loadEffectAsset("sepia", shaderDir, "sepia");;
 
     // 3. Register the custom `sepia` filter in FilterRegistry.
     ctx.filters.add(FilterDef{

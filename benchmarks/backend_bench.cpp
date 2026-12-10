@@ -267,8 +267,8 @@ int main(int argc, char **argv)
     ctx.textEngine.loadFont("inter", "assets/fonts/Inter/Inter_18pt-Regular.ttf");
 
     auto &assets = backend->assets();
-    assets.loadEffect("blur", "assets/shaders/blur.fs");
-    assets.loadEffect("dropShadow", "assets/shaders/drop_shadow.fs");
+    ctx.loadEffectAsset("blur", "assets/shaders", "blur");
+    ctx.loadEffectAsset("dropShadow", "assets/shaders", "drop_shadow");
 
     ctx.filters.add(FilterDef{
         .name = "sepia",

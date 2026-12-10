@@ -96,7 +96,7 @@ jobs:
             build/_deps/sheenbidi-src
             build/_deps/raylib-src
             build/_deps/sdl3-src
-          key: examples-deps-${{ runner.os }}-${{ hashFiles('CMakeLists.txt', 'backends/hosts/raylib/CMakeLists.txt', 'backends/platforms/sdl3/CMakeLists.txt', 'backends/renderers/opengl/CMakeLists.txt', 'backends/hosts/sdl3_opengl/CMakeLists.txt') }}
+          key: examples-deps-${{ runner.os }}-${{ hashFiles('CMakeLists.txt', 'backends/**/CMakeLists.txt') }}
           
       - name: Install build, Xvfb & Mesa software GL dependencies
         run: |
