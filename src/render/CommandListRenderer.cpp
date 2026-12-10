@@ -150,7 +150,6 @@ namespace ZenitUI
 		blendMode_ = BlendMode::Alpha;
 
 		backend_.submit(frame_, nativeFrameCtx_);
-		nativeFrameCtx_ = nullptr;
 	}
 
 	void CommandListRenderer::closeOpenDraw(OpenPass &pass)
