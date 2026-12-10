@@ -4,13 +4,13 @@
 // @backend_target   ZenitUI::MockBackend
 // @backend_role     Deterministic headless backend & test fixture (no GPU/window)
 // @backend_features Configurable (Effects, NestedTargets, TargetSubRect)
-// @backend_classes  ZenitUI::Test::MockBackend ZenitUI::Test::MockPlatform ZenitUI::Test::MockRenderer ZenitUI::Test::MockAssetProvider ZenitUI::Test::Env
+// @backend_classes  ZenitUI::Test::MockBackend ZenitUI::Test::MockPlatform ZenitUI::Test::MockGpuBackend ZenitUI::Test::MockRenderer ZenitUI::Test::MockAssetProvider ZenitUI::Test::Env
 
 /**
  * \file MockBackend.hpp
  * \brief Aggregation header for the headless mock backend (`MockPlatform`,
- *        `MockRenderer`, `MockAssetProvider`, `MockBackend`) and RAII test
- *        harness (`ZenitUI::Test::Env`).
+ *        `MockGpuBackend`, `MockRenderer`, `MockAssetProvider`, `MockBackend`)
+ *        and RAII test harness (`ZenitUI::Test::Env`).
  */
 
 #include "ZenitUI.hpp"
@@ -52,8 +52,8 @@ namespace ZenitUI::Test
 	/**
 	 * \class MockBackend
 	 * \ingroup grp_backends
-	 * \brief Headless `IBackend` host wrapping `MockPlatform`, `MockRenderer`,
-	 *        and `MockAssetProvider`.
+	 * \brief Headless `IBackend` host wrapping `MockPlatform`, `MockRenderer`
+	 *        (`MockGpuBackend`), and `MockAssetProvider`.
 	 */
 	class MockBackend final : public IBackend
 	{
@@ -73,7 +73,8 @@ namespace ZenitUI::Test
 		std::string_view name() const override;
 
 		IPlatform &platform() override;
-		IRenderer &renderer() override;
+		IGpuBackend &gpuBackend() override;
+		Renderer &renderer() override;
 		IAssetProvider &assets() override;
 
 	private:

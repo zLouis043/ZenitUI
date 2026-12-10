@@ -1,7 +1,8 @@
-# backends/mock/CMakeLists.txt
+# backends/hosts/mock/CMakeLists.txt
 #
 # Headless mock backend for deterministic unit testing. Implements IPlatform,
-# IRenderer, IAssetProvider, and IBackend without touching a GPU or a window.
+# IGpuBackend (via MockGpuBackend + Renderer), IAssetProvider, and IBackend
+# without touching a GPU or a window.
 
 add_library(ZenitMockBackend STATIC
     MockPlatform.cpp

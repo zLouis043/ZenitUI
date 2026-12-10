@@ -30,7 +30,7 @@ When you open an issue, include:
   without a window.
 - **Expected behavior.** What you thought would happen.
 - **Actual behavior.** What actually happened.
-- **Environment.** OS, compiler, and backend (Raylib version if relevant).
+- **Environment.** OS, compiler, and backend (e.g. `sdl3_opengl`, `sdl3_d3d11`, `glfw_opengl`, `glfw_d3d11`, `raylib`, or `mock`).
 - **Log output**, if any (`Logger` writes to `stderr` by default).
 
 Example issue template:
@@ -45,15 +45,19 @@ Short description.
 ```
 
 ### Expected
+
 ...
 
 ### Actual
+
 ...
 
 ### Environment
-- OS: Windows 11
-- Compiler: GCC / Clang / MSVC version
-- Backend: Raylib 5.5 (or MockBackend)
+
+* OS: Windows 11
+* Compiler: GCC / Clang / MSVC version
+* Backend: sdl3_opengl (or sdl3_d3d11 / glfw_opengl / raylib / mock)
+
 ````
 
 ---
@@ -68,9 +72,10 @@ Before writing code for a non-trivial feature:
 2. **Reference a real use case.** "It would be nice to have X" is
    weaker than "I'm building Y and X is blocking me because Z."
 3. **Respect the core architecture.** ZenitUI is retained-mode,
-   CSS-like in styling, and backend-agnostic (`IPlatform`, `IRenderer`,
-   `IAssetProvider`). Changes that couple core logic to a specific
-   graphics library will not be accepted.
+   CSS-like in styling, and backend-agnostic (`IPlatform`, `IGpuBackend`
+   driven by concrete `Renderer`, and `IAssetProvider`). Changes that
+   couple core logic to a specific graphics or windowing library will
+   not be accepted.
 
 For small fixes (typos, clear bugs, doc improvements), feel free to open
 a PR directly.
@@ -84,22 +89,25 @@ a PR directly.
 - CMake ≥ 3.20
 - A C++20 compiler (GCC, Clang, MSVC, or MinGW-w64)
 - Ninja (recommended)
-- Git (for fetching Raylib on demand when building examples)
+- Git (for fetching optional text/windowing dependencies via `FetchContent`; not required for `ZENITUI_TEXT_BACKEND=lite` core builds)
 - Doxygen + Graphviz (optional, for `make docs`)
 
-The core library and headless test suite have **no external runtime
-dependencies** (Raylib is only fetched when building examples).
+The core library and headless test suite have **no external GPU or
+windowing dependencies** (backends like Raylib, SDL3, or GLFW are only
+fetched when building examples or host targets).
 
 ### Building and running tests
 
 Using the root `Makefile` wrapper:
 
 ```bash
-make               # build libzenit.a + unit tests
-make test          # run the headless test suite via CTest
-make examples      # build all examples (fetches Raylib automatically)
-make run-00_demo   # build and launch the ShowcaseApp demo
-make docs          # regenerate Doxygen HTML docs into build/docs/html/
+make                                         # build libZenitUI + unit tests
+make test                                    # run the headless test suite via CTest (full)
+make test TEXT_BACKEND=lite                  # run headless tests with zero external deps
+make examples                                # build all examples (default: raylib)
+make examples BACKEND=sdl3_opengl            # build examples with SDL3 + OpenGL 3.3
+make run-00_demo BACKEND=glfw_d3d11          # build and launch ShowcaseApp on GLFW + D3D11
+make docs                                    # regenerate Doxygen HTML docs into build/docs/html/
 ```
 
 Or directly with CMake:
@@ -110,8 +118,8 @@ cmake --build build
 ctest --test-dir build --output-on-failure
 ```
 
-The test suite runs completely headless using `MockRenderer`,
-`MockPlatform`, and `MockAssetProvider` from
+The test suite runs completely headless using `MockGpuBackend` /
+`MockRenderer`, `MockPlatform`, and `MockAssetProvider` from
 `backends/hosts/mock/MockBackend.hpp` (exposed to tests via `tests/Mocks.hpp`).
 
 ---
@@ -120,10 +128,10 @@ The test suite runs completely headless using `MockRenderer`,
 
 ### Before you submit
 
-- **Run the full test suite (`make test`).** All existing tests must pass.
+- **Run the full test suite (`make test` and `make test TEXT_BACKEND=lite`).** All existing tests must pass.
 - **Add tests for new behavior or bug fixes.** See [Writing tests](#writing-tests).
-- **Build the examples (`make examples`)** if you touched public APIs,
-  styling, layout, or the Raylib backend.
+- **Build the examples (`make examples BACKEND=...`)** if you touched public APIs,
+  styling, layout, `Renderer`, or any platform/GPU backend.
 - **Update documentation and run `make docs`.** Public APIs in `include/`
   and `backends/` should have Doxygen comments, and `make docs` should
   complete cleanly without new warnings.
@@ -217,10 +225,11 @@ TEST(Interaction_click, simple_click_increments) {
   `env.frame(root)`.
 - **Widgets** — test state transitions, callbacks, and intrinsic sizing.
 - **Animations** — advance N frames and verify interpolated values.
-- **Effects & TargetPool** — toggle `env.renderer.supportsEffects`,
+- **Effects, Renderer & TargetPool** — toggle `env.renderer.supportsEffects`,
   `supportsNestedTargets`, or `supportsTargetSubRect` to test shader
-  uniform capture (`capturedFloat`, `capturedVec2`, …) and target
-  lifecycle (`liveTargets`, `createTargetCount`, `destroyTargetCount`).
+  uniform capture (`capturedFloat`, `capturedVec2`, …), `RenderFrameData`
+  command recording (`env.renderer.gpuBackend().lastSubmitted`), and
+  target lifecycle (`liveTargets`, `createTargetCount`, `destroyTargetCount`).
 
 ### What can't be tested with the mocks
 
@@ -238,15 +247,18 @@ to [zlouis043.github.io/ZenitUI](https://zlouis043.github.io/ZenitUI/):
 
 - **API reference** — Doxygen comments directly in `include/`,
   `include/components/`, and `backends/`. Document interface contracts on
-  base classes (`IPlatform`, `IRenderer`, `IAssetProvider` in
-  `include/UIContext.hpp`) so overrides inherit them automatically.
+  base classes (`IPlatform` in `include/platform/`, `IGpuBackend` in
+  `include/render/`, `IAssetProvider` in `include/assets/`) so overrides
+  inherit them automatically.
 - **Guides** — narrative pages in `docs/`:
   - `docs/Guides.dox` — main page, mental model, and module definitions (`grp_*`).
   - `docs/custom_backends.dox` — step-by-step guide to implementing new backends.
-- **Examples gallery** — `docs/gen_examples.cmake` automatically pulls
-  every `examples/*/main.cpp` (plus sibling `.hpp`, `.zstyle`, `.zm`,
-  and `.fs` files). Add `// @doc` and `// @group` tags at the top of any
-  new example's `main.cpp` so it is indexed properly.
+  - `docs/Inspector.dox` — runtime DevTools integration guide.
+- **Examples & Backends galleries** — `docs/gen_examples.cmake` automatically
+  pulls every `examples/*/main.cpp` (plus sibling `.hpp`, `.zstyle`, `.zm`,
+  `.fs`, and `.hlsl` files), while `docs/gen_backends.cmake` indexes
+  `backends/{platforms,renderers,hosts}/*/*.hpp` from `@backend_*` tags.
+  Add `// @doc` and `// @group` tags at the top of any new example's `main.cpp`.
 
 Always run `make docs` locally and check for broken `\ref` links or
 Doxygen warnings before opening a PR.
@@ -257,8 +269,8 @@ Doxygen warnings before opening a PR.
 
 - **Bug reports & regression tests** — especially around Flexbox edge
   cases, scrolling, text editing/wrapping, and ZStyle cascade rules.
-- **Custom backends** — ports of `IPlatform`, `IRenderer`, and
-  `IAssetProvider` to other ecosystems (SDL3, GLFW + bgfx, Sokol, etc.).
+- **Custom platforms & GPU backends** — ports of `IPlatform` and
+  `IGpuBackend` (Vulkan, Direct3D 12, Metal, WebGPU, Wayland/Win32, etc.).
 - **Widgets & ZStyle coverage** — refinements to existing widgets,
   accessibility/keyboard navigation, and ZStyle diagnostics.
 - **Documentation & examples** — clearer docstrings, walkthroughs, and

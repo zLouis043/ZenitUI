@@ -5,18 +5,20 @@ on:
     branches: [ "main", "master", "development" ]
   pull_request:
     branches: [ "main", "master", "development" ]
+  workflow_dispatch:
 
 permissions:
   contents: read
 
 concurrency:
   group: ci-${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   test:
     name: ${{ matrix.os }} - ${{ matrix.cxx }}
     runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
     strategy:
       fail-fast: false
       matrix:
@@ -24,8 +26,6 @@ jobs:
           - os: ubuntu-latest
             cxx: g++
           - os: ubuntu-latest
-            cxx: clang++
-          - os: macos-latest
             cxx: clang++
           - os: windows-latest
             cxx: g++
@@ -46,6 +46,8 @@ jobs:
             build/_deps/harfbuzz-src
             build/_deps/sheenbidi-src
           key: core-deps-${{ runner.os }}-${{ hashFiles('CMakeLists.txt') }}
+          restore-keys: |
+            core-deps-${{ runner.os }}-
 
       # --- Setup MSYS2 (MinGW) ---------------------------------------------
       - name: Setup MSYS2 (Windows / MinGW)
@@ -54,25 +56,51 @@ jobs:
         with:
           msystem: MINGW64
           update: true
-          install: >-
-            make git mingw-w64-x86_64-gcc
-            mingw-w64-x86_64-cmake
-            mingw-w64-x86_64-ninja
+
+      - name: Install MinGW toolchain (with mirror retry)
+        if: matrix.compiler_setup == 'msys2'
+        shell: msys2 {0}
+        run: |
+          pkgs="make git mingw-w64-x86_64-gcc mingw-w64-x86_64-cmake mingw-w64-x86_64-ninja"
+          for i in 1 2 3; do
+            pacman -S --noconfirm --needed $pkgs && exit 0
+            echo "pacman install failed (attempt $i); rotating mirror and retrying..."
+            for m in /etc/pacman.d/mirrorlist.*; do
+              awk '/^Server/ && !s { s=$0; next } { print } END { if (s) print s }' "$m" > "$m.tmp" && mv "$m.tmp" "$m"
+            done
+            sleep $((15 * i))
+          done
+          exit 1
 
       # --- Setup MSVC -------------------------------------------------------
       - name: Setup MSVC environment (Windows / MSVC)
         if: matrix.compiler_setup == 'msvc'
         uses: ilammy/msvc-dev-cmd@v1
 
-      - name: Install Ninja (Windows / MSVC)
+      - name: Ensure Ninja (Windows / MSVC)
         if: matrix.compiler_setup == 'msvc'
         shell: cmd
-        run: choco install ninja -y --no-progress
+        run: |
+          where ninja >nul 2>nul && exit /b 0
+          choco install ninja -y --no-progress || choco install ninja -y --no-progress
 
       # --- Build & test -----------------------------------------------------
-      - name: Build and run tests (Linux / macOS)
-        if: runner.os != 'Windows'
+      - name: Build and run tests (Linux)
+        if: runner.os == 'Linux'
         run: make -j4 test CXX=${{ matrix.cxx }}
+
+      - name: Build and run tests — lite profile (offline, Linux g++)
+        if: matrix.os == 'ubuntu-latest' && matrix.cxx == 'g++'
+        run: |
+          cmake -S . -B build-lite -G Ninja -Wno-deprecated \
+            -DCMAKE_BUILD_TYPE=Release \
+            -DZENITUI_TEXT_BACKEND=lite \
+            -DZENITUI_ALLOW_FETCH=OFF \
+            -DZENITUI_BUILD_TESTS=ON \
+            -DZENITUI_BUILD_EXAMPLES=OFF \
+            -DZENITUI_BUILD_BENCHMARKS=OFF
+          cmake --build build-lite --parallel
+          ctest --test-dir build-lite --output-on-failure --no-tests=error
 
       - name: Build and run tests (Windows / MinGW)
         if: matrix.compiler_setup == 'msys2'
@@ -94,6 +122,7 @@ jobs:
   build-examples:
     name: Examples (${{ matrix.os }} - ${{ matrix.cxx }})
     runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
     strategy:
       fail-fast: false
       matrix:
@@ -101,8 +130,6 @@ jobs:
           - os: ubuntu-latest
             cxx: g++
           - os: ubuntu-latest
-            cxx: clang++
-          - os: macos-latest
             cxx: clang++
           - os: windows-latest
             cxx: g++
@@ -126,32 +153,47 @@ jobs:
             build/_deps/sdl3-src
             build/_deps/glfw-src
           key: examples-deps-${{ runner.os }}-${{ hashFiles('CMakeLists.txt', 'backends/**/CMakeLists.txt') }}
-          
+          restore-keys: |
+            examples-deps-${{ runner.os }}-
+
       - name: Setup MSYS2 (Windows / MinGW)
         if: matrix.compiler_setup == 'msys2'
         uses: msys2/setup-msys2@v2
         with:
           msystem: MINGW64
           update: true
-          install: >-
-            make git mingw-w64-x86_64-gcc
-            mingw-w64-x86_64-cmake
-            mingw-w64-x86_64-ninja
+
+      - name: Install MinGW toolchain (with mirror retry)
+        if: matrix.compiler_setup == 'msys2'
+        shell: msys2 {0}
+        run: |
+          pkgs="make git mingw-w64-x86_64-gcc mingw-w64-x86_64-cmake mingw-w64-x86_64-ninja"
+          for i in 1 2 3; do
+            pacman -S --noconfirm --needed $pkgs && exit 0
+            echo "pacman install failed (attempt $i); rotating mirror and retrying..."
+            for m in /etc/pacman.d/mirrorlist.*; do
+              awk '/^Server/ && !s { s=$0; next } { print } END { if (s) print s }' "$m" > "$m.tmp" && mv "$m.tmp" "$m"
+            done
+            sleep $((15 * i))
+          done
+          exit 1
 
       - name: Setup MSVC environment (Windows / MSVC)
         if: matrix.compiler_setup == 'msvc'
         uses: ilammy/msvc-dev-cmd@v1
 
-      - name: Install Ninja (Windows / MSVC)
+      - name: Ensure Ninja (Windows / MSVC)
         if: matrix.compiler_setup == 'msvc'
         shell: cmd
-        run: choco install ninja -y --no-progress
+        run: |
+          where ninja >nul 2>nul && exit /b 0
+          choco install ninja -y --no-progress || choco install ninja -y --no-progress
 
       - name: Install Linux X11 / OpenGL dependencies
         if: runner.os == 'Linux'
         run: |
-          sudo apt-get update
-          sudo apt-get install -y \
+          sudo apt-get -o Acquire::Retries=3 update
+          sudo apt-get -o Acquire::Retries=3 install -y \
             pkg-config \
             libx11-dev \
             libxext-dev \
@@ -167,14 +209,14 @@ jobs:
             libasound2-dev \
             libpulse-dev
 
-      - name: Build examples — Raylib & SDL3+OpenGL (Linux / macOS)
-        if: runner.os != 'Windows'
+      - name: Build examples — Raylib, SDL3+OpenGL & GLFW+OpenGL (Linux)
+        if: runner.os == 'Linux'
         run: |
           make -j4 examples CXX=${{ matrix.cxx }} BACKEND=raylib
           make -j4 examples CXX=${{ matrix.cxx }} BACKEND=sdl3_opengl
           make -j4 examples CXX=${{ matrix.cxx }} BACKEND=glfw_opengl
 
-      - name: Build examples — Raylib & SDL3+OpenGL (Windows / MinGW)
+      - name: Build examples — Raylib, SDL3 & GLFW (Windows / MinGW)
         if: matrix.compiler_setup == 'msys2'
         shell: msys2 {0}
         run: |
@@ -184,7 +226,7 @@ jobs:
           make -j4 examples CXX=${{ matrix.cxx }} BACKEND=glfw_opengl
           make -j4 examples CXX=${{ matrix.cxx }} BACKEND=glfw_d3d11
 
-      - name: Build examples — Raylib & SDL3+OpenGL 00_demo (Windows / MSVC)
+      - name: Build examples — Raylib, SDL3 & GLFW 00_demo (Windows / MSVC)
         if: matrix.compiler_setup == 'msvc'
         shell: cmd
         run: |
@@ -203,10 +245,55 @@ jobs:
           cmake --build build --parallel --target 00_demo
           cmake -S . -B build -Wno-deprecated -DZENITUI_DEMO_BACKEND=glfw_d3d11
           cmake --build build --parallel --target 00_demo
-          
+
+  macos:
+    name: macos-latest - clang++ (tests + lite + examples)
+    runs-on: macos-latest
+    timeout-minutes: 45
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+
+      - name: Cache FetchContent sources (core + backends)
+        uses: actions/cache@v5
+        with:
+          path: |
+            build/_deps/freetype-src
+            build/_deps/harfbuzz-src
+            build/_deps/sheenbidi-src
+            build/_deps/raylib-src
+            build/_deps/sdl3-src
+            build/_deps/glfw-src
+          key: examples-deps-${{ runner.os }}-${{ hashFiles('CMakeLists.txt', 'backends/**/CMakeLists.txt') }}
+          restore-keys: |
+            examples-deps-${{ runner.os }}-
+
+      - name: Build and run tests — full profile (macOS)
+        run: make -j4 test CXX=clang++
+
+      - name: Build and run tests — lite profile (offline, macOS)
+        run: |
+          cmake -S . -B build-lite -G Ninja -Wno-deprecated \
+            -DCMAKE_BUILD_TYPE=Release \
+            -DZENITUI_TEXT_BACKEND=lite \
+            -DZENITUI_ALLOW_FETCH=OFF \
+            -DZENITUI_BUILD_TESTS=ON \
+            -DZENITUI_BUILD_EXAMPLES=OFF \
+            -DZENITUI_BUILD_BENCHMARKS=OFF
+          cmake --build build-lite --parallel
+          ctest --test-dir build-lite --output-on-failure --no-tests=error
+
+      - name: Build examples — Raylib, SDL3+OpenGL & GLFW+OpenGL (macOS)
+        run: |
+          make -j4 examples CXX=clang++ BACKEND=raylib
+          make -j4 examples CXX=clang++ BACKEND=sdl3_opengl
+          make -j4 examples CXX=clang++ BACKEND=glfw_opengl
+
   package-smoke:
     name: Package install & find_package smoke test
     runs-on: ubuntu-latest
+    timeout-minutes: 30
 
     steps:
       - name: Checkout
@@ -220,11 +307,13 @@ jobs:
             build/_deps/harfbuzz-src
             build/_deps/sheenbidi-src
           key: core-deps-${{ runner.os }}-${{ hashFiles('CMakeLists.txt') }}
+          restore-keys: |
+            core-deps-${{ runner.os }}-
 
       - name: Install build & system font dependencies
         run: |
-          sudo apt-get update
-          sudo apt-get install -y \
+          sudo apt-get -o Acquire::Retries=3 update
+          sudo apt-get -o Acquire::Retries=3 install -y \
             build-essential cmake ninja-build \
             libfreetype-dev libharfbuzz-dev
 
@@ -327,26 +416,3 @@ jobs:
             -DZENITUI_LOCAL_DIR="$PWD"
           cmake --build /tmp/zenit-fc-build --parallel
           /tmp/zenit-fc-build/fc_consumer
-
-  test-lite:
-    name: Text backend lite (zero-deps offline) - ${{ matrix.os }}
-    runs-on: ${{ matrix.os }}
-    strategy:
-      fail-fast: false
-      matrix:
-        os: [ ubuntu-latest, macos-latest ]
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v5
-
-      - name: Configure, build & test (ZENITUI_TEXT_BACKEND=lite, offline)
-        run: |
-          cmake -S . -B build-lite -G Ninja -Wno-deprecated \
-            -DCMAKE_BUILD_TYPE=Release \
-            -DZENITUI_TEXT_BACKEND=lite \
-            -DZENITUI_ALLOW_FETCH=OFF \
-            -DZENITUI_BUILD_TESTS=ON \
-            -DZENITUI_BUILD_EXAMPLES=OFF \
-            -DZENITUI_BUILD_BENCHMARKS=OFF
-          cmake --build build-lite --parallel
-          ctest --test-dir build-lite --output-on-failure --no-tests=error

@@ -154,7 +154,7 @@ namespace ZenitUI
 			return Color{v, v, v, v};
 		}
 
-		inline void blitCachedLayer(IRenderer *renderer,
+		inline void blitCachedLayer(Renderer *renderer,
 									TargetHandle target,
 									const Rect &srcRect,
 									const Rect &region,

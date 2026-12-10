@@ -74,7 +74,7 @@ foreach(entry IN LISTS entries)
 
         if(ext MATCHES "^\\.(hpp|h|cpp)$")
             string(APPEND extra_blocks " *\n * ### ${f}\n * \\include ${entry}/${f}\n")
-        elseif(ext MATCHES "^\\.(zstyle|zm|fs|vs|glsl)$")
+        elseif(ext MATCHES "^\\.(zstyle|zm|fs|vs|glsl|hlsl)$")
             string(APPEND extra_blocks " *\n * ### ${f}\n * \\verbinclude ${entry}/${f}\n")
         endif()
     endforeach()

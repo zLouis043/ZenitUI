@@ -1,6 +1,6 @@
 /**
  * \file main.cpp
- * \brief Example 12 — Post-Processing Filters, Custom `IRenderer` Widget, `Canvas`, Nine-Slice, and `RenderStats`.
+ * \brief Example 12 — Post-Processing Filters, Custom `Renderer` Widget, `Canvas`, Nine-Slice, and `RenderStats`.
  *
  * \par What this example demonstrates
  * ZenitUI's GPU rendering pipeline: backend-agnostic shader loading via
@@ -19,7 +19,7 @@
  *    `ctx.filters` mapping CSS `filter: sepia(0.85)` to the `amount` uniform
  *    in `assets/shaders/sepia.fs`.
  * 3. A custom `WaveformWidget` subclass overrides `renderContent()` to draw an
- *    animated bar visualizer via `IRenderer::fillRoundedRect()` and
+ *    animated bar visualizer via `Renderer::fillRoundedRect()` and
  *    `fillCircle()`, and lives inside a `UI::CanvasLayout` whose `effect:`
  *    toggles `hue_shift` (R <-> B channel swap) on the off-screen target.
  * 4. Three filter preview cards exercise `blur(4px)`, `drop-shadow(0px, 6px,
@@ -41,7 +41,7 @@
  * - `FilterRegistry::add(FilterDef)` with `FilterPattern::SinglePass` and `FilterParam`
  * - Built-in CSS `filter:` chain (`blur`, `drop-shadow`) + custom `sepia` filter
  * - `UI::CanvasLayout` off-screen target + `effect:` shader binding (`hue_shift.fs`)
- * - Custom `TLayout<Derived>` widget drawing through `IRenderer`
+ * - Custom `TLayout<Derived>` widget drawing through `Renderer`
  * - Nine-slice `background-texture: panel9 16 16 16 16`
  * - Live `ctx.renderStats` and `ctx.targetPool` telemetry
  */
@@ -300,7 +300,7 @@ static constexpr const char *kMarkup = R"zm(
 
             VStack.card {
                 HStack width="100%" justify="space-between" align-items="center" wrap="true" gap="8px" {
-                    Text.section-title flex="1" min-width="220px" wrap="true" "1. Custom IRenderer Widget inside Canvas + Fragment Shader (hue_shift.fs)"
+                    Text.section-title flex="1" min-width="220px" wrap="true" "1. Custom Renderer Widget inside Canvas + Fragment Shader (hue_shift.fs)"
                     HStack gap="8px" wrap="true" {
                         Button.btn-ghost.active@toggleAnim "Pause Wave"
                         Button.btn@toggleHue "Enable Hue-Shift (R <-> B)"

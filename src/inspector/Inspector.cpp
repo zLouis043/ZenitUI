@@ -220,7 +220,7 @@ namespace ZenitUI
             {
                 if (!ownerCtx_ || !ownerCtx_->renderer)
                     return;
-                IRenderer &r = *ownerCtx_->renderer;
+                Renderer &r = *ownerCtx_->renderer;
 
                 const Rect box = getRect();
                 const float inset = 4.0f;
@@ -2028,7 +2028,7 @@ namespace ZenitUI
         UIContext *appCtx{nullptr};
         std::weak_ptr<Layout> explicitRoot;
         IPlatform *realPlatform{nullptr};
-        IRenderer *realRenderer{nullptr};
+        Renderer *realRenderer{nullptr};
         IAssetProvider *realAssets{nullptr};
 
         FrameSnapshot snap{};
@@ -3757,7 +3757,7 @@ namespace ZenitUI
                     " I:" + std::to_string(infoCnt) + ")");
         }
 
-        void drawOverlayForNode(IRenderer &r, const Layout &node)
+        void drawOverlayForNode(Renderer &r, const Layout &node)
         {
             const Vec2 appVp = appCtx ? appCtx->viewport : snap.viewport;
             const BoxMetrics bm = computeBoxMetrics(node, appVp);
@@ -4180,7 +4180,7 @@ namespace ZenitUI
         if (!impl_->open && !impl_->picking)
             return;
 
-        IRenderer &r = *impl_->realRenderer;
+        Renderer &r = *impl_->realRenderer;
         r.setDpiScale(impl_->snap.dpiScale);
         impl_->inspectorCtx.textEngine.setDpiScale(impl_->snap.dpiScale);
 

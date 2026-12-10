@@ -1,4 +1,5 @@
-#include "render/CommandListRenderer.hpp"
+#include "render/Renderer.hpp"
+#include "Geometry2D.hpp"
 
 #include <algorithm>
 #include <cmath>
@@ -38,51 +39,52 @@ namespace ZenitUI
 		}
 	} // namespace
 
-	CommandListRenderer::CommandListRenderer(IGpuBackend &backend)
+	Renderer::Renderer(IGpuBackend &backend)
 		: backend_(backend),
 		  caps_(backend.capabilities()),
 		  geoMode_(caps_.supportsGpuSdf ? GeometryMode::GpuSdf : GeometryMode::CpuTessellated)
 	{
 	}
 
-	CommandListRenderer::~CommandListRenderer() = default;
+	Renderer::~Renderer() = default;
 
-	void CommandListRenderer::setFramebufferSize(int widthPx, int heightPx) noexcept
+	void Renderer::setFramebufferSize(int widthPx, int heightPx) noexcept
 	{
 		fbWidth_ = std::max(1, widthPx);
 		fbHeight_ = std::max(1, heightPx);
 	}
 
-	void CommandListRenderer::setFrameTime(double seconds) noexcept
+	void Renderer::setFrameTime(double seconds) noexcept
 	{
 		frameTime_ = seconds;
 	}
 
-	void CommandListRenderer::setNativeFrameContext(void *nativeCtx) noexcept
+	void Renderer::setNativeFrameContext(void *nativeCtx) noexcept
 	{
 		nativeFrameCtx_ = nativeCtx;
 	}
 
-	bool CommandListRenderer::supports(Feature f) const
+	bool Renderer::supports(Feature f) const
 	{
+		const GpuCapabilities c = backend_.capabilities();
 		switch (f)
 		{
 		case Feature::Effects:
-			return caps_.supportsEffects;
+			return c.supportsEffects;
 		case Feature::NestedTargets:
-			return caps_.supportsNestedTargets;
+			return c.supportsNestedTargets;
 		case Feature::TargetSubRect:
-			return caps_.supportsTargetSubRect;
+			return c.supportsTargetSubRect;
 		}
 		return false;
 	}
 
-	ShaderLanguage CommandListRenderer::shaderLanguage() const
+	ShaderLanguage Renderer::shaderLanguage() const
 	{
 		return caps_.shaderLanguage;
 	}
 
-	void CommandListRenderer::setGeometryMode(GeometryMode mode)
+	void Renderer::setGeometryMode(GeometryMode mode)
 	{
 		if (mode == GeometryMode::GpuSdf && !caps_.supportsGpuSdf)
 			geoMode_ = GeometryMode::CpuTessellated;
@@ -90,22 +92,22 @@ namespace ZenitUI
 			geoMode_ = mode;
 	}
 
-	GeometryMode CommandListRenderer::geometryMode() const
+	GeometryMode Renderer::geometryMode() const
 	{
 		return geoMode_;
 	}
 
-	void CommandListRenderer::setDpiScale(float scale)
+	void Renderer::setDpiScale(float scale)
 	{
 		dpiScale_ = (scale > 0.01f) ? scale : 1.0f;
 	}
 
-	bool CommandListRenderer::canUseGpuSdf() const noexcept
+	bool Renderer::canUseGpuSdf() const noexcept
 	{
 		return geoMode_ == GeometryMode::GpuSdf && caps_.supportsGpuSdf && effectStack_.empty();
 	}
 
-	void CommandListRenderer::beginFrame()
+	void Renderer::beginFrame()
 	{
 		++frameCounter_;
 		frame_.clear();
@@ -134,7 +136,7 @@ namespace ZenitUI
 		passStack_.push_back(std::move(mainPass));
 	}
 
-	void CommandListRenderer::endFrame()
+	void Renderer::endFrame()
 	{
 		while (!passStack_.empty())
 		{
@@ -152,7 +154,7 @@ namespace ZenitUI
 		backend_.submit(frame_, nativeFrameCtx_);
 	}
 
-	void CommandListRenderer::closeOpenDraw(OpenPass &pass)
+	void Renderer::closeOpenDraw(OpenPass &pass)
 	{
 		if (!pass.hasOpenDraw)
 			return;
@@ -163,7 +165,7 @@ namespace ZenitUI
 		pass.openDraw = DrawCmd{};
 	}
 
-	void CommandListRenderer::finalizePassSegment(OpenPass &pass)
+	void Renderer::finalizePassSegment(OpenPass &pass)
 	{
 		closeOpenDraw(pass);
 		if (pass.draws.empty() && !pass.clear)
@@ -190,7 +192,7 @@ namespace ZenitUI
 		pass.clear = false;
 	}
 
-	void CommandListRenderer::splitOpenPassesIfTargetSampled(TargetHandle target)
+	void Renderer::splitOpenPassesIfTargetSampled(TargetHandle target)
 	{
 		if (!target.valid())
 			return;
@@ -202,9 +204,9 @@ namespace ZenitUI
 		}
 	}
 
-	void CommandListRenderer::snapshotActiveUniforms(EffectHandle fx,
-													 uint32_t &outOffset,
-													 uint32_t &outSize)
+	void Renderer::snapshotActiveUniforms(EffectHandle fx,
+										  uint32_t &outOffset,
+										  uint32_t &outSize)
 	{
 		outOffset = 0;
 		outSize = 0;
@@ -240,7 +242,7 @@ namespace ZenitUI
 		outSize = byteSize;
 	}
 
-	void CommandListRenderer::ensureDrawBatch(TextureHandle tex, bool requiresTexture)
+	void Renderer::ensureDrawBatch(TextureHandle tex, bool requiresTexture)
 	{
 		if (!hasActivePass())
 			return;
@@ -314,14 +316,14 @@ namespace ZenitUI
 		}
 	}
 
-	Vec2 CommandListRenderer::transformPoint(Vec2 p) const
+	Vec2 Renderer::transformPoint(Vec2 p) const
 	{
 		for (auto it = transformStack_.rbegin(); it != transformStack_.rend(); ++it)
 			p = applyTransform(*it, p);
 		return p;
 	}
 
-	Rect CommandListRenderer::transformClipToScreen(const Rect &local) const
+	Rect Renderer::transformClipToScreen(const Rect &local) const
 	{
 		if (transformStack_.empty())
 			return local;
@@ -344,7 +346,7 @@ namespace ZenitUI
 		return {minX, minY, maxX - minX, maxY - minY};
 	}
 
-	Rect CommandListRenderer::computePhysicalScissor(const Rect &clip, const OpenPass &pass) const
+	Rect Renderer::computePhysicalScissor(const Rect &clip, const OpenPass &pass) const
 	{
 		const float scale = pass.target.valid() ? 1.0f : dpiScale_;
 		const float x = std::floor(clip.x * scale);
@@ -358,70 +360,9 @@ namespace ZenitUI
 		return {x, y, w, h};
 	}
 
-	void CommandListRenderer::pushQuadIndices(uint32_t base)
-	{
-		frame_.indices.push_back(base + 0);
-		frame_.indices.push_back(base + 3);
-		frame_.indices.push_back(base + 2);
-		frame_.indices.push_back(base + 0);
-		frame_.indices.push_back(base + 2);
-		frame_.indices.push_back(base + 1);
-		activePass().openDraw.indexCount += 6;
-	}
-
-	void CommandListRenderer::pushSdfQuad(Rect logicalRect, float pad, Color c,
-										  Vec4 rectParams, Vec4 extraParams)
-	{
-		if (!hasActivePass() || logicalRect.width <= 0.0f || logicalRect.height <= 0.0f || c.a == 0)
-			return;
-
-		ensureDrawBatch({}, /*requiresTexture=*/false);
-
-		const float hw = logicalRect.width * 0.5f;
-		const float hh = logicalRect.height * 0.5f;
-		const float cx = logicalRect.x + hw;
-		const float cy = logicalRect.y + hh;
-		const float ex = hw + pad;
-		const float ey = hh + pad;
-
-		const bool hasTr = !transformStack_.empty();
-		auto xform = [&](Vec2 p) -> Vec2
-		{ return hasTr ? transformPoint(p) : p; };
-
-		const uint32_t base = static_cast<uint32_t>(frame_.vertices.size());
-		frame_.vertices.push_back(UberVertex{xform({cx - ex, cy - ey}), {-ex, -ey}, c, rectParams, extraParams});
-		frame_.vertices.push_back(UberVertex{xform({cx + ex, cy - ey}), {+ex, -ey}, c, rectParams, extraParams});
-		frame_.vertices.push_back(UberVertex{xform({cx + ex, cy + ey}), {+ex, +ey}, c, rectParams, extraParams});
-		frame_.vertices.push_back(UberVertex{xform({cx - ex, cy + ey}), {-ex, +ey}, c, rectParams, extraParams});
-		pushQuadIndices(base);
-	}
-
-	void CommandListRenderer::pushTexturedQuad(Rect dst, float u0, float v0, float u1, float v1,
-											   Color c, TextureHandle tex)
-	{
-		if (!hasActivePass() || dst.width <= 0.0f || dst.height <= 0.0f || c.a == 0)
-			return;
-
-		ensureDrawBatch(tex, /*requiresTexture=*/true);
-
-		const bool hasTr = !transformStack_.empty();
-		auto xform = [&](Vec2 p) -> Vec2
-		{ return hasTr ? transformPoint(p) : p; };
-
-		constexpr Vec4 z4{0.0f, 0.0f, 0.0f, 0.0f};
-		const uint32_t base = static_cast<uint32_t>(frame_.vertices.size());
-		frame_.vertices.push_back(UberVertex{xform({dst.x, dst.y}), {u0, v0}, c, z4, z4});
-		frame_.vertices.push_back(UberVertex{xform({dst.x + dst.width, dst.y}), {u1, v0}, c, z4, z4});
-		frame_.vertices.push_back(UberVertex{xform({dst.x + dst.width, dst.y + dst.height}), {u1, v1}, c, z4, z4});
-		frame_.vertices.push_back(UberVertex{xform({dst.x, dst.y + dst.height}), {u0, v1}, c, z4, z4});
-		pushQuadIndices(base);
-	}
-
-	// ---- Geometry & SDF Shape Primitives ----
-
-	void CommandListRenderer::drawGeometry(std::span<const Vertex2D> vertices,
-										   std::span<const uint32_t> indices,
-										   TextureHandle tex)
+	void Renderer::emitGeometry(std::span<const Vertex2D> vertices,
+								std::span<const uint32_t> indices,
+								TextureHandle tex)
 	{
 		if (!hasActivePass() || vertices.empty() || indices.size() < 3)
 			return;
@@ -455,13 +396,87 @@ namespace ZenitUI
 		activePass().openDraw.indexCount += static_cast<uint32_t>(totalIndices);
 	}
 
-	void CommandListRenderer::fillRect(Rect r, Color c)
+	void Renderer::pushQuadIndices(uint32_t base)
 	{
+		frame_.indices.push_back(base + 0);
+		frame_.indices.push_back(base + 3);
+		frame_.indices.push_back(base + 2);
+		frame_.indices.push_back(base + 0);
+		frame_.indices.push_back(base + 2);
+		frame_.indices.push_back(base + 1);
+		activePass().openDraw.indexCount += 6;
+	}
+
+	void Renderer::pushSdfQuad(Rect logicalRect, float pad, Color c,
+							   Vec4 rectParams, Vec4 extraParams)
+	{
+		if (!hasActivePass() || logicalRect.width <= 0.0f || logicalRect.height <= 0.0f || c.a == 0)
+			return;
+
+		ensureDrawBatch({}, /*requiresTexture=*/false);
+
+		const float hw = logicalRect.width * 0.5f;
+		const float hh = logicalRect.height * 0.5f;
+		const float cx = logicalRect.x + hw;
+		const float cy = logicalRect.y + hh;
+		const float ex = hw + pad;
+		const float ey = hh + pad;
+
+		const bool hasTr = !transformStack_.empty();
+		auto xform = [&](Vec2 p) -> Vec2
+		{ return hasTr ? transformPoint(p) : p; };
+
+		const uint32_t base = static_cast<uint32_t>(frame_.vertices.size());
+		frame_.vertices.push_back(UberVertex{xform({cx - ex, cy - ey}), {-ex, -ey}, c, rectParams, extraParams});
+		frame_.vertices.push_back(UberVertex{xform({cx + ex, cy - ey}), {+ex, -ey}, c, rectParams, extraParams});
+		frame_.vertices.push_back(UberVertex{xform({cx + ex, cy + ey}), {+ex, +ey}, c, rectParams, extraParams});
+		frame_.vertices.push_back(UberVertex{xform({cx - ex, cy + ey}), {-ex, +ey}, c, rectParams, extraParams});
+		pushQuadIndices(base);
+	}
+
+	void Renderer::pushTexturedQuad(Rect dst, float u0, float v0, float u1, float v1,
+									Color c, TextureHandle tex)
+	{
+		if (!hasActivePass() || dst.width <= 0.0f || dst.height <= 0.0f || c.a == 0)
+			return;
+
+		ensureDrawBatch(tex, /*requiresTexture=*/true);
+
+		const bool hasTr = !transformStack_.empty();
+		auto xform = [&](Vec2 p) -> Vec2
+		{ return hasTr ? transformPoint(p) : p; };
+
+		constexpr Vec4 z4{0.0f, 0.0f, 0.0f, 0.0f};
+		const uint32_t base = static_cast<uint32_t>(frame_.vertices.size());
+		frame_.vertices.push_back(UberVertex{xform({dst.x, dst.y}), {u0, v0}, c, z4, z4});
+		frame_.vertices.push_back(UberVertex{xform({dst.x + dst.width, dst.y}), {u1, v0}, c, z4, z4});
+		frame_.vertices.push_back(UberVertex{xform({dst.x + dst.width, dst.y + dst.height}), {u1, v1}, c, z4, z4});
+		frame_.vertices.push_back(UberVertex{xform({dst.x, dst.y + dst.height}), {u0, v1}, c, z4, z4});
+		pushQuadIndices(base);
+	}
+
+	// ---- Geometry & SDF Shape Primitives ----
+
+	void Renderer::drawGeometry(std::span<const Vertex2D> vertices,
+								std::span<const uint32_t> indices,
+								TextureHandle tex)
+	{
+		if (observer_)
+			observer_->onDrawGeometry(vertices.size(), indices.size(), tex);
+		emitGeometry(vertices, indices, tex);
+	}
+
+	void Renderer::fillRect(Rect r, Color c)
+	{
+		if (observer_)
+			observer_->onFillRect(r, c);
 		if (r.width <= 0.0f || r.height <= 0.0f || c.a == 0)
 			return;
 		if (!canUseGpuSdf())
 		{
-			IRenderer::fillRect(r, c);
+			const auto m = Geometry2D::buildQuad(r, c);
+			if (!m.empty())
+				emitGeometry(m.vertexSpan(), m.indexSpan(), {});
 			return;
 		}
 		if (transformStack_.empty())
@@ -477,7 +492,7 @@ namespace ZenitUI
 		}
 	}
 
-	void CommandListRenderer::fillRoundedRect(Rect r, float radiusPx, Color c)
+	void Renderer::fillRoundedRect(Rect r, float radiusPx, Color c)
 	{
 		if (r.width <= 0.0f || r.height <= 0.0f || c.a == 0)
 			return;
@@ -488,7 +503,9 @@ namespace ZenitUI
 		}
 		if (!canUseGpuSdf())
 		{
-			IRenderer::fillRoundedRect(r, radiusPx, c);
+			const auto m = Geometry2D::buildRoundedRectFill(r, radiusPx, c);
+			if (!m.empty())
+				emitGeometry(m.vertexSpan(), m.indexSpan(), {});
 			return;
 		}
 		const float hw = r.width * 0.5f;
@@ -499,13 +516,15 @@ namespace ZenitUI
 					{static_cast<float>(UberMode::RoundedFill), 0.0f, 0.0f, 0.0f});
 	}
 
-	void CommandListRenderer::fillCircle(Vec2 center, float radius, Color c)
+	void Renderer::fillCircle(Vec2 center, float radius, Color c)
 	{
 		if (radius <= 0.0f || c.a == 0)
 			return;
 		if (!canUseGpuSdf())
 		{
-			IRenderer::fillCircle(center, radius, c);
+			const auto m = Geometry2D::buildCircle(center, radius, c);
+			if (!m.empty())
+				emitGeometry(m.vertexSpan(), m.indexSpan(), {});
 			return;
 		}
 		const Rect box{center.x - radius, center.y - radius, radius * 2.0f, radius * 2.0f};
@@ -514,19 +533,21 @@ namespace ZenitUI
 					{static_cast<float>(UberMode::CircleFill), 0.0f, 0.0f, 0.0f});
 	}
 
-	void CommandListRenderer::strokeRect(Rect r, float thickness, Color c)
+	void Renderer::strokeRect(Rect r, float thickness, Color c)
 	{
 		if (thickness <= 0.0f || r.width <= 0.0f || r.height <= 0.0f || c.a == 0)
 			return;
 		if (!canUseGpuSdf())
 		{
-			IRenderer::strokeRect(r, thickness, c);
+			const auto m = Geometry2D::buildRectStroke(r, thickness, c);
+			if (!m.empty())
+				emitGeometry(m.vertexSpan(), m.indexSpan(), {});
 			return;
 		}
 		fillBorder(r, EdgeInsets{thickness, thickness, thickness, thickness}, c);
 	}
 
-	void CommandListRenderer::strokeRoundedRect(Rect r, float radiusPx, float thickness, Color c)
+	void Renderer::strokeRoundedRect(Rect r, float radiusPx, float thickness, Color c)
 	{
 		if (thickness <= 0.0f || r.width <= 0.0f || r.height <= 0.0f || c.a == 0)
 			return;
@@ -537,7 +558,9 @@ namespace ZenitUI
 		}
 		if (!canUseGpuSdf())
 		{
-			IRenderer::strokeRoundedRect(r, radiusPx, thickness, c);
+			const auto m = Geometry2D::buildRoundedRectStroke(r, radiusPx, thickness, c);
+			if (!m.empty())
+				emitGeometry(m.vertexSpan(), m.indexSpan(), {});
 			return;
 		}
 		const float hw = r.width * 0.5f;
@@ -548,13 +571,15 @@ namespace ZenitUI
 					{static_cast<float>(UberMode::RoundedStroke), 0.0f, 0.0f, 0.0f});
 	}
 
-	void CommandListRenderer::fillBorder(Rect r, EdgeInsets sides, Color c)
+	void Renderer::fillBorder(Rect r, EdgeInsets sides, Color c)
 	{
 		if (r.width <= 0.0f || r.height <= 0.0f || c.a == 0 || sides.empty())
 			return;
 		if (!canUseGpuSdf())
 		{
-			IRenderer::fillBorder(r, sides, c);
+			const auto m = Geometry2D::buildBorder(r, sides, c);
+			if (!m.empty())
+				emitGeometry(m.vertexSpan(), m.indexSpan(), {});
 			return;
 		}
 		const float hw = r.width * 0.5f;
@@ -566,13 +591,42 @@ namespace ZenitUI
 					 std::max(0.0f, sides.bottom), std::max(0.0f, sides.left), 0.0f});
 	}
 
-	void CommandListRenderer::drawBoxShadow(Rect r, float radiusPx, Vec2 offset, float blurPx, Color c)
+	void Renderer::drawBoxShadow(Rect r, float radiusPx, Vec2 offset, float blurPx, Color c)
 	{
 		if (r.width <= 0.0f || r.height <= 0.0f || c.a == 0)
 			return;
 		if (!canUseGpuSdf())
 		{
-			IRenderer::drawBoxShadow(r, radiusPx, offset, blurPx, c);
+			const float blur = std::max(0.0f, blurPx);
+			const int layers = (blur > 0.5f)
+								   ? std::clamp(static_cast<int>(std::ceil(blur * 0.5f)), 2, 12)
+								   : 1;
+
+			for (int i = layers - 1; i >= 0; --i)
+			{
+				const float t = (layers > 1)
+									? (static_cast<float>(i) / static_cast<float>(layers - 1))
+									: 0.0f;
+				const float expand = blur * t;
+				const float alphaFactor = (layers > 1)
+											  ? ((1.0f - t * 0.85f) / static_cast<float>(layers))
+											  : 1.0f;
+				Color lc = c;
+				lc.a = static_cast<uint8_t>(std::clamp(
+					std::lround(static_cast<float>(c.a) * alphaFactor), 0L, 255L));
+				if (lc.a == 0)
+					continue;
+
+				const Rect sr{
+					r.x + offset.x - expand,
+					r.y + offset.y - expand,
+					r.width + expand * 2.0f,
+					r.height + expand * 2.0f};
+				if (radiusPx > 0.0f || expand > 0.0f)
+					fillRoundedRect(sr, radiusPx + expand, lc);
+				else
+					fillRect(sr, lc);
+			}
 			return;
 		}
 		const float hw = r.width * 0.5f;
@@ -588,12 +642,12 @@ namespace ZenitUI
 
 	// ---- Textures ----
 
-	TextureHandle CommandListRenderer::createTexture(int w, int h, const uint8_t *rgbaPixels)
+	TextureHandle Renderer::createTexture(int w, int h, const uint8_t *rgbaPixels)
 	{
 		return backend_.createTexture(w, h, rgbaPixels);
 	}
 
-	void CommandListRenderer::updateTexture(TextureHandle t, Rect region, const uint8_t *rgbaPixels)
+	void Renderer::updateTexture(TextureHandle t, Rect region, const uint8_t *rgbaPixels)
 	{
 		if (!t.valid() || !rgbaPixels)
 			return;
@@ -601,6 +655,9 @@ namespace ZenitUI
 		const int rh = static_cast<int>(region.height);
 		if (rw <= 0 || rh <= 0)
 			return;
+
+		if (observer_)
+			observer_->onUpdateTexture(t, region, rgbaPixels);
 
 		const uint32_t dataSize = static_cast<uint32_t>(rw) * static_cast<uint32_t>(rh) * 4u;
 		const uint32_t dataOffset = static_cast<uint32_t>(frame_.uploadPixels.size());
@@ -610,26 +667,69 @@ namespace ZenitUI
 		frame_.uploads.push_back(TextureUploadCmd{t, region, dataOffset, dataSize});
 	}
 
-	void CommandListRenderer::destroyTexture(TextureHandle t)
+	void Renderer::destroyTexture(TextureHandle t)
 	{
 		backend_.destroyTexture(t);
 	}
 
+	void Renderer::drawTexture(TextureHandle t, Rect src, Rect dst, Color tint)
+	{
+		if (!t.valid() || t.width <= 0 || t.height <= 0)
+			return;
+		const float tw = static_cast<float>(t.width);
+		const float th = static_cast<float>(t.height);
+		pushTexturedQuad(dst,
+						 src.x / tw, src.y / th,
+						 (src.x + src.width) / tw, (src.y + src.height) / th,
+						 tint, t);
+	}
+
+	void Renderer::drawNineSlice(TextureHandle t, NineSlice s, Rect dst, Color tint)
+	{
+		if (!t.valid() || t.width <= 0 || t.height <= 0 || dst.width <= 0.0f || dst.height <= 0.0f)
+			return;
+		const float tw = static_cast<float>(t.width);
+		const float th = static_cast<float>(t.height);
+		const float sl = std::min(static_cast<float>(s.left), dst.width * 0.5f);
+		const float sr = std::min(static_cast<float>(s.right), dst.width * 0.5f);
+		const float st = std::min(static_cast<float>(s.top), dst.height * 0.5f);
+		const float sb = std::min(static_cast<float>(s.bottom), dst.height * 0.5f);
+
+		const float xs[4] = {dst.x, dst.x + sl, dst.x + dst.width - sr, dst.x + dst.width};
+		const float ys[4] = {dst.y, dst.y + st, dst.y + dst.height - sb, dst.y + dst.height};
+		const float us[4] = {0.0f, static_cast<float>(s.left) / tw, (tw - static_cast<float>(s.right)) / tw, 1.0f};
+		const float vs[4] = {0.0f, static_cast<float>(s.top) / th, (th - static_cast<float>(s.bottom)) / th, 1.0f};
+
+		for (int row = 0; row < 3; ++row)
+		{
+			for (int col = 0; col < 3; ++col)
+			{
+				const Rect cell{xs[col], ys[row], xs[col + 1] - xs[col], ys[row + 1] - ys[row]};
+				if (cell.width > 0.0f && cell.height > 0.0f)
+					pushTexturedQuad(cell, us[col], vs[row], us[col + 1], vs[row + 1], tint, t);
+			}
+		}
+	}
+
 	// ---- State Stacks ----
 
-	void CommandListRenderer::pushTransform(const Transform2D &t)
+	void Renderer::pushTransform(const Transform2D &t)
 	{
+		if (observer_)
+			observer_->onPushTransform(t);
 		transformStack_.push_back(t);
 	}
 
-	void CommandListRenderer::popTransform()
+	void Renderer::popTransform()
 	{
 		if (!transformStack_.empty())
 			transformStack_.pop_back();
 	}
 
-	void CommandListRenderer::pushClip(Rect r)
+	void Renderer::pushClip(Rect r)
 	{
+		if (observer_)
+			observer_->onPushClip(r);
 		const Rect screenRect = transformClipToScreen(r);
 		if (clipActive_)
 		{
@@ -647,8 +747,10 @@ namespace ZenitUI
 		}
 	}
 
-	void CommandListRenderer::popClip()
+	void Renderer::popClip()
 	{
+		if (observer_)
+			observer_->onPopClip();
 		if (clipStack_.empty())
 			return;
 		currentClip_ = clipStack_.back();
@@ -657,7 +759,7 @@ namespace ZenitUI
 			clipActive_ = false;
 	}
 
-	Rect CommandListRenderer::getClipRect() const
+	Rect Renderer::getClipRect() const
 	{
 		const Rect fbBounds{
 			0.0f, 0.0f,
@@ -671,27 +773,29 @@ namespace ZenitUI
 		return clipActive_ ? currentClip_ : fbBounds;
 	}
 
-	void CommandListRenderer::pushEffect(EffectHandle e)
+	void Renderer::pushEffect(EffectHandle e)
 	{
+		if (observer_)
+			observer_->onPushEffect(e);
 		if (!e.valid() || effects_.find(e.id) == effects_.end())
 			return;
 		effectStack_.push_back(e);
 	}
 
-	void CommandListRenderer::popEffect()
+	void Renderer::popEffect()
 	{
 		if (!effectStack_.empty())
 			effectStack_.pop_back();
 	}
 
-	void CommandListRenderer::setBlendMode(BlendMode mode)
+	void Renderer::setBlendMode(BlendMode mode)
 	{
 		blendMode_ = mode;
 	}
 
 	// ---- Off-Screen Render Targets ----
 
-	TargetHandle CommandListRenderer::createTarget(int w, int h)
+	TargetHandle Renderer::createTarget(int w, int h)
 	{
 		TargetHandle t = backend_.createTarget(w, h);
 		if (t.valid())
@@ -699,20 +803,22 @@ namespace ZenitUI
 		return t;
 	}
 
-	void CommandListRenderer::destroyTarget(TargetHandle t)
+	void Renderer::destroyTarget(TargetHandle t)
 	{
 		targetTextures_.erase(t.id);
 		backend_.destroyTarget(t);
 	}
 
-	void CommandListRenderer::pushTarget(TargetHandle t)
+	void Renderer::pushTarget(TargetHandle t)
 	{
-		if (!t.valid() || !hasActivePass())
+		if (!t.valid())
+			return;
+		if (observer_)
+			observer_->onPushTarget(t);
+		if (!hasActivePass())
 			return;
 
-		// Close active draw in enclosing pass so child indices stay strictly disjoint
 		closeOpenDraw(activePass());
-		// Resolve write-after-read hazard if an open pass already sampled `t`
 		splitOpenPassesIfTargetSampled(t);
 
 		OpenPass child{};
@@ -737,8 +843,10 @@ namespace ZenitUI
 		passStack_.push_back(std::move(child));
 	}
 
-	void CommandListRenderer::popTarget()
+	void Renderer::popTarget()
 	{
+		if (observer_)
+			observer_->onPopTarget();
 		if (passStack_.size() <= 1)
 			return;
 
@@ -753,16 +861,20 @@ namespace ZenitUI
 		transformStack_ = std::move(finished.savedTransformStack);
 	}
 
-	void CommandListRenderer::drawTarget(TargetHandle t, Rect dst, Color tint)
+	void Renderer::drawTarget(TargetHandle t, Rect dst, Color tint)
 	{
-		if (!t.valid() || !hasActivePass())
+		if (!t.valid())
 			return;
 		drawTarget(t, {0.0f, 0.0f, static_cast<float>(t.width), static_cast<float>(t.height)}, dst, tint);
 	}
 
-	void CommandListRenderer::drawTarget(TargetHandle t, Rect src, Rect dst, Color tint)
+	void Renderer::drawTarget(TargetHandle t, Rect src, Rect dst, Color tint)
 	{
-		if (!t.valid() || t.width <= 0 || t.height <= 0 || !hasActivePass())
+		if (!t.valid() || t.width <= 0 || t.height <= 0)
+			return;
+		if (observer_)
+			observer_->onDrawTarget(t, src, dst);
+		if (!hasActivePass())
 			return;
 
 		TextureHandle tex{};
@@ -795,7 +907,7 @@ namespace ZenitUI
 		pushTexturedQuad(dst, u0, vTop, u1, vBot, tint, tex);
 	}
 
-	void CommandListRenderer::clearTarget(TargetHandle t, Color c)
+	void Renderer::clearTarget(TargetHandle t, Color c)
 	{
 		if (!t.valid())
 			return;
@@ -817,15 +929,15 @@ namespace ZenitUI
 		frame_.passes.push_back(cmd);
 	}
 
-	bool CommandListRenderer::inTarget() const
+	bool Renderer::inTarget() const
 	{
 		return passStack_.size() > 1;
 	}
 
 	// ---- Shader Effects & Uniforms ----
 
-	EffectHandle CommandListRenderer::createEffect(std::string_view fsSource,
-												   std::string_view vsSource)
+	EffectHandle Renderer::createEffect(std::string_view fsSource,
+										std::string_view vsSource)
 	{
 		EffectDesc desc{};
 		desc.language = caps_.shaderLanguage;
@@ -834,7 +946,7 @@ namespace ZenitUI
 		return createEffect(desc);
 	}
 
-	EffectHandle CommandListRenderer::createEffect(const EffectDesc &desc)
+	EffectHandle Renderer::createEffect(const EffectDesc &desc)
 	{
 		if (!desc.valid())
 			return {};
@@ -859,14 +971,14 @@ namespace ZenitUI
 		return h;
 	}
 
-	void CommandListRenderer::destroyEffect(EffectHandle e)
+	void Renderer::destroyEffect(EffectHandle e)
 	{
 		effects_.erase(e.id);
 		backend_.destroyEffect(e);
 	}
 
-	void CommandListRenderer::writeUniformBytes(EffectHandle e, const char *name,
-												const void *data, size_t size)
+	void Renderer::writeUniformBytes(EffectHandle e, const char *name,
+									 const void *data, size_t size)
 	{
 		if (!e.valid() || !name || !data || size == 0)
 			return;
@@ -894,37 +1006,47 @@ namespace ZenitUI
 		}
 	}
 
-	void CommandListRenderer::setEffectFloat(EffectHandle e, const char *name, float value)
+	void Renderer::setEffectFloat(EffectHandle e, const char *name, float value)
 	{
+		if (observer_)
+			observer_->onSetEffectFloat(e, name, value);
 		writeUniformBytes(e, name, &value, sizeof(float));
 	}
 
-	void CommandListRenderer::setEffectVec2(EffectHandle e, const char *name, Vec2 value)
+	void Renderer::setEffectVec2(EffectHandle e, const char *name, Vec2 value)
 	{
+		if (observer_)
+			observer_->onSetEffectVec2(e, name, value);
 		const float arr[2] = {value.x, value.y};
 		writeUniformBytes(e, name, arr, sizeof(arr));
 	}
 
-	void CommandListRenderer::setEffectVec3(EffectHandle e, const char *name, Vec3 value)
+	void Renderer::setEffectVec3(EffectHandle e, const char *name, Vec3 value)
 	{
+		if (observer_)
+			observer_->onSetEffectVec3(e, name, value);
 		const float arr[3] = {value.x, value.y, value.z};
 		writeUniformBytes(e, name, arr, sizeof(arr));
 	}
 
-	void CommandListRenderer::setEffectVec4f(EffectHandle e, const char *name, Vec4 value)
+	void Renderer::setEffectVec4f(EffectHandle e, const char *name, Vec4 value)
 	{
+		if (observer_)
+			observer_->onSetEffectVec4f(e, name, value);
 		const float arr[4] = {value.x, value.y, value.z, value.w};
 		writeUniformBytes(e, name, arr, sizeof(arr));
 	}
 
-	void CommandListRenderer::setEffectVec4(EffectHandle e, const char *name, Color value)
+	void Renderer::setEffectVec4(EffectHandle e, const char *name, Color value)
 	{
+		if (observer_)
+			observer_->onSetEffectVec4(e, name, value);
 		const float arr[4] = {
 			value.r / 255.0f, value.g / 255.0f, value.b / 255.0f, value.a / 255.0f};
 		writeUniformBytes(e, name, arr, sizeof(arr));
 	}
 
-	void CommandListRenderer::setEffectBlock(EffectHandle e, std::span<const uint8_t> bytes)
+	void Renderer::setEffectBlock(EffectHandle e, std::span<const uint8_t> bytes)
 	{
 		if (!e.valid() || bytes.empty())
 			return;
@@ -945,7 +1067,7 @@ namespace ZenitUI
 		}
 	}
 
-	void CommandListRenderer::setEffectTexture(EffectHandle e, uint32_t slot, TextureHandle tex)
+	void Renderer::setEffectTexture(EffectHandle e, uint32_t slot, TextureHandle tex)
 	{
 		if (!e.valid() || slot >= kMaxExtraEffectTextures)
 			return;
@@ -955,7 +1077,7 @@ namespace ZenitUI
 		it->second.extraTextures[slot] = tex;
 	}
 
-	void CommandListRenderer::setEffectTexture(EffectHandle e, std::string_view name, TextureHandle tex)
+	void Renderer::setEffectTexture(EffectHandle e, std::string_view name, TextureHandle tex)
 	{
 		if (!e.valid() || name.empty())
 			return;
