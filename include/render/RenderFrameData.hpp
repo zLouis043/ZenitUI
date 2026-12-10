@@ -108,29 +108,6 @@ namespace ZenitUI
 		bool valid() const noexcept { return !fragmentSource.empty() || !fragmentBytecode.empty(); }
 	};
 
-	/**
-	 * \class IEffectDevice
-	 * \brief Optional extension interface for renderers supporting binary `EffectDesc`,
-	 *        raw std140 uniform blocks, and extra texture slots without polluting `IRenderer`.
-	 */
-	class IEffectDevice
-	{
-	public:
-		virtual ~IEffectDevice() = default;
-
-		virtual EffectHandle createEffect(const EffectDesc &desc) = 0;
-		virtual void setEffectBlock(EffectHandle e, std::span<const uint8_t> bytes) = 0;
-		virtual void setEffectTexture(EffectHandle e, uint32_t slot, TextureHandle tex) = 0;
-		virtual void setEffectTexture(EffectHandle e, std::string_view name, TextureHandle tex) = 0;
-
-		template <typename T>
-		void setEffectBlock(EffectHandle e, const T &block)
-		{
-			static_assert(std::is_trivially_copyable_v<T>, "Effect uniform block must be trivially copyable");
-			setEffectBlock(e, std::span<const uint8_t>(reinterpret_cast<const uint8_t *>(&block), sizeof(T)));
-		}
-	};
-
 	struct TextureUploadCmd
 	{
 		TextureHandle texture{};

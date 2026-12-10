@@ -1,8 +1,7 @@
 #pragma once
 
 #include "IAssetProvider.hpp"
-#include "../render/IRenderer.hpp"
-#include "../render/RenderFrameData.hpp"
+#include "../render/Renderer.hpp"
 
 #include <cstddef>
 #include <functional>
@@ -19,7 +18,7 @@ namespace ZenitUI
 	class DefaultAssetProvider final : public IAssetProvider
 	{
 	public:
-		explicit DefaultAssetProvider(IRenderer &renderer);
+		explicit DefaultAssetProvider(Renderer &renderer);
 		~DefaultAssetProvider() override;
 
 		DefaultAssetProvider(const DefaultAssetProvider &) = delete;
@@ -59,7 +58,7 @@ namespace ZenitUI
 			}
 		};
 
-		IRenderer &renderer_;
+		Renderer &renderer_;
 		std::unordered_map<std::string, TextureHandle, TransparentHash, std::equal_to<>> textures_;
 		std::unordered_map<std::string, EffectHandle, TransparentHash, std::equal_to<>> effects_;
 	};

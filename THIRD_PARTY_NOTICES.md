@@ -12,6 +12,12 @@ third-party components are included or fetched:
 - **License:** Dual-licensed under Public Domain (Unlicense) or MIT License
 - **Source:** https://github.com/nothings/stb
 
+### `stb_image` (`third_party/stb/stb_image.h`)
+- **Used by:** `DefaultAssetProvider` (compiled statically into `ZenitUI` with `STB_IMAGE_STATIC`)
+- **Author:** Sean Barrett and contributors
+- **License:** Dual-licensed under Public Domain (Unlicense) or MIT License
+- **Source:** https://github.com/nothings/stb
+
 ### Bundled font assets (`assets/fonts/`)
 - **Fonts:** Inter, Noto Sans Arabic, Noto Sans Hebrew
 - **License:** [SIL Open Font License 1.1](assets/fonts/OFL.txt)
@@ -21,5 +27,6 @@ third-party components are included or fetched:
 - **FreeType** — FreeType License (FTL) / GPLv2 (https://freetype.org)
 - **HarfBuzz** — Old MIT License (https://harfbuzz.github.io)
 - **SheenBidi** — Apache License 2.0 (https://github.com/Tehreer/SheenBidi)
-- **Raylib** *(optional backend)* — zlib/libpng License (https://www.raylib.com)
-- **SDL3** *(optional backend)* — zlib License (https://libsdl.org)
+- **Raylib** *(optional host backend)* — zlib/libpng License (https://www.raylib.com)
+- **SDL3** *(optional platform backend)* — zlib License (https://libsdl.org)
+- **GLFW** *(optional platform backend)* — zlib/libpng License (https://www.glfw.org)

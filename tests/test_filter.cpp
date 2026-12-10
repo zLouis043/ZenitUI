@@ -313,7 +313,8 @@ TEST(Filter_perf, scale_rotation_clip_sweeps_bounded_by_buckets)
         Env env;
         env.renderer.supportsEffects = true;
         env.renderer.supportsTargetSubRect = true;
-        env.renderer.currentClip = {0, 0, 800, 600};
+        env.platform.viewport = {800.0f, 600.0f};
+        env.renderer.setFramebufferSize(800, 600);
         env.assets.registerEffect("blur");
 
         auto node = std::make_shared<Layout>(LayoutType::Stack);
@@ -431,11 +432,10 @@ TEST(Filter_perf, texSize_equals_bucket_and_dst_equals_region)
     Rect seenDst{};
     Vec2 seenTexSize{};
     env.ctx.filters.addCustom("inspect_tex", [&](const FilterContext &c)
-    {
+                              {
         seenDst = c.dst;
         seenTexSize = c.texSize;
-        c.renderer->drawTarget(c.src, c.dst, c.region, Colors::White);
-    });
+        c.renderer->drawTarget(c.src, c.dst, c.region, Colors::White); });
 
     auto node = std::make_shared<Layout>(LayoutType::Stack);
     node->size(Px(100), Px(100));

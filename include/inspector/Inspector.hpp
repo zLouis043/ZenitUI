@@ -122,7 +122,7 @@ namespace ZenitUI
      * \brief Self-contained runtime DevTools overlay for inspecting any `UIContext`.
      *
      * Runs in its own isolated `UIContext` (dedicated theme, markup registry,
-     * `TextEngine`, and `TargetPool`), sharing only `IRenderer` and `IPlatform`
+     * `TextEngine`, and `TargetPool`), sharing only `Renderer` and `IPlatform`
      * with the inspected application through a single-poll snapshot proxy.
      */
     class Inspector

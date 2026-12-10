@@ -2,14 +2,14 @@
 
 // @backend_name     GLFW + Direct3D 11
 // @backend_target   ZenitUI::HostGLFWD3D11
-// @backend_role     Standalone Windows host composing GLFWPlatform, D3D11Backend, CommandListRenderer, and DefaultAssetProvider
+// @backend_role     Standalone Windows host composing GLFWPlatform, D3D11Backend, Renderer, and DefaultAssetProvider
 // @backend_features GPU SDF, Effects (HLSL), NestedTargets (MSAA), TargetSubRect, HiDPI
 // @backend_classes  ZenitUI::GLFWD3D11Host
 
 #include "Backend.hpp"
 #include "GLFWPlatform.hpp"
 #include "D3D11Backend.hpp"
-#include "render/CommandListRenderer.hpp"
+#include "render/Renderer.hpp"
 #include "assets/DefaultAssetProvider.hpp"
 
 #include <memory>
@@ -45,11 +45,10 @@ namespace ZenitUI
 		std::string_view name() const override { return "GLFW + Direct3D 11"; }
 
 		IPlatform &platform() override { return *platform_; }
-		IRenderer &renderer() override { return *renderer_; }
+		D3D11Backend &gpuBackend() override { return *gpu_; }
+		Renderer &renderer() override { return *renderer_; }
 		IAssetProvider &assets() override { return *assets_; }
 
-		CommandListRenderer &commandRenderer() { return *renderer_; }
-		D3D11Backend &gpuBackend() { return *gpu_; }
 		DefaultAssetProvider &defaultAssets() { return *assets_; }
 		GLFWwindow *window() const noexcept { return window_; }
 
@@ -65,7 +64,7 @@ namespace ZenitUI
 
 		std::unique_ptr<GLFWPlatform> platform_;
 		std::unique_ptr<D3D11Backend> gpu_;
-		std::unique_ptr<CommandListRenderer> renderer_;
+		std::unique_ptr<Renderer> renderer_;
 		std::unique_ptr<DefaultAssetProvider> assets_;
 
 		int swapW_{0};

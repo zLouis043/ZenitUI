@@ -4,91 +4,51 @@
 
 namespace ZenitUI::Test
 {
-	void MockRenderer::reset()
+	void MockGpuBackend::reset()
 	{
-		fillRectCount = 0;
-		drawTextCount = 0;
-		pushClipCount = 0;
-		popClipCount = 0;
-		pushEffectCount = 0;
+		supportsEffects = false;
+		supportsNestedTargets = false;
+		supportsTargetSubRect = false;
+		supportsGpuSdf = false;
+
 		createTargetCount = 0;
 		destroyTargetCount = 0;
-		pushTargetCount = 0;
 		liveTargets = 0;
-		activeTargetDepth = 0;
 		lastCreatedTargetW = 0;
 		lastCreatedTargetH = 0;
-		drawGeometryCalls = 0;
-		verticesSubmitted = 0;
-		indicesSubmitted = 0;
 
 		createTextureCount = 0;
 		updateTextureCount = 0;
 		destroyTextureCount = 0;
 		liveTextures = 0;
 		dynamicTextures.clear();
+		targetTextures.clear();
 
-		lastPushedEffect = {};
-		lastDrawTargetSrc = {};
-		lastDrawTargetDst = {};
-
-		supportsEffects = false;
-		supportsNestedTargets = false;
-		supportsTargetSubRect = false;
-
-		drawnTexts.clear();
-		clipStack.clear();
-		currentClip = {0, 0, 1e9f, 1e9f};
-		transformHistory.clear();
-
-		capturedFloat.clear();
-		capturedVec2.clear();
-		capturedVec3.clear();
-		capturedVec4f.clear();
-		capturedColor.clear();
+		submitCount = 0;
+		lastSubmitted.clear();
 	}
 
-	void MockRenderer::beginFrame() {}
-	void MockRenderer::endFrame() {}
-	void MockRenderer::setDpiScale(float) {}
-
-	bool MockRenderer::supports(Feature f) const
+	GpuCapabilities MockGpuBackend::capabilities() const
 	{
-		switch (f)
-		{
-		case Feature::Effects:
-			return supportsEffects;
-		case Feature::NestedTargets:
-			return supportsNestedTargets;
-		case Feature::TargetSubRect:
-			return supportsTargetSubRect;
-		default:
-			return false;
-		}
+		GpuCapabilities c{};
+		c.shaderLanguage = ShaderLanguage::None;
+		c.supportsEffects = supportsEffects;
+		c.supportsNestedTargets = supportsNestedTargets;
+		c.supportsTargetSubRect = supportsTargetSubRect;
+		c.supportsNativeReflection = false;
+		c.supportsGpuSdf = supportsGpuSdf;
+		c.maxTextureSize = 4096;
+		c.maxUniformBlockSize = 4096;
+		c.uniformAlignment = 16;
+		return c;
 	}
 
-	void MockRenderer::fillRect(Rect, Color) { ++fillRectCount; }
-	void MockRenderer::fillRoundedRect(Rect, float, Color) {}
-	void MockRenderer::fillCircle(Vec2, float, Color) {}
-	void MockRenderer::strokeRect(Rect, float, Color) {}
-	void MockRenderer::strokeRoundedRect(Rect, float, float, Color) {}
-	void MockRenderer::drawTexture(TextureHandle, Rect, Rect, Color) {}
-	void MockRenderer::drawNineSlice(TextureHandle, NineSlice, Rect, Color) {}
-
-	void MockRenderer::drawGeometry(std::span<const Vertex2D> vertices,
-									std::span<const uint32_t> indices,
-									TextureHandle)
-	{
-		++drawGeometryCalls;
-		verticesSubmitted += vertices.size();
-		indicesSubmitted += indices.size();
-	}
-
-	TextureHandle MockRenderer::createTexture(int w, int h, const uint8_t *rgbaPixels)
+	TextureHandle MockGpuBackend::createTexture(int w, int h, const uint8_t *rgbaPixels)
 	{
 		if (w <= 0 || h <= 0)
 			return {};
-		const uint32_t id = nextTextureId_++;
+
+		const uint32_t id = nextId_++;
 		DynamicTexture tex;
 		tex.width = w;
 		tex.height = h;
@@ -97,19 +57,21 @@ namespace ZenitUI::Test
 			tex.pixels.assign(rgbaPixels, rgbaPixels + bytes);
 		else
 			tex.pixels.assign(bytes, 0u);
+
 		dynamicTextures[id] = std::move(tex);
 		++createTextureCount;
 		++liveTextures;
 		return TextureHandle{id, w, h};
 	}
 
-	void MockRenderer::updateTexture(TextureHandle t, Rect region, const uint8_t *rgbaPixels)
+	void MockGpuBackend::applyTextureUpdate(TextureHandle t, Rect region, const uint8_t *rgbaPixels)
 	{
 		if (!t.valid() || !rgbaPixels)
 			return;
 		auto it = dynamicTextures.find(t.id);
 		if (it == dynamicTextures.end())
 			return;
+
 		auto &tex = it->second;
 		const int rx = static_cast<int>(region.x);
 		const int ry = static_cast<int>(region.y);
@@ -118,6 +80,7 @@ namespace ZenitUI::Test
 		if (rx < 0 || ry < 0 || rw <= 0 || rh <= 0 ||
 			rx + rw > tex.width || ry + rh > tex.height)
 			return;
+
 		for (int row = 0; row < rh; ++row)
 		{
 			const uint8_t *src = rgbaPixels + static_cast<size_t>(row) * static_cast<size_t>(rw) * 4u;
@@ -128,7 +91,7 @@ namespace ZenitUI::Test
 		++updateTextureCount;
 	}
 
-	void MockRenderer::destroyTexture(TextureHandle t)
+	void MockGpuBackend::destroyTexture(TextureHandle t)
 	{
 		if (!t.valid())
 			return;
@@ -140,124 +103,102 @@ namespace ZenitUI::Test
 		}
 	}
 
-	EffectHandle MockRenderer::createEffect(std::string_view fsSource, std::string_view)
+	TargetHandle MockGpuBackend::createTarget(int w, int h)
 	{
-		if (fsSource.empty())
+		if (w <= 0 || h <= 0)
 			return {};
-		return EffectHandle{nextEffectId_++};
-	}
 
-	void MockRenderer::destroyEffect(EffectHandle) {}
-
-	void MockRenderer::pushTransform(const Transform2D &t) { transformHistory.push_back(t); }
-	void MockRenderer::popTransform() {}
-
-	void MockRenderer::pushEffect(EffectHandle e)
-	{
-		++pushEffectCount;
-		lastPushedEffect = e;
-	}
-
-	void MockRenderer::popEffect() {}
-
-	void MockRenderer::pushClip(Rect r)
-	{
-		++pushClipCount;
-		clipStack.push_back(currentClip);
-		const float x1 = std::max(currentClip.x, r.x);
-		const float y1 = std::max(currentClip.y, r.y);
-		const float x2 = std::min(currentClip.x + currentClip.width, r.x + r.width);
-		const float y2 = std::min(currentClip.y + currentClip.height, r.y + r.height);
-		currentClip = {x1, y1, std::max(0.0f, x2 - x1), std::max(0.0f, y2 - y1)};
-	}
-
-	void MockRenderer::popClip()
-	{
-		++popClipCount;
-		if (!clipStack.empty())
-		{
-			currentClip = clipStack.back();
-			clipStack.pop_back();
-		}
-	}
-
-	Rect MockRenderer::getClipRect() const { return currentClip; }
-
-	TargetHandle MockRenderer::createTarget(int w, int h)
-	{
+		const uint32_t targetId = nextId_++;
+		const uint32_t texId = nextId_++;
+		targetTextures[targetId] = TextureHandle{texId, w, h};
 		++createTargetCount;
 		++liveTargets;
 		lastCreatedTargetW = w;
 		lastCreatedTargetH = h;
-		return TargetHandle{nextTargetId_++, w, h};
+		return TargetHandle{targetId, w, h};
 	}
 
-	void MockRenderer::destroyTarget(TargetHandle t)
+	void MockGpuBackend::destroyTarget(TargetHandle t)
 	{
-		if (t.valid())
-		{
-			++destroyTargetCount;
-			if (liveTargets > 0)
-				--liveTargets;
-		}
+		if (!t.valid())
+			return;
+		targetTextures.erase(t.id);
+		++destroyTargetCount;
+		if (liveTargets > 0)
+			--liveTargets;
 	}
 
-	void MockRenderer::pushTarget(TargetHandle)
+	TextureHandle MockGpuBackend::targetTexture(TargetHandle t) const
 	{
-		++pushTargetCount;
-		++activeTargetDepth;
+		if (auto it = targetTextures.find(t.id); it != targetTextures.end())
+			return it->second;
+		return {};
 	}
 
-	void MockRenderer::popTarget()
+	EffectHandle MockGpuBackend::createEffect(const EffectDesc &desc, UniformLayout * /*outReflected*/)
 	{
-		if (activeTargetDepth > 0)
-			--activeTargetDepth;
+		if (!desc.valid())
+			return {};
+		return EffectHandle{nextId_++};
 	}
 
-	void MockRenderer::drawTarget(TargetHandle t, Rect dst, Color)
+	void MockGpuBackend::destroyEffect(EffectHandle) {}
+
+	void MockGpuBackend::submit(const RenderFrameData &frame, void * /*nativeFrameContext*/)
 	{
-		lastDrawTargetSrc = {0.0f, 0.0f, static_cast<float>(t.width), static_cast<float>(t.height)};
-		lastDrawTargetDst = dst;
+		++submitCount;
+		lastSubmitted = frame;
 	}
 
-	void MockRenderer::drawTarget(TargetHandle t, Rect src, Rect dst, Color)
+	// ---- MockRenderer ----
+
+	MockRenderer::MockRenderer()
+		: MockGpuStorage{},
+		  Renderer(gpu)
 	{
-		if (supportsTargetSubRect)
-		{
-			lastDrawTargetSrc = src;
-			lastDrawTargetDst = dst;
-		}
-		else
-		{
-			drawTarget(t, dst, Colors::White);
-		}
+		setObserver(this);
+		reset();
 	}
 
-	bool MockRenderer::inTarget() const { return activeTargetDepth > 0; }
-	void MockRenderer::clearTarget(TargetHandle, Color) {}
-
-	void MockRenderer::setEffectFloat(EffectHandle, const char *name, float value)
+	MockRenderer::~MockRenderer()
 	{
-		capturedFloat.push_back({name, value});
+		setObserver(nullptr);
 	}
 
-	void MockRenderer::setEffectVec2(EffectHandle, const char *name, Vec2 value)
+	void MockRenderer::reset()
 	{
-		capturedVec2.push_back({name, value});
-	}
+		setObserver(nullptr);
 
-	void MockRenderer::setEffectVec3(EffectHandle, const char *name, Vec3 value)
-	{
-		capturedVec3.push_back({name, value});
-	}
+		for (int i = 0; i < pushClipCount; ++i)
+			popClip();
 
-	void MockRenderer::setEffectVec4f(EffectHandle, const char *name, Vec4 value)
-	{
-		capturedVec4f.push_back({name, value});
-	}
+		setDpiScale(1.0f);
+		setFramebufferSize(1000000, 1000000);
+		gpu.reset();
 
-	void MockRenderer::setEffectVec4(EffectHandle, const char *name, Color value)
-	{
-		capturedColor.push_back({name, value});
+		fillRectCount = 0;
+		drawTextCount = 0;
+		pushClipCount = 0;
+		popClipCount = 0;
+		pushEffectCount = 0;
+		pushTargetCount = 0;
+		activeTargetDepth = 0;
+		drawGeometryCalls = 0;
+		verticesSubmitted = 0;
+		indicesSubmitted = 0;
+
+		lastPushedEffect = {};
+		lastDrawTargetSrc = {};
+		lastDrawTargetDst = {};
+
+		drawnTexts.clear();
+		transformHistory.clear();
+		capturedFloat.clear();
+		capturedVec2.clear();
+		capturedVec3.clear();
+		capturedVec4f.clear();
+		capturedColor.clear();
+
+		setObserver(this);
 	}
 } // namespace ZenitUI::Test

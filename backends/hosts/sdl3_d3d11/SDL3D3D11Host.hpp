@@ -2,14 +2,14 @@
 
 // @backend_name     SDL3 + Direct3D 11
 // @backend_target   ZenitUI::HostSDL3D3D11
-// @backend_role     Standalone Windows host composing SDL3Platform, D3D11Backend, CommandListRenderer, and DefaultAssetProvider
+// @backend_role     Standalone Windows host composing SDL3Platform, D3D11Backend, Renderer, and DefaultAssetProvider
 // @backend_features GPU SDF, Effects (HLSL), NestedTargets (MSAA), TargetSubRect, HiDPI
 // @backend_classes  ZenitUI::SDL3D3D11Host
 
 #include "Backend.hpp"
 #include "SDL3Platform.hpp"
 #include "D3D11Backend.hpp"
-#include "render/CommandListRenderer.hpp"
+#include "render/Renderer.hpp"
 #include "assets/DefaultAssetProvider.hpp"
 
 #include <cstdint>
@@ -46,11 +46,10 @@ namespace ZenitUI
 		std::string_view name() const override { return "SDL3 + Direct3D 11"; }
 
 		IPlatform &platform() override { return *platform_; }
-		IRenderer &renderer() override { return *renderer_; }
+		D3D11Backend &gpuBackend() override { return *gpu_; }
+		Renderer &renderer() override { return *renderer_; }
 		IAssetProvider &assets() override { return *assets_; }
 
-		CommandListRenderer &commandRenderer() { return *renderer_; }
-		D3D11Backend &gpuBackend() { return *gpu_; }
 		DefaultAssetProvider &defaultAssets() { return *assets_; }
 		SDL_Window *window() const noexcept { return window_; }
 
@@ -66,7 +65,7 @@ namespace ZenitUI
 
 		std::unique_ptr<SDL3Platform> platform_;
 		std::unique_ptr<D3D11Backend> gpu_;
-		std::unique_ptr<CommandListRenderer> renderer_;
+		std::unique_ptr<Renderer> renderer_;
 		std::unique_ptr<DefaultAssetProvider> assets_;
 
 		int swapW_{0};

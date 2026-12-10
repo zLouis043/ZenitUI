@@ -1,5 +1,5 @@
 #include "TestFramework.hpp"
-#include "render/CommandListRenderer.hpp"
+#include "render/Renderer.hpp"
 #include "assets/DefaultAssetProvider.hpp"
 
 #include <cstring>
@@ -79,10 +79,10 @@ namespace
 	};
 } // namespace
 
-TEST(CommandListRenderer, batches_sdf_shapes_shadows_and_text_in_single_draw_call)
+TEST(Renderer, batches_sdf_shapes_shadows_and_text_in_single_draw_call)
 {
 	MockGpuBackend gpu;
-	CommandListRenderer r(gpu);
+	Renderer r(gpu);
 	r.setFramebufferSize(1280, 720);
 	r.setDpiScale(1.0f);
 
@@ -110,10 +110,10 @@ TEST(CommandListRenderer, batches_sdf_shapes_shadows_and_text_in_single_draw_cal
 	CHECK(gpu.lastSubmitted.draws[0].indexCount == 36); // 6 quads * 6 indices
 }
 
-TEST(CommandListRenderer, orders_offscreen_passes_before_parent_and_splits_on_target_reuse)
+TEST(Renderer, orders_offscreen_passes_before_parent_and_splits_on_target_reuse)
 {
 	MockGpuBackend gpu;
-	CommandListRenderer r(gpu);
+	Renderer r(gpu);
 	r.setFramebufferSize(800, 600);
 
 	TargetHandle targetA = r.createTarget(200, 100);
@@ -148,7 +148,7 @@ TEST(CommandListRenderer, orders_offscreen_passes_before_parent_and_splits_on_ta
 	CHECK(!passes[3].target.valid() && !passes[3].clear);
 }
 
-TEST(CommandListRenderer, snapshots_aligned_uniforms_and_extra_textures_per_draw)
+TEST(Renderer, snapshots_aligned_uniforms_and_extra_textures_per_draw)
 {
 	MockGpuBackend gpu;
 	gpu.nextReflectedLayout.blockSize = 16;
@@ -156,7 +156,7 @@ TEST(CommandListRenderer, snapshots_aligned_uniforms_and_extra_textures_per_draw
 	gpu.nextReflectedLayout.fields.push_back({"center", 8, 8, UniformFieldType::Vec2});
 	gpu.nextReflectedLayout.extraTextures.push_back({"u_Noise", 0});
 
-	CommandListRenderer r(gpu);
+	Renderer r(gpu);
 	r.setFramebufferSize(640, 480);
 
 	EffectHandle fx = r.createEffect("/* dummy fs */");
@@ -189,10 +189,10 @@ TEST(CommandListRenderer, snapshots_aligned_uniforms_and_extra_textures_per_draw
 	CHECK_NEAR(v1, 0.90f, 1e-4f);
 }
 
-TEST(CommandListRenderer, queues_texture_uploads_before_render_passes)
+TEST(Renderer, queues_texture_uploads_before_render_passes)
 {
 	MockGpuBackend gpu;
-	CommandListRenderer r(gpu);
+	Renderer r(gpu);
 	r.setFramebufferSize(400, 300);
 
 	TextureHandle atlas = r.createTexture(64, 64);
@@ -215,7 +215,7 @@ TEST(CommandListRenderer, queues_texture_uploads_before_render_passes)
 TEST(DefaultAssetProvider, loads_memory_tga_texture_and_binary_effect_desc)
 {
 	MockGpuBackend gpu;
-	CommandListRenderer r(gpu);
+	Renderer r(gpu);
 	DefaultAssetProvider assets(r);
 
 	// Minimal 1x1 32-bit uncompressed BGRA TGA (22 bytes, no checksums)
