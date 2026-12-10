@@ -8,23 +8,20 @@
 #include "Backend.hpp"
 #include "ZenitUI.hpp"
 
-#if defined(ZENITUI_BENCH_BACKEND_SDL3)
-#include "SDL3Backend.hpp"
-static constexpr const char *kBackendTag = "sdl3";
-static std::unique_ptr<ZenitUI::IBackend> createBenchBackend()
-{
-    return std::make_unique<ZenitUI::SDL3Backend>();
-}
-#elif defined(ZENITUI_BENCH_BACKEND_RAYLIB)
-#include "RaylibBackend.hpp"
-static constexpr const char *kBackendTag = "raylib";
-static std::unique_ptr<ZenitUI::IBackend> createBenchBackend()
-{
-    return std::make_unique<ZenitUI::RaylibBackend>();
-}
-#else
-#error "Define ZENITUI_BENCH_BACKEND_RAYLIB or ZENITUI_BENCH_BACKEND_SDL3"
+#define ZENITUI_BENCH_STR_IMPL(x) #x
+#define ZENITUI_BENCH_STR(x) ZENITUI_BENCH_STR_IMPL(x)
+
+#if !defined(ZENITUI_BENCH_BACKEND_HEADER) || !defined(ZENITUI_BENCH_BACKEND_CLASS) || !defined(ZENITUI_BENCH_BACKEND_TAG)
+#error "Define ZENITUI_BENCH_BACKEND_HEADER, ZENITUI_BENCH_BACKEND_CLASS, and ZENITUI_BENCH_BACKEND_TAG"
 #endif
+
+#include ZENITUI_BENCH_STR(ZENITUI_BENCH_BACKEND_HEADER)
+
+static constexpr const char *kBackendTag = ZENITUI_BENCH_STR(ZENITUI_BENCH_BACKEND_TAG);
+static std::unique_ptr<ZenitUI::IBackend> createBenchBackend()
+{
+    return std::make_unique<ZENITUI_BENCH_BACKEND_CLASS>();
+}
 
 #include <cstdio>
 #include <cstring>

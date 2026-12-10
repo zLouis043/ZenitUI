@@ -7,7 +7,7 @@
 #endif
 #endif
 
-#include "SDL3Backend.hpp"
+#include "SDL3OpenGLHost.hpp"
 #include "Logger.hpp"
 
 #include <SDL3/SDL.h>
@@ -17,14 +17,22 @@
 
 namespace ZenitUI
 {
-	bool SDL3Backend::init(const WindowConfig &config)
+	namespace
+	{
+		void *sdlGlProcLoader(const char *name)
+		{
+			return reinterpret_cast<void *>(SDL_GL_GetProcAddress(name));
+		}
+	} // namespace
+
+	bool SDL3OpenGLHost::init(const WindowConfig &config)
 	{
 		if (initialized_)
 			return true;
 
 		if (!SDL_Init(SDL_INIT_VIDEO))
 		{
-			logError("SDL3Backend", "", 0, 0, std::string("SDL_Init failed: ") + SDL_GetError());
+			logError("SDL3OpenGLHost", "", 0, 0, std::string("SDL_Init failed: ") + SDL_GetError());
 			return false;
 		}
 
@@ -56,7 +64,7 @@ namespace ZenitUI
 		}
 		if (!window_)
 		{
-			logError("SDL3Backend", "", 0, 0, std::string("SDL_CreateWindow failed: ") + SDL_GetError());
+			logError("SDL3OpenGLHost", "", 0, 0, std::string("SDL_CreateWindow failed: ") + SDL_GetError());
 			SDL_Quit();
 			return false;
 		}
@@ -67,7 +75,7 @@ namespace ZenitUI
 		glContext_ = SDL_GL_CreateContext(window_);
 		if (!glContext_)
 		{
-			logError("SDL3Backend", "", 0, 0, std::string("SDL_GL_CreateContext failed: ") + SDL_GetError());
+			logError("SDL3OpenGLHost", "", 0, 0, std::string("SDL_GL_CreateContext failed: ") + SDL_GetError());
 			SDL_DestroyWindow(window_);
 			window_ = nullptr;
 			SDL_Quit();
@@ -78,14 +86,19 @@ namespace ZenitUI
 		SDL_GL_SetSwapInterval(config.vsync ? 1 : 0);
 
 		platform_ = std::make_unique<SDL3Platform>(window_);
-		renderer_ = std::make_unique<SDL3Renderer>(window_);
-		if (renderer_->shaderLanguage() == ShaderLanguage::None)
+		gpu_ = std::make_unique<OpenGLBackend>(&sdlGlProcLoader, config.msaa ? 4 : 1);
+		if (!gpu_->isReady())
 		{
 			shutdown();
 			return false;
 		}
+		renderer_ = std::make_unique<CommandListRenderer>(*gpu_);
 		renderer_->setGeometryMode(config.geometryMode);
-		assets_ = std::make_unique<SDL3AssetProvider>(*renderer_);
+		assets_ = std::make_unique<DefaultAssetProvider>(*renderer_);
+
+		int fbW = 1, fbH = 1;
+		SDL_GetWindowSizeInPixels(window_, &fbW, &fbH);
+		renderer_->setFramebufferSize(fbW, fbH);
 
 		lastTicksNs_ = SDL_GetTicksNS();
 		deltaTime_ = 1.0f / 60.0f;
@@ -94,13 +107,14 @@ namespace ZenitUI
 		return true;
 	}
 
-	void SDL3Backend::shutdown()
+	void SDL3OpenGLHost::shutdown()
 	{
 		if (!initialized_ && !window_ && !glContext_)
 			return;
 		unbind();
 		assets_.reset();
 		renderer_.reset();
+		gpu_.reset();
 		platform_.reset();
 
 		if (glContext_)
@@ -118,7 +132,7 @@ namespace ZenitUI
 		initialized_ = false;
 	}
 
-	bool SDL3Backend::pollFrame()
+	bool SDL3OpenGLHost::pollFrame()
 	{
 		if (!initialized_)
 			return false;
@@ -135,14 +149,27 @@ namespace ZenitUI
 				running_ = false;
 		}
 
+		if (window_ && renderer_)
+		{
+			int fbW = 1, fbH = 1;
+			SDL_GetWindowSizeInPixels(window_, &fbW, &fbH);
+			renderer_->setFramebufferSize(fbW, fbH);
+		}
 		return running_;
 	}
 
-	void SDL3Backend::beginDraw(Color clearColor)
+	void SDL3OpenGLHost::beginDraw(Color clearColor)
 	{
 		int fbW = 1, fbH = 1;
 		if (window_)
 			SDL_GetWindowSizeInPixels(window_, &fbW, &fbH);
+		if (renderer_)
+		{
+			renderer_->setFramebufferSize(fbW, fbH);
+			if (platform_)
+				renderer_->setFrameTime(platform_->time());
+		}
+
 		glViewport(0, 0, fbW, fbH);
 		glDisable(GL_SCISSOR_TEST);
 		glClearColor(clearColor.r / 255.0f, clearColor.g / 255.0f,
@@ -150,7 +177,7 @@ namespace ZenitUI
 		glClear(GL_COLOR_BUFFER_BIT);
 	}
 
-	void SDL3Backend::endDraw()
+	void SDL3OpenGLHost::endDraw()
 	{
 		if (window_)
 			SDL_GL_SwapWindow(window_);

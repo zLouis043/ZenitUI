@@ -1,18 +1,17 @@
 /**
  * \page page_custom_backends Writing a Custom Backend
  *
- * ZenitUI is rendering- and windowing-agnostic. To integrate it into a custom
- * engine or a different graphics library (GLFW + bgfx, Sokol, Vulkan,
- * DirectX, WebGPU, etc.), implement three lightweight interfaces and attach
- * them to a `ZenitUI::UIContext` (optionally wrapped by `ZenitUI::IBackend`
- * for standalone apps):
+ * ZenitUI is rendering- and windowing-agnostic. Its backend layer is split
+ * along three orthogonal axes (`Platform × GPU Renderer × Assets`) plus an
+ * optional composite `IBackend` host for standalone applications:
  *
- * | Interface | Responsibility |
- * | :--- | :--- |
- * | `IPlatform` | Window size, DPI scale, monotonic clock, pointer/keyboard polling, safe area, clipboard, optional OS cursors (`setCursor`) and IME rect (`setTextInputRect`) |
- * | `IRenderer` | Single mandatory indexed geometry primitive (`drawGeometry`), dynamic RGBA textures (`createTexture`/`updateTexture`/`destroyTexture` for `TextEngine`'s glyph atlas), clip/transform/blend/shader stacks, optional off-screen targets |
- * | `IAssetProvider` | Name-based loading, caching, lookup, and unloading of textures and shaders (including language-aware `loadEffectAsset`) |
- * | `IBackend` *(optional)* | Unified window/context lifecycle (`init`, `initAndBind`, `pollFrame`, `beginDraw`, `endDraw`, `shutdown`) for portable standalone apps |
+ * | Interface | Header | Responsibility |
+ * | :--- | :--- | :--- |
+ * | `IPlatform` | `include/platform/IPlatform.hpp` | Window size, DPI scale, monotonic clock, pointer/keyboard polling, safe area, clipboard, optional OS cursors (`setCursor`) and IME rect (`setTextInputRect`) |
+ * | `IGpuBackend` | `include/render/IGpuBackend.hpp` | Stateless GPU resource manager & `RenderFrameData` executor (textures, off-screen targets, custom shader pipelines, `submit()`). Paired with core `CommandListRenderer` |
+ * | `IAssetProvider` | `include/assets/IAssetProvider.hpp` | Name-based loading, caching, lookup, and unloading of textures and shaders. Ready-to-use `DefaultAssetProvider` (`stb_image` + binary shader I/O) works with any `IRenderer` |
+ * | `IRenderer` | `include/render/IRenderer.hpp` | High-level rendering facade consumed by `UIContext` (implemented once by `CommandListRenderer` over any `IGpuBackend`, or directly by monolithic backends such as `RaylibRenderer` / `MockRenderer`) |
+ * | `IBackend` *(optional)* | `include/Backend.hpp` | Unified window/context lifecycle (`init`, `initAndBind`, `pollFrame`, `beginDraw`, `endDraw`, `shutdown`) for portable standalone apps |
  *
  * All reference classes are grouped under \ref grp_backends.
  *
@@ -20,34 +19,39 @@
  *
  * \section sec_backend_wiring 1. Wiring a Backend into UIContext
  *
- * **Embedding in an existing engine loop** — attach your three instances
- * directly to a `UIContext`, mount your root tree, and drive `runFrame` /
- * `renderFrame` from your host loop:
+ * **Embedding in an existing engine loop (recommended)** — implement
+ * `IPlatform` and `IGpuBackend`, wrap the GPU backend in `CommandListRenderer`,
+ * and attach them alongside `DefaultAssetProvider` (or your engine's own
+ * `IAssetProvider`):
  *
  * \code{.cpp}
- * MyPlatform      platform;
- * MyRenderer      renderer;
- * MyAssetProvider assets(renderer);
+ * MyPlatform                  platform;
+ * MyGpuBackend                gpu;
+ * ZenitUI::CommandListRenderer renderer(gpu);
+ * ZenitUI::DefaultAssetProvider assets(renderer);
  *
  * ZenitUI::UIContext ctx;
  * ctx.attachBackend(&renderer, &platform, &assets);
  * ctx.mount(root);
  *
  * while (running) {
- *     float dt = computeDeltaTime();
- *     ctx.runFrame(dt);
- *     ctx.renderFrame();
+ *     renderer.setFramebufferSize(fbWidthPx, fbHeightPx);
+ *     renderer.setFrameTime(nowSeconds);
+ *     renderer.setNativeFrameContext(activeCmdBuffer); // optional (Vulkan/D3D12/Metal/SDL_GPU)
+ *
+ *     ctx.runFrame(computeDeltaTime());
+ *     ctx.renderFrame(); // records RenderFrameData and calls gpu.submit(...)
  * }
  *
  * // Flush glyph atlas & pooled off-screen targets while the graphics context is still alive.
  * ctx.detachBackend();
  * \endcode
  *
- * **Standalone apps via `IBackend`** — implement `ZenitUI::IBackend` to get
- * single-call initialization and teardown (`backend.initAndBind(cfg, ctx)`):
+ * **Standalone apps via `IBackend`** — compose a Platform + GPU Renderer into
+ * an `IBackend` host for single-call initialization (`backend.initAndBind(cfg, ctx)`):
  *
  * \code{.cpp}
- * MyBackend backend;
+ * ZenitUI::SDL3OpenGLHost backend;
  * ZenitUI::UIContext ctx;
  * if (!backend.initAndBind(cfg, ctx))
  *     return 1;
@@ -65,31 +69,30 @@
  *
  * ---
  *
- * \section sec_backend_minimum 2. Minimum Viable Backend vs Optional Features
+ * \section sec_backend_minimum 2. Implementing an IGpuBackend vs Direct IRenderer
  *
- * You do **not** need custom shape rasterizers, shaders, or off-screen
- * framebuffers to get a complete UI running:
+ * For any GPU API (**OpenGL, D3D11, D3D12, Vulkan, Metal, SDL_GPU, WebGPU**),
+ * implement \ref ZenitUI::IGpuBackend rather than `IRenderer`:
  *
- * - **Geometry helpers included:** `IRenderer` provides default tessellated
- *   implementations for `fillRect`, `fillRoundedRect`, `fillCircle`,
- *   `strokeRect`, `strokeRoundedRect`, `fillBorder`, `drawTexture`, and
- *   `drawNineSlice` via `Geometry2D.hpp`. Implementing `drawGeometry()` alone
- *   brings up the entire 2D rendering pipeline.
- * - **Incremental GPU features:** `IRenderer::supports(Feature)` lets a backend
- *   opt into advanced capabilities one at a time:
- *   - **`Feature::Effects`**: fragment shaders (`createEffect`, `pushEffect`,
- *     `popEffect`, `setEffect*`, `shaderLanguage()`).
- *   - **`Feature::NestedTargets`**: off-screen render targets for `Canvas` and
- *     post-processing filters (`createTarget`, `pushTarget`, `popTarget`,
- *     `drawTarget`, `setBlendMode`).
- *   - **`Feature::TargetSubRect`**: sub-rectangle blitting from bucket-pooled
- *     render targets (`drawTarget(t, src, dst, tint)`).
+ * - **Zero duplicated UI logic:** \ref ZenitUI::CommandListRenderer owns the
+ *   transform stack, intersected clip stack, GPU SDF / analytical shadow quad
+ *   generation (with CPU `Geometry2D` fallback when `supportsGpuSdf == false`),
+ *   topological off-screen pass sorting, write-after-read target splitting,
+ *   staging of `updateTexture` uploads, and aligned uniform snapshotting.
+ * - **Flat submission packet:** `IGpuBackend::submit(const RenderFrameData&)`
+ *   receives all dynamic texture uploads in `frame.uploads` (to execute before
+ *   any render pass), one contiguous `UberVertex` buffer, one `uint32_t` index
+ *   buffer, one aligned `uniformData` buffer, and pre-ordered `frame.passes`.
+ * - **Incremental GPU capabilities:** advertise what your backend supports via
+ *   `GpuCapabilities` (`supportsGpuSdf`, `supportsEffects`,
+ *   `supportsNestedTargets`, `supportsTargetSubRect`,
+ *   `supportsNativeReflection`, `uniformAlignment`).
  *
- * Returning `false` from `supports()` causes ZenitUI to skip shader/filter
- * passes gracefully while keeping layout, widgets, text, animations, and
- * clipping fully functional. Start from \ref ZenitUI::Test::MockRenderer for
- * the smallest valid skeleton, then consult \ref ZenitUI::SDL3Renderer or
- * \ref ZenitUI::RaylibRenderer for full GPU implementations.
+ * Start from \ref ZenitUI::OpenGLBackend as the reference `IGpuBackend`,
+ * \ref ZenitUI::SDL3Platform for `IPlatform`, and \ref ZenitUI::SDL3OpenGLHost
+ * for a composite `IBackend`. For headless tests or legacy immediate-mode
+ * frameworks, consult \ref ZenitUI::Test::MockRenderer and
+ * \ref ZenitUI::RaylibRenderer.
  *
  * ---
  *
@@ -97,33 +100,38 @@
  *
  * Keep these rules in mind when porting to avoid subtle layout or rendering bugs:
  *
- * 1. **Logical vs physical coordinates (`IPlatform` & `IRenderer`)**:
+ * 1. **Logical vs physical coordinates (`IPlatform` & `CommandListRenderer`)**:
  *    `viewportSize()`, `pointer().pos`, and layout rects all operate in
- *    **logical pixels**. Apply `dpiScale()` only when configuring the GPU
- *    projection/scissor or sampling the physical framebuffer.
+ *    **logical pixels**. Always call `renderer.setFramebufferSize(fbW, fbH)`
+ *    with physical framebuffer pixels on resize; `RenderPassCmd::viewportW/H`
+ *    and `DrawCmd::scissorPx` are emitted in top-down physical pixels, while
+ *    `projectionW/H` are logical coordinates.
  * 2. **Edge-triggered input (`IPlatform`)**:
  *    `ButtonState::pressed`, `ButtonState::released`, `PointerState::wheelY`,
  *    `InputEvents::keys`, and `InputEvents::chars` must fire for **one frame
  *    only**, whereas `ButtonState::down` and `InputEvents::held` remain true
  *    while held.
- * 3. **Intersected clip stack (`IRenderer`)**:
- *    `pushClip(r)` must transform `r` through the active transform stack,
- *    intersect it with the current clip rectangle, and expose the resulting
- *    screen-space clip via `getClipRect()` so off-screen culling stays accurate.
- * 4. **Blend modes (`IRenderer::setBlendMode`)**:
- *    Backends supporting `Feature::NestedTargets` should flush the current
- *    batch on mode changes and implement `BlendMode::Alpha` (separate alpha:
+ * 3. **Uploads before passes (`IGpuBackend::submit`)**:
+ *    Execute all `frame.uploads` (e.g. `TextEngine` glyph atlas updates) before
+ *    opening any `RenderPassCmd` so modern APIs never perform transfer commands
+ *    inside an active render pass.
+ * 4. **Blend modes (`DrawCmd::blendMode`)**:
+ *    Implement `BlendMode::Alpha` (separate alpha:
  *    `SRC_ALPHA, ONE_MINUS_SRC_ALPHA / ONE, ONE_MINUS_SRC_ALPHA`),
  *    `BlendMode::Premultiplied` (`ONE, ONE_MINUS_SRC_ALPHA`), and
  *    `BlendMode::Replace` (blending disabled) so off-screen filter targets and
  *    `LayerCache` composite cleanly without double-premultiplication.
- * 5. **Dynamic glyph atlas uploads (`IRenderer::updateTexture`)**:
- *    Flush any pending geometry batch referencing texture `t` before mutating
- *    sub-rectangle pixels so earlier draw calls in the same frame do not sample
- *    overwritten atlas slots.
- * 6. **Zero-allocation asset lookup (`IAssetProvider`)**:
- *    `getTexture()` and `getEffect()` are called during layout and draw; prefer
- *    transparent `std::string_view` map lookups.
+ * 5. **Target texture origin (`IGpuBackend::targetsOriginBottomLeft`)**:
+ *    Return `true` on OpenGL-style bottom-left render targets (and `false` on
+ *    D3D/Vulkan/Metal/WebGPU top-left targets) so `CommandListRenderer`
+ *    orients `drawTarget()` V coordinates automatically.
+ * 6. **Canonical shader contract (`EffectParams` std140 UBO)**:
+ *    Custom fragment shaders receive `v_UV`, `v_Color`, primary sampler
+ *    `u_Texture` (unit 0), optional extra samplers, and a single
+ *    `layout(std140) uniform EffectParams { ... };` block bound at slot 1
+ *    (aligned to `GpuCapabilities::uniformAlignment`). Backends with native
+ *    reflection populate `UniformLayout` in `createEffect()`; precompiled
+ *    bytecode backends accept an explicit `EffectDesc::layout`.
  * 7. **Cursor & IME hooks (`IPlatform`)**:
  *    `setCursor(CursorShape)` and `setTextInputRect(Rect, float)` are optional
  *    (default no-ops) and already deduplicated by `UIContext`.
@@ -134,32 +142,39 @@
  *
  * ---
  *
- * \section sec_backend_registration 4. Registering a New Backend in CMake
+ * \section sec_backend_registration 4. Registering Platforms, Renderers & Hosts in CMake
  *
- * Drop your backend under `backends/<name>/` and call
- * `zenitui_register_backend()` in its `CMakeLists.txt`:
+ * Place standalone modules under `backends/platforms/<name>/` or
+ * `backends/renderers/<name>/`, and composite hosts under
+ * `backends/hosts/<name>/`. A host registers itself for examples and benchmarks
+ * via `zenitui_register_backend()`:
  *
  * \code{.cmake}
+ * zenitui_add_platform(myplatform)
+ * zenitui_add_renderer(myrenderer)
+ *
  * zenitui_register_backend(
- *     NAME    mybackend
- *     TARGET  ZenitUI::MyBackend
- *     CLASS   ZenitUI::MyBackend
- *     HEADER  MyBackend.hpp
+ *     NAME    myplatform_myrenderer
+ *     TARGET  ZenitUI::HostMyPlatformMyRenderer
+ *     CLASS   ZenitUI::MyHost
+ *     HEADER  MyHost.hpp
  * )
  * \endcode
  *
- * Every backend-agnostic example in `examples/` will immediately build and run
- * against it via `make examples BACKEND=mybackend` and
- * `make run-01_hello_markup BACKEND=mybackend`, and `docs/gen_backends.cmake`
- * will index it automatically from its header metadata annotations.
+ * Every backend-agnostic example and benchmark will immediately build and run
+ * against it via `make examples BACKEND=myplatform_myrenderer` and
+ * `make run-01_hello_markup BACKEND=myplatform_myrenderer`, and
+ * `docs/gen_backends.cmake` will index every platform, renderer, and host
+ * automatically from its `@backend_*` header annotations.
  *
  * ---
  *
  * \section sec_backend_refs 5. Built-in Reference Implementations
  *
- * Every backend shipped under `backends/` is indexed automatically with its
- * CMake target, supported optional features, and class references:
+ * Every module shipped under `backends/{platforms,renderers,hosts}/` is indexed
+ * automatically with its layer, CMake target, optional features, and class
+ * references:
  *
- * - \subpage page_available_backends "Available Backends" — full auto-generated catalog of all built-in backends.
+ * - \subpage page_available_backends "Available Backends" — full auto-generated catalog of all built-in platforms, renderers, and hosts.
  * - \ref grp_backends — complete module API reference.
  */

@@ -112,7 +112,7 @@ ctest --test-dir build --output-on-failure
 
 The test suite runs completely headless using `MockRenderer`,
 `MockPlatform`, and `MockAssetProvider` from
-`backends/mock/MockBackend.hpp` (exposed to tests via `tests/Mocks.hpp`).
+`backends/hosts/mock/MockBackend.hpp` (exposed to tests via `tests/Mocks.hpp`).
 
 ---
 

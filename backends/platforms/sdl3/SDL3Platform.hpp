@@ -1,6 +1,12 @@
 #pragma once
 
-#include "UIContext.hpp"
+// @backend_name     SDL3 Platform
+// @backend_target   ZenitUI::PlatformSDL3
+// @backend_role     Windowing, input, HiDPI, clipboard, native cursors, and IME via SDL3
+// @backend_features HiDPI, OS Cursors, Clipboard, IME
+// @backend_classes  ZenitUI::SDL3Platform
+
+#include "platform/IPlatform.hpp"
 
 #include <memory>
 #include <string>

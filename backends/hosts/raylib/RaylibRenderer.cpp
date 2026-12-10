@@ -334,6 +334,47 @@ void main() {
 		}
 	}
 
+	std::string flattenEffectParamsForRaylib(std::string_view fs)
+		{
+			const size_t blockPos = fs.find("EffectParams");
+			if (blockPos == std::string_view::npos)
+				return std::string(fs);
+
+			// Back up to start of `layout(...) uniform EffectParams` or `uniform EffectParams`
+			size_t lineStart = fs.rfind('\n', blockPos);
+			lineStart = (lineStart == std::string_view::npos) ? 0 : lineStart + 1;
+
+			const size_t openBrace = fs.find('{', blockPos);
+			const size_t closeBrace = (openBrace != std::string_view::npos) ? fs.find('}', openBrace) : std::string_view::npos;
+			const size_t endSemi = (closeBrace != std::string_view::npos) ? fs.find(';', closeBrace) : std::string_view::npos;
+			if (openBrace == std::string_view::npos || closeBrace == std::string_view::npos || endSemi == std::string_view::npos)
+				return std::string(fs);
+
+			std::string out(fs.substr(0, lineStart));
+			std::string_view body = fs.substr(openBrace + 1, closeBrace - openBrace - 1);
+			size_t pos = 0;
+			while (pos < body.size())
+			{
+				const size_t semi = body.find(';', pos);
+				if (semi == std::string_view::npos)
+					break;
+				std::string_view decl = body.substr(pos, semi - pos);
+				while (!decl.empty() && (decl.front() == ' ' || decl.front() == '\t' || decl.front() == '\r' || decl.front() == '\n'))
+					decl.remove_prefix(1);
+				while (!decl.empty() && (decl.back() == ' ' || decl.back() == '\t' || decl.back() == '\r' || decl.back() == '\n'))
+					decl.remove_suffix(1);
+				if (!decl.empty())
+				{
+					out += "uniform ";
+					out.append(decl);
+					out += ";\n";
+				}
+				pos = semi + 1;
+			}
+			out.append(fs.substr(endSemi + 1));
+			return out;
+		}
+
 	EffectHandle RaylibRenderer::createEffect(std::string_view fsSource,
 											  std::string_view vsSource)
 	{
@@ -341,7 +382,7 @@ void main() {
 			return {};
 
 		const bool useBridge = vsSource.empty() && !isLegacyRaylibFragment(fsSource);
-		const std::string fsStr(fsSource);
+		const std::string fsStr = useBridge ? flattenEffectParamsForRaylib(fsSource) : std::string(fsSource);
 		const std::string vsStr(vsSource);
 		const char *vsPtr = useBridge
 								? kRaylibCanonicalBridgeVS

@@ -242,9 +242,10 @@ if(_zenit_text_backend STREQUAL "full")
     endif()
 
     target_link_libraries(ZenitUI PRIVATE ${_zenit_ft_target} ${_zenit_hb_target} ${_zenit_sb_target})
+    target_include_directories(ZenitUI SYSTEM PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/third_party/stb")
     target_compile_definitions(ZenitUI INTERFACE ZENITUI_TEXT_BACKEND_FULL=1)
 else()
-    target_include_directories(ZenitUI PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/third_party/stb")
+    target_include_directories(ZenitUI SYSTEM PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/third_party/stb")
     target_compile_definitions(ZenitUI INTERFACE ZENITUI_TEXT_BACKEND_LITE=1)
 endif()
 
@@ -286,16 +287,65 @@ if(ZENITUI_BUILD_INSPECTOR)
     endif()
 endif()
 
-# ---- Backends (compute active set without mutating CMakeCache.txt) ----
-set(ZENITUI_BACKENDS "" CACHE STRING
-    "Semicolon-separated list of backends to build (raylib, sdl3, mock).")
-set(ZENITUI_EXAMPLES_BACKEND "raylib" CACHE STRING
-    "Backend used by tutorial examples.")
-set(ZENITUI_DEMO_BACKEND "raylib" CACHE STRING
-    "Backend used by 00_demo (raylib, sdl3, ...).")
-set(ZENITUI_BENCH_BACKEND "" CACHE STRING
-    "Optional real backend for GPU/rendering benchmarks (raylib, sdl3).")
+# ---- Reference generator (ZStyle / ZMarkup metadata -> Doxygen pages) ----
+add_executable(zenit_docgen EXCLUDE_FROM_ALL tools/docgen/docgen.cpp)
+target_link_libraries(zenit_docgen PRIVATE ZenitUI::ZenitUI)
 
+# ---- Modular Platforms, GPU Renderers & Composite Hosts ----
+set(ZENITUI_PLATFORMS "" CACHE STRING
+    "Semicolon-separated standalone platform adapters to build (e.g. sdl3).")
+set(ZENITUI_RENDERERS "" CACHE STRING
+    "Semicolon-separated standalone GPU renderers to build (e.g. opengl).")
+set(ZENITUI_BACKENDS "" CACHE STRING
+    "Semicolon-separated host backends to build (sdl3_opengl, raylib, mock).")
+set(ZENITUI_EXAMPLES_BACKEND "raylib" CACHE STRING
+    "Host backend used by tutorial examples (sdl3_opengl, raylib).")
+set(ZENITUI_DEMO_BACKEND "raylib" CACHE STRING
+    "Host backend used by 00_demo (sdl3_opengl, raylib).")
+set(ZENITUI_BENCH_BACKEND "" CACHE STRING
+    "Optional real host backend for GPU/rendering benchmarks (sdl3_opengl, raylib).")
+
+function(zenitui_add_platform name)
+    if(NOT TARGET ZenitPlatform_${name})
+        if(NOT EXISTS "${PROJECT_SOURCE_DIR}/backends/platforms/${name}/CMakeLists.txt")
+            message(FATAL_ERROR
+                "Unknown ZenitUI platform '${name}'. "
+                "Expected backends/platforms/${name}/CMakeLists.txt.")
+        endif()
+        add_subdirectory("${PROJECT_SOURCE_DIR}/backends/platforms/${name}"
+                         "${PROJECT_BINARY_DIR}/backends/platforms/${name}")
+    endif()
+endfunction()
+
+function(zenitui_add_renderer name)
+    if(NOT TARGET ZenitRenderer_${name})
+        if(NOT EXISTS "${PROJECT_SOURCE_DIR}/backends/renderers/${name}/CMakeLists.txt")
+            message(FATAL_ERROR
+                "Unknown ZenitUI renderer '${name}'. "
+                "Expected backends/renderers/${name}/CMakeLists.txt.")
+        endif()
+        add_subdirectory("${PROJECT_SOURCE_DIR}/backends/renderers/${name}"
+                         "${PROJECT_BINARY_DIR}/backends/renderers/${name}")
+    endif()
+endfunction()
+
+function(zenitui_register_backend)
+    cmake_parse_arguments(ARG "" "NAME;TARGET;HEADER;CLASS" "" ${ARGN})
+    set_property(GLOBAL PROPERTY ZENITUI_BACKEND_${ARG_NAME}_TARGET "${ARG_TARGET}")
+    set_property(GLOBAL PROPERTY ZENITUI_BACKEND_${ARG_NAME}_HEADER "${ARG_HEADER}")
+    set_property(GLOBAL PROPERTY ZENITUI_BACKEND_${ARG_NAME}_CLASS "${ARG_CLASS}")
+endfunction()
+
+# 1. Build standalone platforms/renderers if requested directly by an embedding project
+foreach(_plat IN LISTS ZENITUI_PLATFORMS)
+    zenitui_add_platform("${_plat}")
+endforeach()
+
+foreach(_rend IN LISTS ZENITUI_RENDERERS)
+    zenitui_add_renderer("${_rend}")
+endforeach()
+
+# 2. Compute active composite hosts (examples, tests, benchmarks) without mutating CMakeCache.txt
 set(_zenit_active_backends ${ZENITUI_BACKENDS})
 
 if(ZENITUI_BUILD_BACKEND AND _zenit_active_backends STREQUAL "")
@@ -305,10 +355,6 @@ endif()
 if(ZENITUI_BUILD_TESTS OR ZENITUI_BUILD_BENCHMARKS)
     list(APPEND _zenit_active_backends "mock")
 endif()
-
-# ---- Reference generator (ZStyle / ZMarkup metadata -> Doxygen pages) ----
-add_executable(zenit_docgen EXCLUDE_FROM_ALL tools/docgen/docgen.cpp)
-target_link_libraries(zenit_docgen PRIVATE ZenitUI::ZenitUI)
 
 if(ZENITUI_BUILD_EXAMPLES)
     list(APPEND _zenit_active_backends "${ZENITUI_EXAMPLES_BACKEND}" "${ZENITUI_DEMO_BACKEND}")
@@ -323,21 +369,14 @@ list(REMOVE_DUPLICATES _zenit_active_backends)
 # Shadow cache variable locally for subdirectories without making it sticky in CMakeCache.txt.
 set(ZENITUI_BACKENDS "${_zenit_active_backends}")
 
-function(zenitui_register_backend)
-    cmake_parse_arguments(ARG "" "NAME;TARGET;HEADER;CLASS" "" ${ARGN})
-    set_property(GLOBAL PROPERTY ZENITUI_BACKEND_${ARG_NAME}_TARGET "${ARG_TARGET}")
-    set_property(GLOBAL PROPERTY ZENITUI_BACKEND_${ARG_NAME}_HEADER "${ARG_HEADER}")
-    set_property(GLOBAL PROPERTY ZENITUI_BACKEND_${ARG_NAME}_CLASS "${ARG_CLASS}")
-endfunction()
-
 foreach(_backend IN LISTS ZENITUI_BACKENDS)
-    if(NOT EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/backends/${_backend}")
+    if(NOT EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/backends/hosts/${_backend}/CMakeLists.txt")
         message(FATAL_ERROR
-            "Unknown backend '${_backend}'. "
-            "Available: raylib, sdl3, mock.")
+            "Unknown host backend '${_backend}'. "
+            "Available in backends/hosts/: sdl3_opengl, raylib, mock.")
     endif()
 
-    add_subdirectory("backends/${_backend}")
+    add_subdirectory("backends/hosts/${_backend}")
 endforeach()
 
 if(ZENITUI_BUILD_TESTS)

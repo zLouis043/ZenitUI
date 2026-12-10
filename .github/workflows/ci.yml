@@ -124,7 +124,6 @@ jobs:
             build/_deps/sheenbidi-src
             build/_deps/raylib-src
             build/_deps/sdl3-src
-            build/_deps/stb-src
           key: examples-deps-${{ runner.os }}-${{ hashFiles('CMakeLists.txt', 'backends/raylib/CMakeLists.txt', 'backends/sdl3/CMakeLists.txt') }}
 
       - name: Setup MSYS2 (Windows / MinGW)
@@ -167,20 +166,20 @@ jobs:
             libasound2-dev \
             libpulse-dev
 
-      - name: Build examples — Raylib & SDL3 00_demo (Linux / macOS)
+      - name: Build examples — Raylib & SDL3+OpenGL (Linux / macOS)
         if: runner.os != 'Windows'
         run: |
           make -j4 examples CXX=${{ matrix.cxx }} BACKEND=raylib
-          make -j4 examples CXX=${{ matrix.cxx }} BACKEND=sdl3
+          make -j4 examples CXX=${{ matrix.cxx }} BACKEND=sdl3_opengl
 
-      - name: Build examples — Raylib & SDL3 00_demo (Windows / MinGW)
+      - name: Build examples — Raylib & SDL3+OpenGL (Windows / MinGW)
         if: matrix.compiler_setup == 'msys2'
         shell: msys2 {0}
         run: |
           make -j4 examples CXX=${{ matrix.cxx }} BACKEND=raylib
-          make -j4 examples CXX=${{ matrix.cxx }} BACKEND=sdl3
+          make -j4 examples CXX=${{ matrix.cxx }} BACKEND=sdl3_opengl
 
-      - name: Build examples — Raylib & SDL3 00_demo (Windows / MSVC)
+      - name: Build examples — Raylib & SDL3+OpenGL 00_demo (Windows / MSVC)
         if: matrix.compiler_setup == 'msvc'
         shell: cmd
         run: |
@@ -191,8 +190,9 @@ jobs:
             -DZENITUI_BUILD_BENCHMARKS=OFF ^
             -DZENITUI_DEMO_BACKEND=raylib
           cmake --build build --parallel
-          cmake -S . -B build -Wno-deprecated -DZENITUI_DEMO_BACKEND=sdl3
+          cmake -S . -B build -Wno-deprecated -DZENITUI_DEMO_BACKEND=sdl3_opengl
           cmake --build build --parallel --target 00_demo
+          
   package-smoke:
     name: Package install & find_package smoke test
     runs-on: ubuntu-latest

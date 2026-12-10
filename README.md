@@ -88,11 +88,11 @@ the same per-context ZStyle cascade, input routing, and rendering pipeline.
 
 ## Quick start
 
-Every application wires a `UIContext` to any `IBackend` implementation — switching backends is a one-line type change (`RaylibBackend` ↔ `SDL3Backend` ↔ custom backend):
+Every application wires a `UIContext` to any `IBackend` implementation — switching backends is a one-line type change (`RaylibBackend` ↔ `SDL3OpenGLHost` ↔ custom backend):
 
 ```cpp
 #include "ZenitUI.hpp"
-#include "SDL3Backend.hpp" // or "RaylibBackend.hpp"
+#include "SDL3OpenGLHost.hpp" // or "RaylibBackend.hpp"
 
 using namespace ZenitUI;
 
@@ -143,7 +143,7 @@ See [`examples/01_hello_markup/main.cpp`](examples/01_hello_markup/main.cpp) for
 
 ## Examples & Showcase
 
-All examples (`01`–`16` plus `00_demo`) are **backend-agnostic** and build against any registered backend via `BACKEND=<name>` (defaults to `raylib`; pass `BACKEND=sdl3` for SDL3 + OpenGL 3.3).
+All examples (`01`–`16` plus `00_demo`) are **backend-agnostic** and build against any registered backend via `BACKEND=<name>` (defaults to `raylib`; pass `BACKEND=sdl3_opengl` for SDL3 + OpenGL 3.3).
 
 | Example | Focus |
 | --- | --- |
@@ -170,7 +170,7 @@ Run any example directly with:
 
 ```bash
 make run-01_hello_markup                # default backend (raylib)
-make run-01_hello_markup BACKEND=sdl3   # SDL3 + OpenGL 3.3 backend
+make run-01_hello_markup BACKEND=sdl3_opengl   # SDL3 + OpenGL 3.3 backend
 ```
 
 ---
@@ -194,16 +194,16 @@ at the repository root delegates every step to CMake so the two never drift.
 git clone [https://github.com/zLouis043/ZenitUI.git](https://github.com/zLouis043/ZenitUI.git)
 cd ZenitUI
 
-make                                  # build libZenitUI + unit tests (full text backend)
-make test                             # run headless tests (full)
-make test TEXT_BACKEND=lite           # run headless tests (lite, zero external deps)
-make examples                         # build all examples (default: raylib)
-make examples BACKEND=sdl3            # build all examples with SDL3 + GL 3.3
-make run-00_demo BACKEND=sdl3         # build + run ShowcaseApp on SDL3
-make docs                             # generate the Doxygen HTML documentation
-make bench                            # build the benchmark harness
-make dist                             # install current TEXT_BACKEND into dist/<profile>/
-make dist-all                         # install both dist/full/ and dist/lite/
+make                                         # build libZenitUI + unit tests (full text backend)
+make test                                    # run headless tests (full)
+make test TEXT_BACKEND=lite                  # run headless tests (lite, zero external deps)
+make examples                                # build all examples (default: raylib)
+make examples BACKEND=sdl3_opengl            # build all examples with SDL3 + GL 3.3
+make run-00_demo BACKEND=sdl3_opengl         # build + run ShowcaseApp on SDL3
+make docs                                    # generate the Doxygen HTML documentation
+make bench                                   # build the benchmark harness
+make dist                                    # install current TEXT_BACKEND into dist/<profile>/
+make dist-all                                # install both dist/full/ and dist/lite/
 
 ```
 
@@ -269,21 +269,23 @@ cmake -B build -DCMAKE_PREFIX_PATH=/path/to/ZenitUI/dist
 
 ### Backends & Custom Ports
 
-The core library is backend-agnostic and talks only to `IPlatform`, `IRenderer`, and `IAssetProvider` (optionally wrapped by `IBackend`). Built-in backends are opt-in:
+The core library is backend-agnostic and separates **Platforms** (`IPlatform`), **GPU Renderers** (`IGpuBackend` driven by `CommandListRenderer`), and **Assets** (`IAssetProvider` / `DefaultAssetProvider`), with optional composite **Hosts** (`IBackend`) for standalone apps:
 
-| Backend | CMake target | Purpose |
-| --- | --- | --- |
-| `raylib` | `ZenitUI::RaylibBackend` | Reference desktop GPU implementation via Raylib (`backends/raylib/`) |
-| `sdl3` | `ZenitUI::SDL3Backend` | Reference desktop GPU + HiDPI implementation via SDL3 + OpenGL 3.3 Core (`backends/sdl3/`) |
-| `mock` | `ZenitUI::MockBackend` | Headless testing & minimal backend skeleton (`backends/mock/`) |
+| Layer | Name | CMake target | Path |
+| --- | --- | --- | --- |
+| **Platform** | `sdl3` | `ZenitUI::PlatformSDL3` | `backends/platforms/sdl3/` |
+| **GPU Renderer** | `opengl` | `ZenitUI::RendererOpenGL` | `backends/renderers/opengl/` |
+| **Host** | `sdl3_opengl` | `ZenitUI::HostSDL3OpenGL` | `backends/hosts/sdl3_opengl/` |
+| **Host** | `raylib` | `ZenitUI::RaylibBackend` | `backends/hosts/raylib/` |
+| **Host** | `mock` | `ZenitUI::MockBackend` | `backends/hosts/mock/` |
 
-Enable them via `-DZENITUI_BACKENDS="raylib;sdl3;mock"` (tests pull in `mock` automatically; examples accept `-DZENITUI_EXAMPLES_BACKEND=<name>`).
-Porting ZenitUI to GLFW + bgfx, Sokol, Vulkan, or a custom engine only requires implementing `IPlatform`, `IRenderer::drawGeometry()` (plus state stacks), and `IAssetProvider`. Optional GPU capabilities (`Feature::Effects`, `Feature::NestedTargets`, `Feature::TargetSubRect`) can be opted into incrementally via `IRenderer::supports()`. See the **Writing a Custom Backend** guide in the Doxygen docs (`docs/custom_backends.dox`) and the reference implementations in `backends/`.
+Enable standalone modules via `-DZENITUI_PLATFORMS="sdl3"` / `-DZENITUI_RENDERERS="opengl"`, or composite hosts via `-DZENITUI_BACKENDS="raylib;sdl3_opengl;mock"` (tests pull in `mock` automatically; examples accept `-DZENITUI_EXAMPLES_BACKEND=<name>`).
+To embed ZenitUI in an existing engine, wire your `IPlatform`, an `IGpuBackend` wrapped in `CommandListRenderer`, and `DefaultAssetProvider` (or your own `IAssetProvider`). See `docs/custom_backends.dox` and `backends/` for reference implementations.
 
 ```cmake
 target_link_libraries(my_app PRIVATE
     ZenitUI::ZenitUI
-    ZenitUI::SDL3Backend   # or ZenitUI::RaylibBackend
+    ZenitUI::HostSDL3OpenGL   # or ZenitUI::RaylibBackend, or Platform* + Renderer* directly
 )
 ```
 
