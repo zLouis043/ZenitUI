@@ -41,7 +41,7 @@ namespace ZenitUI
 			switch (lang)
 			{
 			case ShaderLanguage::GLSL330:
-				path = dir + std::string(fileStem) + ".fs";
+				path = dir + "glsl/" + std::string(fileStem) + ".fs";
 				break;
 			case ShaderLanguage::GLSL300ES:
 				path = dir + "es300/" + std::string(fileStem) + ".fs";

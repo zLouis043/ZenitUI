@@ -242,13 +242,12 @@ if(_zenit_text_backend STREQUAL "full")
     endif()
 
     target_link_libraries(ZenitUI PRIVATE ${_zenit_ft_target} ${_zenit_hb_target} ${_zenit_sb_target})
-    target_include_directories(ZenitUI SYSTEM PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/third_party/stb")
     target_compile_definitions(ZenitUI INTERFACE ZENITUI_TEXT_BACKEND_FULL=1)
 else()
-    target_include_directories(ZenitUI SYSTEM PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/third_party/stb")
     target_compile_definitions(ZenitUI INTERFACE ZENITUI_TEXT_BACKEND_LITE=1)
 endif()
 
+target_include_directories(ZenitUI SYSTEM PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/third_party/stb")
 target_compile_features(ZenitUI PUBLIC cxx_std_20)
 
 if(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
@@ -295,15 +294,15 @@ target_link_libraries(zenit_docgen PRIVATE ZenitUI::ZenitUI)
 set(ZENITUI_PLATFORMS "" CACHE STRING
     "Semicolon-separated standalone platform adapters to build (e.g. sdl3).")
 set(ZENITUI_RENDERERS "" CACHE STRING
-    "Semicolon-separated standalone GPU renderers to build (e.g. opengl).")
+    "Semicolon-separated standalone GPU renderers to build (e.g. opengl, d3d11).")
 set(ZENITUI_BACKENDS "" CACHE STRING
-    "Semicolon-separated host backends to build (sdl3_opengl, raylib, mock).")
+    "Semicolon-separated host backends to build (sdl3_opengl, sdl3_d3d11, raylib, mock).")
 set(ZENITUI_EXAMPLES_BACKEND "raylib" CACHE STRING
-    "Host backend used by tutorial examples (sdl3_opengl, raylib).")
+    "Host backend used by tutorial examples (sdl3_opengl, sdl3_d3d11, raylib).")
 set(ZENITUI_DEMO_BACKEND "raylib" CACHE STRING
-    "Host backend used by 00_demo (sdl3_opengl, raylib).")
+    "Host backend used by 00_demo (sdl3_opengl, sdl3_d3d11, raylib).")
 set(ZENITUI_BENCH_BACKEND "" CACHE STRING
-    "Optional real host backend for GPU/rendering benchmarks (sdl3_opengl, raylib).")
+    "Optional real host backend for GPU/rendering benchmarks (sdl3_opengl, sdl3_d3d11, raylib).")
 
 function(zenitui_add_platform name)
     if(NOT TARGET ZenitPlatform_${name})
@@ -373,7 +372,7 @@ foreach(_backend IN LISTS ZENITUI_BACKENDS)
     if(NOT EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/backends/hosts/${_backend}/CMakeLists.txt")
         message(FATAL_ERROR
             "Unknown host backend '${_backend}'. "
-            "Available in backends/hosts/: sdl3_opengl, raylib, mock.")
+            "Available in backends/hosts/: sdl3_opengl, sdl3_d3d11, raylib, mock.")
     endif()
 
     add_subdirectory("backends/hosts/${_backend}")

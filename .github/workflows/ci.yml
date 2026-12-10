@@ -124,8 +124,8 @@ jobs:
             build/_deps/sheenbidi-src
             build/_deps/raylib-src
             build/_deps/sdl3-src
-          key: examples-deps-${{ runner.os }}-${{ hashFiles('CMakeLists.txt', 'backends/raylib/CMakeLists.txt', 'backends/sdl3/CMakeLists.txt') }}
-
+          key: examples-deps-${{ runner.os }}-${{ hashFiles('CMakeLists.txt', 'backends/**/CMakeLists.txt') }}
+          
       - name: Setup MSYS2 (Windows / MinGW)
         if: matrix.compiler_setup == 'msys2'
         uses: msys2/setup-msys2@v2
@@ -178,6 +178,7 @@ jobs:
         run: |
           make -j4 examples CXX=${{ matrix.cxx }} BACKEND=raylib
           make -j4 examples CXX=${{ matrix.cxx }} BACKEND=sdl3_opengl
+          make -j4 examples CXX=${{ matrix.cxx }} BACKEND=sdl3_d3d11
 
       - name: Build examples — Raylib & SDL3+OpenGL 00_demo (Windows / MSVC)
         if: matrix.compiler_setup == 'msvc'
@@ -191,6 +192,8 @@ jobs:
             -DZENITUI_DEMO_BACKEND=raylib
           cmake --build build --parallel
           cmake -S . -B build -Wno-deprecated -DZENITUI_DEMO_BACKEND=sdl3_opengl
+          cmake --build build --parallel --target 00_demo
+          cmake -S . -B build -Wno-deprecated -DZENITUI_DEMO_BACKEND=sdl3_d3d11
           cmake --build build --parallel --target 00_demo
           
   package-smoke:
