@@ -1,4 +1,4 @@
-# Generates build/docs/generated_backends.dox from backends/*/*.hpp
+# Generates build/docs/generated_backends.dox from backends/{platforms,renderers,hosts}/*/*.hpp
 # Run via: cmake -P docs/gen_backends.cmake
 
 get_filename_component(ROOT_DIR "${CMAKE_CURRENT_LIST_DIR}/.." ABSOLUTE)
@@ -18,72 +18,89 @@ function(_read_backend_tag text tag out_var)
     endif()
 endfunction()
 
-file(GLOB entries RELATIVE "${BACKENDS_DIR}" "${BACKENDS_DIR}/*")
-list(SORT entries)
-
 set(table_rows "")
 set(detail_blocks "")
 
-foreach(entry IN LISTS entries)
-    set(dir "${BACKENDS_DIR}/${entry}")
-    if(NOT IS_DIRECTORY "${dir}")
+foreach(layer IN ITEMS platforms renderers hosts)
+    set(layer_dir "${BACKENDS_DIR}/${layer}")
+    if(NOT IS_DIRECTORY "${layer_dir}")
         continue()
     endif()
 
-    file(GLOB headers RELATIVE "${dir}" "${dir}/*.hpp")
-    list(SORT headers)
+    if(layer STREQUAL "platforms")
+        set(layer_label "Platform")
+    elseif(layer STREQUAL "renderers")
+        set(layer_label "Renderer")
+    else()
+        set(layer_label "Host")
+    endif()
 
-    foreach(hdr IN LISTS headers)
-        file(READ "${dir}/${hdr}" head LIMIT 2048)
-        string(REPLACE "\r\n" "\n" head "${head}")
+    file(GLOB entries RELATIVE "${layer_dir}" "${layer_dir}/*")
+    list(SORT entries)
 
-        _read_backend_tag("${head}" "backend_name" b_name)
-        if(b_name STREQUAL "")
+    foreach(entry IN LISTS entries)
+        set(dir "${layer_dir}/${entry}")
+        if(NOT IS_DIRECTORY "${dir}")
             continue()
         endif()
 
-        _read_backend_tag("${head}" "backend_target"   b_target)
-        _read_backend_tag("${head}" "backend_role"     b_role)
-        _read_backend_tag("${head}" "backend_features" b_features)
-        _read_backend_tag("${head}" "backend_classes"  b_classes)
+        file(GLOB headers RELATIVE "${dir}" "${dir}/*.hpp")
+        list(SORT headers)
 
-        if(b_target STREQUAL "")
-            set(b_target "—")
-        else()
-            set(b_target "`${b_target}`")
-        endif()
-        if(b_role STREQUAL "")
-            set(b_role "Backend implementation in `backends/${entry}/`.")
-        endif()
-        if(b_features STREQUAL "")
-            set(b_features "Core 2D only")
-        endif()
+        foreach(hdr IN LISTS headers)
+            file(READ "${dir}/${hdr}" head LIMIT 2048)
+            string(REPLACE "\r\n" "\n" head "${head}")
 
-        set(class_refs "")
-        set(class_bullets "")
-        if(NOT b_classes STREQUAL "")
-            string(REGEX REPLACE "[ ,]+" ";" cls_list "${b_classes}")
-            foreach(cls IN LISTS cls_list)
-                if(NOT class_refs STREQUAL "")
-                    string(APPEND class_refs ", ")
-                endif()
-                string(APPEND class_refs "\\ref ${cls}")
-                string(APPEND class_bullets " * - \\ref ${cls}\n")
-            endforeach()
-        endif()
+            _read_backend_tag("${head}" "backend_name" b_name)
+            if(b_name STREQUAL "")
+                continue()
+            endif()
 
-        string(APPEND table_rows
-            " * | **${b_name}** (`${entry}`) | ${b_target} | ${b_role} | ${b_features} | ${class_refs} |\n")
+            _read_backend_tag("${head}" "backend_target"   b_target)
+            _read_backend_tag("${head}" "backend_role"     b_role)
+            _read_backend_tag("${head}" "backend_features" b_features)
+            _read_backend_tag("${head}" "backend_classes"  b_classes)
 
-        string(APPEND detail_blocks
-            " * \\section sec_backend_${entry} ${b_name} (`backends/${entry}/${hdr}`)\n"
-            " * - **CMake target:** ${b_target}\n"
-            " * - **Role:** ${b_role}\n"
-            " * - **Supported optional features:** ${b_features}\n"
-            " *\n"
-            " * **Classes:**\n"
-            "${class_bullets}"
-            " *\n")
+            if(b_target STREQUAL "")
+                set(b_target "—")
+            else()
+                set(b_target "`${b_target}`")
+            endif()
+            if(b_role STREQUAL "")
+                set(b_role "${layer_label} implementation in `backends/${layer}/${entry}/`.")
+            endif()
+            if(b_features STREQUAL "")
+                set(b_features "Core 2D only")
+            endif()
+
+            set(class_refs "")
+            set(class_bullets "")
+            if(NOT b_classes STREQUAL "")
+                string(REGEX REPLACE "[ ,]+" ";" cls_list "${b_classes}")
+                foreach(cls IN LISTS cls_list)
+                    if(NOT class_refs STREQUAL "")
+                        string(APPEND class_refs ", ")
+                    endif()
+                    string(APPEND class_refs "\\ref ${cls}")
+                    string(APPEND class_bullets " * - \\ref ${cls}\n")
+                endforeach()
+            endif()
+
+            set(rel_path "backends/${layer}/${entry}/${hdr}")
+            string(APPEND table_rows
+                " * | ${layer_label} | **${b_name}** (`${entry}`) | ${b_target} | ${b_role} | ${b_features} | ${class_refs} |\n")
+
+            string(APPEND detail_blocks
+                " * \\section sec_backend_${layer}_${entry} ${b_name} (`${rel_path}`)\n"
+                " * - **Layer:** ${layer_label}\n"
+                " * - **CMake target:** ${b_target}\n"
+                " * - **Role:** ${b_role}\n"
+                " * - **Supported optional features:** ${b_features}\n"
+                " *\n"
+                " * **Classes:**\n"
+                "${class_bullets}"
+                " *\n")
+        endforeach()
     endforeach()
 endforeach()
 
@@ -94,11 +111,12 @@ if(NOT table_rows STREQUAL "")
         "/**\n"
         " * \\page page_available_backends Available Backends\n"
         " *\n"
-        " * This catalog is generated automatically from the backend headers under `backends/`.\n"
-        " * Enable any combination via `-DZENITUI_BACKENDS=\"raylib;sdl3;mock\"`.\n"
+        " * This catalog is generated automatically from the modular headers under `backends/{platforms,renderers,hosts}/`.\n"
+        " * Enable standalone adapters via `-DZENITUI_PLATFORMS=\"sdl3\"` / `-DZENITUI_RENDERERS=\"opengl\"`,\n"
+        " * or composite hosts via `-DZENITUI_BACKENDS=\"raylib;sdl3_opengl;mock\"`.\n"
         " *\n"
-        " * | Backend | CMake Target | Role | Optional Features | Classes |\n"
-        " * | :--- | :--- | :--- | :--- | :--- |\n"
+        " * | Layer | Name | CMake Target | Role | Optional Features | Classes |\n"
+        " * | :--- | :--- | :--- | :--- | :--- | :--- |\n"
         "${table_rows}"
         " *\n"
         "${detail_blocks}"
@@ -106,8 +124,8 @@ if(NOT table_rows STREQUAL "")
         "/**\n"
         " * \\addtogroup grp_backends\n"
         " * \\par Available Backends\n"
-        " * | Backend | CMake Target | Role | Optional Features | Classes |\n"
-        " * | :--- | :--- | :--- | :--- | :--- |\n"
+        " * | Layer | Name | CMake Target | Role | Optional Features | Classes |\n"
+        " * | :--- | :--- | :--- | :--- | :--- | :--- |\n"
         "${table_rows}"
         " */\n")
 endif()

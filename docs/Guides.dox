@@ -42,8 +42,8 @@
  * | \ref grp_zmarkup | Per-context ZMarkup DSL, `UINode` / `WeakUINode`, Prefabs & `<Slot>`, `If` / `Each` (keyed), `Bindable<T>` | \ref 01_hello_markup/main.cpp "01_hello_markup", \ref 05_data_binding/main.cpp "05_data_binding", \ref 06_prefabs_slots/main.cpp "06_prefabs_slots", \ref 07_dynamic_lists/main.cpp "07_dynamic_lists" |
  * | \ref grp_zstyle | `.zstyle` cascade, `>`, `+`, `~`, `*`, `:not()`, `Theme`, custom properties, `@media`, `dir:`, linting & diagnostics | \ref 03_selectors_theme/main.cpp "03_selectors_theme", \ref 02_layout_flex/main.cpp "02_layout_flex", \ref 15_grid_dashboard/main.cpp "15_grid_dashboard", \ref 13_i18n_rtl/main.cpp "13_i18n_rtl" |
  * | \ref grp_anim | Transitions, `@keyframes`, imperative `UIAnimation`, `FilterRegistry`, `LayerCache` & shaders | \ref 11_animations/main.cpp "11_animations", \ref 12_effects_canvas/main.cpp "12_effects_canvas" |
- * | \ref grp_backends | Pluggable backends (`IBackend`, `IRenderer`, `IPlatform`, `IAssetProvider`), `TextEngine` (FreeType/HarfBuzz/SheenBidi), `Utf8`, `Debug` | \ref 01_hello_markup/main.cpp "01_hello_markup", \ref 12_effects_canvas/main.cpp "12_effects_canvas", \ref 13_i18n_rtl/main.cpp "13_i18n_rtl", \ref 00_demo/main.cpp "00_demo" |
- * * | \ref grp_inspector | Optional runtime DevTools (`Inspector`, `InspectorConfig`, Element Picker, Box-Model overlay, Style/Rules live editor, Perf graph, `DiagnosticSink`) | \ref 17_inspector/main.cpp "17_inspector" |
+ * | \ref grp_backends | Modular backends (`IPlatform`, `IGpuBackend`, `CommandListRenderer`, `DefaultAssetProvider`, `IBackend`), `TextEngine` (`full`/`lite`), `Utf8`, `Debug` | \ref 01_hello_markup/main.cpp "01_hello_markup", \ref 12_effects_canvas/main.cpp "12_effects_canvas", \ref 13_i18n_rtl/main.cpp "13_i18n_rtl", \ref 00_demo/main.cpp "00_demo" |
+ * | \ref grp_inspector | Optional runtime DevTools (`Inspector`, `InspectorConfig`, Element Picker, Box-Model overlay, Style/Rules live editor, Perf graph, `DiagnosticSink`) | \ref 17_inspector/main.cpp "17_inspector" |
  *
  * \section sec_learning_path Suggested Reading Order
  *
@@ -62,8 +62,8 @@
  *   properties, value types, selectors, pseudo-classes, and `@media` features.
  * - \subpage page_zmarkup_reference — Auto-generated reference of ZMarkup
  *   syntax, universal/structural attributes, and built-in widgets.
- * - \subpage page_custom_backends — Implement `IPlatform`, `IRenderer`,
- *   `IAssetProvider`, and `IBackend` for your own engine or graphics API.
+ * - \subpage page_custom_backends — Implement `IPlatform`, `IGpuBackend`,
+ *   `IAssetProvider`, or a composite `IBackend` host for your own engine or graphics API.
  * - \subpage page_available_backends — Auto-generated catalog of all built-in
  *   reference backends.
  * - \subpage page_inspector — Embed the optional runtime visual debugger
@@ -191,20 +191,22 @@
 
 /**
  * \defgroup grp_backends Backends, TextEngine, UTF-8 & Debugging
- * \brief Pluggable backend implementations, FreeType/HarfBuzz/SheenBidi `TextEngine`, Unicode utilities (`Utf8`), logging, and debug dumps.
+ * \brief Modular Platforms, GPU Renderers (`IGpuBackend` + `CommandListRenderer`), `DefaultAssetProvider`, `TextEngine`, Unicode utilities (`Utf8`), logging, and debug dumps.
  *
- * The core library depends solely on `IPlatform`, `IRenderer`, and
- * `IAssetProvider` (optionally wrapped by `IBackend` for multi-backend apps
- * and auto-discovered in CMake via `zenitui_register_backend()`).
- * Browse \ref page_available_backends for all built-in implementations, or
- * follow \ref page_custom_backends to port ZenitUI to your own engine.
+ * The core library separates windowing (`IPlatform`), stateless GPU execution
+ * (`IGpuBackend` driven by `CommandListRenderer` with unified 2D SDF batching),
+ * and asset loading (`IAssetProvider` / `DefaultAssetProvider`), with optional
+ * composite `IBackend` hosts auto-discovered via `zenitui_register_backend()`.
+ * Browse \ref page_available_backends for all built-in platforms, renderers,
+ * and hosts, or follow \ref page_custom_backends to port ZenitUI to your own engine.
  *
  * Fonts, textures, and shaders are loaded per context through the unified
  * `UIContext` asset facade (`ctx.loadFont`, `ctx.loadTexture`,
- * `ctx.loadEffectAsset`). `TextEngine` combines HarfBuzz OpenType shaping,
- * `SheenBidi` UAX #9 Bidi reordering, and a FreeType on-demand HiDPI glyph
- * atlas, while `ZenitUI::Debug` (`ZENITUI_DEBUG`) inspects live layout trees,
- * styles, and render stats.
+ * `ctx.loadEffectAsset`). `TextEngine` supports both a **`full`** profile
+ * (HarfBuzz OpenType shaping, `SheenBidi` UAX #9 Bidi reordering, FreeType
+ * HiDPI glyph atlas) and a zero-dependency **`lite`** profile (`stb_truetype`),
+ * while `ZenitUI::Debug` (`ZENITUI_DEBUG`) inspects live layout trees, styles,
+ * and render stats.
  *
  * **Live examples:** \ref 01_hello_markup/main.cpp "01_hello_markup" ·
  * \ref 12_effects_canvas/main.cpp "12_effects_canvas" ·

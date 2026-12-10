@@ -4,9 +4,12 @@ in vec2 v_UV;
 in vec4 v_Color;
 
 uniform sampler2D u_Texture;
-uniform vec2 u_TexSize;
-uniform vec2 direction;
-uniform float radius;
+
+layout(std140) uniform EffectParams {
+    vec2 u_TexSize;
+    vec2 direction;
+    float radius;
+};
 
 out vec4 o_Color;
 
