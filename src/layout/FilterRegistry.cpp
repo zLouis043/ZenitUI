@@ -17,7 +17,7 @@ namespace ZenitUI
         return {c.dst.width, c.dst.height};
     }
 
-    static void setTexSizeUniform(IRenderer *r, EffectHandle fx, Vec2 sz)
+    static void setTexSizeUniform(Renderer *r, EffectHandle fx, Vec2 sz)
     {
         r->setEffectVec2(fx, "u_TexSize", sz);
         r->setEffectVec2(fx, "texSize", sz); // legacy compatibility
@@ -162,7 +162,7 @@ namespace ZenitUI
         return sign * val;
     }
 
-    static void setParams(IRenderer *r, EffectHandle fx,
+    static void setParams(Renderer *r, EffectHandle fx,
                           const FilterDef &def, const FilterRef &ref)
     {
         for (const auto &p : def.params)

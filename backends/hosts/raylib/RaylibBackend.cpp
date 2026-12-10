@@ -13,6 +13,8 @@
 #include "RaylibBackend.hpp"
 
 #include <raylib.h>
+
+#include <algorithm>
 #include <cstdio>
 
 namespace ZenitUI
@@ -54,8 +56,10 @@ namespace ZenitUI
 			SetTargetFPS(config.targetFps);
 
 		platform_ = std::make_unique<RaylibPlatform>();
-		renderer_ = std::make_unique<RaylibRenderer>();
-		assets_ = std::make_unique<RaylibAssetProvider>(*renderer_);
+		gpu_ = std::make_unique<RaylibGpuBackend>();
+		renderer_ = std::make_unique<Renderer>(*gpu_);
+		renderer_->setFramebufferSize(std::max(1, GetRenderWidth()), std::max(1, GetRenderHeight()));
+		assets_ = std::make_unique<DefaultAssetProvider>(*renderer_);
 
 		initialized_ = true;
 		return true;
@@ -68,6 +72,7 @@ namespace ZenitUI
 		unbind();
 		assets_.reset();
 		renderer_.reset();
+		gpu_.reset();
 		platform_.reset();
 		CloseWindow();
 		initialized_ = false;
@@ -75,7 +80,11 @@ namespace ZenitUI
 
 	bool RaylibBackend::pollFrame()
 	{
-		return initialized_ && !WindowShouldClose();
+		if (!initialized_ || WindowShouldClose())
+			return false;
+		if (renderer_)
+			renderer_->setFramebufferSize(std::max(1, GetRenderWidth()), std::max(1, GetRenderHeight()));
+		return true;
 	}
 
 	float RaylibBackend::deltaTime() const
@@ -87,6 +96,12 @@ namespace ZenitUI
 	{
 		BeginDrawing();
 		ClearBackground(::Color{clearColor.r, clearColor.g, clearColor.b, clearColor.a});
+		if (renderer_)
+		{
+			renderer_->setFramebufferSize(std::max(1, GetRenderWidth()), std::max(1, GetRenderHeight()));
+			if (platform_)
+				renderer_->setFrameTime(platform_->time());
+		}
 	}
 
 	void RaylibBackend::endDraw()

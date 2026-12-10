@@ -31,8 +31,7 @@ endif()
 
 add_library(ZenitRaylibBackend STATIC
     RaylibPlatform.cpp
-    RaylibRenderer.cpp
-    RaylibAssetProvider.cpp
+    RaylibGpuBackend.cpp
     RaylibBackend.cpp
 )
 add_library(ZenitUI::RaylibBackend ALIAS ZenitRaylibBackend)

@@ -9,11 +9,10 @@
  * through every call. It is the boundary between the platform layer (window,
  * input, clock) and the framework (layout, style, render).
  *
- * Two interface families live here:
+ * Two subsystem layers live here:
  *
- *  - `IRenderer` — abstract drawing backend. Concrete implementations target
- *    a specific GPU API or a software rasterizer; the framework never talks
- *    to a specific backend directly.
+ *  - `Renderer` — concrete command-list renderer driving any `IGpuBackend`.
+ *    The framework never talks to a specific graphics API directly.
  *
  *  - `IPlatform` / `IAssetProvider` — abstract input and asset backends.
  *
@@ -36,7 +35,7 @@
 
 #include "platform/IPlatform.hpp"
 #include "assets/IAssetProvider.hpp"
-#include "render/IRenderer.hpp"
+#include "render/Renderer.hpp"
 #include "render/TargetPool.hpp"
 
 #include <span>
@@ -98,18 +97,18 @@ namespace ZenitUI
 		UIContext &operator=(UIContext &&) = delete;
 
 		// ---- Backends ----
-		IRenderer *renderer{nullptr};
+		Renderer *renderer{nullptr};
 		IPlatform *platform{nullptr};
 		IAssetProvider *assets{nullptr};
 
 		/**
 		 * \brief Attach renderer, platform, and asset backends to this context.
-		 * \param r         Renderer backend (non-owning).
+		 * \param r         Concrete `Renderer` instance (non-owning).
 		 * \param p         Platform backend (non-owning).
 		 * \param a         Asset provider backend (non-owning).
 		 * \param ownerSlot Optional pointer to an `IBackend::boundCtx_` slot kept in sync on detach.
 		 */
-		void attachBackend(IRenderer *r, IPlatform *p, IAssetProvider *a,
+		void attachBackend(Renderer *r, IPlatform *p, IAssetProvider *a,
 						   UIContext **ownerSlot = nullptr)
 		{
 			detachBackend();

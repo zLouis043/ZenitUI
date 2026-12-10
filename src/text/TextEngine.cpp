@@ -727,7 +727,7 @@ namespace ZenitUI
 
         // ---- Shelf-packed RGBA8 glyph atlas ----
 
-        AtlasPage *allocateAtlasSlot(IRenderer &renderer, int reqW, int reqH, int &outX, int &outY, uint32_t &outPageIdx)
+        AtlasPage *allocateAtlasSlot(Renderer &renderer, int reqW, int reqH, int &outX, int &outY, uint32_t &outPageIdx)
         {
             const int cellW = reqW + kGlyphPadding * 2;
             const int cellH = reqH + kGlyphPadding * 2;
@@ -793,7 +793,7 @@ namespace ZenitUI
             return &atlasPages.back();
         }
 
-        const AtlasGlyph *ensureGlyph(IRenderer &renderer, const GlyphKey &key)
+        const AtlasGlyph *ensureGlyph(Renderer &renderer, const GlyphKey &key)
         {
             if (auto it = glyphCache.find(key); it != glyphCache.end())
                 return &it->second;
@@ -1032,7 +1032,7 @@ namespace ZenitUI
         }
     }
 
-    void TextEngine::clearAtlas(IRenderer &renderer)
+    void TextEngine::clearAtlas(Renderer &renderer)
     {
         for (auto &page : impl_->atlasPages)
         {
@@ -1364,7 +1364,7 @@ namespace ZenitUI
 
     // ---- Batched Rendering ----
 
-    void TextEngine::draw(IRenderer &renderer,
+    void TextEngine::draw(Renderer &renderer,
                           const TextLayout &layout,
                           Rect bounds,
                           Color color,

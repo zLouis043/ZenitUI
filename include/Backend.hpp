@@ -4,12 +4,13 @@
  * \file Backend.hpp
  * \brief Unified host interface (`IBackend`) for backend-agnostic ZenitUI apps.
  *
- * Applications that want to switch between Raylib, SDL3, or custom backends
+ * Applications that want to switch between Raylib, SDL3, GLFW, or custom hosts
  * without changing their main loop or asset loading can own an `IBackend`
  * instance instead of calling library-specific window/context APIs directly.
  *
  * Users integrating ZenitUI into an existing engine can still instantiate
- * `IPlatform`, `IRenderer`, and `IAssetProvider` directly without `IBackend`.
+ * `IPlatform`, `IGpuBackend` (wrapped by `Renderer`), and `IAssetProvider`
+ * directly without `IBackend`.
  */
 
 #include "UIContext.hpp"
@@ -75,8 +76,11 @@ namespace ZenitUI
 		/** \brief Access the underlying platform adapter. */
 		virtual IPlatform &platform() = 0;
 
-		/** \brief Access the underlying renderer adapter. */
-		virtual IRenderer &renderer() = 0;
+		/** \brief Access the underlying GPU backend. */
+		virtual IGpuBackend &gpuBackend() = 0;
+
+		/** \brief Access the concrete command-list renderer. */
+		virtual Renderer &renderer() = 0;
 
 		/** \brief Access the underlying asset provider. */
 		virtual IAssetProvider &assets() = 0;

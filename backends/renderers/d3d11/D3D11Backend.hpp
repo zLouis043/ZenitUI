@@ -26,7 +26,7 @@ namespace ZenitUI
 	 *        2D SDF Uber-Shader, MSAA off-screen targets, and native `EffectParams` reflection.
 	 *
 	 * Pass the active backbuffer `ID3D11RenderTargetView*` as `nativeFrameContext`
-	 * (via `CommandListRenderer::setNativeFrameContext()`) before `endFrame()`.
+	 * (via `Renderer::setNativeFrameContext()`) before `endFrame()`.
 	 */
 	class D3D11Backend final : public IGpuBackend
 	{

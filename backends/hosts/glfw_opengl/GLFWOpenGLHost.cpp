@@ -90,7 +90,7 @@ namespace ZenitUI
 			return false;
 		}
 
-		renderer_ = std::make_unique<CommandListRenderer>(*gpu_);
+		renderer_ = std::make_unique<Renderer>(*gpu_);
 		renderer_->setGeometryMode(config.geometryMode);
 		assets_ = std::make_unique<DefaultAssetProvider>(*renderer_);
 

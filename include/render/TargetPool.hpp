@@ -1,6 +1,6 @@
 #pragma once
 
-#include "IRenderer.hpp"
+#include "Renderer.hpp"
 #include <vector>
 
 namespace ZenitUI
@@ -25,7 +25,7 @@ namespace ZenitUI
             return rounded < MAX_DIM ? rounded : MAX_DIM;
         }
 
-        TargetHandle acquire(IRenderer &r, int w, int h, RenderStats *stats = nullptr)
+        TargetHandle acquire(Renderer &r, int w, int h, RenderStats *stats = nullptr)
         {
             if (w <= 0 || h <= 0)
                 return {};
@@ -73,7 +73,7 @@ namespace ZenitUI
             }
         }
 
-        void trim(IRenderer &r, RenderStats *stats = nullptr, int graceFrames = 120)
+        void trim(Renderer &r, RenderStats *stats = nullptr, int graceFrames = 120)
         {
             const uint64_t grace = graceFrames > 0 ? static_cast<uint64_t>(graceFrames) : 1u;
             for (auto it = entries_.begin(); it != entries_.end();)
@@ -97,7 +97,7 @@ namespace ZenitUI
             frameIndex_++;
         }
 
-        void clear(IRenderer &r, RenderStats *stats = nullptr)
+        void clear(Renderer &r, RenderStats *stats = nullptr)
         {
             for (auto &e : entries_)
             {

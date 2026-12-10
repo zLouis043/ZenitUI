@@ -35,7 +35,7 @@ namespace ZenitUI
      */
 
     class Layout;
-    class IRenderer;
+    class Renderer;
     struct UIContext;
 
     /** \brief Execution pattern for a filter definition. */
@@ -90,7 +90,7 @@ namespace ZenitUI
     struct FilterContext
     {
         UIContext *ui{nullptr};       ///< Owning UI context (assets, target pool, render stats).
-        IRenderer *renderer{nullptr}; ///< Active renderer backend.
+        Renderer *renderer{nullptr}; ///< Active renderer backend.
         Layout *node{nullptr};        ///< Filtered node currently being rendered.
         TargetHandle src{};           ///< Source off-screen target for this pass.
         TargetHandle scratch{};       ///< Intermediate target for full-res separable/custom passes.

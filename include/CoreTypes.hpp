@@ -109,7 +109,7 @@ namespace ZenitUI
     }
 
     /**
-     * \brief Interleaved 2D vertex passed to `IRenderer::drawGeometry`.
+     * \brief Interleaved 2D vertex passed to `Renderer::drawGeometry`.
      *
      * Coordinates are in logical pixels. For untextured geometry, set `uv` to
      * `{0.5f, 0.5f}` so backends binding a 1x1 white texture sample cleanly.
