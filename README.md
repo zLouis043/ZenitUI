@@ -76,28 +76,28 @@ the same per-context ZStyle cascade, input routing, and rendering pipeline.
 | **Styling (ZStyle)** | CSS-like cascade (`#id` > `.class` > `Tag`), combinators (` `, `>`, `+`, `~`), universal `*` and `:not(...)`, `:hover` `:pressed` `:focus` `:checked` `:disabled`, `::part`, live inherited custom properties (`--token` / `var()`), `@media` queries, `dir: ltr \| rtl \| auto`, `cursor:`, nine-slice `background-texture`, `text-overflow: ellipsis`, `white-space: nowrap`, and structured diagnostics with typo suggestions |
 | **Animations** | Opt-in per-property transitions, CSS `@keyframes`, imperative `UIAnimation` tracks with reverse/chaining, and per-`::part` animations |
 | **Input & UX** | Hover / pressed / focus state machine, `Tab` focus scopes, pointer capture, `passThrough`, Drag & Drop (`draggable`, `droppable`, `DragPayload`, custom ghosts, Escape cancel), native system cursors (`CursorShape`), OS IME composition (`setTextInputRect`), right-click, context menus, and system clipboard integration |
-| **Effects** | `filter: blur(...) drop-shadow(...)`, custom fragment shaders via `loadEffectAsset()`, extensible `FilterRegistry`, `box-shadow`, automatic off-screen `TargetPool` reuse, and static **`LayerCache`** baking |
+| **Effects** | `filter: blur(...) drop-shadow(...)`, custom fragment shaders via `loadEffectAsset()` (`glsl/` and `hlsl/`), extensible `FilterRegistry`, analytical GPU SDF `box-shadow`, automatic off-screen `TargetPool` reuse, and static **`LayerCache`** baking |
 | **Widgets** | `Text`, `Button`, `Panel`, `Toggle`, `Checkbox`, `Slider`, `ProgressBar`, `TextInput`, `TextArea`, `ScrollView`, `VirtualView`, `VirtualList` (50k+ rows with FIFO prefab recycling), **`Table`** (virtualized 10k+ rows, sorting, column resize, sticky synced header, custom cells), **`TabView`**, **`SplitPane`**, **`TreeView`**, **`MenuBar`**, `Dropdown`, `Modal`, `Tooltip`, `Popup`, `ContextMenu`, `CanvasLayout`, `ImageContainer` |
 | **Data binding** | `Bindable<T>` — observable values with lifetime-safe RAII `Bindable<T>::Subscription` handles and zero external dependencies |
-| **Performance** | Compact 8-byte tagged `Value`, Copy-on-Write `SharedPropMap` / `FontStack` / cold style vectors, lazy `StyleResolver` & `AnimationPlayer`, `ThemeCache` with `:root` token versioning, and zero-alloc `drawChildren` fast path |
+| **Performance** | Compact 8-byte tagged `Value`, Copy-on-Write `SharedPropMap` / `FontStack` / cold style vectors, lazy `StyleResolver` & `AnimationPlayer`, `ThemeCache` with `:root` token versioning, single-pass `RenderFrameData` command batching, and zero-alloc `drawChildren` fast path |
 | **i18n, Unicode & Text** | Dual text backend (`-DZENITUI_TEXT_BACKEND=full \| lite`): **`full`** (default) pairs HarfBuzz OpenType shaping, **SheenBidi (UAX #9)** Bidi visual reordering and split selection rects, multi-script font fallback (Latin, Arabic, Hebrew, CJK), and FreeType HiDPI glyph atlas; **`lite`** uses vendored `stb_truetype` for a zero-external-dependency, offline-ready core build |
-| **Backends & Assets** | Backend-agnostic `IBackend` / `IPlatform` / `IRenderer` / `IAssetProvider` architecture with unified `UIContext` asset facade (`loadFont`, `loadTexture`, `loadEffectAsset`) and `zenitui_register_backend()` auto-discovery. Ships with **Raylib**, **SDL3 + OpenGL 3.3** (HiDPI), and headless **Mock** backends |
-| **Debugging** | Optional `Debug::dumpStyle` / `dumpTree` / `dumpTheme` / `dumpParts` / `dumpRenderStats` and structured `Logger` with source locations |
+| **Backends & Assets** | Modular `IPlatform` × `IGpuBackend` (+ concrete `Renderer`) × `IAssetProvider` (`DefaultAssetProvider`) architecture with unified `UIContext` asset facade (`loadFont`, `loadTexture`, `loadEffectAsset`) and `zenitui_register_backend()` auto-discovery. Ships with **SDL3** / **GLFW** platforms, **OpenGL 3.3** / **Direct3D 11** GPU backends, **Raylib**, and headless **Mock** |
+| **Debugging** | Optional `ZenitUI::Inspector` DevTools, `Debug::dumpStyle` / `dumpTree` / `dumpTheme` / `dumpParts` / `dumpRenderStats`, and structured `Logger` with source locations |
 
 ---
 
 ## Quick start
 
-Every application wires a `UIContext` to any `IBackend` implementation — switching backends is a one-line type change (`RaylibBackend` ↔ `SDL3OpenGLHost` ↔ custom backend):
+Every application wires a `UIContext` to any `IBackend` host — switching hosts is a one-line type change (`SDL3OpenGLHost` ↔ `SDL3D3D11Host` ↔ `GLFWOpenGLHost` ↔ `GLFWD3D11Host` ↔ `RaylibBackend`):
 
 ```cpp
 #include "ZenitUI.hpp"
-#include "SDL3OpenGLHost.hpp" // or "RaylibBackend.hpp"
+#include "SDL3OpenGLHost.hpp" // or "SDL3D3D11Host.hpp", "GLFWOpenGLHost.hpp", "RaylibBackend.hpp"
 
 using namespace ZenitUI;
 
 int main() {
-    SDL3Backend backend; // or RaylibBackend backend;
+    SDL3OpenGLHost backend; // or RaylibBackend backend;
     UIContext ctx;
 
     WindowConfig cfg;
@@ -108,7 +108,7 @@ int main() {
     if (!backend.initAndBind(cfg, ctx))
         return 1;
 
-    ctx.setDefaultFont(ctx.loadFont("inter", "assets/fonts/Inter-Regular.ttf"));
+    ctx.setDefaultFont(ctx.loadFont("inter", "assets/fonts/Inter/Inter_18pt-Regular.ttf"));
     ZMarkup::loadStyleString(R"zs(
         .page { width: 100%; height: 100%; justify: center; align-items: center; background: #0F1117; }
         Button { padding: 12px 20px; radius: 8px; background: #2563EB; color: #FFFFFF; cursor: pointer; }
@@ -143,7 +143,7 @@ See [`examples/01_hello_markup/main.cpp`](examples/01_hello_markup/main.cpp) for
 
 ## Examples & Showcase
 
-All examples (`01`–`16` plus `00_demo`) are **backend-agnostic** and build against any registered backend via `BACKEND=<name>` (defaults to `raylib`; pass `BACKEND=sdl3_opengl` for SDL3 + OpenGL 3.3).
+All examples (`01`–`17` plus `00_demo`) are **backend-agnostic** and build against any registered host via `BACKEND=<name>` (`raylib`, `sdl3_opengl`, `sdl3_d3d11`, `glfw_opengl`, `glfw_d3d11`).
 
 | Example | Focus |
 | --- | --- |
@@ -159,7 +159,7 @@ All examples (`01`–`16` plus `00_demo`) are **backend-agnostic** and build aga
 | `09_drag_drop` | Drag & Drop Kanban board: `draggable`/`droppable`, `DragPayload`, `canAcceptDrop()`, custom ghosts, Escape cancel |
 | `10_overlays_cursors` | Portal overlays (`Modal`, anchored `Popup`, `ContextMenu`, `Tooltip::attach`) and native OS cursor gallery |
 | `11_animations` | Opt-in CSS transitions, `::part` styling, looping `@keyframes`, and chained imperative `UIAnimation` tracks |
-| `12_effects_canvas` | Post-processing filters (`blur`, `drop-shadow`, custom `sepia`), `CanvasLayout` + `hue_shift.fs`, custom `IRenderer` widget, nine-slice, `LayerCache` / `TargetPool` stats |
+| `12_effects_canvas` | Post-processing filters (`blur`, `drop-shadow`, custom `sepia`), `CanvasLayout` + `hue_shift` shader, custom `Renderer` widget, nine-slice, `LayerCache` / `TargetPool` stats |
 | `13_i18n_rtl` | Inherited `dir: rtl` layout mirroring, `SheenBidi` UAX #9 mixed-script Bidi, Arabic/Hebrew/CJK font fallback, and IME input |
 | `14_desktop_workspace` | IDE-style desktop shell: `MenuBar` with checkable items & submenus, nested `SplitPane`s, lazy-loaded `TreeView` + structured `ContextMenu`, `TabView` (`Top`/`Bottom`), `ImageContainer` (`ObjectFit` + `sourceRect`), and a 5,550-node `FlatTreeModel` + `VirtualView` |
 | `15_grid_dashboard` | Responsive 2D `Grid` dashboard: live track presets (`Bento`, `Equal 4-Col`, `Mixed auto+fr`), `column-gap`/`row-gap`, nested grids, RTL mirroring, and `@media` breakpoints |
@@ -169,8 +169,11 @@ All examples (`01`–`16` plus `00_demo`) are **backend-agnostic** and build aga
 Run any example directly with:
 
 ```bash
-make run-01_hello_markup                # default backend (raylib)
-make run-01_hello_markup BACKEND=sdl3_opengl   # SDL3 + OpenGL 3.3 backend
+make run-01_hello_markup                       # default host (raylib)
+make run-01_hello_markup BACKEND=sdl3_opengl   # SDL3 + OpenGL 3.3
+make run-01_hello_markup BACKEND=sdl3_d3d11    # SDL3 + Direct3D 11 (Windows)
+make run-01_hello_markup BACKEND=glfw_opengl   # GLFW + OpenGL 3.3
+make run-01_hello_markup BACKEND=glfw_d3d11    # GLFW + Direct3D 11 (Windows)
 ```
 
 ---
@@ -199,12 +202,11 @@ make test                                    # run headless tests (full)
 make test TEXT_BACKEND=lite                  # run headless tests (lite, zero external deps)
 make examples                                # build all examples (default: raylib)
 make examples BACKEND=sdl3_opengl            # build all examples with SDL3 + GL 3.3
-make run-00_demo BACKEND=sdl3_opengl         # build + run ShowcaseApp on SDL3
+make run-00_demo BACKEND=glfw_d3d11          # build + run ShowcaseApp on GLFW + D3D11
 make docs                                    # generate the Doxygen HTML documentation
 make bench                                   # build the benchmark harness
 make dist                                    # install current TEXT_BACKEND into dist/<profile>/
 make dist-all                                # install both dist/full/ and dist/lite/
-
 ```
 
 ### Without the Makefile
@@ -220,14 +222,12 @@ cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release \
   -DZENITUI_TEXT_BACKEND=lite -DZENITUI_ALLOW_FETCH=OFF
 cmake --build build
 ctest --test-dir build --output-on-failure
-
 ```
 
 ### `dist/` — consumable artifacts
 
 ```bash
 make dist-all      # → dist/full/ and dist/lite/
-
 ```
 
 ```text
@@ -240,7 +240,6 @@ dist/
     ├── include/...               # public headers
     ├── lib/libZenitUI.a          # standalone static library
     └── lib/cmake/ZenitUI/...     # CMake package files
-
 ```
 
 ---
@@ -269,23 +268,28 @@ cmake -B build -DCMAKE_PREFIX_PATH=/path/to/ZenitUI/dist
 
 ### Backends & Custom Ports
 
-The core library is backend-agnostic and separates **Platforms** (`IPlatform`), **GPU Renderers** (`IGpuBackend` driven by `CommandListRenderer`), and **Assets** (`IAssetProvider` / `DefaultAssetProvider`), with optional composite **Hosts** (`IBackend`) for standalone apps:
+The core library is backend-agnostic and separates **Platforms** (`IPlatform`), **GPU Backends** (`IGpuBackend`, driven by core `Renderer`), and **Assets** (`IAssetProvider` / `DefaultAssetProvider`), with optional composite **Hosts** (`IBackend`) for standalone apps:
 
 | Layer | Name | CMake target | Path |
 | --- | --- | --- | --- |
 | **Platform** | `sdl3` | `ZenitUI::PlatformSDL3` | `backends/platforms/sdl3/` |
-| **GPU Renderer** | `opengl` | `ZenitUI::RendererOpenGL` | `backends/renderers/opengl/` |
+| **Platform** | `glfw` | `ZenitUI::PlatformGLFW` | `backends/platforms/glfw/` |
+| **GPU Backend** | `opengl` | `ZenitUI::RendererOpenGL` | `backends/renderers/opengl/` |
+| **GPU Backend** | `d3d11` | `ZenitUI::RendererD3D11` | `backends/renderers/d3d11/` |
 | **Host** | `sdl3_opengl` | `ZenitUI::HostSDL3OpenGL` | `backends/hosts/sdl3_opengl/` |
+| **Host** | `sdl3_d3d11` | `ZenitUI::HostSDL3D3D11` | `backends/hosts/sdl3_d3d11/` |
+| **Host** | `glfw_opengl` | `ZenitUI::HostGLFWOpenGL` | `backends/hosts/glfw_opengl/` |
+| **Host** | `glfw_d3d11` | `ZenitUI::HostGLFWD3D11` | `backends/hosts/glfw_d3d11/` |
 | **Host** | `raylib` | `ZenitUI::RaylibBackend` | `backends/hosts/raylib/` |
 | **Host** | `mock` | `ZenitUI::MockBackend` | `backends/hosts/mock/` |
 
-Enable standalone modules via `-DZENITUI_PLATFORMS="sdl3"` / `-DZENITUI_RENDERERS="opengl"`, or composite hosts via `-DZENITUI_BACKENDS="raylib;sdl3_opengl;mock"` (tests pull in `mock` automatically; examples accept `-DZENITUI_EXAMPLES_BACKEND=<name>`).
-To embed ZenitUI in an existing engine, wire your `IPlatform`, an `IGpuBackend` wrapped in `CommandListRenderer`, and `DefaultAssetProvider` (or your own `IAssetProvider`). See `docs/custom_backends.dox` and `backends/` for reference implementations.
+Enable standalone modules via `-DZENITUI_PLATFORMS="sdl3;glfw"` / `-DZENITUI_RENDERERS="opengl;d3d11"`, or composite hosts via `-DZENITUI_BACKENDS="raylib;sdl3_opengl;mock"` (tests pull in `mock` automatically; examples accept `-DZENITUI_EXAMPLES_BACKEND=<name>`).
+To embed ZenitUI in an existing engine, wire your `IPlatform`, an `IGpuBackend` wrapped in `Renderer`, and `DefaultAssetProvider` (or your own `IAssetProvider`). See `docs/custom_backends.dox` and `backends/` for reference implementations.
 
 ```cmake
 target_link_libraries(my_app PRIVATE
     ZenitUI::ZenitUI
-    ZenitUI::HostSDL3OpenGL   # or ZenitUI::RaylibBackend, or Platform* + Renderer* directly
+    ZenitUI::HostSDL3OpenGL   # or HostSDL3D3D11 / HostGLFWOpenGL / HostGLFWD3D11 / RaylibBackend
 )
 ```
 
@@ -306,8 +310,8 @@ make docs
 Then open `build/docs/html/index.html` in your browser. The documentation includes:
 
 * **Main Guide & Mental Model** (`docs/Guides.dox`) — frame pipeline, module overview, and suggested reading order.
-* **Writing a Custom Backend** (`docs/custom_backends.dox`) — wiring `UIContext`, minimal vs optional features, behavioral invariants, and `zenitui_register_backend()` auto-registration.
-* **Topic Modules** — Core & Layout, Built-in Widgets, ZMarkup & Data Binding, ZStyle & Diagnostics, Animations & Filters, and Backends & Debugging.
+* **Writing a Custom Backend** (`docs/custom_backends.dox`) — wiring `UIContext`, `IGpuBackend` invariants, shader contracts, and `zenitui_register_backend()` auto-registration.
+* **Topic Modules** — Core & Layout, Built-in Widgets, ZMarkup & Data Binding, ZStyle & Diagnostics, Animations & Filters, Inspector, and Backends & Debugging.
 * **Examples & Backends Galleries** — automatically assembled from `examples/` and `backends/` by `docs/gen_examples.cmake` and `docs/gen_backends.cmake`.
 
 ---
@@ -341,7 +345,7 @@ inspector.detach();
 
 ## Status
 
-ZenitUI **1.0.0** is ready for production use. The core API — `Layout` / `TLayout`, built-in widgets, 2D `Grid`, `Table`, ZStyle, ZMarkup, `Bindable<T>`, `VirtualList`, Drag & Drop, i18n/RTL/Bidi, animations, filters, and the `IBackend` / `IPlatform` / `IRenderer` / `IAssetProvider` backend interfaces — is stable and verified across GCC, Clang, Apple Clang, MinGW-w64, and MSVC by the headless test suite and cross-backend example builds.
+ZenitUI **1.0.0** is ready for production use. The core API — `Layout` / `TLayout`, built-in widgets, 2D `Grid`, `Table`, ZStyle, ZMarkup, `Bindable<T>`, `VirtualList`, Drag & Drop, i18n/RTL/Bidi, animations, filters, `Inspector`, and the `IBackend` / `IPlatform` / `IGpuBackend` (+ `Renderer`) / `IAssetProvider` architecture — is stable and verified across GCC, Clang, Apple Clang, MinGW-w64, and MSVC by the headless test suite and cross-backend example builds.
 
 > **Accessibility note:** Keyboard navigation (`Tab` focus scopes, `Enter`, `Escape`, arrow navigation) and OS IME composition are built in, but native OS screen-reader integration (UI Automation, NSAccessibility, AT-SPI) is not yet implemented and is planned for a post-1.0 release.
 
@@ -355,4 +359,4 @@ Contributions, bug reports, and custom backend ports are welcome. See [CONTRIBUT
 
 ## License
 
-[MIT](LICENSE) © 2026 zLouis043 — Vendored `stb_truetype` (`lite` text backend) is dual-licensed under Public Domain (Unlicense) / MIT, and bundled font assets (Inter, Noto Sans Arabic, Noto Sans Hebrew) are licensed under the [SIL Open Font License 1.1](assets/fonts/OFL.txt). See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) for full third-party license details.
+[MIT](LICENSE) © 2026 zLouis043 — Vendored `stb_truetype` (`lite` text backend) and `stb_image` (`DefaultAssetProvider`) are dual-licensed under Public Domain (Unlicense) / MIT, and bundled font assets (Inter, Noto Sans Arabic, Noto Sans Hebrew) are licensed under the [SIL Open Font License 1.1](assets/fonts/OFL.txt). See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) for full third-party license details.

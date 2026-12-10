@@ -1,5 +1,8 @@
 #include "MockBackend.hpp"
 
+#include <algorithm>
+#include <cmath>
+
 namespace ZenitUI::Test
 {
 	Env::Env()
@@ -58,11 +61,20 @@ namespace ZenitUI::Test
 	{
 		if (root && root->context() != &ctx)
 			root->attachContext(&ctx);
+
+		const float dpi = (platform.dpiScale() > 0.01f) ? platform.dpiScale() : 1.0f;
+		renderer.setDpiScale(dpi);
+		renderer.setFramebufferSize(
+			std::max(1, static_cast<int>(std::lround(platform.viewport.x * dpi))),
+			std::max(1, static_cast<int>(std::lround(platform.viewport.y * dpi))));
+
 		ctx.beginFrame(dt);
 		root->updateTree(dt);
 		root->measure(platform.viewport.x, platform.viewport.y);
 		root->arrange({0.0f, 0.0f, platform.viewport.x, platform.viewport.y});
+		renderer.beginFrame();
 		root->draw();
+		renderer.endFrame();
 		ctx.endFrame();
 	}
 
@@ -77,6 +89,7 @@ namespace ZenitUI::Test
 	bool MockBackend::init(const WindowConfig &config)
 	{
 		mockPlatform.viewport = {static_cast<float>(config.width), static_cast<float>(config.height)};
+		mockRenderer.setFramebufferSize(std::max(1, config.width), std::max(1, config.height));
 		framesPolled_ = 0;
 		running_ = true;
 		return true;
@@ -102,6 +115,7 @@ namespace ZenitUI::Test
 	std::string_view MockBackend::name() const { return "Mock (Headless)"; }
 
 	IPlatform &MockBackend::platform() { return mockPlatform; }
-	IRenderer &MockBackend::renderer() { return mockRenderer; }
+	IGpuBackend &MockBackend::gpuBackend() { return mockRenderer.gpuBackend(); }
+	Renderer &MockBackend::renderer() { return mockRenderer; }
 	IAssetProvider &MockBackend::assets() { return mockAssets; }
 } // namespace ZenitUI::Test

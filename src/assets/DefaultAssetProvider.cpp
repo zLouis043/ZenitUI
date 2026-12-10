@@ -40,7 +40,7 @@ namespace ZenitUI
 		}
 	} // namespace
 
-	DefaultAssetProvider::DefaultAssetProvider(IRenderer &renderer) : renderer_(renderer) {}
+	DefaultAssetProvider::DefaultAssetProvider(Renderer &renderer) : renderer_(renderer) {}
 
 	DefaultAssetProvider::~DefaultAssetProvider()
 	{
@@ -174,12 +174,7 @@ namespace ZenitUI
 		if (name.empty() || !desc.valid())
 			return {};
 
-		EffectHandle handle{};
-		if (auto *fxDev = dynamic_cast<IEffectDevice *>(&renderer_))
-			handle = fxDev->createEffect(desc);
-		else if (!desc.isBinary())
-			handle = renderer_.createEffect(desc.fragmentSource, desc.vertexSource);
-
+		EffectHandle handle = renderer_.createEffect(desc);
 		if (!handle.valid())
 			return {};
 
