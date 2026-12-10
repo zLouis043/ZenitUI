@@ -292,17 +292,17 @@ target_link_libraries(zenit_docgen PRIVATE ZenitUI::ZenitUI)
 
 # ---- Modular Platforms, GPU Renderers & Composite Hosts ----
 set(ZENITUI_PLATFORMS "" CACHE STRING
-    "Semicolon-separated standalone platform adapters to build (e.g. sdl3).")
+    "Semicolon-separated standalone platform adapters to build (e.g. sdl3, glfw).")
 set(ZENITUI_RENDERERS "" CACHE STRING
     "Semicolon-separated standalone GPU renderers to build (e.g. opengl, d3d11).")
 set(ZENITUI_BACKENDS "" CACHE STRING
-    "Semicolon-separated host backends to build (sdl3_opengl, sdl3_d3d11, raylib, mock).")
+    "Semicolon-separated host backends to build (sdl3_opengl, sdl3_d3d11, glfw_opengl, glfw_d3d11, raylib, mock).")
 set(ZENITUI_EXAMPLES_BACKEND "raylib" CACHE STRING
-    "Host backend used by tutorial examples (sdl3_opengl, sdl3_d3d11, raylib).")
+    "Host backend used by tutorial examples (sdl3_opengl, sdl3_d3d11, glfw_opengl, glfw_d3d11, raylib).")
 set(ZENITUI_DEMO_BACKEND "raylib" CACHE STRING
-    "Host backend used by 00_demo (sdl3_opengl, sdl3_d3d11, raylib).")
+    "Host backend used by 00_demo (sdl3_opengl, sdl3_d3d11, glfw_opengl, glfw_d3d11, raylib).")
 set(ZENITUI_BENCH_BACKEND "" CACHE STRING
-    "Optional real host backend for GPU/rendering benchmarks (sdl3_opengl, sdl3_d3d11, raylib).")
+    "Optional real host backend for GPU/rendering benchmarks (sdl3_opengl, sdl3_d3d11, glfw_opengl, glfw_d3d11, raylib).")
 
 function(zenitui_add_platform name)
     if(NOT TARGET ZenitPlatform_${name})
