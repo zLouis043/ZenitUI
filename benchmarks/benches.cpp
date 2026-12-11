@@ -74,7 +74,7 @@ namespace
         env.reset();
         env.renderer.supportsEffects = true;
         env.renderer.supportsTargetSubRect = true;
-        env.renderer.currentClip = {0.0f, 0.0f, 800.0f, 600.0f};
+        env.renderer.setFramebufferSize(800, 600);
         env.assets.registerEffect("blur");
         env.assets.registerEffect("dropShadow");
     }
