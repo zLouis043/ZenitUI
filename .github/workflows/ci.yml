@@ -210,7 +210,7 @@ jobs:
             libasound2-dev \
             libpulse-dev
 
-      - name: Build examples — Raylib, SDL3+OpenGL & GLFW+OpenGL (Linux)
+      - name: Build examples — Raylib, Platform x Renderer (Hosts) (Linux)
         if: runner.os == 'Linux'
         run: |
           make -j4 examples CXX=${{ matrix.cxx }} BACKEND=raylib
@@ -292,13 +292,15 @@ jobs:
           cmake --build build-lite --parallel
           ctest --test-dir build-lite --output-on-failure --no-tests=error
 
-      - name: Build examples — Raylib, SDL3+OpenGL & GLFW+OpenGL (macOS)
+      - name: Build examples — Raylib, Platform x Renderer (Hosts) (macOS)
         run: |
           make -j4 examples CXX=clang++ BACKEND=raylib
           make -j4 examples CXX=clang++ BACKEND=sdl3_opengl
           make -j4 examples CXX=clang++ BACKEND=glfw_opengl
           make -j4 examples CXX=clang++ BACKEND=sdl3_vulkan
           make -j4 examples CXX=clang++ BACKEND=glfw_vulkan
+          make -j4 examples CXX=clang++ BACKEND=sdl3_metal
+          make -j4 examples CXX=clang++ BACKEND=glfw_metal
 
   package-smoke:
     name: Package install & find_package smoke test
