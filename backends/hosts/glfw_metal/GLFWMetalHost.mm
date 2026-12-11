@@ -82,7 +82,7 @@ namespace ZenitUI
 				return false;
 			}
 
-			mtl_->nsWindow = (__bridge NSWindow *)glfwGetCocoaWindow(window_);
+			mtl_->nsWindow = (NSWindow *)glfwGetCocoaWindow(window_);
 			if (!mtl_->nsWindow || !mtl_->nsWindow.contentView)
 			{
 				logError("GLFWMetalHost", "", 0, 0, "glfwGetCocoaWindow returned nil");
