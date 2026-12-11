@@ -8,6 +8,7 @@
 #endif
 
 #include "GLFWVulkanHost.hpp"
+#include "VulkanValidation.hpp"
 #include "Logger.hpp"
 
 // <vulkan/vulkan.h> is already included via GLFWVulkanHost.hpp with VK_NO_PROTOTYPES,
@@ -242,8 +243,12 @@ namespace ZenitUI
 
 		swapchainImageViews_.resize(actualImgs, VK_NULL_HANDLE);
 		swapchainFramebuffers_.resize(actualImgs, VK_NULL_HANDLE);
+		renderFinishedSemaphores_.resize(actualImgs, VK_NULL_HANDLE);
 
 		VkRenderPass rp = gpu_->swapchainRenderPass();
+		VkSemaphoreCreateInfo semCi{};
+		semCi.sType = VK_STRUCTURE_TYPE_SEMAPHORE_CREATE_INFO;
+
 		for (uint32_t i = 0; i < actualImgs; ++i)
 		{
 			VkImageViewCreateInfo ivci{};
@@ -265,6 +270,9 @@ namespace ZenitUI
 			fbci.layers = 1;
 			if (gDevProc.vkCreateFramebuffer(device_, &fbci, nullptr, &swapchainFramebuffers_[i]) != VK_SUCCESS)
 				return false;
+
+			if (gDevProc.vkCreateSemaphore(device_, &semCi, nullptr, &renderFinishedSemaphores_[i]) != VK_SUCCESS)
+				return false;
 		}
 
 		swapchainDirty_ = false;
@@ -275,6 +283,11 @@ namespace ZenitUI
 	{
 		if (!device_)
 			return;
+		for (VkSemaphore sem : renderFinishedSemaphores_)
+			if (sem != VK_NULL_HANDLE)
+				gDevProc.vkDestroySemaphore(device_, sem, nullptr);
+		renderFinishedSemaphores_.clear();
+
 		for (VkFramebuffer fb : swapchainFramebuffers_)
 			if (fb != VK_NULL_HANDLE)
 				gDevProc.vkDestroyFramebuffer(device_, fb, nullptr);
@@ -337,6 +350,11 @@ namespace ZenitUI
 		}
 #endif
 
+		std::vector<const char *> instLayers;
+		bool hasDebugUtils = false;
+		VulkanDetail::appendValidationIfEnabled(&glfwVkProcLoader, instExts, instLayers, hasDebugUtils);
+		VkDebugUtilsMessengerCreateInfoEXT dbgCi = VulkanDetail::makeDebugMessengerCreateInfo();
+
 		VkApplicationInfo appInfo{};
 		appInfo.sType = VK_STRUCTURE_TYPE_APPLICATION_INFO;
 		appInfo.pApplicationName = config.title.c_str();
@@ -347,7 +365,10 @@ namespace ZenitUI
 
 		VkInstanceCreateInfo ici{};
 		ici.sType = VK_STRUCTURE_TYPE_INSTANCE_CREATE_INFO;
+		ici.pNext = hasDebugUtils ? &dbgCi : nullptr;
 		ici.pApplicationInfo = &appInfo;
+		ici.enabledLayerCount = static_cast<uint32_t>(instLayers.size());
+		ici.ppEnabledLayerNames = instLayers.empty() ? nullptr : instLayers.data();
 		ici.enabledExtensionCount = static_cast<uint32_t>(instExts.size());
 		ici.ppEnabledExtensionNames = instExts.empty() ? nullptr : instExts.data();
 #if defined(__APPLE__) && defined(VK_INSTANCE_CREATE_ENUMERATE_PORTABILITY_BIT_KHR)
@@ -359,6 +380,9 @@ namespace ZenitUI
 			logError("GLFWVulkanHost", "", 0, 0, "vkCreateInstance failed");
 			return false;
 		}
+
+		if (hasDebugUtils)
+			debugMessenger_ = VulkanDetail::createDebugMessenger(&glfwVkProcLoader, instance_);
 
 		if (!gInstProc.load(instance_))
 		{
@@ -419,13 +443,16 @@ namespace ZenitUI
 		dqci.queueCount = 1;
 		dqci.pQueuePriorities = &queuePrio;
 
-		const char *devExts[] = {VK_KHR_SWAPCHAIN_EXTENSION_NAME};
+		std::vector<const char *> devExts = {VK_KHR_SWAPCHAIN_EXTENSION_NAME};
+		if (VulkanDetail::hasDeviceExtension(&glfwVkProcLoader, instance_, physDev_, "VK_KHR_portability_subset"))
+			devExts.push_back("VK_KHR_portability_subset");
+
 		VkDeviceCreateInfo dci{};
 		dci.sType = VK_STRUCTURE_TYPE_DEVICE_CREATE_INFO;
 		dci.queueCreateInfoCount = 1;
 		dci.pQueueCreateInfos = &dqci;
-		dci.enabledExtensionCount = 1;
-		dci.ppEnabledExtensionNames = devExts;
+		dci.enabledExtensionCount = static_cast<uint32_t>(devExts.size());
+		dci.ppEnabledExtensionNames = devExts.data();
 
 		if (gInstProc.vkCreateDevice(physDev_, &dci, nullptr, &device_) != VK_SUCCESS || !device_)
 		{
@@ -504,10 +531,10 @@ namespace ZenitUI
 			VkSubpassDependency dep{};
 			dep.srcSubpass = VK_SUBPASS_EXTERNAL;
 			dep.dstSubpass = 0;
-			dep.srcStageMask = VK_PIPELINE_STAGE_COLOR_ATTACHMENT_OUTPUT_BIT;
+			dep.srcStageMask = VK_PIPELINE_STAGE_COLOR_ATTACHMENT_OUTPUT_BIT | VK_PIPELINE_STAGE_FRAGMENT_SHADER_BIT;
 			dep.dstStageMask = VK_PIPELINE_STAGE_COLOR_ATTACHMENT_OUTPUT_BIT;
-			dep.srcAccessMask = 0;
-			dep.dstAccessMask = VK_ACCESS_COLOR_ATTACHMENT_WRITE_BIT;
+			dep.srcAccessMask = VK_ACCESS_COLOR_ATTACHMENT_WRITE_BIT | VK_ACCESS_SHADER_READ_BIT;
+			dep.dstAccessMask = VK_ACCESS_COLOR_ATTACHMENT_READ_BIT | VK_ACCESS_COLOR_ATTACHMENT_WRITE_BIT;
 
 			VkRenderPassCreateInfo rpci{};
 			rpci.sType = VK_STRUCTURE_TYPE_RENDER_PASS_CREATE_INFO;
@@ -555,8 +582,7 @@ namespace ZenitUI
 
 			VkSemaphoreCreateInfo sci{};
 			sci.sType = VK_STRUCTURE_TYPE_SEMAPHORE_CREATE_INFO;
-			if (gDevProc.vkCreateSemaphore(device_, &sci, nullptr, &f.imageAvailable) != VK_SUCCESS ||
-				gDevProc.vkCreateSemaphore(device_, &sci, nullptr, &f.renderFinished) != VK_SUCCESS)
+			if (gDevProc.vkCreateSemaphore(device_, &sci, nullptr, &f.imageAvailable) != VK_SUCCESS)
 				return false;
 		}
 
@@ -589,8 +615,6 @@ namespace ZenitUI
 					gDevProc.vkDestroyFence(device_, f.inFlightFence, nullptr);
 				if (f.imageAvailable)
 					gDevProc.vkDestroySemaphore(device_, f.imageAvailable, nullptr);
-				if (f.renderFinished)
-					gDevProc.vkDestroySemaphore(device_, f.renderFinished, nullptr);
 				if (f.cmdBuf)
 					gDevProc.vkFreeCommandBuffers(device_, f.cmdPool, 1, &f.cmdBuf);
 				if (f.cmdPool)
@@ -614,6 +638,8 @@ namespace ZenitUI
 			gInstProc.vkDestroySurfaceKHR(instance_, surface_, nullptr);
 			surface_ = VK_NULL_HANDLE;
 		}
+
+		VulkanDetail::destroyDebugMessenger(&glfwVkProcLoader, instance_, debugMessenger_);
 
 		if (instance_ && gInstProc.vkDestroyInstance)
 		{
@@ -738,10 +764,6 @@ namespace ZenitUI
 
 		FrameSync &fs = frames_[frameIndex_ % static_cast<uint32_t>(frames_.size())];
 		gDevProc.vkWaitForFences(device_, 1, &fs.inFlightFence, VK_TRUE, UINT64_MAX);
-		gDevProc.vkResetFences(device_, 1, &fs.inFlightFence);
-		gDevProc.vkResetCommandPool(device_, fs.cmdPool, 0);
-
-		gpu_->beginHostFrame(frameIndex_);
 
 		uint32_t imgIdx = 0;
 		VkResult acq = gDevProc.vkAcquireNextImageKHR(
@@ -751,8 +773,14 @@ namespace ZenitUI
 			recreateSwapchain(fbW, fbH);
 			return;
 		}
+		if (acq != VK_SUCCESS && acq != VK_SUBOPTIMAL_KHR)
+			return;
 		if (acq == VK_SUBOPTIMAL_KHR)
 			swapchainDirty_ = true;
+
+		gDevProc.vkResetFences(device_, 1, &fs.inFlightFence);
+		gDevProc.vkResetCommandPool(device_, fs.cmdPool, 0);
+		gpu_->beginHostFrame(frameIndex_);
 
 		currentImageIndex_ = imgIdx;
 
@@ -803,6 +831,7 @@ namespace ZenitUI
 			renderer_->setNativeFrameContext(nullptr);
 
 		FrameSync &fs = frames_[frameIndex_ % static_cast<uint32_t>(frames_.size())];
+		VkSemaphore renderFinished = renderFinishedSemaphores_[currentImageIndex_];
 
 		VkImageMemoryBarrier toPresent{};
 		toPresent.sType = VK_STRUCTURE_TYPE_IMAGE_MEMORY_BARRIER;
@@ -831,14 +860,14 @@ namespace ZenitUI
 		si.commandBufferCount = 1;
 		si.pCommandBuffers = &fs.cmdBuf;
 		si.signalSemaphoreCount = 1;
-		si.pSignalSemaphores = &fs.renderFinished;
+		si.pSignalSemaphores = &renderFinished;
 
 		gDevProc.vkQueueSubmit(graphicsQueue_, 1, &si, fs.inFlightFence);
 
 		VkPresentInfoKHR pi{};
 		pi.sType = VK_STRUCTURE_TYPE_PRESENT_INFO_KHR;
 		pi.waitSemaphoreCount = 1;
-		pi.pWaitSemaphores = &fs.renderFinished;
+		pi.pWaitSemaphores = &renderFinished;
 		pi.swapchainCount = 1;
 		pi.pSwapchains = &swapchain_;
 		pi.pImageIndices = &currentImageIndex_;

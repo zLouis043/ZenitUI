@@ -1,5 +1,6 @@
 #include "VulkanBackend.hpp"
 #include "VulkanBuiltInShaders.hpp"
+#include "SpirvReflector.hpp"
 #include "Logger.hpp"
 
 #include <algorithm>
@@ -13,251 +14,10 @@ namespace ZenitUI
 {
 	namespace
 	{
-		constexpr uint32_t kSpvMagic = 0x07230203u;
-		constexpr uint16_t kSpvOpName = 5u;
-		constexpr uint16_t kSpvOpMemberName = 6u;
-		constexpr uint16_t kSpvOpTypeInt = 21u;
-		constexpr uint16_t kSpvOpTypeFloat = 22u;
-		constexpr uint16_t kSpvOpTypeVector = 23u;
-		constexpr uint16_t kSpvOpTypeMatrix = 24u;
-		constexpr uint16_t kSpvOpTypeSampledImage = 27u;
-		constexpr uint16_t kSpvOpTypeStruct = 30u;
-		constexpr uint16_t kSpvOpTypePointer = 32u;
-		constexpr uint16_t kSpvOpVariable = 59u;
-		constexpr uint16_t kSpvOpDecorate = 71u;
-		constexpr uint16_t kSpvOpMemberDecorate = 72u;
-
-		constexpr uint32_t kSpvDecBlock = 2u;
-		constexpr uint32_t kSpvDecBinding = 33u;
-		constexpr uint32_t kSpvDecOffset = 35u;
-		constexpr uint32_t kSpvStorageUniformConstant = 0u;
-		constexpr uint32_t kSpvStorageUniform = 2u;
-
-		uint32_t alignUpU32(uint32_t v, uint32_t a) noexcept
-		{
-			const uint32_t align = (a > 1u) ? a : 1u;
-			return ((v + align - 1u) / align) * align;
-		}
-
 		VkDeviceSize alignUpSize(VkDeviceSize v, VkDeviceSize a) noexcept
 		{
 			const VkDeviceSize align = (a > 1u) ? a : 1u;
 			return ((v + align - 1u) / align) * align;
-		}
-
-		std::string readSpvString(const uint32_t *words, uint32_t maxWords)
-		{
-			std::string out;
-			const char *chars = reinterpret_cast<const char *>(words);
-			const size_t maxBytes = static_cast<size_t>(maxWords) * 4u;
-			for (size_t i = 0; i < maxBytes && chars[i] != '\0'; ++i)
-				out.push_back(chars[i]);
-			return out;
-		}
-
-		// Lightweight native SPIR-V binary reflector for ZenitUI's EffectParams (binding 1)
-		// and optional extra sampled-image textures (bindings 2..3 -> slots 0..1).
-		void reflectSpirv(std::span<const uint8_t> bytecode, UniformLayout &out)
-		{
-			if (bytecode.size() < 20 || (bytecode.size() % 4) != 0)
-				return;
-
-			const size_t wordCount = bytecode.size() / 4;
-			std::vector<uint32_t> words(wordCount);
-			std::memcpy(words.data(), bytecode.data(), bytecode.size());
-			if (words[0] != kSpvMagic)
-				return;
-
-			struct TypeInfo
-			{
-				enum class Kind
-				{
-					Unknown,
-					Float,
-					Int,
-					Vector,
-					Matrix,
-					Struct,
-					Pointer,
-					SampledImage
-				} kind{Kind::Unknown};
-				uint32_t elemType{0};
-				uint32_t count{0};
-				std::vector<uint32_t> members;
-			};
-
-			struct VarInfo
-			{
-				uint32_t ptrType{0};
-				uint32_t storageClass{0};
-			};
-
-			std::unordered_map<uint32_t, std::string> names;
-			std::unordered_map<uint64_t, std::string> memberNames;
-			std::unordered_map<uint32_t, uint32_t> bindings;
-			std::unordered_map<uint64_t, uint32_t> memberOffsets;
-			std::unordered_map<uint32_t, TypeInfo> types;
-			std::unordered_map<uint32_t, VarInfo> vars;
-
-			auto packKey = [](uint32_t id, uint32_t member) -> uint64_t
-			{
-				return (static_cast<uint64_t>(id) << 32) | static_cast<uint64_t>(member);
-			};
-
-			size_t i = 5;
-			while (i < wordCount)
-			{
-				const uint32_t header = words[i];
-				const uint16_t op = static_cast<uint16_t>(header & 0xFFFFu);
-				const uint16_t len = static_cast<uint16_t>(header >> 16);
-				if (len == 0 || i + len > wordCount)
-					break;
-
-				switch (op)
-				{
-				case kSpvOpName:
-					if (len >= 3)
-						names[words[i + 1]] = readSpvString(&words[i + 2], len - 2u);
-					break;
-				case kSpvOpMemberName:
-					if (len >= 4)
-						memberNames[packKey(words[i + 1], words[i + 2])] = readSpvString(&words[i + 3], len - 3u);
-					break;
-				case kSpvOpDecorate:
-					if (len >= 4 && words[i + 2] == kSpvDecBinding)
-						bindings[words[i + 1]] = words[i + 3];
-					else if (len >= 3 && words[i + 2] == kSpvDecBlock)
-						(void)0;
-					break;
-				case kSpvOpMemberDecorate:
-					if (len >= 5 && words[i + 3] == kSpvDecOffset)
-						memberOffsets[packKey(words[i + 1], words[i + 2])] = words[i + 4];
-					break;
-				case kSpvOpTypeInt:
-					if (len >= 4)
-						types[words[i + 1]] = {TypeInfo::Kind::Int, 0, words[i + 2], {}};
-					break;
-				case kSpvOpTypeFloat:
-					if (len >= 3)
-						types[words[i + 1]] = {TypeInfo::Kind::Float, 0, words[i + 2], {}};
-					break;
-				case kSpvOpTypeVector:
-					if (len >= 4)
-						types[words[i + 1]] = {TypeInfo::Kind::Vector, words[i + 2], words[i + 3], {}};
-					break;
-				case kSpvOpTypeMatrix:
-					if (len >= 4)
-						types[words[i + 1]] = {TypeInfo::Kind::Matrix, words[i + 2], words[i + 3], {}};
-					break;
-				case kSpvOpTypeSampledImage:
-					if (len >= 3)
-						types[words[i + 1]] = {TypeInfo::Kind::SampledImage, words[i + 2], 0, {}};
-					break;
-				case kSpvOpTypeStruct:
-					if (len >= 2)
-					{
-						TypeInfo ti{};
-						ti.kind = TypeInfo::Kind::Struct;
-						for (uint16_t m = 2; m < len; ++m)
-							ti.members.push_back(words[i + m]);
-						types[words[i + 1]] = std::move(ti);
-					}
-					break;
-				case kSpvOpTypePointer:
-					if (len >= 4)
-						types[words[i + 1]] = {TypeInfo::Kind::Pointer, words[i + 3], words[i + 2], {}};
-					break;
-				case kSpvOpVariable:
-					if (len >= 4)
-						vars[words[i + 2]] = {words[i + 1], words[i + 3]};
-					break;
-				default:
-					break;
-				}
-				i += len;
-			}
-
-			for (const auto &[varId, var] : vars)
-			{
-				auto bit = bindings.find(varId);
-				if (bit == bindings.end())
-					continue;
-				const uint32_t binding = bit->second;
-
-				auto ptit = types.find(var.ptrType);
-				if (ptit == types.end() || ptit->second.kind != TypeInfo::Kind::Pointer)
-					continue;
-				const uint32_t pointeeId = ptit->second.elemType;
-				auto tit = types.find(pointeeId);
-				if (tit == types.end())
-					continue;
-
-				if (var.storageClass == kSpvStorageUniform && binding == 1u &&
-					tit->second.kind == TypeInfo::Kind::Struct)
-				{
-					uint32_t maxEnd = 0;
-					for (uint32_t m = 0; m < tit->second.members.size(); ++m)
-					{
-						const uint64_t mk = packKey(pointeeId, m);
-						auto nit = memberNames.find(mk);
-						auto oit = memberOffsets.find(mk);
-						if (nit == memberNames.end() || oit == memberOffsets.end())
-							continue;
-
-						const uint32_t offset = oit->second;
-						const auto &mt = types[tit->second.members[m]];
-						UniformFieldType ftype = UniformFieldType::Float;
-						uint32_t fsize = 4;
-
-						if (mt.kind == TypeInfo::Kind::Float)
-						{
-							ftype = UniformFieldType::Float;
-							fsize = 4;
-						}
-						else if (mt.kind == TypeInfo::Kind::Int)
-						{
-							ftype = UniformFieldType::Int;
-							fsize = 4;
-						}
-						else if (mt.kind == TypeInfo::Kind::Vector)
-						{
-							if (mt.count == 2)
-							{
-								ftype = UniformFieldType::Vec2;
-								fsize = 8;
-							}
-							else if (mt.count == 3)
-							{
-								ftype = UniformFieldType::Vec3;
-								fsize = 12;
-							}
-							else if (mt.count == 4)
-							{
-								ftype = UniformFieldType::Vec4;
-								fsize = 16;
-							}
-						}
-						else if (mt.kind == TypeInfo::Kind::Matrix)
-						{
-							ftype = UniformFieldType::Mat4;
-							fsize = 64;
-						}
-
-						out.fields.push_back(UniformFieldDesc{nit->second, offset, fsize, ftype});
-						maxEnd = std::max(maxEnd, offset + fsize);
-					}
-					if (maxEnd > 0)
-						out.blockSize = alignUpU32(maxEnd, 16u);
-				}
-				else if (var.storageClass == kSpvStorageUniformConstant &&
-						 tit->second.kind == TypeInfo::Kind::SampledImage &&
-						 binding >= 2u && binding < 2u + kMaxExtraEffectTextures)
-				{
-					auto nit = names.find(varId);
-					if (nit != names.end() && !nit->second.empty())
-						out.extraTextures.push_back(TextureSlotDesc{nit->second, binding - 2u});
-				}
-			}
 		}
 
 		// Column-major orthographic projection for Vulkan NDC: (0,0)->(-1,-1), (W,H)->(+1,+1)
@@ -472,7 +232,8 @@ namespace ZenitUI
 			BufferArena index;
 			BufferArena uniform;
 			BufferArena staging;
-			VkDescriptorPool descPool{VK_NULL_HANDLE};
+			std::vector<VkDescriptorPool> descPools;
+			size_t activeDescPool{0};
 			std::vector<GarbageItem> garbage;
 		};
 
@@ -816,8 +577,8 @@ namespace ZenitUI
 		}
 
 		VkPipeline buildPipeline(VkShaderModule vs, VkShaderModule fs,
-								 VkRenderPass rp, VkSampleCountFlagBits samples,
-								 BlendMode blend)
+                         VkRenderPass rp, VkSampleCountFlagBits samples,
+                         BlendMode blend, uint32_t vertexAttrCount = 5u)
 		{
 			VkPipelineShaderStageCreateInfo stages[2]{};
 			stages[0].sType = VK_STRUCTURE_TYPE_PIPELINE_SHADER_STAGE_CREATE_INFO;
@@ -846,7 +607,8 @@ namespace ZenitUI
 			vi.sType = VK_STRUCTURE_TYPE_PIPELINE_VERTEX_INPUT_STATE_CREATE_INFO;
 			vi.vertexBindingDescriptionCount = 1;
 			vi.pVertexBindingDescriptions = &binding;
-			vi.vertexAttributeDescriptionCount = static_cast<uint32_t>(attrs.size());
+			vi.vertexAttributeDescriptionCount = std::min<uint32_t>(
+				vertexAttrCount, static_cast<uint32_t>(attrs.size()));
 			vi.pVertexAttributeDescriptions = attrs.data();
 
 			VkPipelineInputAssemblyStateCreateInfo ia{};
@@ -903,7 +665,8 @@ namespace ZenitUI
 		}
 
 		bool createPipelineVariants(VkShaderModule vs, VkShaderModule fs,
-									std::array<std::array<VkPipeline, 3>, 2> &out)
+										std::array<std::array<VkPipeline, 3>, 2> &out,
+										uint32_t vertexAttrCount = 5u)
 		{
 			for (int targetKind = 0; targetKind < 2; ++targetKind)
 			{
@@ -911,7 +674,7 @@ namespace ZenitUI
 				VkSampleCountFlagBits samples = (targetKind == 0) ? VK_SAMPLE_COUNT_1_BIT : msaaSamples;
 				for (int b = 0; b < 3; ++b)
 				{
-					out[targetKind][b] = buildPipeline(vs, fs, rp, samples, static_cast<BlendMode>(b));
+					out[targetKind][b] = buildPipeline(vs, fs, rp, samples, static_cast<BlendMode>(b), vertexAttrCount);
 					if (out[targetKind][b] == VK_NULL_HANDLE)
 						return false;
 				}
@@ -1083,6 +846,54 @@ namespace ZenitUI
 			vkFreeMemory(device, stageMem, nullptr);
 			return true;
 		}
+
+		VkDescriptorPool createDescriptorPoolBlock()
+		{
+			VkDescriptorPoolSize poolSizes[2]{
+				{VK_DESCRIPTOR_TYPE_COMBINED_IMAGE_SAMPLER, 3072},
+				{VK_DESCRIPTOR_TYPE_UNIFORM_BUFFER_DYNAMIC, 1024},
+			};
+			VkDescriptorPoolCreateInfo dpci{};
+			dpci.sType = VK_STRUCTURE_TYPE_DESCRIPTOR_POOL_CREATE_INFO;
+			dpci.maxSets = 1024;
+			dpci.poolSizeCount = 2;
+			dpci.pPoolSizes = poolSizes;
+			VkDescriptorPool pool = VK_NULL_HANDLE;
+			if (vkCreateDescriptorPool(device, &dpci, nullptr, &pool) != VK_SUCCESS)
+				return VK_NULL_HANDLE;
+			return pool;
+		}
+
+		VkDescriptorSet allocateDescriptorSet(FrameArena &fa)
+		{
+			while (true)
+			{
+				if (fa.activeDescPool >= fa.descPools.size())
+				{
+					VkDescriptorPool pool = createDescriptorPoolBlock();
+					if (pool == VK_NULL_HANDLE)
+						return VK_NULL_HANDLE;
+					fa.descPools.push_back(pool);
+				}
+
+				VkDescriptorSetAllocateInfo dsai{};
+				dsai.sType = VK_STRUCTURE_TYPE_DESCRIPTOR_SET_ALLOCATE_INFO;
+				dsai.descriptorPool = fa.descPools[fa.activeDescPool];
+				dsai.descriptorSetCount = 1;
+				dsai.pSetLayouts = &descSetLayout;
+
+				VkDescriptorSet dset = VK_NULL_HANDLE;
+				const VkResult res = vkAllocateDescriptorSets(device, &dsai, &dset);
+				if (res == VK_SUCCESS)
+					return dset;
+				if (res == VK_ERROR_OUT_OF_POOL_MEMORY || res == VK_ERROR_FRAGMENTED_POOL)
+				{
+					++fa.activeDescPool;
+					continue;
+				}
+				return VK_NULL_HANDLE;
+			}
+		}
 	};
 
 	VulkanBackend::VulkanBackend(const VulkanBackendInitInfo &info)
@@ -1205,17 +1016,10 @@ namespace ZenitUI
 		impl_->frames.resize(impl_->framesInFlight);
 		for (auto &fa : impl_->frames)
 		{
-			VkDescriptorPoolSize poolSizes[2]{
-				{VK_DESCRIPTOR_TYPE_COMBINED_IMAGE_SAMPLER, 1536},
-				{VK_DESCRIPTOR_TYPE_UNIFORM_BUFFER_DYNAMIC, 512},
-			};
-			VkDescriptorPoolCreateInfo dpci{};
-			dpci.sType = VK_STRUCTURE_TYPE_DESCRIPTOR_POOL_CREATE_INFO;
-			dpci.maxSets = 512;
-			dpci.poolSizeCount = 2;
-			dpci.pPoolSizes = poolSizes;
-			if (impl_->vkCreateDescriptorPool(impl_->device, &dpci, nullptr, &fa.descPool) != VK_SUCCESS)
+			VkDescriptorPool pool = impl_->createDescriptorPoolBlock();
+			if (!pool)
 				return;
+			fa.descPools.push_back(pool);
 		}
 
 		const uint8_t whitePx[4] = {255, 255, 255, 255};
@@ -1295,8 +1099,10 @@ namespace ZenitUI
 			destroyArena(fa.index);
 			destroyArena(fa.uniform);
 			destroyArena(fa.staging);
-			if (fa.descPool)
-				impl_->vkDestroyDescriptorPool(impl_->device, fa.descPool, nullptr);
+			for (VkDescriptorPool pool : fa.descPools)
+				if (pool)
+					impl_->vkDestroyDescriptorPool(impl_->device, pool, nullptr);
+			fa.descPools.clear();
 		}
 		impl_->frames.clear();
 
@@ -1351,7 +1157,9 @@ namespace ZenitUI
 		fa.index.used = 0;
 		fa.uniform.used = 0;
 		fa.staging.used = 0;
-		impl_->vkResetDescriptorPool(impl_->device, fa.descPool, 0);
+		for (VkDescriptorPool pool : fa.descPools)
+			impl_->vkResetDescriptorPool(impl_->device, pool, 0);
+		fa.activeDescPool = 0;
 	}
 
 	void VulkanBackend::waitIdle()
@@ -1565,7 +1373,7 @@ namespace ZenitUI
 		fx.fragMod = fragMod;
 		fx.ownsVert = ownsVert;
 
-		if (!impl_->createPipelineVariants(vertMod, fragMod, fx.pipelines))
+		if (!impl_->createPipelineVariants(vertMod, fragMod, fx.pipelines, ownsVert ? 5u : 3u))
 		{
 			for (auto &row : fx.pipelines)
 				for (VkPipeline p : row)
@@ -1578,7 +1386,7 @@ namespace ZenitUI
 		}
 
 		if (outReflectedLayout)
-			reflectSpirv(desc.fragmentBytecode, *outReflectedLayout);
+			VulkanDetail::reflectSpirv(desc.fragmentBytecode, *outReflectedLayout);
 
 		const uint32_t id = impl_->nextId++;
 		impl_->effects[id] = fx;
@@ -1794,13 +1602,8 @@ namespace ZenitUI
 				impl_->vkCmdSetScissor(cmd, 0, 1, &scissor);
 
 				// Allocate per-draw descriptor set from the frame's resettable pool
-				VkDescriptorSetAllocateInfo dsai{};
-				dsai.sType = VK_STRUCTURE_TYPE_DESCRIPTOR_SET_ALLOCATE_INFO;
-				dsai.descriptorPool = fa.descPool;
-				dsai.descriptorSetCount = 1;
-				dsai.pSetLayouts = &impl_->descSetLayout;
-				VkDescriptorSet dset = VK_NULL_HANDLE;
-				if (impl_->vkAllocateDescriptorSets(impl_->device, &dsai, &dset) != VK_SUCCESS)
+				VkDescriptorSet dset = impl_->allocateDescriptorSet(fa);
+				if (!dset)
 					continue;
 
 				VkDescriptorImageInfo img0{impl_->linearSampler, resolveView(d.texture), VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL};
