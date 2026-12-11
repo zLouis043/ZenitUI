@@ -58,15 +58,15 @@
  *
  * \section sec_guides Topic Guides
  *
- * - \subpage page_zstyle_reference — Auto-generated reference of all ZStyle
+ * - \ref page_zstyle_reference — Auto-generated reference of all ZStyle
  *   properties, value types, selectors, pseudo-classes, and `@media` features.
- * - \subpage page_zmarkup_reference — Auto-generated reference of ZMarkup
+ * - \ref page_zmarkup_reference — Auto-generated reference of ZMarkup
  *   syntax, universal/structural attributes, and built-in widgets.
- * - \subpage page_custom_backends — Implement `IPlatform`, `IGpuBackend`,
+ * - \ref page_custom_backends — Implement `IPlatform`, `IGpuBackend`,
  *   `IAssetProvider`, or a composite `IBackend` host for your own engine or graphics API.
- * - \subpage page_available_backends — Auto-generated catalog of all built-in
+ * - \ref page_available_backends — Auto-generated catalog of all built-in
  *   reference backends.
- * - \subpage page_inspector — Embed the optional runtime visual debugger
+ * - \ref page_inspector — Embed the optional runtime visual debugger
  *   (`ZenitUI::Inspector`) in an isolated `UIContext` with Push/Overlay
  *   viewport modes, live style editing, and telemetry.
  */
