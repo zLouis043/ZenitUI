@@ -90,7 +90,7 @@
  *   `supportsNestedTargets`, `supportsTargetSubRect`,
  *   `supportsNativeReflection`, `uniformAlignment`).
  *
- * Consult \ref ZenitUI::OpenGLBackend and \ref ZenitUI::D3D11Backend for full
+ * Consult \ref ZenitUI::OpenGLBackend , \ref ZenitUI::D3D11Backend and \ref ZenitUI::VulkanBackend for full
  * GPU SDF implementations, \ref ZenitUI::RaylibGpuBackend for a minimal
  * CPU-tessellated `IGpuBackend` (`supportsGpuSdf = false`),
  * \ref ZenitUI::SDL3Platform / \ref ZenitUI::GLFWPlatform for `IPlatform`, and
@@ -134,13 +134,16 @@
  *    `drawTarget()` V coordinates automatically.
  * 7. **Canonical shader contract (`EffectParams` block)**:
  *    Custom fragment shaders receive `v_UV`, `v_Color`, primary texture
- *    `u_Texture` (unit/register 0), optional extra textures, and a single
- *    `EffectParams` uniform/constant block bound at slot 1
- *    (`layout(std140) uniform EffectParams` in GLSL under `assets/shaders/glsl/`,
- *    `cbuffer EffectParams : register(b1)` in HLSL under `assets/shaders/hlsl/`,
- *    aligned to `GpuCapabilities::uniformAlignment`). Backends with native
- *    reflection populate `UniformLayout` in `createEffect()`; precompiled
- *    bytecode backends accept an explicit `EffectDesc::layout`.
+ *    `u_Texture` (unit/register/binding 0), optional extra textures, and a single
+ *    `EffectParams` uniform/constant block bound at slot 1, aligned to
+ *    `GpuCapabilities::uniformAlignment`:
+ *    - GLSL 330 (`assets/shaders/glsl/`): `layout(std140) uniform EffectParams`
+ *    - HLSL (`assets/shaders/hlsl/`): `cbuffer EffectParams : register(b1)`
+ *    - SPIR-V (`assets/shaders/spv/`, compiled from GLSL 450 in `assets/shaders/vk_glsl/`
+ *      preserving `OpName`/`OpMemberName`): `layout(set = 0, binding = 1, std140) uniform EffectParams`
+ *    Backends with native reflection (including `VulkanBackend`'s SPIR-V reflector)
+ *    populate `UniformLayout` in `createEffect()`; stripped bytecode backends accept
+ *    an explicit `EffectDesc::layout`.
  * 8. **Cursor & IME hooks (`IPlatform`)**:
  *    `setCursor(CursorShape)` and `setTextInputRect(Rect, float)` are optional
  *    (default no-ops) and already deduplicated by `UIContext`.
@@ -184,6 +187,6 @@
  * automatically with its layer, CMake target, optional features, and class
  * references:
  *
- * - \subpage page_available_backends "Available Backends" — full auto-generated catalog of all built-in platforms, renderers, and hosts.
+ * - \ref page_available_backends "Available Backends" — full auto-generated catalog of all built-in platforms, renderers, and hosts.
  * - \ref grp_backends — complete module API reference.
  */
