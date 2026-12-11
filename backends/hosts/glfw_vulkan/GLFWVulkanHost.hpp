@@ -62,7 +62,6 @@ namespace ZenitUI
 			VkCommandBuffer cmdBuf{VK_NULL_HANDLE};
 			VkFence inFlightFence{VK_NULL_HANDLE};
 			VkSemaphore imageAvailable{VK_NULL_HANDLE};
-			VkSemaphore renderFinished{VK_NULL_HANDLE};
 		};
 
 		bool initVulkan(const WindowConfig &config);
@@ -74,6 +73,7 @@ namespace ZenitUI
 		GLFWwindow *window_{nullptr};
 
 		VkInstance instance_{VK_NULL_HANDLE};
+		VkDebugUtilsMessengerEXT debugMessenger_{VK_NULL_HANDLE};
 		VkSurfaceKHR surface_{VK_NULL_HANDLE};
 		VkPhysicalDevice physDev_{VK_NULL_HANDLE};
 		VkDevice device_{VK_NULL_HANDLE};
@@ -90,6 +90,7 @@ namespace ZenitUI
 		std::vector<VkImage> swapchainImages_;
 		std::vector<VkImageView> swapchainImageViews_;
 		std::vector<VkFramebuffer> swapchainFramebuffers_;
+		std::vector<VkSemaphore> renderFinishedSemaphores_;
 
 		static constexpr uint32_t kFramesInFlight = 2;
 		std::vector<FrameSync> frames_;
