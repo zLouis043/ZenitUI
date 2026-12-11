@@ -143,7 +143,7 @@ See [`examples/01_hello_markup/main.cpp`](examples/01_hello_markup/main.cpp) for
 
 ## Examples & Showcase
 
-All examples (`01`–`17` plus `00_demo`) are **backend-agnostic** and build against any registered host via `BACKEND=<name>` (`raylib`, `sdl3_opengl`, `sdl3_d3d11`, `sdl3_vulkan`, `glfw_opengl`, `glfw_d3d11`, `glfw_vulkan`).
+All examples (`01`–`17` plus `00_demo`) are **backend-agnostic** and build against any registered host via `BACKEND=<name>` (`raylib`, `sdl3_opengl`, `sdl3_d3d11`, `sdl3_vulkan`, `sdl3_metal`, `glfw_opengl`, `glfw_d3d11`, `glfw_vulkan`, `glfw_metal`).
 
 | Example | Focus |
 | --- | --- |
@@ -277,12 +277,15 @@ The core library is backend-agnostic and separates **Platforms** (`IPlatform`), 
 | **GPU Backend** | `opengl` | `ZenitUI::RendererOpenGL` | `backends/renderers/opengl/` |
 | **GPU Backend** | `d3d11` | `ZenitUI::RendererD3D11` | `backends/renderers/d3d11/` |
 | **GPU Backend** | `vulkan` | `ZenitUI::RendererVulkan` | `backends/renderers/vulkan/` |
+| **GPU Backend** | `metal` | `ZenitUI::RendererMetal` | `backends/renderers/metal/` |
 | **Host** | `sdl3_opengl` | `ZenitUI::HostSDL3OpenGL` | `backends/hosts/sdl3_opengl/` |
 | **Host** | `sdl3_d3d11` | `ZenitUI::HostSDL3D3D11` | `backends/hosts/sdl3_d3d11/` |
 | **Host** | `sdl3_vulkan` | `ZenitUI::HostSDL3Vulkan` | `backends/hosts/sdl3_vulkan/` |
+| **Host** | `sdl3_metal` | `ZenitUI::HostSDL3Metal` | `backends/hosts/sdl3_metal/` |
 | **Host** | `glfw_opengl` | `ZenitUI::HostGLFWOpenGL` | `backends/hosts/glfw_opengl/` |
 | **Host** | `glfw_d3d11` | `ZenitUI::HostGLFWD3D11` | `backends/hosts/glfw_d3d11/` |
 | **Host** | `glfw_vulkan` | `ZenitUI::HostGLFWVulkan` | `backends/hosts/glfw_vulkan/` |
+| **Host** | `glfw_metal` | `ZenitUI::HostGLFWMetal` | `backends/hosts/glfw_metal/` |
 | **Host** | `raylib` | `ZenitUI::RaylibBackend` | `backends/hosts/raylib/` |
 | **Host** | `mock` | `ZenitUI::MockBackend` | `backends/hosts/mock/` |
 

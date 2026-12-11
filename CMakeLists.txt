@@ -3,6 +3,7 @@ project(ZenitUI VERSION 1.0.0 LANGUAGES C CXX)
 
 if(APPLE)
     enable_language(OBJC)
+    enable_language(OBJCXX)
 endif()
 
 set(_zenit_top_level OFF)
@@ -25,6 +26,7 @@ set(ZENITUI_TEXT_BACKEND "full" CACHE STRING
     "Text shaping & rasterization profile: 'full' (FreeType+HarfBuzz+SheenBidi) or 'lite' (stb_truetype, zero external deps).")
 set_property(CACHE ZENITUI_TEXT_BACKEND PROPERTY STRINGS full lite)
 string(TOLOWER "${ZENITUI_TEXT_BACKEND}" _zenit_text_backend)
+
 if(NOT _zenit_text_backend STREQUAL "full" AND NOT _zenit_text_backend STREQUAL "lite")
     message(FATAL_ERROR
         "Invalid ZENITUI_TEXT_BACKEND='${ZENITUI_TEXT_BACKEND}'. Expected 'full' or 'lite'.")
@@ -78,7 +80,7 @@ if(_zenit_text_backend STREQUAL "full")
     endif()
 
     if(NOT _zenit_ft_target)
-        if(NOT ZENITUI_ALLOW_FETCH AND (NOT DEFINED FETCHCONTENT_SOURCE_DIR_FREETYPE OR FETCHCONTENT_SOURCE_DIR_FREETYPE STREQUAL ""))
+        if(NOT ZENITUI_ALLOW_FETCH AND(NOT DEFINED FETCHCONTENT_SOURCE_DIR_FREETYPE OR FETCHCONTENT_SOURCE_DIR_FREETYPE STREQUAL ""))
             message(FATAL_ERROR
                 "FreeType not found and ZENITUI_ALLOW_FETCH=OFF. "
                 "Install FreeType or provide a Freetype::Freetype / freetype target.")
@@ -128,7 +130,7 @@ if(_zenit_text_backend STREQUAL "full")
     endif()
 
     if(NOT _zenit_hb_target)
-        if(NOT ZENITUI_ALLOW_FETCH AND (NOT DEFINED FETCHCONTENT_SOURCE_DIR_HARFBUZZ OR FETCHCONTENT_SOURCE_DIR_HARFBUZZ STREQUAL ""))
+        if(NOT ZENITUI_ALLOW_FETCH AND(NOT DEFINED FETCHCONTENT_SOURCE_DIR_HARFBUZZ OR FETCHCONTENT_SOURCE_DIR_HARFBUZZ STREQUAL ""))
             message(FATAL_ERROR
                 "HarfBuzz not found and ZENITUI_ALLOW_FETCH=OFF. "
                 "Install HarfBuzz or provide a harfbuzz::harfbuzz / harfbuzz target.")
@@ -175,6 +177,7 @@ if(_zenit_text_backend STREQUAL "full")
         set(_zenit_sb_target SheenBidi)
     elseif(ZENITUI_FIND_PACKAGES)
         find_package(SheenBidi CONFIG QUIET)
+
         if(NOT TARGET SheenBidi::SheenBidi AND NOT TARGET SheenBidi)
             find_package(sheenbidi CONFIG QUIET)
         endif()
@@ -191,7 +194,7 @@ if(_zenit_text_backend STREQUAL "full")
     endif()
 
     if(NOT _zenit_sb_target)
-        if(NOT ZENITUI_ALLOW_FETCH AND (NOT DEFINED FETCHCONTENT_SOURCE_DIR_SHEENBIDI OR FETCHCONTENT_SOURCE_DIR_SHEENBIDI STREQUAL ""))
+        if(NOT ZENITUI_ALLOW_FETCH AND(NOT DEFINED FETCHCONTENT_SOURCE_DIR_SHEENBIDI OR FETCHCONTENT_SOURCE_DIR_SHEENBIDI STREQUAL ""))
             message(FATAL_ERROR
                 "SheenBidi not found and ZENITUI_ALLOW_FETCH=OFF. "
                 "Install SheenBidi or provide a SheenBidi::SheenBidi / SheenBidi target.")
@@ -294,15 +297,15 @@ target_link_libraries(zenit_docgen PRIVATE ZenitUI::ZenitUI)
 set(ZENITUI_PLATFORMS "" CACHE STRING
     "Semicolon-separated standalone platform adapters to build (e.g. sdl3, glfw).")
 set(ZENITUI_RENDERERS "" CACHE STRING
-    "Semicolon-separated standalone GPU renderers to build (e.g. opengl, d3d11).")
+    "Semicolon-separated standalone GPU renderers to build (e.g. opengl, d3d11, vulkan, metal).")
 set(ZENITUI_BACKENDS "" CACHE STRING
-    "Semicolon-separated host backends to build (sdl3_opengl, sdl3_d3d11, glfw_opengl, glfw_d3d11, raylib, mock).")
+    "Semicolon-separated host backends to build (sdl3_opengl, sdl3_d3d11, sdl3_vulkan, sdl3_metal, glfw_opengl, glfw_d3d11, glfw_vulkan, glfw_metal, raylib, mock).")
 set(ZENITUI_EXAMPLES_BACKEND "raylib" CACHE STRING
-    "Host backend used by tutorial examples (sdl3_opengl, sdl3_d3d11, glfw_opengl, glfw_d3d11, raylib).")
+    "Host backend used by tutorial examples (sdl3_opengl, sdl3_d3d11, sdl3_vulkan, sdl3_metal, glfw_opengl, glfw_d3d11, glfw_vulkan, glfw_metal, raylib).")
 set(ZENITUI_DEMO_BACKEND "raylib" CACHE STRING
-    "Host backend used by 00_demo (sdl3_opengl, sdl3_d3d11, glfw_opengl, glfw_d3d11, raylib).")
+    "Host backend used by 00_demo (sdl3_opengl, sdl3_d3d11, sdl3_vulkan, sdl3_metal, glfw_opengl, glfw_d3d11, glfw_vulkan, glfw_metal, raylib).")
 set(ZENITUI_BENCH_BACKEND "" CACHE STRING
-    "Optional real host backend for GPU/rendering benchmarks (sdl3_opengl, sdl3_d3d11, glfw_opengl, glfw_d3d11, raylib).")
+    "Optional real host backend for GPU/rendering benchmarks (sdl3_opengl, sdl3_d3d11, sdl3_vulkan, sdl3_metal, glfw_opengl, glfw_d3d11, glfw_vulkan, glfw_metal, raylib).")
 
 function(zenitui_add_platform name)
     if(NOT TARGET ZenitPlatform_${name})
@@ -311,8 +314,9 @@ function(zenitui_add_platform name)
                 "Unknown ZenitUI platform '${name}'. "
                 "Expected backends/platforms/${name}/CMakeLists.txt.")
         endif()
+
         add_subdirectory("${PROJECT_SOURCE_DIR}/backends/platforms/${name}"
-                         "${PROJECT_BINARY_DIR}/backends/platforms/${name}")
+            "${PROJECT_BINARY_DIR}/backends/platforms/${name}")
     endif()
 endfunction()
 
@@ -323,8 +327,9 @@ function(zenitui_add_renderer name)
                 "Unknown ZenitUI renderer '${name}'. "
                 "Expected backends/renderers/${name}/CMakeLists.txt.")
         endif()
+
         add_subdirectory("${PROJECT_SOURCE_DIR}/backends/renderers/${name}"
-                         "${PROJECT_BINARY_DIR}/backends/renderers/${name}")
+            "${PROJECT_BINARY_DIR}/backends/renderers/${name}")
     endif()
 endfunction()
 
@@ -474,6 +479,7 @@ if(ZENITUI_INSTALL)
         install(FILES LICENSE
             DESTINATION ${CMAKE_INSTALL_DATADIR}/doc/ZenitUI)
     endif()
+
     if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/THIRD_PARTY_NOTICES.md")
         install(FILES THIRD_PARTY_NOTICES.md
             DESTINATION ${CMAKE_INSTALL_DATADIR}/doc/ZenitUI)
@@ -489,16 +495,19 @@ if(ZENITUI_INSTALL)
 
     if(_zenit_text_backend STREQUAL "full")
         set(ZENITUI_EXTERNAL_FREETYPE ON)
+
         if(_zenit_ft_fetched)
             set(ZENITUI_EXTERNAL_FREETYPE OFF)
         endif()
 
         set(ZENITUI_EXTERNAL_HARFBUZZ ON)
+
         if(_zenit_hb_fetched)
             set(ZENITUI_EXTERNAL_HARFBUZZ OFF)
         endif()
 
         set(ZENITUI_EXTERNAL_SHEENBIDI ON)
+
         if(_zenit_sb_fetched)
             set(ZENITUI_EXTERNAL_SHEENBIDI OFF)
         endif()
@@ -533,8 +542,10 @@ if(ZENITUI_INSTALL)
 
     set(_zenit_pc_libs_private "")
     set(_zenit_pc_requires_private "")
+
     if(_zenit_text_backend STREQUAL "full")
         set(ZENITUI_PC_CFLAGS "-DZENITUI_TEXT_BACKEND_FULL=1")
+
         if(_zenit_ft_fetched)
             list(APPEND _zenit_pc_libs_private "-lfreetype")
         else()
@@ -543,6 +554,7 @@ if(ZENITUI_INSTALL)
 
         if(_zenit_hb_fetched)
             list(APPEND _zenit_pc_libs_private "-lharfbuzz")
+
             if(UNIX AND NOT APPLE)
                 list(APPEND _zenit_pc_libs_private "-lpthread")
             endif()
