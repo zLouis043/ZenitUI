@@ -90,7 +90,7 @@
  *   `supportsNestedTargets`, `supportsTargetSubRect`,
  *   `supportsNativeReflection`, `uniformAlignment`).
  *
- * Consult \ref ZenitUI::OpenGLBackend , \ref ZenitUI::D3D11Backend and \ref ZenitUI::VulkanBackend for full
+ * Consult \ref ZenitUI::OpenGLBackend , \ref ZenitUI::D3D11Backend , \ref ZenitUI::VulkanBackend and \ref ZenitUI::MetalBackend for full
  * GPU SDF implementations, \ref ZenitUI::RaylibGpuBackend for a minimal
  * CPU-tessellated `IGpuBackend` (`supportsGpuSdf = false`),
  * \ref ZenitUI::SDL3Platform / \ref ZenitUI::GLFWPlatform for `IPlatform`, and
@@ -141,6 +141,8 @@
  *    - HLSL (`assets/shaders/hlsl/`): `cbuffer EffectParams : register(b1)`
  *    - SPIR-V (`assets/shaders/spv/`, compiled from GLSL 450 in `assets/shaders/vk_glsl/`
  *      preserving `OpName`/`OpMemberName`): `layout(set = 0, binding = 1, std140) uniform EffectParams`
+ *    - MSL (`assets/shaders/msl/*.metal`): `constant EffectParams& params [[buffer(1)]]`
+ *      with `u_Texture [[texture(0)]]` and `u_Sampler [[sampler(0)]]`
  *    Backends with native reflection (including `VulkanBackend`'s SPIR-V reflector)
  *    populate `UniformLayout` in `createEffect()`; stripped bytecode backends accept
  *    an explicit `EffectDesc::layout`.
