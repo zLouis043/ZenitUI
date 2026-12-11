@@ -30,3 +30,4 @@ third-party components are included or fetched:
 - **Raylib** *(optional host backend)* — zlib/libpng License (https://www.raylib.com)
 - **SDL3** *(optional platform backend)* — zlib License (https://libsdl.org)
 - **GLFW** *(optional platform backend)* — zlib/libpng License (https://www.glfw.org)
+- **Vulkan-Headers** *(optional GPU backend)* — Apache License 2.0 / MIT License (https://github.com/KhronosGroup/Vulkan-Headers)
