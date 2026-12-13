@@ -74,4 +74,16 @@ foreach(MAIN_SRC IN LISTS EXAMPLE_MAINS)
         RUNTIME_OUTPUT_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/bin/${EXAMPLE_NAME}"
         OUTPUT_NAME "main"
     )
+
+    if(WIN32)
+        get_property(_zenit_wgpu_dll GLOBAL PROPERTY ZENITUI_WGPU_RUNTIME_DLL)
+        if(_zenit_wgpu_dll AND EXISTS "${_zenit_wgpu_dll}")
+            add_custom_command(TARGET ${EXAMPLE_NAME} POST_BUILD
+                COMMAND ${CMAKE_COMMAND} -E copy_if_different
+                    "${_zenit_wgpu_dll}"
+                    "$<TARGET_FILE_DIR:${EXAMPLE_NAME}>"
+                COMMENT "Copying wgpu_native.dll next to ${EXAMPLE_NAME}"
+            )
+        endif()
+    endif()
 endforeach()
