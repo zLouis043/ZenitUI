@@ -8,6 +8,11 @@ add_library(ZenitRenderer_d3d12 STATIC
 add_library(ZenitUI::RendererD3D12 ALIAS ZenitRenderer_d3d12)
 
 target_compile_features(ZenitRenderer_d3d12 PUBLIC cxx_std_20)
+target_compile_definitions(ZenitRenderer_d3d12
+    PUBLIC
+        WIN32_LEAN_AND_MEAN
+        NOMINMAX
+)
 target_link_libraries(ZenitRenderer_d3d12
     PUBLIC
         ZenitUI::ZenitUI
