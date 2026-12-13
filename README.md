@@ -76,12 +76,12 @@ the same per-context ZStyle cascade, input routing, and rendering pipeline.
 | **Styling (ZStyle)** | CSS-like cascade (`#id` > `.class` > `Tag`), combinators (` `, `>`, `+`, `~`), universal `*` and `:not(...)`, `:hover` `:pressed` `:focus` `:checked` `:disabled`, `::part`, live inherited custom properties (`--token` / `var()`), `@media` queries, `dir: ltr \| rtl \| auto`, `cursor:`, nine-slice `background-texture`, `text-overflow: ellipsis`, `white-space: nowrap`, and structured diagnostics with typo suggestions |
 | **Animations** | Opt-in per-property transitions, CSS `@keyframes`, imperative `UIAnimation` tracks with reverse/chaining, and per-`::part` animations |
 | **Input & UX** | Hover / pressed / focus state machine, `Tab` focus scopes, pointer capture, `passThrough`, Drag & Drop (`draggable`, `droppable`, `DragPayload`, custom ghosts, Escape cancel), native system cursors (`CursorShape`), OS IME composition (`setTextInputRect`), right-click, context menus, and system clipboard integration |
-| **Effects** | `filter: blur(...) drop-shadow(...)`, custom fragment shaders via `loadEffectAsset()` (`glsl/`, `hlsl/`, `spv/`, and `msl/`), extensible `FilterRegistry`, analytical GPU SDF `box-shadow`, automatic off-screen `TargetPool` reuse, and static **`LayerCache`** baking |
+| **Effects** | `filter: blur(...) drop-shadow(...)`, custom fragment shaders via `loadEffectAsset()` (`glsl/`, `hlsl/`, `spv/`, `wgsl/` and `msl/`), extensible `FilterRegistry`, analytical GPU SDF `box-shadow`, automatic off-screen `TargetPool` reuse, and static **`LayerCache`** baking |
 | **Widgets** | `Text`, `Button`, `Panel`, `Toggle`, `Checkbox`, `Slider`, `ProgressBar`, `TextInput`, `TextArea`, `ScrollView`, `VirtualView`, `VirtualList` (50k+ rows with FIFO prefab recycling), **`Table`** (virtualized 10k+ rows, sorting, column resize, sticky synced header, custom cells), **`TabView`**, **`SplitPane`**, **`TreeView`**, **`MenuBar`**, `Dropdown`, `Modal`, `Tooltip`, `Popup`, `ContextMenu`, `CanvasLayout`, `ImageContainer` |
 | **Data binding** | `Bindable<T>` — observable values with lifetime-safe RAII `Bindable<T>::Subscription` handles and zero external dependencies |
 | **Performance** | Compact 8-byte tagged `Value`, Copy-on-Write `SharedPropMap` / `FontStack` / cold style vectors, lazy `StyleResolver` & `AnimationPlayer`, `ThemeCache` with `:root` token versioning, single-pass `RenderFrameData` command batching, and zero-alloc `drawChildren` fast path |
 | **i18n, Unicode & Text** | Dual text backend (`-DZENITUI_TEXT_BACKEND=full \| lite`): **`full`** (default) pairs HarfBuzz OpenType shaping, **SheenBidi (UAX #9)** Bidi visual reordering and split selection rects, multi-script font fallback (Latin, Arabic, Hebrew, CJK), and FreeType HiDPI glyph atlas; **`lite`** uses vendored `stb_truetype` for a zero-external-dependency, offline-ready core build |
-| **Backends & Assets** | Modular `IPlatform` × `IGpuBackend` (+ concrete `Renderer`) × `IAssetProvider` (`DefaultAssetProvider`) architecture with unified `UIContext` asset facade (`loadFont`, `loadTexture`, `loadEffectAsset`) and `zenitui_register_backend()` auto-discovery. Ships with **SDL3** / **GLFW** platforms, **OpenGL 3.3** / **Direct3D 11** / **Direct3D 12** / **Vulkan 1.1** / **Metal** GPU backends, **Raylib**, and headless **Mock** |
+| **Backends & Assets** | Modular `IPlatform` × `IGpuBackend` (+ concrete `Renderer`) × `IAssetProvider` (`DefaultAssetProvider`) architecture with unified `UIContext` asset facade (`loadFont`, `loadTexture`, `loadEffectAsset`) and `zenitui_register_backend()` auto-discovery. Ships with **SDL3** / **GLFW** platforms, **OpenGL 3.3** / **Direct3D 11** / **Direct3D 12** / **Vulkan 1.1** / **Metal** / **WebGPU** GPU backends, **Raylib**, and headless **Mock** |
 | **Debugging** | Optional `ZenitUI::Inspector` DevTools, `Debug::dumpStyle` / `dumpTree` / `dumpTheme` / `dumpParts` / `dumpRenderStats`, and structured `Logger` with source locations |
 
 ---
@@ -143,7 +143,7 @@ See [`examples/01_hello_markup/main.cpp`](examples/01_hello_markup/main.cpp) for
 
 ## Examples & Showcase
 
-All examples (`01`–`17` plus `00_demo`) are **backend-agnostic** and build against any registered host via `BACKEND=<name>` (`raylib`, `sdl3_opengl`, `sdl3_d3d11`, `sdl3_d3d12`, `sdl3_vulkan`, `sdl3_metal`, `glfw_opengl`, `glfw_d3d11`, `glfw_d3d12`, `glfw_vulkan`, `glfw_metal`).
+All examples (`01`–`17` plus `00_demo`) are **backend-agnostic** and build against any registered host via `BACKEND=<name>` (`raylib`, `sdl3_opengl`, `sdl3_d3d11`, `sdl3_d3d12`, `sdl3_vulkan`, `sdl3_metal`, `sdl3_webgpu`, `glfw_opengl`, `glfw_d3d11`, `glfw_d3d12`, `glfw_vulkan`, `glfw_metal`, `glfw_webgpu`).
 
 | Example | Focus |
 | --- | --- |
@@ -279,20 +279,23 @@ The core library is backend-agnostic and separates **Platforms** (`IPlatform`), 
 | **GPU Backend** | `d3d12` | `ZenitUI::RendererD3D12` | `backends/renderers/d3d12/` |
 | **GPU Backend** | `vulkan` | `ZenitUI::RendererVulkan` | `backends/renderers/vulkan/` |
 | **GPU Backend** | `metal` | `ZenitUI::RendererMetal` | `backends/renderers/metal/` |
+| **GPU Backend** | `webgpu` | `ZenitUI::RendererWebGPU` | `backends/renderers/webgpu/` |
 | **Host** | `sdl3_opengl` | `ZenitUI::HostSDL3OpenGL` | `backends/hosts/sdl3_opengl/` |
 | **Host** | `sdl3_d3d11` | `ZenitUI::HostSDL3D3D11` | `backends/hosts/sdl3_d3d11/` |
 | **Host** | `sdl3_d3d12` | `ZenitUI::HostSDL3D3D12` | `backends/hosts/sdl3_d3d12/` |
 | **Host** | `sdl3_vulkan` | `ZenitUI::HostSDL3Vulkan` | `backends/hosts/sdl3_vulkan/` |
 | **Host** | `sdl3_metal` | `ZenitUI::HostSDL3Metal` | `backends/hosts/sdl3_metal/` |
+| **Host** | `sdl3_webgpu` | `ZenitUI::HostSDL3WebGPU` | `backends/hosts/sdl3_webgpu/` |
 | **Host** | `glfw_opengl` | `ZenitUI::HostGLFWOpenGL` | `backends/hosts/glfw_opengl/` |
 | **Host** | `glfw_d3d11` | `ZenitUI::HostGLFWD3D11` | `backends/hosts/glfw_d3d11/` |
 | **Host** | `glfw_d3d12` | `ZenitUI::HostGLFWD3D12` | `backends/hosts/glfw_d3d12/` |
 | **Host** | `glfw_vulkan` | `ZenitUI::HostGLFWVulkan` | `backends/hosts/glfw_vulkan/` |
 | **Host** | `glfw_metal` | `ZenitUI::HostGLFWMetal` | `backends/hosts/glfw_metal/` |
+| **Host** | `glfw_webgpu` | `ZenitUI::HostGLFWWebGPU` | `backends/hosts/glfw_webgpu/` |
 | **Host** | `raylib` | `ZenitUI::RaylibBackend` | `backends/hosts/raylib/` |
 | **Host** | `mock` | `ZenitUI::MockBackend` | `backends/hosts/mock/` |
 
-Enable standalone modules via `-DZENITUI_PLATFORMS="sdl3;glfw"` / `-DZENITUI_RENDERERS="opengl;d3d11;d3d12;vulkan;metal"`, or composite hosts via `-DZENITUI_BACKENDS="raylib;sdl3_opengl;sdl3_d3d12;mock"` (tests pull in `mock` automatically; examples accept `-DZENITUI_EXAMPLES_BACKEND=<name>`).
+Enable standalone modules via `-DZENITUI_PLATFORMS="sdl3;glfw"` / `-DZENITUI_RENDERERS="opengl;d3d11;d3d12;vulkan;metal;webgpu"`, or composite hosts via `-DZENITUI_BACKENDS="raylib;sdl3_opengl;sdl3_d3d12;mock"` (tests pull in `mock` automatically; examples accept `-DZENITUI_EXAMPLES_BACKEND=<name>`).
 To embed ZenitUI in an existing engine, wire your `IPlatform`, an `IGpuBackend` wrapped in `Renderer`, and `DefaultAssetProvider` (or your own `IAssetProvider`). See `docs/custom_backends.dox` and `backends/` for reference implementations.
 
 ```cmake
