@@ -294,18 +294,16 @@ add_executable(zenit_docgen EXCLUDE_FROM_ALL tools/docgen/docgen.cpp)
 target_link_libraries(zenit_docgen PRIVATE ZenitUI::ZenitUI)
 
 # ---- Modular Platforms, GPU Renderers & Composite Hosts ----
-set(ZENITUI_PLATFORMS "" CACHE STRING
-    "Semicolon-separated standalone platform adapters to build (e.g. sdl3, glfw).")
 set(ZENITUI_RENDERERS "" CACHE STRING
-    "Semicolon-separated standalone GPU renderers to build (e.g. opengl, d3d11, d3d12, vulkan, metal).")
+    "Semicolon-separated standalone GPU renderers to build (e.g. opengl, d3d11, d3d12, vulkan, metal, webgpu).")
 set(ZENITUI_BACKENDS "" CACHE STRING
-    "Semicolon-separated host backends to build (sdl3_opengl, sdl3_d3d11, sdl3_d3d12, sdl3_vulkan, sdl3_metal, glfw_opengl, glfw_d3d11, glfw_d3d12, glfw_vulkan, glfw_metal, raylib, mock).")
+    "Semicolon-separated host backends to build (sdl3_opengl, sdl3_d3d11, sdl3_d3d12, sdl3_vulkan, sdl3_metal, sdl3_webgpu, glfw_opengl, glfw_d3d11, glfw_d3d12, glfw_vulkan, glfw_metal, glfw_webgpu, raylib, mock).")
 set(ZENITUI_EXAMPLES_BACKEND "raylib" CACHE STRING
-    "Host backend used by tutorial examples  (sdl3_opengl, sdl3_d3d11, sdl3_d3d12, sdl3_vulkan, sdl3_metal, glfw_opengl, glfw_d3d11, glfw_d3d12, glfw_vulkan, glfw_metal, raylib, mock).")
+    "Host backend used by tutorial examples (sdl3_opengl, sdl3_d3d11, sdl3_d3d12, sdl3_vulkan, sdl3_metal, sdl3_webgpu, glfw_opengl, glfw_d3d11, glfw_d3d12, glfw_vulkan, glfw_metal, glfw_webgpu, raylib, mock).")
 set(ZENITUI_DEMO_BACKEND "raylib" CACHE STRING
-    "Host backend used by 00_demo  (sdl3_opengl, sdl3_d3d11, sdl3_d3d12, sdl3_vulkan, sdl3_metal, glfw_opengl, glfw_d3d11, glfw_d3d12, glfw_vulkan, glfw_metal, raylib, mock).")
+    "Host backend used by 00_demo (sdl3_opengl, sdl3_d3d11, sdl3_d3d12, sdl3_vulkan, sdl3_metal, sdl3_webgpu, glfw_opengl, glfw_d3d11, glfw_d3d12, glfw_vulkan, glfw_metal, glfw_webgpu, raylib, mock).")
 set(ZENITUI_BENCH_BACKEND "" CACHE STRING
-    "Optional real host backend for GPU/rendering benchmarks  (sdl3_opengl, sdl3_d3d11, sdl3_d3d12, sdl3_vulkan, sdl3_metal, glfw_opengl, glfw_d3d11, glfw_d3d12, glfw_vulkan, glfw_metal, raylib, mock).")
+    "Optional real host backend for GPU/rendering benchmarks (sdl3_opengl, sdl3_d3d11, sdl3_d3d12, sdl3_vulkan, sdl3_metal, sdl3_webgpu, glfw_opengl, glfw_d3d11, glfw_d3d12, glfw_vulkan, glfw_metal, glfw_webgpu, raylib, mock).")
 
 function(zenitui_add_platform name)
     if(NOT TARGET ZenitPlatform_${name})
@@ -377,7 +375,7 @@ foreach(_backend IN LISTS ZENITUI_BACKENDS)
     if(NOT EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/backends/hosts/${_backend}/CMakeLists.txt")
         message(FATAL_ERROR
             "Unknown host backend '${_backend}'. "
-            "Available in backends/hosts/: sdl3_opengl, sdl3_d3d11, sdl3_d3d12, sdl3_vulkan, sdl3_metal, glfw_opengl, glfw_d3d11, glfw_d3d12, glfw_vulkan, glfw_metal, raylib, mock.")
+            "Available in backends/hosts/: sdl3_opengl, sdl3_d3d11, sdl3_d3d12, sdl3_vulkan, sdl3_metal, sdl3_webgpu, glfw_opengl, glfw_d3d11, glfw_d3d12, glfw_vulkan, glfw_metal, glfw_webgpu, raylib, mock.")
     endif()
 
     add_subdirectory("backends/hosts/${_backend}")
