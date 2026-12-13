@@ -1,0 +1,3929 @@
+From dff54b5b38d5d32bff7d4dcbb5558c75c9afdf49 Mon Sep 17 00:00:00 2001
+From: zLouis043 <louis.003.lt@gmail.com>
+Date: Sun, 13 Dec 2026 18:01:12 +0100
+Subject: [PATCH] feat(render): add cross-platform WebGPU IGpuBackend and
+ SDL3/GLFW WebGPU hosts
+
+- Add built-in WGSL 2D SDF uber-shader (WebGPUBuiltInShaders.hpp), WGSL effect shaders under assets/shaders/wgsl/, and header-only WgslReflector.hpp
+- Unify CPU-side shader reflection unit tests in tests/test_shader_reflection.cpp (SPIR-V + WGSL)
+- Implement WebGPUBackend (IGpuBackend) backed by wgpu-native v29.0.1.1 with dynamic uniform arenas, MSAA off-screen resolve, and bind-group caching
+- Add cross-platform SDL3WebGPUHost (sdl3_webgpu) and GLFWWebGPUHost (glfw_webgpu) for Windows, Linux, and macOS
+- Enable sdl3_webgpu and glfw_webgpu across Linux, Windows (MinGW/MSVC), and macOS CI jobs and update documentation
+---
+ .github/workflows/ci.yml                      |   12 +
+ CMakeLists.txt                                |   14 +-
+ README.md                                     |   11 +-
+ assets/shaders/wgsl/blur.wgsl                 |   38 +
+ assets/shaders/wgsl/drop_shadow.wgsl          |   19 +
+ assets/shaders/wgsl/hue_shift.wgsl            |   15 +
+ assets/shaders/wgsl/sepia.wgsl                |   28 +
+ backends/hosts/glfw_webgpu/CMakeLists.txt     |   49 +
+ backends/hosts/glfw_webgpu/GLFWWebGPUHost.cpp |  462 +++++++
+ backends/hosts/glfw_webgpu/GLFWWebGPUHost.hpp |   90 ++
+ .../hosts/glfw_webgpu/GLFWWebGPUMetalLayer.mm |   44 +
+ backends/hosts/sdl3_webgpu/CMakeLists.txt     |   33 +
+ backends/hosts/sdl3_webgpu/SDL3WebGPUHost.cpp |  464 +++++++
+ backends/hosts/sdl3_webgpu/SDL3WebGPUHost.hpp |   90 ++
+ backends/renderers/webgpu/CMakeLists.txt      |   86 ++
+ backends/renderers/webgpu/WebGPUBackend.cpp   | 1116 +++++++++++++++++
+ backends/renderers/webgpu/WebGPUBackend.hpp   |   96 ++
+ .../renderers/webgpu/WebGPUBuiltInShaders.hpp |  185 +++
+ backends/renderers/webgpu/WebGPUCommon.hpp    |  238 ++++
+ backends/renderers/webgpu/WgslReflector.hpp   |  417 ++++++
+ docs/custom_backends.dox                      |    4 +-
+ docs/gen_backends.cmake                       |    4 +-
+ examples/CMakeLists.txt                       |   12 +
+ ...n_spirv.cpp => test_shader_reflection.cpp} |   53 +-
+ 24 files changed, 3564 insertions(+), 16 deletions(-)
+ create mode 100644 assets/shaders/wgsl/blur.wgsl
+ create mode 100644 assets/shaders/wgsl/drop_shadow.wgsl
+ create mode 100644 assets/shaders/wgsl/hue_shift.wgsl
+ create mode 100644 assets/shaders/wgsl/sepia.wgsl
+ create mode 100644 backends/hosts/glfw_webgpu/CMakeLists.txt
+ create mode 100644 backends/hosts/glfw_webgpu/GLFWWebGPUHost.cpp
+ create mode 100644 backends/hosts/glfw_webgpu/GLFWWebGPUHost.hpp
+ create mode 100644 backends/hosts/glfw_webgpu/GLFWWebGPUMetalLayer.mm
+ create mode 100644 backends/hosts/sdl3_webgpu/CMakeLists.txt
+ create mode 100644 backends/hosts/sdl3_webgpu/SDL3WebGPUHost.cpp
+ create mode 100644 backends/hosts/sdl3_webgpu/SDL3WebGPUHost.hpp
+ create mode 100644 backends/renderers/webgpu/CMakeLists.txt
+ create mode 100644 backends/renderers/webgpu/WebGPUBackend.cpp
+ create mode 100644 backends/renderers/webgpu/WebGPUBackend.hpp
+ create mode 100644 backends/renderers/webgpu/WebGPUBuiltInShaders.hpp
+ create mode 100644 backends/renderers/webgpu/WebGPUCommon.hpp
+ create mode 100644 backends/renderers/webgpu/WgslReflector.hpp
+ rename tests/{test_vulkan_spirv.cpp => test_shader_reflection.cpp} (63%)
+
+diff --git a/.github/workflows/ci.yml b/.github/workflows/ci.yml
+index 0411965..1ef5b9a 100644
+--- a/.github/workflows/ci.yml
++++ b/.github/workflows/ci.yml
+@@ -153,6 +153,7 @@ jobs:
+             build/_deps/sdl3-src
+             build/_deps/glfw-src
+             build/_deps/vulkan_headers-src
++            build/_deps/wgpu_native-src
+           key: examples-deps-${{ runner.os }}-${{ hashFiles('CMakeLists.txt', 'backends/**/CMakeLists.txt') }}
+           restore-keys: |
+             examples-deps-${{ runner.os }}-
+@@ -218,6 +219,8 @@ jobs:
+           make -j4 examples CXX=${{ matrix.cxx }} BACKEND=glfw_opengl
+           make -j4 examples CXX=${{ matrix.cxx }} BACKEND=sdl3_vulkan
+           make -j4 examples CXX=${{ matrix.cxx }} BACKEND=glfw_vulkan
++          make -j4 examples CXX=${{ matrix.cxx }} BACKEND=sdl3_webgpu
++          make -j4 examples CXX=${{ matrix.cxx }} BACKEND=glfw_webgpu
+ 
+       - name: Build examples — Raylib, SDL3 & GLFW (Windows / MinGW)
+         if: matrix.compiler_setup == 'msys2'
+@@ -232,6 +235,8 @@ jobs:
+           make -j4 examples CXX=${{ matrix.cxx }} BACKEND=glfw_vulkan
+           make -j4 examples CXX=${{ matrix.cxx }} BACKEND=sdl3_d3d12
+           make -j4 examples CXX=${{ matrix.cxx }} BACKEND=glfw_d3d12
++          make -j4 examples CXX=${{ matrix.cxx }} BACKEND=sdl3_webgpu
++          make -j4 examples CXX=${{ matrix.cxx }} BACKEND=glfw_webgpu
+ 
+       - name: Build examples — Raylib, SDL3 & GLFW 00_demo (Windows / MSVC)
+         if: matrix.compiler_setup == 'msvc'
+@@ -260,6 +265,10 @@ jobs:
+           cmake --build build --parallel --target 00_demo
+           cmake -S . -B build -Wno-deprecated -DZENITUI_DEMO_BACKEND=glfw_d3d12
+           cmake --build build --parallel --target 00_demo
++          cmake -S . -B build -Wno-deprecated -DZENITUI_DEMO_BACKEND=sdl3_webgpu
++          cmake --build build --parallel --target 00_demo
++          cmake -S . -B build -Wno-deprecated -DZENITUI_DEMO_BACKEND=glfw_webgpu
++          cmake --build build --parallel --target 00_demo
+ 
+ 
+   macos:
+@@ -282,6 +291,7 @@ jobs:
+             build/_deps/sdl3-src
+             build/_deps/glfw-src
+             build/_deps/vulkan_headers-src
++            build/_deps/wgpu_native-src
+           key: examples-deps-${{ runner.os }}-${{ hashFiles('CMakeLists.txt', 'backends/**/CMakeLists.txt') }}
+           restore-keys: |
+             examples-deps-${{ runner.os }}-
+@@ -310,6 +320,8 @@ jobs:
+           make -j4 examples CXX=clang++ BACKEND=glfw_vulkan
+           make -j4 examples CXX=clang++ BACKEND=sdl3_metal
+           make -j4 examples CXX=clang++ BACKEND=glfw_metal
++          make -j4 examples CXX=clang++ BACKEND=sdl3_webgpu
++          make -j4 examples CXX=clang++ BACKEND=glfw_webgpu
+ 
+   package-smoke:
+     name: Package install & find_package smoke test
+diff --git a/CMakeLists.txt b/CMakeLists.txt
+index 3817db0..0f7f2ba 100644
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -294,18 +294,16 @@ add_executable(zenit_docgen EXCLUDE_FROM_ALL tools/docgen/docgen.cpp)
+ target_link_libraries(zenit_docgen PRIVATE ZenitUI::ZenitUI)
+ 
+ # ---- Modular Platforms, GPU Renderers & Composite Hosts ----
+-set(ZENITUI_PLATFORMS "" CACHE STRING
+-    "Semicolon-separated standalone platform adapters to build (e.g. sdl3, glfw).")
+ set(ZENITUI_RENDERERS "" CACHE STRING
+-    "Semicolon-separated standalone GPU renderers to build (e.g. opengl, d3d11, d3d12, vulkan, metal).")
++    "Semicolon-separated standalone GPU renderers to build (e.g. opengl, d3d11, d3d12, vulkan, metal, webgpu).")
+ set(ZENITUI_BACKENDS "" CACHE STRING
+-    "Semicolon-separated host backends to build (sdl3_opengl, sdl3_d3d11, sdl3_d3d12, sdl3_vulkan, sdl3_metal, glfw_opengl, glfw_d3d11, glfw_d3d12, glfw_vulkan, glfw_metal, raylib, mock).")
++    "Semicolon-separated host backends to build (sdl3_opengl, sdl3_d3d11, sdl3_d3d12, sdl3_vulkan, sdl3_metal, sdl3_webgpu, glfw_opengl, glfw_d3d11, glfw_d3d12, glfw_vulkan, glfw_metal, glfw_webgpu, raylib, mock).")
+ set(ZENITUI_EXAMPLES_BACKEND "raylib" CACHE STRING
+-    "Host backend used by tutorial examples  (sdl3_opengl, sdl3_d3d11, sdl3_d3d12, sdl3_vulkan, sdl3_metal, glfw_opengl, glfw_d3d11, glfw_d3d12, glfw_vulkan, glfw_metal, raylib, mock).")
++    "Host backend used by tutorial examples (sdl3_opengl, sdl3_d3d11, sdl3_d3d12, sdl3_vulkan, sdl3_metal, sdl3_webgpu, glfw_opengl, glfw_d3d11, glfw_d3d12, glfw_vulkan, glfw_metal, glfw_webgpu, raylib, mock).")
+ set(ZENITUI_DEMO_BACKEND "raylib" CACHE STRING
+-    "Host backend used by 00_demo  (sdl3_opengl, sdl3_d3d11, sdl3_d3d12, sdl3_vulkan, sdl3_metal, glfw_opengl, glfw_d3d11, glfw_d3d12, glfw_vulkan, glfw_metal, raylib, mock).")
++    "Host backend used by 00_demo (sdl3_opengl, sdl3_d3d11, sdl3_d3d12, sdl3_vulkan, sdl3_metal, sdl3_webgpu, glfw_opengl, glfw_d3d11, glfw_d3d12, glfw_vulkan, glfw_metal, glfw_webgpu, raylib, mock).")
+ set(ZENITUI_BENCH_BACKEND "" CACHE STRING
+-    "Optional real host backend for GPU/rendering benchmarks  (sdl3_opengl, sdl3_d3d11, sdl3_d3d12, sdl3_vulkan, sdl3_metal, glfw_opengl, glfw_d3d11, glfw_d3d12, glfw_vulkan, glfw_metal, raylib, mock).")
++    "Optional real host backend for GPU/rendering benchmarks (sdl3_opengl, sdl3_d3d11, sdl3_d3d12, sdl3_vulkan, sdl3_metal, sdl3_webgpu, glfw_opengl, glfw_d3d11, glfw_d3d12, glfw_vulkan, glfw_metal, glfw_webgpu, raylib, mock).")
+ 
+ function(zenitui_add_platform name)
+     if(NOT TARGET ZenitPlatform_${name})
+@@ -377,7 +375,7 @@ foreach(_backend IN LISTS ZENITUI_BACKENDS)
+     if(NOT EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/backends/hosts/${_backend}/CMakeLists.txt")
+         message(FATAL_ERROR
+             "Unknown host backend '${_backend}'. "
+-            "Available in backends/hosts/: sdl3_opengl, sdl3_d3d11, sdl3_d3d12, sdl3_vulkan, sdl3_metal, glfw_opengl, glfw_d3d11, glfw_d3d12, glfw_vulkan, glfw_metal, raylib, mock.")
++            "Available in backends/hosts/: sdl3_opengl, sdl3_d3d11, sdl3_d3d12, sdl3_vulkan, sdl3_metal, sdl3_webgpu, glfw_opengl, glfw_d3d11, glfw_d3d12, glfw_vulkan, glfw_metal, glfw_webgpu, raylib, mock.")
+     endif()
+ 
+     add_subdirectory("backends/hosts/${_backend}")
+diff --git a/README.md b/README.md
+index f770873..1598534 100644
+--- a/README.md
++++ b/README.md
+@@ -76,12 +76,12 @@ the same per-context ZStyle cascade, input routing, and rendering pipeline.
+ | **Styling (ZStyle)** | CSS-like cascade (`#id` > `.class` > `Tag`), combinators (` `, `>`, `+`, `~`), universal `*` and `:not(...)`, `:hover` `:pressed` `:focus` `:checked` `:disabled`, `::part`, live inherited custom properties (`--token` / `var()`), `@media` queries, `dir: ltr \| rtl \| auto`, `cursor:`, nine-slice `background-texture`, `text-overflow: ellipsis`, `white-space: nowrap`, and structured diagnostics with typo suggestions |
+ | **Animations** | Opt-in per-property transitions, CSS `@keyframes`, imperative `UIAnimation` tracks with reverse/chaining, and per-`::part` animations |
+ | **Input & UX** | Hover / pressed / focus state machine, `Tab` focus scopes, pointer capture, `passThrough`, Drag & Drop (`draggable`, `droppable`, `DragPayload`, custom ghosts, Escape cancel), native system cursors (`CursorShape`), OS IME composition (`setTextInputRect`), right-click, context menus, and system clipboard integration |
+-| **Effects** | `filter: blur(...) drop-shadow(...)`, custom fragment shaders via `loadEffectAsset()` (`glsl/`, `hlsl/`, `spv/`, and `msl/`), extensible `FilterRegistry`, analytical GPU SDF `box-shadow`, automatic off-screen `TargetPool` reuse, and static **`LayerCache`** baking |
++| **Effects** | `filter: blur(...) drop-shadow(...)`, custom fragment shaders via `loadEffectAsset()` (`glsl/`, `hlsl/`, `spv/`, `wgsl/` and `msl/`), extensible `FilterRegistry`, analytical GPU SDF `box-shadow`, automatic off-screen `TargetPool` reuse, and static **`LayerCache`** baking |
+ | **Widgets** | `Text`, `Button`, `Panel`, `Toggle`, `Checkbox`, `Slider`, `ProgressBar`, `TextInput`, `TextArea`, `ScrollView`, `VirtualView`, `VirtualList` (50k+ rows with FIFO prefab recycling), **`Table`** (virtualized 10k+ rows, sorting, column resize, sticky synced header, custom cells), **`TabView`**, **`SplitPane`**, **`TreeView`**, **`MenuBar`**, `Dropdown`, `Modal`, `Tooltip`, `Popup`, `ContextMenu`, `CanvasLayout`, `ImageContainer` |
+ | **Data binding** | `Bindable<T>` — observable values with lifetime-safe RAII `Bindable<T>::Subscription` handles and zero external dependencies |
+ | **Performance** | Compact 8-byte tagged `Value`, Copy-on-Write `SharedPropMap` / `FontStack` / cold style vectors, lazy `StyleResolver` & `AnimationPlayer`, `ThemeCache` with `:root` token versioning, single-pass `RenderFrameData` command batching, and zero-alloc `drawChildren` fast path |
+ | **i18n, Unicode & Text** | Dual text backend (`-DZENITUI_TEXT_BACKEND=full \| lite`): **`full`** (default) pairs HarfBuzz OpenType shaping, **SheenBidi (UAX #9)** Bidi visual reordering and split selection rects, multi-script font fallback (Latin, Arabic, Hebrew, CJK), and FreeType HiDPI glyph atlas; **`lite`** uses vendored `stb_truetype` for a zero-external-dependency, offline-ready core build |
+-| **Backends & Assets** | Modular `IPlatform` × `IGpuBackend` (+ concrete `Renderer`) × `IAssetProvider` (`DefaultAssetProvider`) architecture with unified `UIContext` asset facade (`loadFont`, `loadTexture`, `loadEffectAsset`) and `zenitui_register_backend()` auto-discovery. Ships with **SDL3** / **GLFW** platforms, **OpenGL 3.3** / **Direct3D 11** / **Direct3D 12** / **Vulkan 1.1** / **Metal** GPU backends, **Raylib**, and headless **Mock** |
++| **Backends & Assets** | Modular `IPlatform` × `IGpuBackend` (+ concrete `Renderer`) × `IAssetProvider` (`DefaultAssetProvider`) architecture with unified `UIContext` asset facade (`loadFont`, `loadTexture`, `loadEffectAsset`) and `zenitui_register_backend()` auto-discovery. Ships with **SDL3** / **GLFW** platforms, **OpenGL 3.3** / **Direct3D 11** / **Direct3D 12** / **Vulkan 1.1** / **Metal** / **WebGPU** GPU backends, **Raylib**, and headless **Mock** |
+ | **Debugging** | Optional `ZenitUI::Inspector` DevTools, `Debug::dumpStyle` / `dumpTree` / `dumpTheme` / `dumpParts` / `dumpRenderStats`, and structured `Logger` with source locations |
+ 
+ ---
+@@ -143,7 +143,7 @@ See [`examples/01_hello_markup/main.cpp`](examples/01_hello_markup/main.cpp) for
+ 
+ ## Examples & Showcase
+ 
+-All examples (`01`–`17` plus `00_demo`) are **backend-agnostic** and build against any registered host via `BACKEND=<name>` (`raylib`, `sdl3_opengl`, `sdl3_d3d11`, `sdl3_d3d12`, `sdl3_vulkan`, `sdl3_metal`, `glfw_opengl`, `glfw_d3d11`, `glfw_d3d12`, `glfw_vulkan`, `glfw_metal`).
++All examples (`01`–`17` plus `00_demo`) are **backend-agnostic** and build against any registered host via `BACKEND=<name>` (`raylib`, `sdl3_opengl`, `sdl3_d3d11`, `sdl3_d3d12`, `sdl3_vulkan`, `sdl3_metal`, `sdl3_webgpu`, `glfw_opengl`, `glfw_d3d11`, `glfw_d3d12`, `glfw_vulkan`, `glfw_metal`, `glfw_webgpu`).
+ 
+ | Example | Focus |
+ | --- | --- |
+@@ -279,20 +279,23 @@ The core library is backend-agnostic and separates **Platforms** (`IPlatform`),
+ | **GPU Backend** | `d3d12` | `ZenitUI::RendererD3D12` | `backends/renderers/d3d12/` |
+ | **GPU Backend** | `vulkan` | `ZenitUI::RendererVulkan` | `backends/renderers/vulkan/` |
+ | **GPU Backend** | `metal` | `ZenitUI::RendererMetal` | `backends/renderers/metal/` |
++| **GPU Backend** | `webgpu` | `ZenitUI::RendererWebGPU` | `backends/renderers/webgpu/` |
+ | **Host** | `sdl3_opengl` | `ZenitUI::HostSDL3OpenGL` | `backends/hosts/sdl3_opengl/` |
+ | **Host** | `sdl3_d3d11` | `ZenitUI::HostSDL3D3D11` | `backends/hosts/sdl3_d3d11/` |
+ | **Host** | `sdl3_d3d12` | `ZenitUI::HostSDL3D3D12` | `backends/hosts/sdl3_d3d12/` |
+ | **Host** | `sdl3_vulkan` | `ZenitUI::HostSDL3Vulkan` | `backends/hosts/sdl3_vulkan/` |
+ | **Host** | `sdl3_metal` | `ZenitUI::HostSDL3Metal` | `backends/hosts/sdl3_metal/` |
++| **Host** | `sdl3_webgpu` | `ZenitUI::HostSDL3WebGPU` | `backends/hosts/sdl3_webgpu/` |
+ | **Host** | `glfw_opengl` | `ZenitUI::HostGLFWOpenGL` | `backends/hosts/glfw_opengl/` |
+ | **Host** | `glfw_d3d11` | `ZenitUI::HostGLFWD3D11` | `backends/hosts/glfw_d3d11/` |
+ | **Host** | `glfw_d3d12` | `ZenitUI::HostGLFWD3D12` | `backends/hosts/glfw_d3d12/` |
+ | **Host** | `glfw_vulkan` | `ZenitUI::HostGLFWVulkan` | `backends/hosts/glfw_vulkan/` |
+ | **Host** | `glfw_metal` | `ZenitUI::HostGLFWMetal` | `backends/hosts/glfw_metal/` |
++| **Host** | `glfw_webgpu` | `ZenitUI::HostGLFWWebGPU` | `backends/hosts/glfw_webgpu/` |
+ | **Host** | `raylib` | `ZenitUI::RaylibBackend` | `backends/hosts/raylib/` |
+ | **Host** | `mock` | `ZenitUI::MockBackend` | `backends/hosts/mock/` |
+ 
+-Enable standalone modules via `-DZENITUI_PLATFORMS="sdl3;glfw"` / `-DZENITUI_RENDERERS="opengl;d3d11;d3d12;vulkan;metal"`, or composite hosts via `-DZENITUI_BACKENDS="raylib;sdl3_opengl;sdl3_d3d12;mock"` (tests pull in `mock` automatically; examples accept `-DZENITUI_EXAMPLES_BACKEND=<name>`).
++Enable standalone modules via `-DZENITUI_PLATFORMS="sdl3;glfw"` / `-DZENITUI_RENDERERS="opengl;d3d11;d3d12;vulkan;metal;webgpu"`, or composite hosts via `-DZENITUI_BACKENDS="raylib;sdl3_opengl;sdl3_d3d12;mock"` (tests pull in `mock` automatically; examples accept `-DZENITUI_EXAMPLES_BACKEND=<name>`).
+ To embed ZenitUI in an existing engine, wire your `IPlatform`, an `IGpuBackend` wrapped in `Renderer`, and `DefaultAssetProvider` (or your own `IAssetProvider`). See `docs/custom_backends.dox` and `backends/` for reference implementations.
+ 
+ ```cmake
+diff --git a/assets/shaders/wgsl/blur.wgsl b/assets/shaders/wgsl/blur.wgsl
+new file mode 100644
+index 0000000..4fb7ffb
+--- /dev/null
++++ b/assets/shaders/wgsl/blur.wgsl
+@@ -0,0 +1,38 @@
++struct EffectIn {
++    @builtin(position) position: vec4<f32>,
++    @location(0) v_UV: vec2<f32>,
++    @location(1) v_Color: vec4<f32>,
++};
++
++struct EffectParams {
++    u_TexSize: vec2<f32>,
++    direction: vec2<f32>,
++    radius: f32,
++};
++
++@group(0) @binding(1) var u_Sampler: sampler;
++@group(0) @binding(2) var u_Texture: texture_2d<f32>;
++@group(0) @binding(3) var<uniform> params: EffectParams;
++
++@fragment
++fn fs_main(in: EffectIn) -> @location(0) vec4<f32> {
++    let texelStep = params.direction * (params.radius * 0.25) / params.u_TexSize;
++
++    const w0: f32 = 0.2270270270;
++    const w1: f32 = 0.1945945946;
++    const w2: f32 = 0.1216216216;
++    const w3: f32 = 0.0540540541;
++    const w4: f32 = 0.0162162162;
++
++    var sum = textureSample(u_Texture, u_Sampler, in.v_UV) * w0;
++    sum = sum + textureSample(u_Texture, u_Sampler, in.v_UV + texelStep * 1.0) * w1;
++    sum = sum + textureSample(u_Texture, u_Sampler, in.v_UV - texelStep * 1.0) * w1;
++    sum = sum + textureSample(u_Texture, u_Sampler, in.v_UV + texelStep * 2.0) * w2;
++    sum = sum + textureSample(u_Texture, u_Sampler, in.v_UV - texelStep * 2.0) * w2;
++    sum = sum + textureSample(u_Texture, u_Sampler, in.v_UV + texelStep * 3.0) * w3;
++    sum = sum + textureSample(u_Texture, u_Sampler, in.v_UV - texelStep * 3.0) * w3;
++    sum = sum + textureSample(u_Texture, u_Sampler, in.v_UV + texelStep * 4.0) * w4;
++    sum = sum + textureSample(u_Texture, u_Sampler, in.v_UV - texelStep * 4.0) * w4;
++
++    return sum * in.v_Color;
++}
+\ No newline at end of file
+diff --git a/assets/shaders/wgsl/drop_shadow.wgsl b/assets/shaders/wgsl/drop_shadow.wgsl
+new file mode 100644
+index 0000000..8992692
+--- /dev/null
++++ b/assets/shaders/wgsl/drop_shadow.wgsl
+@@ -0,0 +1,19 @@
++struct EffectIn {
++    @builtin(position) position: vec4<f32>,
++    @location(0) v_UV: vec2<f32>,
++    @location(1) v_Color: vec4<f32>,
++};
++
++struct EffectParams {
++    shadowColor: vec4<f32>,
++};
++
++@group(0) @binding(1) var u_Sampler: sampler;
++@group(0) @binding(2) var u_Texture: texture_2d<f32>;
++@group(0) @binding(3) var<uniform> params: EffectParams;
++
++@fragment
++fn fs_main(in: EffectIn) -> @location(0) vec4<f32> {
++    let texel = textureSample(u_Texture, u_Sampler, in.v_UV);
++    return vec4<f32>(params.shadowColor.rgb, texel.a * params.shadowColor.a) * in.v_Color;
++}
+\ No newline at end of file
+diff --git a/assets/shaders/wgsl/hue_shift.wgsl b/assets/shaders/wgsl/hue_shift.wgsl
+new file mode 100644
+index 0000000..539e44b
+--- /dev/null
++++ b/assets/shaders/wgsl/hue_shift.wgsl
+@@ -0,0 +1,15 @@
++struct EffectIn {
++    @builtin(position) position: vec4<f32>,
++    @location(0) v_UV: vec2<f32>,
++    @location(1) v_Color: vec4<f32>,
++};
++
++@group(0) @binding(1) var u_Sampler: sampler;
++@group(0) @binding(2) var u_Texture: texture_2d<f32>;
++
++@fragment
++fn fs_main(in: EffectIn) -> @location(0) vec4<f32> {
++    let texel = textureSample(u_Texture, u_Sampler, in.v_UV);
++    let shifted = vec3<f32>(texel.b, texel.r, texel.g);
++    return vec4<f32>(shifted, texel.a) * in.v_Color;
++}
+\ No newline at end of file
+diff --git a/assets/shaders/wgsl/sepia.wgsl b/assets/shaders/wgsl/sepia.wgsl
+new file mode 100644
+index 0000000..7a9955e
+--- /dev/null
++++ b/assets/shaders/wgsl/sepia.wgsl
+@@ -0,0 +1,28 @@
++struct EffectIn {
++    @builtin(position) position: vec4<f32>,
++    @location(0) v_UV: vec2<f32>,
++    @location(1) v_Color: vec4<f32>,
++};
++
++struct EffectParams {
++    u_TexSize: vec2<f32>,
++    amount: f32,
++};
++
++@group(0) @binding(1) var u_Sampler: sampler;
++@group(0) @binding(2) var u_Texture: texture_2d<f32>;
++@group(0) @binding(3) var<uniform> params: EffectParams;
++
++@fragment
++fn fs_main(in: EffectIn) -> @location(0) vec4<f32> {
++    let texel = textureSample(u_Texture, u_Sampler, in.v_UV);
++    let r = texel.r;
++    let g = texel.g;
++    let b = texel.b;
++    let sr = 0.393 * r + 0.769 * g + 0.189 * b;
++    let sg = 0.349 * r + 0.686 * g + 0.168 * b;
++    let sb = 0.272 * r + 0.534 * g + 0.131 * b;
++    let sepia = min(vec3<f32>(sr, sg, sb), vec3<f32>(texel.a, texel.a, texel.a));
++    let mixed = mix(texel.rgb, sepia, params.amount);
++    return vec4<f32>(mixed, texel.a) * in.v_Color;
++}
+\ No newline at end of file
+diff --git a/backends/hosts/glfw_webgpu/CMakeLists.txt b/backends/hosts/glfw_webgpu/CMakeLists.txt
+new file mode 100644
+index 0000000..4f51f22
+--- /dev/null
++++ b/backends/hosts/glfw_webgpu/CMakeLists.txt
+@@ -0,0 +1,49 @@
++zenitui_add_platform(glfw)
++zenitui_add_renderer(webgpu)
++
++set(_glfw_wgpu_sources GLFWWebGPUHost.cpp)
++if(APPLE)
++    enable_language(OBJCXX)
++    list(APPEND _glfw_wgpu_sources GLFWWebGPUMetalLayer.mm)
++    set_source_files_properties(GLFWWebGPUMetalLayer.mm PROPERTIES
++        COMPILE_OPTIONS "-fobjc-arc"
++    )
++endif()
++
++add_library(ZenitHost_glfw_webgpu STATIC
++    ${_glfw_wgpu_sources}
++)
++add_library(ZenitUI::HostGLFWWebGPU ALIAS ZenitHost_glfw_webgpu)
++
++target_compile_features(ZenitHost_glfw_webgpu PUBLIC cxx_std_20)
++target_link_libraries(ZenitHost_glfw_webgpu
++    PUBLIC
++        ZenitUI::ZenitUI
++        ZenitUI::PlatformGLFW
++        ZenitUI::RendererWebGPU
++)
++if(APPLE)
++    target_link_libraries(ZenitHost_glfw_webgpu PRIVATE
++        "-framework Cocoa"
++        "-framework QuartzCore"
++    )
++endif()
++
++target_include_directories(ZenitHost_glfw_webgpu
++    PUBLIC
++        $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}>
++)
++
++if(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
++    target_compile_options(ZenitHost_glfw_webgpu PRIVATE
++        -Wall -Wextra -Wno-missing-field-initializers)
++elseif(MSVC)
++    target_compile_options(ZenitHost_glfw_webgpu PRIVATE /W4)
++endif()
++
++zenitui_register_backend(
++    NAME   glfw_webgpu
++    TARGET ZenitUI::HostGLFWWebGPU
++    HEADER GLFWWebGPUHost.hpp
++    CLASS  ZenitUI::GLFWWebGPUHost
++)
+\ No newline at end of file
+diff --git a/backends/hosts/glfw_webgpu/GLFWWebGPUHost.cpp b/backends/hosts/glfw_webgpu/GLFWWebGPUHost.cpp
+new file mode 100644
+index 0000000..197ad4a
+--- /dev/null
++++ b/backends/hosts/glfw_webgpu/GLFWWebGPUHost.cpp
+@@ -0,0 +1,462 @@
++#if defined(_WIN32)
++#ifndef WIN32_LEAN_AND_MEAN
++#define WIN32_LEAN_AND_MEAN
++#endif
++#ifndef NOMINMAX
++#define NOMINMAX
++#endif
++#include <windows.h>
++#endif
++
++#include "GLFWWebGPUHost.hpp"
++#include "WebGPUCommon.hpp"
++#include "Logger.hpp"
++
++#if defined(_WIN32)
++#define GLFW_EXPOSE_NATIVE_WIN32
++#elif defined(__linux__)
++#define GLFW_EXPOSE_NATIVE_X11
++#endif
++
++#include <GLFW/glfw3.h>
++#if defined(_WIN32) || defined(__linux__)
++#include <GLFW/glfw3native.h>
++#endif
++
++#if defined(__linux__)
++#ifdef None
++#undef None
++#endif
++#ifdef Status
++#undef Status
++#endif
++#ifdef Bool
++#undef Bool
++#endif
++#ifdef True
++#undef True
++#endif
++#ifdef False
++#undef False
++#endif
++#endif
++
++#include <algorithm>
++
++namespace ZenitUI
++{
++#if defined(__APPLE__)
++	namespace WebGPUDetail
++	{
++		void *glfwCreateMetalLayer(GLFWwindow *window);
++		void glfwDestroyMetalLayer(GLFWwindow *window, void *layerPtr);
++	} // namespace WebGPUDetail
++#endif
++
++	WGPUSurface GLFWWebGPUHost::createNativeSurface()
++	{
++		if (!instance_ || !window_)
++			return nullptr;
++
++		WGPUSurfaceDescriptor desc{};
++		desc.label = WebGPUDetail::makeStr("ZenitUI::GLFWSurface");
++
++#if defined(_WIN32)
++		HWND hwnd = glfwGetWin32Window(window_);
++		if (!hwnd)
++		{
++			logError("GLFWWebGPUHost", "", 0, 0, "glfwGetWin32Window returned null");
++			return nullptr;
++		}
++		WGPUSurfaceSourceWindowsHWND src{};
++		src.chain.sType = WGPUSType_SurfaceSourceWindowsHWND;
++		src.hinstance = GetModuleHandleW(nullptr);
++		src.hwnd = hwnd;
++		desc.nextInChain = &src.chain;
++		return wgpuInstanceCreateSurface(instance_, &desc);
++
++#elif defined(__APPLE__)
++		metalLayer_ = WebGPUDetail::glfwCreateMetalLayer(window_);
++		if (!metalLayer_)
++		{
++			logError("GLFWWebGPUHost", "", 0, 0, "Failed to attach CAMetalLayer to GLFW NSWindow");
++			return nullptr;
++		}
++		WGPUSurfaceSourceMetalLayer src{};
++		src.chain.sType = WGPUSType_SurfaceSourceMetalLayer;
++		src.layer = metalLayer_;
++		desc.nextInChain = &src.chain;
++		return wgpuInstanceCreateSurface(instance_, &desc);
++
++#elif defined(__linux__)
++		Display *x11Display = glfwGetX11Display();
++		Window x11Window = glfwGetX11Window(window_);
++		if (!x11Display || !x11Window)
++		{
++			logError("GLFWWebGPUHost", "", 0, 0, "Failed to retrieve X11 handles from GLFW window");
++			return nullptr;
++		}
++		WGPUSurfaceSourceXlibWindow src{};
++		src.chain.sType = WGPUSType_SurfaceSourceXlibWindow;
++		src.display = x11Display;
++		src.window = static_cast<uint64_t>(x11Window);
++		desc.nextInChain = &src.chain;
++		return wgpuInstanceCreateSurface(instance_, &desc);
++#else
++		logError("GLFWWebGPUHost", "", 0, 0, "Unsupported platform for WebGPU surface creation");
++		return nullptr;
++#endif
++	}
++
++	bool GLFWWebGPUHost::initWebGPU(const WindowConfig &config)
++	{
++		WGPUInstanceDescriptor idesc{};
++		instance_ = wgpuCreateInstance(&idesc);
++		if (!instance_)
++		{
++			logError("GLFWWebGPUHost", "", 0, 0, "wgpuCreateInstance failed");
++			return false;
++		}
++
++		surface_ = createNativeSurface();
++		if (!surface_)
++			return false;
++
++		adapter_ = WebGPUDetail::requestAdapterSync(instance_, surface_);
++		if (!adapter_)
++			return false;
++
++		device_ = WebGPUDetail::requestDeviceSync(adapter_);
++		if (!device_)
++			return false;
++
++		queue_ = wgpuDeviceGetQueue(device_);
++		if (!queue_)
++		{
++			logError("GLFWWebGPUHost", "", 0, 0, "wgpuDeviceGetQueue returned null");
++			return false;
++		}
++
++		surfaceFormat_ = WebGPUDetail::pickSurfaceFormat(surface_, adapter_);
++
++		int fbW = 1, fbH = 1;
++		glfwGetFramebufferSize(window_, &fbW, &fbH);
++		surfaceWidth_ = std::max(1, fbW);
++		surfaceHeight_ = std::max(1, fbH);
++
++		WebGPUDetail::configureSurface(
++			surface_, adapter_, device_, surfaceFormat_,
++			static_cast<uint32_t>(surfaceWidth_),
++			static_cast<uint32_t>(surfaceHeight_),
++			vsync_);
++		surfaceDirty_ = false;
++
++		WebGPUBackendInitInfo info{};
++		info.device = device_;
++		info.queue = queue_;
++		info.swapchainFormat = surfaceFormat_;
++		info.msaaSamples = config.msaa ? 4 : 1;
++
++		gpu_ = std::make_unique<WebGPUBackend>(info);
++		if (!gpu_->isReady())
++		{
++			logError("GLFWWebGPUHost", "", 0, 0, "WebGPUBackend initialization failed");
++			return false;
++		}
++		return true;
++	}
++
++	void GLFWWebGPUHost::destroyWebGPU()
++	{
++		if (renderer_)
++			renderer_->setNativeFrameContext(nullptr);
++
++		if (frameStarted_)
++		{
++			frameStarted_ = false;
++			if (currentEncoder_)
++			{
++				wgpuCommandEncoderRelease(currentEncoder_);
++				currentEncoder_ = nullptr;
++			}
++			if (currentView_)
++			{
++				wgpuTextureViewRelease(currentView_);
++				currentView_ = nullptr;
++			}
++			if (currentSurfTex_.texture)
++			{
++				wgpuTextureRelease(currentSurfTex_.texture);
++				currentSurfTex_.texture = nullptr;
++			}
++		}
++
++		assets_.reset();
++		renderer_.reset();
++		gpu_.reset();
++
++		if (queue_)
++		{
++			wgpuQueueRelease(queue_);
++			queue_ = nullptr;
++		}
++		if (device_)
++		{
++			wgpuDeviceRelease(device_);
++			device_ = nullptr;
++		}
++		if (adapter_)
++		{
++			wgpuAdapterRelease(adapter_);
++			adapter_ = nullptr;
++		}
++		if (surface_)
++		{
++			wgpuSurfaceRelease(surface_);
++			surface_ = nullptr;
++		}
++		if (instance_)
++		{
++			wgpuInstanceRelease(instance_);
++			instance_ = nullptr;
++		}
++#if defined(__APPLE__)
++		if (metalLayer_)
++		{
++			WebGPUDetail::glfwDestroyMetalLayer(window_, metalLayer_);
++			metalLayer_ = nullptr;
++		}
++#endif
++	}
++
++	bool GLFWWebGPUHost::init(const WindowConfig &config)
++	{
++		if (initialized_)
++			return true;
++
++		if (!glfwInit())
++		{
++			logError("GLFWWebGPUHost", "", 0, 0, "glfwInit failed");
++			return false;
++		}
++		glfwInitialized_ = true;
++
++		glfwWindowHint(GLFW_CLIENT_API, GLFW_NO_API);
++		glfwWindowHint(GLFW_RESIZABLE, config.resizable ? GLFW_TRUE : GLFW_FALSE);
++#if defined(__APPLE__)
++		glfwWindowHint(GLFW_COCOA_RETINA_FRAMEBUFFER, GLFW_TRUE);
++#endif
++
++		window_ = glfwCreateWindow(config.width, config.height, config.title.c_str(), nullptr, nullptr);
++		if (!window_)
++		{
++			logError("GLFWWebGPUHost", "", 0, 0, "glfwCreateWindow failed");
++			shutdown();
++			return false;
++		}
++
++		if (config.minWidth > 0 && config.minHeight > 0)
++			glfwSetWindowSizeLimits(window_, config.minWidth, config.minHeight, GLFW_DONT_CARE, GLFW_DONT_CARE);
++
++		vsync_ = config.vsync;
++		platform_ = std::make_unique<GLFWPlatform>(window_);
++
++		if (!initWebGPU(config))
++		{
++			shutdown();
++			return false;
++		}
++
++		renderer_ = std::make_unique<Renderer>(*gpu_);
++		renderer_->setGeometryMode(config.geometryMode);
++		renderer_->setFramebufferSize(surfaceWidth_, surfaceHeight_);
++		assets_ = std::make_unique<DefaultAssetProvider>(*renderer_);
++
++		lastTimeSec_ = glfwGetTime();
++		deltaTime_ = 1.0f / 60.0f;
++		frameStarted_ = false;
++		initialized_ = true;
++		return true;
++	}
++
++	void GLFWWebGPUHost::shutdown()
++	{
++		if (!initialized_ && !window_ && !glfwInitialized_ && !instance_)
++			return;
++
++		unbind();
++		destroyWebGPU();
++		platform_.reset();
++
++		if (window_)
++		{
++			glfwDestroyWindow(window_);
++			window_ = nullptr;
++		}
++		if (glfwInitialized_)
++		{
++			glfwTerminate();
++			glfwInitialized_ = false;
++		}
++		initialized_ = false;
++	}
++
++	bool GLFWWebGPUHost::pollFrame()
++	{
++		if (!initialized_ || !window_)
++			return false;
++
++		glfwPollEvents();
++		if (glfwWindowShouldClose(window_))
++			return false;
++
++		const double now = glfwGetTime();
++		const double elapsed = now - lastTimeSec_;
++		lastTimeSec_ = now;
++		deltaTime_ = static_cast<float>(std::clamp(elapsed, 0.0001, 0.1));
++
++		if (renderer_)
++		{
++			int fbW = 0, fbH = 0;
++			glfwGetFramebufferSize(window_, &fbW, &fbH);
++			if (fbW > 0 && fbH > 0)
++				renderer_->setFramebufferSize(fbW, fbH);
++		}
++		return true;
++	}
++
++	void GLFWWebGPUHost::beginDraw(Color clearColor)
++	{
++		frameStarted_ = false;
++		if (!initialized_ || !window_ || !surface_ || !device_ || !gpu_ || !renderer_)
++			return;
++
++		int fbW = 0, fbH = 0;
++		glfwGetFramebufferSize(window_, &fbW, &fbH);
++		if (fbW <= 0 || fbH <= 0)
++			return;
++
++		if (surfaceDirty_ || fbW != surfaceWidth_ || fbH != surfaceHeight_)
++		{
++			surfaceWidth_ = fbW;
++			surfaceHeight_ = fbH;
++			WebGPUDetail::configureSurface(
++				surface_, adapter_, device_, surfaceFormat_,
++				static_cast<uint32_t>(surfaceWidth_),
++				static_cast<uint32_t>(surfaceHeight_),
++				vsync_);
++			surfaceDirty_ = false;
++		}
++
++		currentSurfTex_ = {};
++		wgpuSurfaceGetCurrentTexture(surface_, &currentSurfTex_);
++		if (currentSurfTex_.status == WGPUSurfaceGetCurrentTextureStatus_Outdated ||
++			currentSurfTex_.status == WGPUSurfaceGetCurrentTextureStatus_Lost)
++		{
++			if (currentSurfTex_.texture)
++			{
++				wgpuTextureRelease(currentSurfTex_.texture);
++				currentSurfTex_.texture = nullptr;
++			}
++			WebGPUDetail::configureSurface(
++				surface_, adapter_, device_, surfaceFormat_,
++				static_cast<uint32_t>(surfaceWidth_),
++				static_cast<uint32_t>(surfaceHeight_),
++				vsync_);
++			wgpuSurfaceGetCurrentTexture(surface_, &currentSurfTex_);
++		}
++
++		if (currentSurfTex_.status == WGPUSurfaceGetCurrentTextureStatus_SuccessSuboptimal)
++		{
++			surfaceDirty_ = true;
++		}
++		else if (currentSurfTex_.status != WGPUSurfaceGetCurrentTextureStatus_SuccessOptimal)
++		{
++			if (currentSurfTex_.texture)
++			{
++				wgpuTextureRelease(currentSurfTex_.texture);
++				currentSurfTex_.texture = nullptr;
++			}
++			return;
++		}
++
++		if (!currentSurfTex_.texture)
++			return;
++
++		currentView_ = wgpuTextureCreateView(currentSurfTex_.texture, nullptr);
++		if (!currentView_)
++		{
++			wgpuTextureRelease(currentSurfTex_.texture);
++			currentSurfTex_.texture = nullptr;
++			return;
++		}
++
++		WGPUCommandEncoderDescriptor encDesc{};
++		encDesc.label = WebGPUDetail::makeStr("ZenitUI::FrameEncoder");
++		currentEncoder_ = wgpuDeviceCreateCommandEncoder(device_, &encDesc);
++		if (!currentEncoder_)
++		{
++			wgpuTextureViewRelease(currentView_);
++			currentView_ = nullptr;
++			wgpuTextureRelease(currentSurfTex_.texture);
++			currentSurfTex_.texture = nullptr;
++			return;
++		}
++
++		gpu_->beginHostFrame();
++		WebGPUDetail::encodeClearPass(currentEncoder_, currentView_, clearColor);
++
++		const uint32_t texW = wgpuTextureGetWidth(currentSurfTex_.texture);
++		const uint32_t texH = wgpuTextureGetHeight(currentSurfTex_.texture);
++
++		activeFrameCtx_.encoder = currentEncoder_;
++		activeFrameCtx_.swapchainView = currentView_;
++		activeFrameCtx_.swapchainWidth = std::max(1u, texW);
++		activeFrameCtx_.swapchainHeight = std::max(1u, texH);
++
++		renderer_->setFramebufferSize(static_cast<int>(activeFrameCtx_.swapchainWidth),
++									  static_cast<int>(activeFrameCtx_.swapchainHeight));
++		if (platform_)
++			renderer_->setFrameTime(platform_->time());
++		renderer_->setNativeFrameContext(&activeFrameCtx_);
++		frameStarted_ = true;
++	}
++
++	void GLFWWebGPUHost::endDraw()
++	{
++		if (!frameStarted_)
++			return;
++		frameStarted_ = false;
++
++		if (renderer_)
++			renderer_->setNativeFrameContext(nullptr);
++
++		WGPUCommandBufferDescriptor cbd{};
++		cbd.label = WebGPUDetail::makeStr("ZenitUI::FrameCmdBuf");
++		WGPUCommandBuffer cmdBuf = wgpuCommandEncoderFinish(currentEncoder_, &cbd);
++		wgpuCommandEncoderRelease(currentEncoder_);
++		currentEncoder_ = nullptr;
++
++		if (cmdBuf)
++		{
++			wgpuQueueSubmit(queue_, 1, &cmdBuf);
++			wgpuCommandBufferRelease(cmdBuf);
++		}
++
++		wgpuSurfacePresent(surface_);
++
++		if (currentView_)
++		{
++			wgpuTextureViewRelease(currentView_);
++			currentView_ = nullptr;
++		}
++		if (currentSurfTex_.texture)
++		{
++			wgpuTextureRelease(currentSurfTex_.texture);
++			currentSurfTex_.texture = nullptr;
++		}
++
++		if (instance_)
++			wgpuInstanceProcessEvents(instance_);
++	}
++} // namespace ZenitUI
+\ No newline at end of file
+diff --git a/backends/hosts/glfw_webgpu/GLFWWebGPUHost.hpp b/backends/hosts/glfw_webgpu/GLFWWebGPUHost.hpp
+new file mode 100644
+index 0000000..a6b09d0
+--- /dev/null
++++ b/backends/hosts/glfw_webgpu/GLFWWebGPUHost.hpp
+@@ -0,0 +1,90 @@
++#pragma once
++
++// @backend_name     GLFW + WebGPU
++// @backend_target   ZenitUI::HostGLFWWebGPU
++// @backend_role     Cross-platform standalone host composing GLFWPlatform, WebGPUBackend, Renderer, and DefaultAssetProvider
++// @backend_features GPU SDF, Analytical Shadows, Effects (WGSL), NestedTargets (MSAA), TargetSubRect, NativeReflection, HiDPI
++// @backend_classes  ZenitUI::GLFWWebGPUHost
++
++#include "Backend.hpp"
++#include "GLFWPlatform.hpp"
++#include "WebGPUBackend.hpp"
++#include "render/Renderer.hpp"
++#include "assets/DefaultAssetProvider.hpp"
++
++#include <cstdint>
++#include <memory>
++
++struct GLFWwindow;
++
++namespace ZenitUI
++{
++	/** \addtogroup grp_backends
++	 *  @{
++	 */
++
++	class GLFWWebGPUHost final : public IBackend
++	{
++	public:
++		GLFWWebGPUHost() = default;
++		~GLFWWebGPUHost() override { shutdown(); }
++
++		GLFWWebGPUHost(const GLFWWebGPUHost &) = delete;
++		GLFWWebGPUHost &operator=(const GLFWWebGPUHost &) = delete;
++
++		bool init(const WindowConfig &config) override;
++		void shutdown() override;
++		bool pollFrame() override;
++		float deltaTime() const override { return deltaTime_; }
++		void beginDraw(Color clearColor) override;
++		void endDraw() override;
++
++		std::string_view name() const override { return "GLFW + WebGPU"; }
++
++		IPlatform &platform() override { return *platform_; }
++		WebGPUBackend &gpuBackend() override { return *gpu_; }
++		Renderer &renderer() override { return *renderer_; }
++		IAssetProvider &assets() override { return *assets_; }
++
++		DefaultAssetProvider &defaultAssets() { return *assets_; }
++		GLFWwindow *window() const noexcept { return window_; }
++
++	private:
++		bool initWebGPU(const WindowConfig &config);
++		void destroyWebGPU();
++		WGPUSurface createNativeSurface();
++
++		GLFWwindow *window_{nullptr};
++		void *metalLayer_{nullptr}; // Retained CAMetalLayer on macOS
++
++		WGPUInstance instance_{nullptr};
++		WGPUSurface surface_{nullptr};
++		WGPUAdapter adapter_{nullptr};
++		WGPUDevice device_{nullptr};
++		WGPUQueue queue_{nullptr};
++		WGPUTextureFormat surfaceFormat_{WGPUTextureFormat_BGRA8Unorm};
++
++		int surfaceWidth_{0};
++		int surfaceHeight_{0};
++		bool surfaceDirty_{false};
++
++		bool frameStarted_{false};
++		WGPUSurfaceTexture currentSurfTex_{};
++		WGPUTextureView currentView_{nullptr};
++		WGPUCommandEncoder currentEncoder_{nullptr};
++		WebGPUFrameContext activeFrameCtx_{};
++
++		std::unique_ptr<GLFWPlatform> platform_;
++		std::unique_ptr<WebGPUBackend> gpu_;
++		std::unique_ptr<Renderer> renderer_;
++		std::unique_ptr<DefaultAssetProvider> assets_;
++
++		double lastTimeSec_{0.0};
++		float deltaTime_{1.0f / 60.0f};
++		bool vsync_{true};
++		bool glfwInitialized_{false};
++		bool initialized_{false};
++	};
++
++	/** @} */
++} // namespace ZenitUI
+\ No newline at end of file
+diff --git a/backends/hosts/glfw_webgpu/GLFWWebGPUMetalLayer.mm b/backends/hosts/glfw_webgpu/GLFWWebGPUMetalLayer.mm
+new file mode 100644
+index 0000000..6d770d5
+--- /dev/null
++++ b/backends/hosts/glfw_webgpu/GLFWWebGPUMetalLayer.mm
+@@ -0,0 +1,44 @@
++#import <Cocoa/Cocoa.h>
++#import <QuartzCore/CAMetalLayer.h>
++
++#define GLFW_EXPOSE_NATIVE_COCOA
++#include <GLFW/glfw3.h>
++#include <GLFW/glfw3native.h>
++
++namespace ZenitUI::WebGPUDetail
++{
++	void *glfwCreateMetalLayer(GLFWwindow *window)
++	{
++		if (!window)
++			return nullptr;
++		@autoreleasepool
++		{
++			NSWindow *nsWin = (NSWindow *)glfwGetCocoaWindow(window);
++			if (!nsWin || !nsWin.contentView)
++				return nullptr;
++			CAMetalLayer *layer = [CAMetalLayer layer];
++			layer.contentsScale = nsWin.backingScaleFactor;
++			NSView *contentView = nsWin.contentView;
++			contentView.wantsLayer = YES;
++			contentView.layer = layer;
++			return (__bridge_retained void *)layer;
++		}
++	}
++
++	void glfwDestroyMetalLayer(GLFWwindow *window, void *layerPtr)
++	{
++		if (!layerPtr)
++			return;
++		@autoreleasepool
++		{
++			CAMetalLayer *layer = (__bridge_transfer CAMetalLayer *)layerPtr;
++			if (window)
++			{
++				NSWindow *nsWin = (NSWindow *)glfwGetCocoaWindow(window);
++				if (nsWin && nsWin.contentView && nsWin.contentView.layer == layer)
++					nsWin.contentView.layer = nil;
++			}
++			layer = nil;
++		}
++	}
++} // namespace ZenitUI::WebGPUDetail
+\ No newline at end of file
+diff --git a/backends/hosts/sdl3_webgpu/CMakeLists.txt b/backends/hosts/sdl3_webgpu/CMakeLists.txt
+new file mode 100644
+index 0000000..5f44c93
+--- /dev/null
++++ b/backends/hosts/sdl3_webgpu/CMakeLists.txt
+@@ -0,0 +1,33 @@
++zenitui_add_platform(sdl3)
++zenitui_add_renderer(webgpu)
++
++add_library(ZenitHost_sdl3_webgpu STATIC
++    SDL3WebGPUHost.cpp
++)
++add_library(ZenitUI::HostSDL3WebGPU ALIAS ZenitHost_sdl3_webgpu)
++
++target_compile_features(ZenitHost_sdl3_webgpu PUBLIC cxx_std_20)
++target_link_libraries(ZenitHost_sdl3_webgpu
++    PUBLIC
++        ZenitUI::ZenitUI
++        ZenitUI::PlatformSDL3
++        ZenitUI::RendererWebGPU
++)
++target_include_directories(ZenitHost_sdl3_webgpu
++    PUBLIC
++        $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}>
++)
++
++if(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
++    target_compile_options(ZenitHost_sdl3_webgpu PRIVATE
++        -Wall -Wextra -Wno-missing-field-initializers)
++elseif(MSVC)
++    target_compile_options(ZenitHost_sdl3_webgpu PRIVATE /W4)
++endif()
++
++zenitui_register_backend(
++    NAME   sdl3_webgpu
++    TARGET ZenitUI::HostSDL3WebGPU
++    HEADER SDL3WebGPUHost.hpp
++    CLASS  ZenitUI::SDL3WebGPUHost
++)
+\ No newline at end of file
+diff --git a/backends/hosts/sdl3_webgpu/SDL3WebGPUHost.cpp b/backends/hosts/sdl3_webgpu/SDL3WebGPUHost.cpp
+new file mode 100644
+index 0000000..096f29b
+--- /dev/null
++++ b/backends/hosts/sdl3_webgpu/SDL3WebGPUHost.cpp
+@@ -0,0 +1,464 @@
++#if defined(_WIN32)
++#ifndef WIN32_LEAN_AND_MEAN
++#define WIN32_LEAN_AND_MEAN
++#endif
++#ifndef NOMINMAX
++#define NOMINMAX
++#endif
++#include <windows.h>
++#endif
++
++#include "SDL3WebGPUHost.hpp"
++#include "WebGPUCommon.hpp"
++#include "Logger.hpp"
++
++#include <SDL3/SDL.h>
++#if defined(__APPLE__)
++#include <SDL3/SDL_metal.h>
++#endif
++
++#include <algorithm>
++#include <cstring>
++#include <string>
++
++namespace ZenitUI
++{
++	WGPUSurface SDL3WebGPUHost::createNativeSurface()
++	{
++		if (!instance_ || !window_)
++			return nullptr;
++
++		WGPUSurfaceDescriptor desc{};
++		desc.label = WebGPUDetail::makeStr("ZenitUI::SDL3Surface");
++
++#if defined(_WIN32)
++		void *hwnd = SDL_GetPointerProperty(
++			SDL_GetWindowProperties(window_),
++			SDL_PROP_WINDOW_WIN32_HWND_POINTER,
++			nullptr);
++		if (!hwnd)
++		{
++			logError("SDL3WebGPUHost", "", 0, 0, "Failed to retrieve Win32 HWND from SDL3 window");
++			return nullptr;
++		}
++		WGPUSurfaceSourceWindowsHWND src{};
++		src.chain.sType = WGPUSType_SurfaceSourceWindowsHWND;
++		src.hinstance = GetModuleHandleW(nullptr);
++		src.hwnd = hwnd;
++		desc.nextInChain = &src.chain;
++		return wgpuInstanceCreateSurface(instance_, &desc);
++
++#elif defined(__APPLE__)
++		metalView_ = SDL_Metal_CreateView(window_);
++		if (!metalView_)
++		{
++			logError("SDL3WebGPUHost", "", 0, 0,
++					 std::string("SDL_Metal_CreateView failed: ") + SDL_GetError());
++			return nullptr;
++		}
++		void *layer = SDL_Metal_GetLayer(static_cast<SDL_MetalView>(metalView_));
++		if (!layer)
++		{
++			logError("SDL3WebGPUHost", "", 0, 0, "SDL_Metal_GetLayer returned null");
++			return nullptr;
++		}
++		WGPUSurfaceSourceMetalLayer src{};
++		src.chain.sType = WGPUSType_SurfaceSourceMetalLayer;
++		src.layer = layer;
++		desc.nextInChain = &src.chain;
++		return wgpuInstanceCreateSurface(instance_, &desc);
++
++#elif defined(__linux__)
++		SDL_PropertiesID props = SDL_GetWindowProperties(window_);
++		const char *driver = SDL_GetCurrentVideoDriver();
++		if (driver && std::strcmp(driver, "wayland") == 0)
++		{
++			void *wlDisplay = SDL_GetPointerProperty(props, SDL_PROP_WINDOW_WAYLAND_DISPLAY_POINTER, nullptr);
++			void *wlSurface = SDL_GetPointerProperty(props, SDL_PROP_WINDOW_WAYLAND_SURFACE_POINTER, nullptr);
++			if (wlDisplay && wlSurface)
++			{
++				WGPUSurfaceSourceWaylandSurface src{};
++				src.chain.sType = WGPUSType_SurfaceSourceWaylandSurface;
++				src.display = wlDisplay;
++				src.surface = wlSurface;
++				desc.nextInChain = &src.chain;
++				return wgpuInstanceCreateSurface(instance_, &desc);
++			}
++		}
++
++		void *x11Display = SDL_GetPointerProperty(props, SDL_PROP_WINDOW_X11_DISPLAY_POINTER, nullptr);
++		const uint64_t x11Window = static_cast<uint64_t>(
++			SDL_GetNumberProperty(props, SDL_PROP_WINDOW_X11_WINDOW_NUMBER, 0));
++		if (!x11Display || x11Window == 0)
++		{
++			logError("SDL3WebGPUHost", "", 0, 0, "Failed to retrieve X11/Wayland surface handles from SDL3");
++			return nullptr;
++		}
++		WGPUSurfaceSourceXlibWindow src{};
++		src.chain.sType = WGPUSType_SurfaceSourceXlibWindow;
++		src.display = x11Display;
++		src.window = x11Window;
++		desc.nextInChain = &src.chain;
++		return wgpuInstanceCreateSurface(instance_, &desc);
++#else
++		logError("SDL3WebGPUHost", "", 0, 0, "Unsupported platform for WebGPU surface creation");
++		return nullptr;
++#endif
++	}
++
++	bool SDL3WebGPUHost::initWebGPU(const WindowConfig &config)
++	{
++		WGPUInstanceDescriptor idesc{};
++		instance_ = wgpuCreateInstance(&idesc);
++		if (!instance_)
++		{
++			logError("SDL3WebGPUHost", "", 0, 0, "wgpuCreateInstance failed");
++			return false;
++		}
++
++		surface_ = createNativeSurface();
++		if (!surface_)
++			return false;
++
++		adapter_ = WebGPUDetail::requestAdapterSync(instance_, surface_);
++		if (!adapter_)
++			return false;
++
++		device_ = WebGPUDetail::requestDeviceSync(adapter_);
++		if (!device_)
++			return false;
++
++		queue_ = wgpuDeviceGetQueue(device_);
++		if (!queue_)
++		{
++			logError("SDL3WebGPUHost", "", 0, 0, "wgpuDeviceGetQueue returned null");
++			return false;
++		}
++
++		surfaceFormat_ = WebGPUDetail::pickSurfaceFormat(surface_, adapter_);
++
++		int fbW = 1, fbH = 1;
++		SDL_GetWindowSizeInPixels(window_, &fbW, &fbH);
++		surfaceWidth_ = std::max(1, fbW);
++		surfaceHeight_ = std::max(1, fbH);
++
++		WebGPUDetail::configureSurface(
++			surface_, adapter_, device_, surfaceFormat_,
++			static_cast<uint32_t>(surfaceWidth_),
++			static_cast<uint32_t>(surfaceHeight_),
++			vsync_);
++		surfaceDirty_ = false;
++
++		WebGPUBackendInitInfo info{};
++		info.device = device_;
++		info.queue = queue_;
++		info.swapchainFormat = surfaceFormat_;
++		info.msaaSamples = config.msaa ? 4 : 1;
++
++		gpu_ = std::make_unique<WebGPUBackend>(info);
++		if (!gpu_->isReady())
++		{
++			logError("SDL3WebGPUHost", "", 0, 0, "WebGPUBackend initialization failed");
++			return false;
++		}
++		return true;
++	}
++
++	void SDL3WebGPUHost::destroyWebGPU()
++	{
++		if (renderer_)
++			renderer_->setNativeFrameContext(nullptr);
++
++		if (frameStarted_)
++		{
++			frameStarted_ = false;
++			if (currentEncoder_)
++			{
++				wgpuCommandEncoderRelease(currentEncoder_);
++				currentEncoder_ = nullptr;
++			}
++			if (currentView_)
++			{
++				wgpuTextureViewRelease(currentView_);
++				currentView_ = nullptr;
++			}
++			if (currentSurfTex_.texture)
++			{
++				wgpuTextureRelease(currentSurfTex_.texture);
++				currentSurfTex_.texture = nullptr;
++			}
++		}
++
++		assets_.reset();
++		renderer_.reset();
++		gpu_.reset();
++
++		if (queue_)
++		{
++			wgpuQueueRelease(queue_);
++			queue_ = nullptr;
++		}
++		if (device_)
++		{
++			wgpuDeviceRelease(device_);
++			device_ = nullptr;
++		}
++		if (adapter_)
++		{
++			wgpuAdapterRelease(adapter_);
++			adapter_ = nullptr;
++		}
++		if (surface_)
++		{
++			wgpuSurfaceRelease(surface_);
++			surface_ = nullptr;
++		}
++		if (instance_)
++		{
++			wgpuInstanceRelease(instance_);
++			instance_ = nullptr;
++		}
++#if defined(__APPLE__)
++		if (metalView_)
++		{
++			SDL_Metal_DestroyView(static_cast<SDL_MetalView>(metalView_));
++			metalView_ = nullptr;
++		}
++#endif
++	}
++
++	bool SDL3WebGPUHost::init(const WindowConfig &config)
++	{
++		if (initialized_)
++			return true;
++
++		if (!SDL_Init(SDL_INIT_VIDEO))
++		{
++			logError("SDL3WebGPUHost", "", 0, 0, std::string("SDL_Init failed: ") + SDL_GetError());
++			return false;
++		}
++
++		SDL_WindowFlags flags = SDL_WINDOW_HIGH_PIXEL_DENSITY;
++#if defined(__APPLE__)
++		flags |= SDL_WINDOW_METAL;
++#endif
++		if (config.resizable)
++			flags |= SDL_WINDOW_RESIZABLE;
++
++		window_ = SDL_CreateWindow(config.title.c_str(), config.width, config.height, flags);
++		if (!window_)
++		{
++			logError("SDL3WebGPUHost", "", 0, 0, std::string("SDL_CreateWindow failed: ") + SDL_GetError());
++			SDL_Quit();
++			return false;
++		}
++
++		if (config.minWidth > 0 && config.minHeight > 0)
++			SDL_SetWindowMinimumSize(window_, config.minWidth, config.minHeight);
++
++		vsync_ = config.vsync;
++		platform_ = std::make_unique<SDL3Platform>(window_);
++
++		if (!initWebGPU(config))
++		{
++			shutdown();
++			return false;
++		}
++
++		renderer_ = std::make_unique<Renderer>(*gpu_);
++		renderer_->setGeometryMode(config.geometryMode);
++		renderer_->setFramebufferSize(surfaceWidth_, surfaceHeight_);
++		assets_ = std::make_unique<DefaultAssetProvider>(*renderer_);
++
++		lastTicksNs_ = SDL_GetTicksNS();
++		deltaTime_ = 1.0f / 60.0f;
++		frameStarted_ = false;
++		running_ = true;
++		initialized_ = true;
++		return true;
++	}
++
++	void SDL3WebGPUHost::shutdown()
++	{
++		if (!initialized_ && !window_ && !instance_)
++			return;
++
++		unbind();
++		destroyWebGPU();
++		platform_.reset();
++
++		if (window_)
++		{
++			SDL_DestroyWindow(window_);
++			window_ = nullptr;
++		}
++		SDL_Quit();
++		running_ = false;
++		initialized_ = false;
++	}
++
++	bool SDL3WebGPUHost::pollFrame()
++	{
++		if (!initialized_)
++			return false;
++
++		const uint64_t now = SDL_GetTicksNS();
++		const double elapsed = static_cast<double>(now - lastTicksNs_) * 1e-9;
++		lastTicksNs_ = now;
++		deltaTime_ = static_cast<float>(std::clamp(elapsed, 0.0001, 0.1));
++
++		SDL_Event ev;
++		while (SDL_PollEvent(&ev))
++		{
++			if (ev.type == SDL_EVENT_QUIT)
++				running_ = false;
++			else if (ev.type == SDL_EVENT_WINDOW_RESIZED ||
++					 ev.type == SDL_EVENT_WINDOW_PIXEL_SIZE_CHANGED)
++				surfaceDirty_ = true;
++		}
++
++		if (window_ && renderer_)
++		{
++			int fbW = 0, fbH = 0;
++			SDL_GetWindowSizeInPixels(window_, &fbW, &fbH);
++			if (fbW > 0 && fbH > 0)
++				renderer_->setFramebufferSize(fbW, fbH);
++		}
++		return running_;
++	}
++
++	void SDL3WebGPUHost::beginDraw(Color clearColor)
++	{
++		frameStarted_ = false;
++		if (!initialized_ || !window_ || !surface_ || !device_ || !gpu_ || !renderer_)
++			return;
++
++		int fbW = 0, fbH = 0;
++		SDL_GetWindowSizeInPixels(window_, &fbW, &fbH);
++		if (fbW <= 0 || fbH <= 0)
++			return;
++
++		if (surfaceDirty_ || fbW != surfaceWidth_ || fbH != surfaceHeight_)
++		{
++			surfaceWidth_ = fbW;
++			surfaceHeight_ = fbH;
++			WebGPUDetail::configureSurface(
++				surface_, adapter_, device_, surfaceFormat_,
++				static_cast<uint32_t>(surfaceWidth_),
++				static_cast<uint32_t>(surfaceHeight_),
++				vsync_);
++			surfaceDirty_ = false;
++		}
++
++		currentSurfTex_ = {};
++		wgpuSurfaceGetCurrentTexture(surface_, &currentSurfTex_);
++		if (currentSurfTex_.status == WGPUSurfaceGetCurrentTextureStatus_Outdated ||
++			currentSurfTex_.status == WGPUSurfaceGetCurrentTextureStatus_Lost)
++		{
++			if (currentSurfTex_.texture)
++			{
++				wgpuTextureRelease(currentSurfTex_.texture);
++				currentSurfTex_.texture = nullptr;
++			}
++			WebGPUDetail::configureSurface(
++				surface_, adapter_, device_, surfaceFormat_,
++				static_cast<uint32_t>(surfaceWidth_),
++				static_cast<uint32_t>(surfaceHeight_),
++				vsync_);
++			wgpuSurfaceGetCurrentTexture(surface_, &currentSurfTex_);
++		}
++
++		if (currentSurfTex_.status == WGPUSurfaceGetCurrentTextureStatus_SuccessSuboptimal)
++		{
++			surfaceDirty_ = true;
++		}
++		else if (currentSurfTex_.status != WGPUSurfaceGetCurrentTextureStatus_SuccessOptimal)
++		{
++			if (currentSurfTex_.texture)
++			{
++				wgpuTextureRelease(currentSurfTex_.texture);
++				currentSurfTex_.texture = nullptr;
++			}
++			return;
++		}
++
++		if (!currentSurfTex_.texture)
++			return;
++
++		currentView_ = wgpuTextureCreateView(currentSurfTex_.texture, nullptr);
++		if (!currentView_)
++		{
++			wgpuTextureRelease(currentSurfTex_.texture);
++			currentSurfTex_.texture = nullptr;
++			return;
++		}
++
++		WGPUCommandEncoderDescriptor encDesc{};
++		encDesc.label = WebGPUDetail::makeStr("ZenitUI::FrameEncoder");
++		currentEncoder_ = wgpuDeviceCreateCommandEncoder(device_, &encDesc);
++		if (!currentEncoder_)
++		{
++			wgpuTextureViewRelease(currentView_);
++			currentView_ = nullptr;
++			wgpuTextureRelease(currentSurfTex_.texture);
++			currentSurfTex_.texture = nullptr;
++			return;
++		}
++
++		gpu_->beginHostFrame();
++		WebGPUDetail::encodeClearPass(currentEncoder_, currentView_, clearColor);
++
++		const uint32_t texW = wgpuTextureGetWidth(currentSurfTex_.texture);
++		const uint32_t texH = wgpuTextureGetHeight(currentSurfTex_.texture);
++
++		activeFrameCtx_.encoder = currentEncoder_;
++		activeFrameCtx_.swapchainView = currentView_;
++		activeFrameCtx_.swapchainWidth = std::max(1u, texW);
++		activeFrameCtx_.swapchainHeight = std::max(1u, texH);
++
++		renderer_->setFramebufferSize(static_cast<int>(activeFrameCtx_.swapchainWidth),
++									  static_cast<int>(activeFrameCtx_.swapchainHeight));
++		if (platform_)
++			renderer_->setFrameTime(platform_->time());
++		renderer_->setNativeFrameContext(&activeFrameCtx_);
++		frameStarted_ = true;
++	}
++
++	void SDL3WebGPUHost::endDraw()
++	{
++		if (!frameStarted_)
++			return;
++		frameStarted_ = false;
++
++		if (renderer_)
++			renderer_->setNativeFrameContext(nullptr);
++
++		WGPUCommandBufferDescriptor cbd{};
++		cbd.label = WebGPUDetail::makeStr("ZenitUI::FrameCmdBuf");
++		WGPUCommandBuffer cmdBuf = wgpuCommandEncoderFinish(currentEncoder_, &cbd);
++		wgpuCommandEncoderRelease(currentEncoder_);
++		currentEncoder_ = nullptr;
++
++		if (cmdBuf)
++		{
++			wgpuQueueSubmit(queue_, 1, &cmdBuf);
++			wgpuCommandBufferRelease(cmdBuf);
++		}
++
++		wgpuSurfacePresent(surface_);
++
++		if (currentView_)
++		{
++			wgpuTextureViewRelease(currentView_);
++			currentView_ = nullptr;
++		}
++		if (currentSurfTex_.texture)
++		{
++			wgpuTextureRelease(currentSurfTex_.texture);
++			currentSurfTex_.texture = nullptr;
++		}
++
++		if (instance_)
++			wgpuInstanceProcessEvents(instance_);
++	}
++} // namespace ZenitUI
+\ No newline at end of file
+diff --git a/backends/hosts/sdl3_webgpu/SDL3WebGPUHost.hpp b/backends/hosts/sdl3_webgpu/SDL3WebGPUHost.hpp
+new file mode 100644
+index 0000000..7c0384c
+--- /dev/null
++++ b/backends/hosts/sdl3_webgpu/SDL3WebGPUHost.hpp
+@@ -0,0 +1,90 @@
++#pragma once
++
++// @backend_name     SDL3 + WebGPU
++// @backend_target   ZenitUI::HostSDL3WebGPU
++// @backend_role     Cross-platform standalone host composing SDL3Platform, WebGPUBackend, Renderer, and DefaultAssetProvider
++// @backend_features GPU SDF, Analytical Shadows, Effects (WGSL), NestedTargets (MSAA), TargetSubRect, NativeReflection, HiDPI
++// @backend_classes  ZenitUI::SDL3WebGPUHost
++
++#include "Backend.hpp"
++#include "SDL3Platform.hpp"
++#include "WebGPUBackend.hpp"
++#include "render/Renderer.hpp"
++#include "assets/DefaultAssetProvider.hpp"
++
++#include <cstdint>
++#include <memory>
++
++struct SDL_Window;
++
++namespace ZenitUI
++{
++	/** \addtogroup grp_backends
++	 *  @{
++	 */
++
++	class SDL3WebGPUHost final : public IBackend
++	{
++	public:
++		SDL3WebGPUHost() = default;
++		~SDL3WebGPUHost() override { shutdown(); }
++
++		SDL3WebGPUHost(const SDL3WebGPUHost &) = delete;
++		SDL3WebGPUHost &operator=(const SDL3WebGPUHost &) = delete;
++
++		bool init(const WindowConfig &config) override;
++		void shutdown() override;
++		bool pollFrame() override;
++		float deltaTime() const override { return deltaTime_; }
++		void beginDraw(Color clearColor) override;
++		void endDraw() override;
++
++		std::string_view name() const override { return "SDL3 + WebGPU"; }
++
++		IPlatform &platform() override { return *platform_; }
++		WebGPUBackend &gpuBackend() override { return *gpu_; }
++		Renderer &renderer() override { return *renderer_; }
++		IAssetProvider &assets() override { return *assets_; }
++
++		DefaultAssetProvider &defaultAssets() { return *assets_; }
++		SDL_Window *window() const noexcept { return window_; }
++
++	private:
++		bool initWebGPU(const WindowConfig &config);
++		void destroyWebGPU();
++		WGPUSurface createNativeSurface();
++
++		SDL_Window *window_{nullptr};
++		void *metalView_{nullptr}; // SDL_MetalView on macOS
++
++		WGPUInstance instance_{nullptr};
++		WGPUSurface surface_{nullptr};
++		WGPUAdapter adapter_{nullptr};
++		WGPUDevice device_{nullptr};
++		WGPUQueue queue_{nullptr};
++		WGPUTextureFormat surfaceFormat_{WGPUTextureFormat_BGRA8Unorm};
++
++		int surfaceWidth_{0};
++		int surfaceHeight_{0};
++		bool surfaceDirty_{false};
++
++		bool frameStarted_{false};
++		WGPUSurfaceTexture currentSurfTex_{};
++		WGPUTextureView currentView_{nullptr};
++		WGPUCommandEncoder currentEncoder_{nullptr};
++		WebGPUFrameContext activeFrameCtx_{};
++
++		std::unique_ptr<SDL3Platform> platform_;
++		std::unique_ptr<WebGPUBackend> gpu_;
++		std::unique_ptr<Renderer> renderer_;
++		std::unique_ptr<DefaultAssetProvider> assets_;
++
++		uint64_t lastTicksNs_{0};
++		float deltaTime_{1.0f / 60.0f};
++		bool vsync_{true};
++		bool running_{false};
++		bool initialized_{false};
++	};
++
++	/** @} */
++} // namespace ZenitUI
+\ No newline at end of file
+diff --git a/backends/renderers/webgpu/CMakeLists.txt b/backends/renderers/webgpu/CMakeLists.txt
+new file mode 100644
+index 0000000..13e2d7c
+--- /dev/null
++++ b/backends/renderers/webgpu/CMakeLists.txt
+@@ -0,0 +1,86 @@
++set(ZENITUI_WEBGPU_DIR "" CACHE PATH
++    "Optional pre-extracted wgpu-native root directory containing include/ and lib/.")
++
++set(_wgpu_version "v29.0.1.1")
++set(_wgpu_root "${ZENITUI_WEBGPU_DIR}")
++
++if(NOT TARGET wgpu_native)
++    if(WIN32)
++        if(MSVC)
++            set(_wgpu_archive "wgpu-windows-x86_64-msvc-release.zip")
++            set(_wgpu_implib_rel "lib/wgpu_native.dll.lib")
++        else()
++            set(_wgpu_archive "wgpu-windows-x86_64-gnu-release.zip")
++            set(_wgpu_implib_rel "lib/libwgpu_native.dll.a")
++        endif()
++        set(_wgpu_lib_rel "lib/wgpu_native.dll")
++    elseif(APPLE)
++        if(CMAKE_SYSTEM_PROCESSOR MATCHES "arm64|aarch64|ARM64")
++            set(_wgpu_archive "wgpu-macos-aarch64-release.zip")
++        else()
++            set(_wgpu_archive "wgpu-macos-x86_64-release.zip")
++        endif()
++        set(_wgpu_lib_rel "lib/libwgpu_native.dylib")
++    elseif(UNIX)
++        if(CMAKE_SYSTEM_PROCESSOR MATCHES "arm64|aarch64|ARM64")
++            set(_wgpu_archive "wgpu-linux-aarch64-release.zip")
++        else()
++            set(_wgpu_archive "wgpu-linux-x86_64-release.zip")
++        endif()
++        set(_wgpu_lib_rel "lib/libwgpu_native.so")
++    else()
++        message(FATAL_ERROR "Unsupported platform for prebuilt wgpu-native. Provide a wgpu_native target or ZENITUI_WEBGPU_DIR.")
++    endif()
++
++    if(_wgpu_root STREQUAL "")
++        if(NOT ZENITUI_ALLOW_FETCH AND (NOT DEFINED FETCHCONTENT_SOURCE_DIR_WGPU_NATIVE OR FETCHCONTENT_SOURCE_DIR_WGPU_NATIVE STREQUAL ""))
++            message(FATAL_ERROR
++                "wgpu-native not found and ZENITUI_ALLOW_FETCH=OFF. "
++                "Set ZENITUI_WEBGPU_DIR to an extracted wgpu-native directory.")
++        endif()
++
++        include(FetchContent)
++        FetchContent_Declare(
++            wgpu_native
++            URL "https://github.com/gfx-rs/wgpu-native/releases/download/${_wgpu_version}/${_wgpu_archive}"
++            DOWNLOAD_EXTRACT_TIMESTAMP TRUE
++        )
++        FetchContent_MakeAvailable(wgpu_native)
++        set(_wgpu_root "${wgpu_native_SOURCE_DIR}")
++    endif()
++
++    add_library(wgpu_native SHARED IMPORTED GLOBAL)
++    set_target_properties(wgpu_native PROPERTIES
++        IMPORTED_LOCATION "${_wgpu_root}/${_wgpu_lib_rel}"
++        INTERFACE_INCLUDE_DIRECTORIES "${_wgpu_root}/include"
++    )
++    if(WIN32)
++        set_target_properties(wgpu_native PROPERTIES
++            IMPORTED_IMPLIB "${_wgpu_root}/${_wgpu_implib_rel}"
++        )
++        set_property(GLOBAL PROPERTY ZENITUI_WGPU_RUNTIME_DLL "${_wgpu_root}/${_wgpu_lib_rel}")
++    endif()
++endif()
++
++add_library(ZenitRenderer_webgpu STATIC
++    WebGPUBackend.cpp
++)
++add_library(ZenitUI::RendererWebGPU ALIAS ZenitRenderer_webgpu)
++
++target_compile_features(ZenitRenderer_webgpu PUBLIC cxx_std_20)
++target_link_libraries(ZenitRenderer_webgpu
++    PUBLIC
++        ZenitUI::ZenitUI
++        wgpu_native
++)
++target_include_directories(ZenitRenderer_webgpu
++    PUBLIC
++        $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}>
++)
++
++if(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
++    target_compile_options(ZenitRenderer_webgpu PRIVATE
++        -Wall -Wextra -Wno-missing-field-initializers)
++elseif(MSVC)
++    target_compile_options(ZenitRenderer_webgpu PRIVATE /W4)
++endif()
+\ No newline at end of file
+diff --git a/backends/renderers/webgpu/WebGPUBackend.cpp b/backends/renderers/webgpu/WebGPUBackend.cpp
+new file mode 100644
+index 0000000..b728d3c
+--- /dev/null
++++ b/backends/renderers/webgpu/WebGPUBackend.cpp
+@@ -0,0 +1,1116 @@
++#include "WebGPUBackend.hpp"
++#include "WebGPUBuiltInShaders.hpp"
++#include "WgslReflector.hpp"
++#include "Logger.hpp"
++
++#include <algorithm>
++#include <array>
++#include <cctype>
++#include <cstring>
++#include <string>
++#include <string_view>
++#include <unordered_map>
++#include <vector>
++
++namespace ZenitUI
++{
++	namespace
++	{
++		constexpr uint64_t kUniformAlignment = 256u;
++		constexpr uint64_t kFrameUniformBindSize = 64u;   // mat4x4<f32>
++		constexpr uint64_t kEffectUniformBindSize = 4096u; // matches maxUniformBlockSize
++
++		uint64_t alignUpU64(uint64_t v, uint64_t a) noexcept
++		{
++			const uint64_t align = (a > 1u) ? a : 1u;
++			return ((v + align - 1u) / align) * align;
++		}
++
++		WGPUStringView makeWgpuStr(std::string_view sv) noexcept
++		{
++			WGPUStringView out{};
++			out.data = sv.data();
++			out.length = sv.size();
++			return out;
++		}
++
++		// Column-major orthographic projection for WebGPU NDC:
++		// (0,0) -> (-1,+1), (W,H) -> (+1,-1), z in [0,1].
++		void makeWebGpuOrtho(float projW, float projH, float outMat[16]) noexcept
++		{
++			const float w = (projW > 0.001f) ? projW : 1.0f;
++			const float h = (projH > 0.001f) ? projH : 1.0f;
++			std::memset(outMat, 0, sizeof(float) * 16);
++			outMat[0] = 2.0f / w;
++			outMat[5] = -2.0f / h;
++			outMat[10] = 1.0f;
++			outMat[12] = -1.0f;
++			outMat[13] = 1.0f;
++			outMat[15] = 1.0f;
++		}
++
++		// Locate the entry point name following `@fragment` or `@vertex` in WGSL source.
++		std::string findWgslEntryPoint(std::string_view wgslSource,
++									   std::string_view stageAttr,
++									   std::string_view fallback)
++		{
++			const std::string clean = WebGPUDetail::stripWgslComments(wgslSource);
++			const std::string_view sv(clean);
++
++			size_t pos = sv.find(stageAttr);
++			while (pos != std::string_view::npos)
++			{
++				const size_t fnPos = sv.find("fn", pos + stageAttr.size());
++				if (fnPos == std::string_view::npos)
++					break;
++
++				// Ensure `fn` is a standalone keyword
++				const bool leftOk = (fnPos == 0) || !WebGPUDetail::isIdentChar(sv[fnPos - 1]);
++				const bool rightOk = (fnPos + 2 < sv.size()) && !WebGPUDetail::isIdentChar(sv[fnPos + 2]);
++				if (leftOk && rightOk)
++				{
++					size_t p = fnPos + 2;
++					while (p < sv.size() && std::isspace(static_cast<unsigned char>(sv[p])))
++						++p;
++					const size_t nameStart = p;
++					while (p < sv.size() && WebGPUDetail::isIdentChar(sv[p]))
++						++p;
++					if (p > nameStart)
++						return std::string(sv.substr(nameStart, p - nameStart));
++				}
++				pos = sv.find(stageAttr, pos + stageAttr.size());
++			}
++			return std::string(fallback);
++		}
++
++		WGPUShaderModule createWgslModule(WGPUDevice device, std::string_view source, std::string_view label)
++		{
++			if (!device || source.empty())
++				return nullptr;
++
++			WGPUShaderSourceWGSL wgsl{};
++			wgsl.chain.next = nullptr;
++			wgsl.chain.sType = WGPUSType_ShaderSourceWGSL;
++			wgsl.code = makeWgpuStr(source);
++
++			WGPUShaderModuleDescriptor smd{};
++			smd.nextInChain = &wgsl.chain;
++			smd.label = makeWgpuStr(label);
++			return wgpuDeviceCreateShaderModule(device, &smd);
++		}
++
++		struct BindGroupKey
++		{
++			WGPUTextureView t0{nullptr};
++			WGPUTextureView t1{nullptr};
++			WGPUTextureView t2{nullptr};
++			WGPUBuffer frameBuf{nullptr};
++			WGPUBuffer effectBuf{nullptr};
++
++			bool operator==(const BindGroupKey &o) const noexcept
++			{
++				return t0 == o.t0 && t1 == o.t1 && t2 == o.t2 &&
++					   frameBuf == o.frameBuf && effectBuf == o.effectBuf;
++			}
++		};
++
++		struct BindGroupKeyHash
++		{
++			size_t operator()(const BindGroupKey &k) const noexcept
++			{
++				auto mix = [](size_t h, const void *p) noexcept
++				{
++					return h ^ (std::hash<const void *>{}(p) + 0x9e3779b97f4a7c15ull + (h << 6) + (h >> 2));
++				};
++				size_t h = 0;
++				h = mix(h, k.t0);
++				h = mix(h, k.t1);
++				h = mix(h, k.t2);
++				h = mix(h, k.frameBuf);
++				h = mix(h, k.effectBuf);
++				return h;
++			}
++		};
++	} // namespace
++
++	struct WebGPUBackend::Impl
++	{
++		WGPUDevice device{nullptr};
++		WGPUQueue queue{nullptr};
++		WGPUTextureFormat swapchainFormat{WGPUTextureFormat_BGRA8Unorm};
++		uint32_t msaaSamples{1};
++		bool ready{false};
++
++		WGPUSampler linearSampler{nullptr};
++		WGPUBindGroupLayout bindGroupLayout{nullptr};
++		WGPUPipelineLayout pipelineLayout{nullptr};
++		WGPUShaderModule builtInModule{nullptr};
++
++		// [0] = swapchain (1x), [1] = offscreen (msaaSamples); [blendMode]
++		std::array<std::array<WGPURenderPipeline, 3>, 2> uberPipelines{};
++
++		TextureHandle whiteTex{};
++		uint32_t nextId{1};
++
++		struct TextureObj
++		{
++			WGPUTexture texture{nullptr};
++			WGPUTextureView view{nullptr};
++			int width{0};
++			int height{0};
++			bool ownedByTarget{false};
++		};
++
++		struct TargetObj
++		{
++			WGPUTexture colorTex{nullptr};
++			WGPUTextureView colorView{nullptr};
++			WGPUTexture msaaTex{nullptr};
++			WGPUTextureView msaaView{nullptr};
++			uint32_t textureHandleId{0};
++			int width{0};
++			int height{0};
++		};
++
++		struct EffectObj
++		{
++			std::array<std::array<WGPURenderPipeline, 3>, 2> pipelines{};
++		};
++
++		struct BufferArena
++		{
++			WGPUBuffer buffer{nullptr};
++			uint64_t capacity{0};
++			uint64_t used{0};
++			WGPUBufferUsage usage{WGPUBufferUsage_None};
++		};
++
++		BufferArena vertexArena;
++		BufferArena indexArena;
++		BufferArena frameUniformArena;
++		BufferArena effectUniformArena;
++		std::vector<WGPUBuffer> retiredBuffers;
++
++		std::unordered_map<uint32_t, TextureObj> textures;
++		std::unordered_map<uint32_t, TargetObj> targets;
++		std::unordered_map<uint32_t, EffectObj> effects;
++
++		void releaseRetiredBuffers()
++		{
++			for (WGPUBuffer b : retiredBuffers)
++			{
++				if (b)
++					wgpuBufferRelease(b);
++			}
++			retiredBuffers.clear();
++		}
++
++		// Reserve `byteSize` bytes (plus `tailPadding` guaranteed in buffer capacity for dynamic UBO bounds).
++		bool allocArena(BufferArena &arena, uint64_t byteSize, uint64_t align,
++						uint64_t tailPadding, uint64_t &outOffset)
++		{
++			const uint64_t aligned = alignUpU64(arena.used, align);
++			const uint64_t writeSize = alignUpU64(byteSize, 4u);
++			const uint64_t requiredEnd = aligned + std::max(writeSize, tailPadding);
++
++			if (arena.buffer && requiredEnd <= arena.capacity)
++			{
++				outOffset = aligned;
++				arena.used = aligned + writeSize;
++				return true;
++			}
++
++			if (arena.buffer)
++			{
++				retiredBuffers.push_back(arena.buffer);
++				arena.buffer = nullptr;
++			}
++
++			const uint64_t minCap = alignUpU64(std::max(writeSize, tailPadding), 256u);
++			const uint64_t newCap = std::max<uint64_t>(minCap, std::max<uint64_t>(65536u, arena.capacity * 2u));
++
++			WGPUBufferDescriptor bd{};
++			bd.label = makeWgpuStr("ZenitUI::Arena");
++			bd.usage = arena.usage;
++			bd.size = newCap;
++			bd.mappedAtCreation = false;
++
++			arena.buffer = wgpuDeviceCreateBuffer(device, &bd);
++			if (!arena.buffer)
++			{
++				arena.capacity = 0;
++				arena.used = 0;
++				return false;
++			}
++
++			arena.capacity = newCap;
++			arena.used = writeSize;
++			outOffset = 0;
++			return true;
++		}
++
++		bool createLayouts()
++		{
++			std::array<WGPUBindGroupLayoutEntry, 6> entries{};
++
++			// @binding(0): u_Frame (dynamic uniform, VS)
++			entries[0].binding = 0;
++			entries[0].visibility = WGPUShaderStage_Vertex;
++			entries[0].buffer.type = WGPUBufferBindingType_Uniform;
++			entries[0].buffer.hasDynamicOffset = true;
++			entries[0].buffer.minBindingSize = kFrameUniformBindSize;
++
++			// @binding(1): u_Sampler (filtering sampler, FS)
++			entries[1].binding = 1;
++			entries[1].visibility = WGPUShaderStage_Fragment;
++			entries[1].sampler.type = WGPUSamplerBindingType_Filtering;
++
++			// @binding(2): u_Texture (2D float texture, FS)
++			entries[2].binding = 2;
++			entries[2].visibility = WGPUShaderStage_Fragment;
++			entries[2].texture.sampleType = WGPUTextureSampleType_Float;
++			entries[2].texture.viewDimension = WGPUTextureViewDimension_2D;
++			entries[2].texture.multisampled = false;
++
++			// @binding(3): params (dynamic uniform, FS)
++			entries[3].binding = 3;
++			entries[3].visibility = WGPUShaderStage_Fragment;
++			entries[3].buffer.type = WGPUBufferBindingType_Uniform;
++			entries[3].buffer.hasDynamicOffset = true;
++			entries[3].buffer.minBindingSize = 0;
++
++			// @binding(4..5): extraTextures[0..1] (2D float textures, FS)
++			for (uint32_t i = 0; i < 2; ++i)
++			{
++				entries[4 + i].binding = 4 + i;
++				entries[4 + i].visibility = WGPUShaderStage_Fragment;
++				entries[4 + i].texture.sampleType = WGPUTextureSampleType_Float;
++				entries[4 + i].texture.viewDimension = WGPUTextureViewDimension_2D;
++				entries[4 + i].texture.multisampled = false;
++			}
++
++			WGPUBindGroupLayoutDescriptor bgld{};
++			bgld.label = makeWgpuStr("ZenitUI::BindGroupLayout");
++			bgld.entryCount = entries.size();
++			bgld.entries = entries.data();
++			bindGroupLayout = wgpuDeviceCreateBindGroupLayout(device, &bgld);
++			if (!bindGroupLayout)
++				return false;
++
++			WGPUPipelineLayoutDescriptor pld{};
++			pld.label = makeWgpuStr("ZenitUI::PipelineLayout");
++			pld.bindGroupLayoutCount = 1;
++			pld.bindGroupLayouts = &bindGroupLayout;
++			pipelineLayout = wgpuDeviceCreatePipelineLayout(device, &pld);
++			return pipelineLayout != nullptr;
++		}
++
++		WGPURenderPipeline buildPipeline(WGPUShaderModule vsMod, std::string_view vsEntry,
++										 WGPUShaderModule fsMod, std::string_view fsEntry,
++										 WGPUTextureFormat colorFmt, uint32_t sampleCount,
++										 BlendMode blend, uint32_t attrCount)
++		{
++			std::array<WGPUVertexAttribute, 5> attrs{};
++			attrs[0].format = WGPUVertexFormat_Float32x2;
++			attrs[0].offset = offsetof(UberVertex, pos);
++			attrs[0].shaderLocation = 0;
++
++			attrs[1].format = WGPUVertexFormat_Float32x2;
++			attrs[1].offset = offsetof(UberVertex, uvOrLocal);
++			attrs[1].shaderLocation = 1;
++
++			attrs[2].format = WGPUVertexFormat_Unorm8x4;
++			attrs[2].offset = offsetof(UberVertex, color);
++			attrs[2].shaderLocation = 2;
++
++			attrs[3].format = WGPUVertexFormat_Float32x4;
++			attrs[3].offset = offsetof(UberVertex, rectParams);
++			attrs[3].shaderLocation = 3;
++
++			attrs[4].format = WGPUVertexFormat_Float32x4;
++			attrs[4].offset = offsetof(UberVertex, extraParams);
++			attrs[4].shaderLocation = 4;
++
++			WGPUVertexBufferLayout vbLayout{};
++			vbLayout.stepMode = WGPUVertexStepMode_Vertex;
++			vbLayout.arrayStride = sizeof(UberVertex);
++			vbLayout.attributeCount = std::min<size_t>(attrCount, attrs.size());
++			vbLayout.attributes = attrs.data();
++
++			WGPUBlendState blendState{};
++			bool useBlend = false;
++			switch (blend)
++			{
++			case BlendMode::Alpha:
++				useBlend = true;
++				blendState.color.operation = WGPUBlendOperation_Add;
++				blendState.color.srcFactor = WGPUBlendFactor_SrcAlpha;
++				blendState.color.dstFactor = WGPUBlendFactor_OneMinusSrcAlpha;
++				blendState.alpha.operation = WGPUBlendOperation_Add;
++				blendState.alpha.srcFactor = WGPUBlendFactor_One;
++				blendState.alpha.dstFactor = WGPUBlendFactor_OneMinusSrcAlpha;
++				break;
++			case BlendMode::Premultiplied:
++				useBlend = true;
++				blendState.color.operation = WGPUBlendOperation_Add;
++				blendState.color.srcFactor = WGPUBlendFactor_One;
++				blendState.color.dstFactor = WGPUBlendFactor_OneMinusSrcAlpha;
++				blendState.alpha.operation = WGPUBlendOperation_Add;
++				blendState.alpha.srcFactor = WGPUBlendFactor_One;
++				blendState.alpha.dstFactor = WGPUBlendFactor_OneMinusSrcAlpha;
++				break;
++			case BlendMode::Replace:
++				useBlend = false;
++				break;
++			}
++
++			WGPUColorTargetState colorTarget{};
++			colorTarget.format = colorFmt;
++			colorTarget.blend = useBlend ? &blendState : nullptr;
++			colorTarget.writeMask = WGPUColorWriteMask_All;
++
++			WGPUFragmentState fragState{};
++			fragState.module = fsMod;
++			fragState.entryPoint = makeWgpuStr(fsEntry);
++			fragState.targetCount = 1;
++			fragState.targets = &colorTarget;
++
++			WGPURenderPipelineDescriptor rpd{};
++			rpd.label = makeWgpuStr("ZenitUI::Pipeline");
++			rpd.layout = pipelineLayout;
++			rpd.vertex.module = vsMod;
++			rpd.vertex.entryPoint = makeWgpuStr(vsEntry);
++			rpd.vertex.bufferCount = 1;
++			rpd.vertex.buffers = &vbLayout;
++			rpd.primitive.topology = WGPUPrimitiveTopology_TriangleList;
++			rpd.primitive.stripIndexFormat = WGPUIndexFormat_Undefined;
++			rpd.primitive.frontFace = WGPUFrontFace_CCW;
++			rpd.primitive.cullMode = WGPUCullMode_None;
++			rpd.multisample.count = sampleCount;
++			rpd.multisample.mask = 0xFFFFFFFFu;
++			rpd.multisample.alphaToCoverageEnabled = false;
++			rpd.fragment = &fragState;
++
++			return wgpuDeviceCreateRenderPipeline(device, &rpd);
++		}
++
++		bool createPipelineVariants(WGPUShaderModule vsMod, std::string_view vsEntry,
++									WGPUShaderModule fsMod, std::string_view fsEntry,
++									uint32_t attrCount,
++									std::array<std::array<WGPURenderPipeline, 3>, 2> &out)
++		{
++			for (int targetKind = 0; targetKind < 2; ++targetKind)
++			{
++				const WGPUTextureFormat fmt = (targetKind == 0) ? swapchainFormat : WGPUTextureFormat_RGBA8Unorm;
++				const uint32_t samples = (targetKind == 0) ? 1u : msaaSamples;
++				for (int b = 0; b < 3; ++b)
++				{
++					out[targetKind][b] = buildPipeline(
++						vsMod, vsEntry, fsMod, fsEntry,
++						fmt, samples, static_cast<BlendMode>(b), attrCount);
++					if (!out[targetKind][b])
++						return false;
++				}
++			}
++			return true;
++		}
++	};
++
++	WebGPUBackend::WebGPUBackend(const WebGPUBackendInitInfo &info)
++		: impl_(std::make_unique<Impl>())
++	{
++		if (!info.device || !info.queue)
++		{
++			logError("WebGPUBackend", "", 0, 0, "Null WGPUDevice or WGPUQueue");
++			return;
++		}
++
++		impl_->device = info.device;
++		impl_->queue = info.queue;
++		impl_->swapchainFormat = info.swapchainFormat;
++		// WebGPU guarantees sample counts 1 and 4 for renderable RGBA8 textures
++		impl_->msaaSamples = (info.msaaSamples >= 4) ? 4u : 1u;
++
++		impl_->vertexArena.usage = WGPUBufferUsage_Vertex | WGPUBufferUsage_CopyDst;
++		impl_->indexArena.usage = WGPUBufferUsage_Index | WGPUBufferUsage_CopyDst;
++		impl_->frameUniformArena.usage = WGPUBufferUsage_Uniform | WGPUBufferUsage_CopyDst;
++		impl_->effectUniformArena.usage = WGPUBufferUsage_Uniform | WGPUBufferUsage_CopyDst;
++
++		WGPUSamplerDescriptor sd{};
++		sd.label = makeWgpuStr("ZenitUI::LinearSampler");
++		sd.addressModeU = WGPUAddressMode_ClampToEdge;
++		sd.addressModeV = WGPUAddressMode_ClampToEdge;
++		sd.addressModeW = WGPUAddressMode_ClampToEdge;
++		sd.magFilter = WGPUFilterMode_Linear;
++		sd.minFilter = WGPUFilterMode_Linear;
++		sd.mipmapFilter = WGPUMipmapFilterMode_Linear;
++		sd.lodMinClamp = 0.0f;
++		sd.lodMaxClamp = 32.0f;
++		sd.compare = WGPUCompareFunction_Undefined;
++		sd.maxAnisotropy = 1u;
++		impl_->linearSampler = wgpuDeviceCreateSampler(impl_->device, &sd);
++		if (!impl_->linearSampler)
++			return;
++
++		if (!impl_->createLayouts())
++		{
++			logError("WebGPUBackend", "", 0, 0, "Failed to create WebGPU bind group / pipeline layouts");
++			return;
++		}
++
++		impl_->builtInModule = createWgslModule(
++			impl_->device, WebGPUShaders::kBuiltInWgslSource, "ZenitUI::BuiltInWGSL");
++		if (!impl_->builtInModule)
++		{
++			logError("WebGPUBackend", "", 0, 0, "Failed to compile built-in WGSL shader module");
++			return;
++		}
++
++		if (!impl_->createPipelineVariants(
++				impl_->builtInModule, "uber_vs",
++				impl_->builtInModule, "uber_fs",
++				5u, impl_->uberPipelines))
++		{
++			logError("WebGPUBackend", "", 0, 0, "Failed to create built-in WebGPU render pipelines");
++			return;
++		}
++
++		const uint8_t whitePx[4] = {255, 255, 255, 255};
++		impl_->whiteTex = createTexture(1, 1, whitePx);
++		if (!impl_->whiteTex.valid())
++			return;
++
++		impl_->ready = true;
++	}
++
++	WebGPUBackend::~WebGPUBackend()
++	{
++		if (!impl_)
++			return;
++
++		for (auto &[id, fx] : impl_->effects)
++		{
++			(void)id;
++			for (auto &row : fx.pipelines)
++				for (auto &p : row)
++					if (p)
++						wgpuRenderPipelineRelease(p);
++		}
++		impl_->effects.clear();
++
++		for (auto &[id, t] : impl_->targets)
++		{
++			(void)id;
++			if (t.msaaView)
++				wgpuTextureViewRelease(t.msaaView);
++			if (t.msaaTex)
++				wgpuTextureRelease(t.msaaTex);
++			if (t.colorView)
++				wgpuTextureViewRelease(t.colorView);
++			if (t.colorTex)
++				wgpuTextureRelease(t.colorTex);
++		}
++		impl_->targets.clear();
++
++		for (auto &[id, tex] : impl_->textures)
++		{
++			(void)id;
++			if (!tex.ownedByTarget)
++			{
++				if (tex.view)
++					wgpuTextureViewRelease(tex.view);
++				if (tex.texture)
++					wgpuTextureRelease(tex.texture);
++			}
++		}
++		impl_->textures.clear();
++
++		for (auto &row : impl_->uberPipelines)
++			for (auto &p : row)
++				if (p)
++					wgpuRenderPipelineRelease(p);
++
++		if (impl_->vertexArena.buffer)
++			wgpuBufferRelease(impl_->vertexArena.buffer);
++		if (impl_->indexArena.buffer)
++			wgpuBufferRelease(impl_->indexArena.buffer);
++		if (impl_->frameUniformArena.buffer)
++			wgpuBufferRelease(impl_->frameUniformArena.buffer);
++		if (impl_->effectUniformArena.buffer)
++			wgpuBufferRelease(impl_->effectUniformArena.buffer);
++		impl_->releaseRetiredBuffers();
++
++		if (impl_->builtInModule)
++			wgpuShaderModuleRelease(impl_->builtInModule);
++		if (impl_->pipelineLayout)
++			wgpuPipelineLayoutRelease(impl_->pipelineLayout);
++		if (impl_->bindGroupLayout)
++			wgpuBindGroupLayoutRelease(impl_->bindGroupLayout);
++		if (impl_->linearSampler)
++			wgpuSamplerRelease(impl_->linearSampler);
++
++		impl_.reset();
++	}
++
++	bool WebGPUBackend::isReady() const noexcept
++	{
++		return impl_ && impl_->ready;
++	}
++
++	void WebGPUBackend::beginHostFrame()
++	{
++		if (!impl_ || !impl_->ready)
++			return;
++		impl_->releaseRetiredBuffers();
++		impl_->vertexArena.used = 0;
++		impl_->indexArena.used = 0;
++		impl_->frameUniformArena.used = 0;
++		impl_->effectUniformArena.used = 0;
++	}
++
++	GpuCapabilities WebGPUBackend::capabilities() const
++	{
++		GpuCapabilities c{};
++		c.shaderLanguage = ShaderLanguage::WGSL;
++		c.supportsEffects = true;
++		c.supportsNestedTargets = true;
++		c.supportsTargetSubRect = true;
++		c.supportsNativeReflection = true;
++		c.supportsGpuSdf = true;
++		c.maxTextureSize = 8192;
++		c.maxUniformBlockSize = static_cast<uint32_t>(kEffectUniformBindSize);
++		c.uniformAlignment = static_cast<uint32_t>(kUniformAlignment);
++		return c;
++	}
++
++	TextureHandle WebGPUBackend::createTexture(int w, int h, const uint8_t *rgbaPixels)
++	{
++		if (!impl_ || !impl_->device || w <= 0 || h <= 0)
++			return {};
++
++		WGPUTextureDescriptor td{};
++		td.label = makeWgpuStr("ZenitUI::Texture");
++		td.usage = WGPUTextureUsage_TextureBinding | WGPUTextureUsage_CopyDst;
++		td.dimension = WGPUTextureDimension_2D;
++		td.size = {static_cast<uint32_t>(w), static_cast<uint32_t>(h), 1u};
++		td.format = WGPUTextureFormat_RGBA8Unorm;
++		td.mipLevelCount = 1u;
++		td.sampleCount = 1u;
++
++		WGPUTexture tex = wgpuDeviceCreateTexture(impl_->device, &td);
++		if (!tex)
++			return {};
++
++		WGPUTextureView view = wgpuTextureCreateView(tex, nullptr);
++		if (!view)
++		{
++			wgpuTextureRelease(tex);
++			return {};
++		}
++
++		const size_t totalBytes = static_cast<size_t>(w) * static_cast<size_t>(h) * 4u;
++		std::vector<uint8_t> zeros;
++		const uint8_t *src = rgbaPixels;
++		if (!src)
++		{
++			zeros.assign(totalBytes, 0u);
++			src = zeros.data();
++		}
++
++		WGPUTexelCopyTextureInfo dst{};
++		dst.texture = tex;
++		dst.mipLevel = 0;
++		dst.origin = {0u, 0u, 0u};
++		dst.aspect = WGPUTextureAspect_All;
++
++		WGPUTexelCopyBufferLayout layout{};
++		layout.offset = 0;
++		layout.bytesPerRow = static_cast<uint32_t>(w) * 4u;
++		layout.rowsPerImage = static_cast<uint32_t>(h);
++
++		WGPUExtent3D extent{static_cast<uint32_t>(w), static_cast<uint32_t>(h), 1u};
++		wgpuQueueWriteTexture(impl_->queue, &dst, src, totalBytes, &layout, &extent);
++
++		const uint32_t id = impl_->nextId++;
++		impl_->textures[id] = Impl::TextureObj{tex, view, w, h, false};
++		return {id, w, h};
++	}
++
++	void WebGPUBackend::destroyTexture(TextureHandle t)
++	{
++		if (!impl_ || !t.valid())
++			return;
++		auto it = impl_->textures.find(t.id);
++		if (it == impl_->textures.end())
++			return;
++		if (!it->second.ownedByTarget)
++		{
++			if (it->second.view)
++				wgpuTextureViewRelease(it->second.view);
++			if (it->second.texture)
++				wgpuTextureRelease(it->second.texture);
++		}
++		impl_->textures.erase(it);
++	}
++
++	TargetHandle WebGPUBackend::createTarget(int w, int h)
++	{
++		if (!impl_ || !impl_->ready || w <= 0 || h <= 0)
++			return {};
++
++		WGPUTextureDescriptor colorDesc{};
++		colorDesc.label = makeWgpuStr("ZenitUI::TargetColor");
++		colorDesc.usage = WGPUTextureUsage_RenderAttachment | WGPUTextureUsage_TextureBinding;
++		colorDesc.dimension = WGPUTextureDimension_2D;
++		colorDesc.size = {static_cast<uint32_t>(w), static_cast<uint32_t>(h), 1u};
++		colorDesc.format = WGPUTextureFormat_RGBA8Unorm;
++		colorDesc.mipLevelCount = 1u;
++		colorDesc.sampleCount = 1u;
++
++		WGPUTexture colorTex = wgpuDeviceCreateTexture(impl_->device, &colorDesc);
++		if (!colorTex)
++			return {};
++		WGPUTextureView colorView = wgpuTextureCreateView(colorTex, nullptr);
++		if (!colorView)
++		{
++			wgpuTextureRelease(colorTex);
++			return {};
++		}
++
++		WGPUTexture msaaTex = nullptr;
++		WGPUTextureView msaaView = nullptr;
++		if (impl_->msaaSamples > 1u)
++		{
++			WGPUTextureDescriptor msaaDesc = colorDesc;
++			msaaDesc.label = makeWgpuStr("ZenitUI::TargetMSAA");
++			msaaDesc.usage = WGPUTextureUsage_RenderAttachment;
++			msaaDesc.sampleCount = impl_->msaaSamples;
++
++			msaaTex = wgpuDeviceCreateTexture(impl_->device, &msaaDesc);
++			if (!msaaTex)
++			{
++				wgpuTextureViewRelease(colorView);
++				wgpuTextureRelease(colorTex);
++				return {};
++			}
++			msaaView = wgpuTextureCreateView(msaaTex, nullptr);
++			if (!msaaView)
++			{
++				wgpuTextureRelease(msaaTex);
++				wgpuTextureViewRelease(colorView);
++				wgpuTextureRelease(colorTex);
++				return {};
++			}
++		}
++
++		const uint32_t targetId = impl_->nextId++;
++		const uint32_t texId = impl_->nextId++;
++
++		impl_->textures[texId] = Impl::TextureObj{colorTex, colorView, w, h, true};
++		impl_->targets[targetId] = Impl::TargetObj{colorTex, colorView, msaaTex, msaaView, texId, w, h};
++		return {targetId, w, h};
++	}
++
++	void WebGPUBackend::destroyTarget(TargetHandle t)
++	{
++		if (!impl_ || !t.valid())
++			return;
++		auto it = impl_->targets.find(t.id);
++		if (it == impl_->targets.end())
++			return;
++
++		impl_->textures.erase(it->second.textureHandleId);
++		if (it->second.msaaView)
++			wgpuTextureViewRelease(it->second.msaaView);
++		if (it->second.msaaTex)
++			wgpuTextureRelease(it->second.msaaTex);
++		if (it->second.colorView)
++			wgpuTextureViewRelease(it->second.colorView);
++		if (it->second.colorTex)
++			wgpuTextureRelease(it->second.colorTex);
++		impl_->targets.erase(it);
++	}
++
++	TextureHandle WebGPUBackend::targetTexture(TargetHandle t) const
++	{
++		if (!impl_ || !t.valid())
++			return {};
++		if (auto it = impl_->targets.find(t.id); it != impl_->targets.end())
++			return {it->second.textureHandleId, it->second.width, it->second.height};
++		return {};
++	}
++
++	EffectHandle WebGPUBackend::createEffect(const EffectDesc &desc,
++											 UniformLayout *outReflectedLayout)
++	{
++		if (!impl_ || !impl_->ready || desc.fragmentSource.empty())
++			return {};
++
++		WGPUShaderModule fsMod = createWgslModule(
++			impl_->device, desc.fragmentSource, "ZenitUI::EffectFS");
++		if (!fsMod)
++		{
++			logError("WebGPUBackend", "", 0, 0, "Failed to create WGSL fragment shader module");
++			return {};
++		}
++		const std::string fsEntry = findWgslEntryPoint(desc.fragmentSource, "@fragment", "fs_main");
++
++		WGPUShaderModule vsMod = impl_->builtInModule;
++		bool ownsVs = false;
++		std::string vsEntry = "canonical_effect_vs";
++		uint32_t attrCount = 3u;
++
++		if (!desc.vertexSource.empty())
++		{
++			vsMod = createWgslModule(impl_->device, desc.vertexSource, "ZenitUI::EffectVS");
++			if (!vsMod)
++			{
++				wgpuShaderModuleRelease(fsMod);
++				logError("WebGPUBackend", "", 0, 0, "Failed to create WGSL vertex shader module");
++				return {};
++			}
++			ownsVs = true;
++			vsEntry = findWgslEntryPoint(desc.vertexSource, "@vertex", "vs_main");
++			attrCount = 5u;
++		}
++
++		Impl::EffectObj fx{};
++		const bool ok = impl_->createPipelineVariants(vsMod, vsEntry, fsMod, fsEntry, attrCount, fx.pipelines);
++
++		wgpuShaderModuleRelease(fsMod);
++		if (ownsVs)
++			wgpuShaderModuleRelease(vsMod);
++
++		if (!ok)
++		{
++			for (auto &row : fx.pipelines)
++				for (auto &p : row)
++					if (p)
++						wgpuRenderPipelineRelease(p);
++			logError("WebGPUBackend", "", 0, 0, "Failed to create WebGPU effect render pipelines");
++			return {};
++		}
++
++		if (outReflectedLayout)
++			WebGPUDetail::reflectWgsl(desc.fragmentSource, *outReflectedLayout);
++
++		const uint32_t id = impl_->nextId++;
++		impl_->effects[id] = std::move(fx);
++		return {id};
++	}
++
++	void WebGPUBackend::destroyEffect(EffectHandle e)
++	{
++		if (!impl_ || !e.valid())
++			return;
++		auto it = impl_->effects.find(e.id);
++		if (it == impl_->effects.end())
++			return;
++		for (auto &row : it->second.pipelines)
++			for (auto &p : row)
++				if (p)
++					wgpuRenderPipelineRelease(p);
++		impl_->effects.erase(it);
++	}
++
++	void WebGPUBackend::submit(const RenderFrameData &frame, void *nativeFrameContext)
++	{
++		if (!impl_ || !impl_->ready || frame.empty() || !nativeFrameContext)
++			return;
++
++		const auto *fctx = static_cast<const WebGPUFrameContext *>(nativeFrameContext);
++		if (!fctx->encoder || !fctx->swapchainView)
++			return;
++
++		// 1. Dynamic texture uploads (ordered before the frame's queue submit)
++		if (!frame.uploads.empty() && !frame.uploadPixels.empty())
++		{
++			for (const TextureUploadCmd &u : frame.uploads)
++			{
++				auto it = impl_->textures.find(u.texture.id);
++				if (it == impl_->textures.end() || !it->second.texture)
++					continue;
++				const int rx = static_cast<int>(u.region.x);
++				const int ry = static_cast<int>(u.region.y);
++				const int rw = static_cast<int>(u.region.width);
++				const int rh = static_cast<int>(u.region.height);
++				if (rw <= 0 || rh <= 0)
++					continue;
++
++				const size_t byteSize = static_cast<size_t>(rw) * static_cast<size_t>(rh) * 4u;
++				if (u.dataOffset + byteSize > frame.uploadPixels.size())
++					continue;
++
++				WGPUTexelCopyTextureInfo dst{};
++				dst.texture = it->second.texture;
++				dst.mipLevel = 0;
++				dst.origin = {static_cast<uint32_t>(rx), static_cast<uint32_t>(ry), 0u};
++				dst.aspect = WGPUTextureAspect_All;
++
++				WGPUTexelCopyBufferLayout layout{};
++				layout.offset = 0;
++				layout.bytesPerRow = static_cast<uint32_t>(rw) * 4u;
++				layout.rowsPerImage = static_cast<uint32_t>(rh);
++
++				WGPUExtent3D extent{static_cast<uint32_t>(rw), static_cast<uint32_t>(rh), 1u};
++				wgpuQueueWriteTexture(
++					impl_->queue, &dst,
++					frame.uploadPixels.data() + u.dataOffset, byteSize,
++					&layout, &extent);
++			}
++		}
++
++		if (frame.vertices.empty() || frame.indices.empty() || frame.passes.empty())
++			return;
++
++		// 2. Upload vertices, indices, and effect uniforms into per-frame arenas
++		const uint64_t vtxBytes = frame.vertices.size() * sizeof(UberVertex);
++		uint64_t vtxOffset = 0;
++		if (!impl_->allocArena(impl_->vertexArena, vtxBytes, 16u, 0u, vtxOffset))
++			return;
++		wgpuQueueWriteBuffer(impl_->queue, impl_->vertexArena.buffer, vtxOffset,
++							 frame.vertices.data(), static_cast<size_t>(vtxBytes));
++
++		const uint64_t idxBytes = frame.indices.size() * sizeof(uint32_t);
++		uint64_t idxOffset = 0;
++		if (!impl_->allocArena(impl_->indexArena, idxBytes, 4u, 0u, idxOffset))
++			return;
++		wgpuQueueWriteBuffer(impl_->queue, impl_->indexArena.buffer, idxOffset,
++							 frame.indices.data(), static_cast<size_t>(idxBytes));
++
++		const uint64_t uniWriteBytes = std::max<uint64_t>(
++			alignUpU64(frame.uniformData.size(), kUniformAlignment), kUniformAlignment);
++		uint64_t uniOffsetBase = 0;
++		if (!impl_->allocArena(impl_->effectUniformArena, uniWriteBytes,
++							   kUniformAlignment, kEffectUniformBindSize, uniOffsetBase))
++			return;
++
++		if (!frame.uniformData.empty())
++		{
++			const size_t alignedCopy = static_cast<size_t>(alignUpU64(frame.uniformData.size(), 4u));
++			if (alignedCopy == frame.uniformData.size())
++			{
++				wgpuQueueWriteBuffer(impl_->queue, impl_->effectUniformArena.buffer, uniOffsetBase,
++									 frame.uniformData.data(), frame.uniformData.size());
++			}
++			else
++			{
++				std::vector<uint8_t> padded(alignedCopy, 0u);
++				std::memcpy(padded.data(), frame.uniformData.data(), frame.uniformData.size());
++				wgpuQueueWriteBuffer(impl_->queue, impl_->effectUniformArena.buffer, uniOffsetBase,
++									 padded.data(), padded.size());
++			}
++		}
++		else
++		{
++			std::array<uint8_t, 256> zeros{};
++			wgpuQueueWriteBuffer(impl_->queue, impl_->effectUniformArena.buffer, uniOffsetBase,
++								 zeros.data(), zeros.size());
++		}
++
++		// Pre-upload all pass projection matrices in one contiguous block of frameUniformArena
++		const uint64_t projBlockBytes = frame.passes.size() * kUniformAlignment;
++		uint64_t projOffsetBase = 0;
++		if (!impl_->allocArena(impl_->frameUniformArena, projBlockBytes,
++							   kUniformAlignment, kUniformAlignment, projOffsetBase))
++			return;
++
++		{
++			std::vector<uint8_t> projStaging(static_cast<size_t>(projBlockBytes), 0u);
++			for (size_t pi = 0; pi < frame.passes.size(); ++pi)
++			{
++				float mat[16];
++				makeWebGpuOrtho(frame.passes[pi].projectionW, frame.passes[pi].projectionH, mat);
++				std::memcpy(projStaging.data() + pi * kUniformAlignment, mat, sizeof(mat));
++			}
++			wgpuQueueWriteBuffer(impl_->queue, impl_->frameUniformArena.buffer, projOffsetBase,
++								 projStaging.data(), projStaging.size());
++		}
++
++		WGPUTextureView whiteView = impl_->textures[impl_->whiteTex.id].view;
++		auto resolveView = [&](TextureHandle h) -> WGPUTextureView
++		{
++			if (h.valid())
++			{
++				if (auto it = impl_->textures.find(h.id); it != impl_->textures.end() && it->second.view)
++					return it->second.view;
++			}
++			return whiteView;
++		};
++
++		// Small bind-group cache for the duration of this submit()
++		std::unordered_map<BindGroupKey, WGPUBindGroup, BindGroupKeyHash> bgCache;
++		auto getBindGroup = [&](WGPUTextureView t0, WGPUTextureView t1, WGPUTextureView t2) -> WGPUBindGroup
++		{
++			const BindGroupKey key{t0, t1, t2, impl_->frameUniformArena.buffer, impl_->effectUniformArena.buffer};
++			if (auto it = bgCache.find(key); it != bgCache.end())
++				return it->second;
++
++			std::array<WGPUBindGroupEntry, 6> entries{};
++			entries[0].binding = 0;
++			entries[0].buffer = impl_->frameUniformArena.buffer;
++			entries[0].offset = 0;
++			entries[0].size = kFrameUniformBindSize;
++
++			entries[1].binding = 1;
++			entries[1].sampler = impl_->linearSampler;
++
++			entries[2].binding = 2;
++			entries[2].textureView = t0;
++
++			entries[3].binding = 3;
++			entries[3].buffer = impl_->effectUniformArena.buffer;
++			entries[3].offset = 0;
++			entries[3].size = kEffectUniformBindSize;
++
++			entries[4].binding = 4;
++			entries[4].textureView = t1;
++
++			entries[5].binding = 5;
++			entries[5].textureView = t2;
++
++			WGPUBindGroupDescriptor bgd{};
++			bgd.label = makeWgpuStr("ZenitUI::DrawBindGroup");
++			bgd.layout = impl_->bindGroupLayout;
++			bgd.entryCount = entries.size();
++			bgd.entries = entries.data();
++
++			WGPUBindGroup bg = wgpuDeviceCreateBindGroup(impl_->device, &bgd);
++			if (bg)
++				bgCache.emplace(key, bg);
++			return bg;
++		};
++
++		// 3. Execute render passes in topological order
++		for (size_t pi = 0; pi < frame.passes.size(); ++pi)
++		{
++			const RenderPassCmd &pass = frame.passes[pi];
++			const bool isOffscreen = pass.target.valid();
++
++			WGPURenderPassColorAttachment att{};
++			att.depthSlice = WGPU_DEPTH_SLICE_UNDEFINED;
++
++			int targetW = static_cast<int>(fctx->swapchainWidth);
++			int targetH = static_cast<int>(fctx->swapchainHeight);
++
++			if (isOffscreen)
++			{
++				auto it = impl_->targets.find(pass.target.id);
++				if (it == impl_->targets.end())
++					continue;
++				targetW = it->second.width;
++				targetH = it->second.height;
++
++				if (it->second.msaaView)
++				{
++					att.view = it->second.msaaView;
++					att.resolveTarget = it->second.colorView;
++				}
++				else
++				{
++					att.view = it->second.colorView;
++					att.resolveTarget = nullptr;
++				}
++
++				att.loadOp = pass.clear ? WGPULoadOp_Clear : WGPULoadOp_Load;
++				att.storeOp = WGPUStoreOp_Store;
++				att.clearValue = {
++					pass.clearColor.r / 255.0,
++					pass.clearColor.g / 255.0,
++					pass.clearColor.b / 255.0,
++					pass.clearColor.a / 255.0};
++			}
++			else
++			{
++				att.view = fctx->swapchainView;
++				att.resolveTarget = nullptr;
++				att.loadOp = WGPULoadOp_Load;
++				att.storeOp = WGPUStoreOp_Store;
++			}
++
++			WGPURenderPassDescriptor rpd{};
++			rpd.label = makeWgpuStr("ZenitUI::RenderPass");
++			rpd.colorAttachmentCount = 1;
++			rpd.colorAttachments = &att;
++
++			WGPURenderPassEncoder rp = wgpuCommandEncoderBeginRenderPass(fctx->encoder, &rpd);
++			if (!rp)
++				continue;
++
++			const int vpW = std::max(1, std::min(pass.viewportW, targetW));
++			const int vpH = std::max(1, std::min(pass.viewportH, targetH));
++			wgpuRenderPassEncoderSetViewport(
++				rp, 0.0f, 0.0f, static_cast<float>(vpW), static_cast<float>(vpH), 0.0f, 1.0f);
++
++			wgpuRenderPassEncoderSetVertexBuffer(rp, 0, impl_->vertexArena.buffer, vtxOffset, vtxBytes);
++			wgpuRenderPassEncoderSetIndexBuffer(rp, impl_->indexArena.buffer, WGPUIndexFormat_Uint32, idxOffset, idxBytes);
++
++			const uint32_t frameDynOffset = static_cast<uint32_t>(projOffsetBase + pi * kUniformAlignment);
++			const int targetKind = isOffscreen ? 1 : 0;
++			WGPURenderPipeline boundPipe = nullptr;
++
++			const uint32_t endDraw = pass.firstDraw + pass.drawCount;
++			for (uint32_t di = pass.firstDraw; di < endDraw && di < frame.draws.size(); ++di)
++			{
++				const DrawCmd &d = frame.draws[di];
++				if (d.indexCount < 3)
++					continue;
++
++				int x0 = 0, y0 = 0, x1 = vpW, y1 = vpH;
++				if (d.scissorEnabled)
++				{
++					x0 = std::clamp(static_cast<int>(d.scissorPx.x), 0, vpW);
++					y0 = std::clamp(static_cast<int>(d.scissorPx.y), 0, vpH);
++					x1 = std::clamp(static_cast<int>(d.scissorPx.x + d.scissorPx.width), x0, vpW);
++					y1 = std::clamp(static_cast<int>(d.scissorPx.y + d.scissorPx.height), y0, vpH);
++					if (x1 <= x0 || y1 <= y0)
++						continue;
++				}
++				wgpuRenderPassEncoderSetScissorRect(
++					rp,
++					static_cast<uint32_t>(x0),
++					static_cast<uint32_t>(y0),
++					static_cast<uint32_t>(x1 - x0),
++					static_cast<uint32_t>(y1 - y0));
++
++				const int blendIdx = std::clamp(static_cast<int>(d.blendMode), 0, 2);
++				WGPURenderPipeline wantPipe = impl_->uberPipelines[targetKind][blendIdx];
++				if (d.effect.valid())
++				{
++					if (auto fit = impl_->effects.find(d.effect.id); fit != impl_->effects.end())
++						wantPipe = fit->second.pipelines[targetKind][blendIdx];
++				}
++				if (wantPipe != boundPipe)
++				{
++					wgpuRenderPassEncoderSetPipeline(rp, wantPipe);
++					boundPipe = wantPipe;
++				}
++
++				WGPUTextureView t0 = resolveView(d.texture);
++				WGPUTextureView t1 = d.effect.valid() ? resolveView(d.extraTextures[0]) : whiteView;
++				WGPUTextureView t2 = d.effect.valid() ? resolveView(d.extraTextures[1]) : whiteView;
++				WGPUBindGroup bg = getBindGroup(t0, t1, t2);
++				if (!bg)
++					continue;
++
++				const uint32_t effectDynOffset = static_cast<uint32_t>(
++					uniOffsetBase + ((d.effect.valid() && d.uniformSize > 0) ? d.uniformOffset : 0u));
++				const uint32_t dynOffsets[2] = {frameDynOffset, effectDynOffset};
++				wgpuRenderPassEncoderSetBindGroup(rp, 0, bg, 2, dynOffsets);
++
++				wgpuRenderPassEncoderDrawIndexed(rp, d.indexCount, 1u, d.firstIndex, 0, 0u);
++			}
++
++			wgpuRenderPassEncoderEnd(rp);
++			wgpuRenderPassEncoderRelease(rp);
++		}
++
++		// Command encoder retains references to bound bind groups; release our local handles now
++		for (auto &[key, bg] : bgCache)
++		{
++			(void)key;
++			if (bg)
++				wgpuBindGroupRelease(bg);
++		}
++	}
++} // namespace ZenitUI
+\ No newline at end of file
+diff --git a/backends/renderers/webgpu/WebGPUBackend.hpp b/backends/renderers/webgpu/WebGPUBackend.hpp
+new file mode 100644
+index 0000000..9c5539f
+--- /dev/null
++++ b/backends/renderers/webgpu/WebGPUBackend.hpp
+@@ -0,0 +1,96 @@
++#pragma once
++
++// @backend_name     WebGPU
++// @backend_target   ZenitUI::RendererWebGPU
++// @backend_role     Cross-platform WebGPU (webgpu.h / wgpu-native) IGpuBackend with WGSL SDF, reflection, and MSAA targets
++// @backend_features GPU SDF, Analytical Shadows, Effects (WGSL), NestedTargets (MSAA), TargetSubRect, NativeReflection
++// @backend_classes  ZenitUI::WebGPUBackend
++
++#include "render/IGpuBackend.hpp"
++
++#include <webgpu/webgpu.h>
++
++#include <cstdint>
++#include <memory>
++
++namespace ZenitUI
++{
++	/** \addtogroup grp_backends
++	 *  @{
++	 */
++
++	/**
++	 * \struct WebGPUBackendInitInfo
++	 * \brief External WebGPU handles supplied by the host or engine to construct `WebGPUBackend`.
++	 */
++	struct WebGPUBackendInitInfo
++	{
++		WGPUDevice device{nullptr};
++		WGPUQueue queue{nullptr};
++		WGPUTextureFormat swapchainFormat{WGPUTextureFormat_BGRA8Unorm};
++		int msaaSamples{4};
++	};
++
++	/**
++	 * \struct WebGPUFrameContext
++	 * \brief Per-frame native context passed via `Renderer::setNativeFrameContext(&ctx)`.
++	 */
++	struct WebGPUFrameContext
++	{
++		WGPUCommandEncoder encoder{nullptr};
++		WGPUTextureView swapchainView{nullptr};
++		uint32_t swapchainWidth{1};
++		uint32_t swapchainHeight{1};
++	};
++
++	/**
++	 * \class WebGPUBackend
++	 * \ingroup grp_backends
++	 * \brief Cross-platform WebGPU `IGpuBackend` with analytical 2D SDF uber-shader,
++	 *        runtime WGSL effect compilation + reflection, MSAA off-screen resolve,
++	 *        and dynamic uniform buffer arenas.
++	 */
++	class WebGPUBackend final : public IGpuBackend
++	{
++	public:
++		explicit WebGPUBackend(const WebGPUBackendInitInfo &info);
++		~WebGPUBackend() override;
++
++		WebGPUBackend(const WebGPUBackend &) = delete;
++		WebGPUBackend &operator=(const WebGPUBackend &) = delete;
++
++		bool isReady() const noexcept;
++
++		/**
++		 * \brief Reset per-frame upload arena cursors and release retired GPU buffers.
++		 *        Call once per host frame before the first `submit()`.
++		 */
++		void beginHostFrame();
++
++		// ---- IGpuBackend ----
++
++		std::string_view name() const override { return "WebGPU"; }
++		GpuCapabilities capabilities() const override;
++
++		TextureHandle createTexture(int w, int h, const uint8_t *rgbaPixels = nullptr) override;
++		void destroyTexture(TextureHandle t) override;
++
++		TargetHandle createTarget(int w, int h) override;
++		void destroyTarget(TargetHandle t) override;
++		TextureHandle targetTexture(TargetHandle t) const override;
++		bool targetsOriginBottomLeft() const noexcept override { return false; }
++
++		EffectHandle createEffect(const EffectDesc &desc,
++								  UniformLayout *outReflectedLayout = nullptr) override;
++		void destroyEffect(EffectHandle e) override;
++
++		void submit(const RenderFrameData &frame,
++					void *nativeFrameContext = nullptr) override;
++
++	private:
++		struct Impl;
++		std::unique_ptr<Impl> impl_;
++	};
++
++	/** @} */
++} // namespace ZenitUI
+\ No newline at end of file
+diff --git a/backends/renderers/webgpu/WebGPUBuiltInShaders.hpp b/backends/renderers/webgpu/WebGPUBuiltInShaders.hpp
+new file mode 100644
+index 0000000..bbdb4c7
+--- /dev/null
++++ b/backends/renderers/webgpu/WebGPUBuiltInShaders.hpp
+@@ -0,0 +1,185 @@
++#pragma once
++
++namespace ZenitUI::WebGPUShaders
++{
++	inline constexpr const char *kBuiltInWgslSource = R"WGSL(
++struct FrameConstants {
++    u_Projection: mat4x4<f32>,
++};
++
++@group(0) @binding(0) var<uniform> u_Frame: FrameConstants;
++@group(0) @binding(1) var u_Sampler: sampler;
++@group(0) @binding(2) var u_Texture: texture_2d<f32>;
++
++struct UberVertexIn {
++    @location(0) a_Pos: vec2<f32>,
++    @location(1) a_UVOrLocal: vec2<f32>,
++    @location(2) a_Color: vec4<f32>,
++    @location(3) a_RectParams: vec4<f32>,
++    @location(4) a_ExtraParams: vec4<f32>,
++};
++
++struct UberVaryings {
++    @builtin(position) position: vec4<f32>,
++    @location(0) v_UV: vec2<f32>,
++    @location(1) v_Color: vec4<f32>,
++    @location(2) v_RectParams: vec4<f32>,
++    @location(3) v_ExtraParams: vec4<f32>,
++};
++
++@vertex
++fn uber_vs(in: UberVertexIn) -> UberVaryings {
++    var out: UberVaryings;
++    out.position      = u_Frame.u_Projection * vec4<f32>(in.a_Pos, 0.0, 1.0);
++    out.v_UV          = in.a_UVOrLocal;
++    out.v_Color       = in.a_Color;
++    out.v_RectParams  = in.a_RectParams;
++    out.v_ExtraParams = in.a_ExtraParams;
++    return out;
++}
++
++fn sdRoundedBox(p: vec2<f32>, b: vec2<f32>, r: f32) -> f32 {
++    let q = abs(p) - b + vec2<f32>(r, r);
++    return min(max(q.x, q.y), 0.0) + length(max(q, vec2<f32>(0.0, 0.0))) - r;
++}
++
++fn erfApprox(x_in: vec4<f32>) -> vec4<f32> {
++    let s = sign(x_in);
++    let a = abs(x_in);
++    var x = 1.0 + (0.278393 + (0.230389 + 0.078108 * (a * a)) * a) * a;
++    x = x * x;
++    return s - s / (x * x);
++}
++
++fn roundedBoxShadowX(x: f32, y: f32, sigma: f32, corner: f32, halfSize: vec2<f32>) -> f32 {
++    let delta = min(halfSize.y - corner - abs(y), 0.0);
++    let curved = halfSize.x - corner + sqrt(max(0.0, corner * corner - delta * delta));
++    let integral = 0.5 + 0.5 * erfApprox(vec4<f32>(x + curved, x - curved, 0.0, 0.0) * (0.70710678 / sigma)).xy;
++    return integral.x - integral.y;
++}
++
++fn roundedBoxShadow(p: vec2<f32>, halfSize: vec2<f32>, radius: f32, sigma: f32, pxWidth: f32) -> f32 {
++    if (sigma < 0.25) {
++        let d = sdRoundedBox(p, halfSize, radius);
++        return clamp(0.5 - d / pxWidth, 0.0, 1.0);
++    }
++    let corner = min(radius, min(halfSize.x, halfSize.y));
++    let low = p.y - halfSize.y;
++    let high = p.y + halfSize.y;
++    let start = clamp(-3.0 * sigma, low, high);
++    let end = clamp(3.0 * sigma, low, high);
++
++    let stepY = (end - start) * 0.25;
++    var y = start + stepY * 0.5;
++    var value: f32 = 0.0;
++    let invTwoSigmaSq = 1.0 / (2.0 * sigma * sigma);
++    let norm = stepY / (2.50662827 * sigma);
++
++    for (var i: i32 = 0; i < 4; i = i + 1) {
++        value = value + roundedBoxShadowX(p.x, p.y - y, sigma, corner, halfSize)
++              * exp(-(y * y) * invTwoSigmaSq) * norm;
++        y = y + stepY;
++    }
++    return clamp(value, 0.0, 1.0);
++}
++
++@fragment
++fn uber_fs(in: UberVaryings) -> @location(0) vec4<f32> {
++    // Sample & derivatives in uniform control flow for strict WGSL uniformity analysis
++    let texColor = textureSample(u_Texture, u_Sampler, in.v_UV);
++    let pxWidth = max(0.5 * (length(dpdx(in.v_UV)) + length(dpdy(in.v_UV))), 1e-4);
++
++    let mode = in.v_ExtraParams.x;
++
++    if (mode < 0.5) {
++        return texColor * in.v_Color;
++    }
++    if (mode > 5.5) {
++        return in.v_Color;
++    }
++    if (mode < 1.5) {
++        let d = sdRoundedBox(in.v_UV, in.v_RectParams.xy, in.v_RectParams.z);
++        let cov = clamp(0.5 - d / pxWidth, 0.0, 1.0);
++        if (cov <= 0.0) { discard; }
++        return vec4<f32>(in.v_Color.rgb, in.v_Color.a * cov);
++    }
++    if (mode < 2.5) {
++        let halfSize = in.v_RectParams.xy;
++        let rOuter = in.v_RectParams.z;
++        let thickness = in.v_RectParams.w;
++
++        let dOuter = sdRoundedBox(in.v_UV, halfSize, rOuter);
++        let covOuter = clamp(0.5 - dOuter / pxWidth, 0.0, 1.0);
++        var cov = covOuter;
++        if (thickness < min(halfSize.x, halfSize.y)) {
++            let halfInner = max(halfSize - vec2<f32>(thickness, thickness), vec2<f32>(0.0, 0.0));
++            let rInner = max(rOuter - thickness, 0.0);
++            let dInner = sdRoundedBox(in.v_UV, halfInner, rInner);
++            let covInner = clamp(0.5 - dInner / pxWidth, 0.0, 1.0);
++            cov = clamp(covOuter - covInner, 0.0, 1.0);
++        }
++        if (cov <= 0.0) { discard; }
++        return vec4<f32>(in.v_Color.rgb, in.v_Color.a * cov);
++    }
++    if (mode < 3.5) {
++        let d = length(in.v_UV) - in.v_RectParams.x;
++        let cov = clamp(0.5 - d / pxWidth, 0.0, 1.0);
++        if (cov <= 0.0) { discard; }
++        return vec4<f32>(in.v_Color.rgb, in.v_Color.a * cov);
++    }
++    if (mode < 4.5) {
++        let cov = roundedBoxShadow(in.v_UV, in.v_RectParams.xy, in.v_RectParams.z, in.v_RectParams.w, pxWidth);
++        if (cov <= 0.0) { discard; }
++        return vec4<f32>(in.v_Color.rgb, in.v_Color.a * cov);
++    }
++
++    let halfSize = in.v_RectParams.xy;
++    let topW = in.v_RectParams.z;
++    let rightW = in.v_RectParams.w;
++    let botW = in.v_ExtraParams.y;
++    let leftW = in.v_ExtraParams.z;
++
++    let qo = abs(in.v_UV) - halfSize;
++    let dOuter = max(qo.x, qo.y);
++    let covOuter = clamp(0.5 - dOuter / pxWidth, 0.0, 1.0);
++
++    let inMinX = -halfSize.x + leftW;
++    let inMaxX =  halfSize.x - rightW;
++    let inMinY = -halfSize.y + topW;
++    let inMaxY =  halfSize.y - botW;
++
++    var cov = covOuter;
++    if (inMaxX > inMinX && inMaxY > inMinY) {
++        let inCenter = 0.5 * vec2<f32>(inMinX + inMaxX, inMinY + inMaxY);
++        let inHalf   = 0.5 * vec2<f32>(inMaxX - inMinX, inMaxY - inMinY);
++        let qi = abs(in.v_UV - inCenter) - inHalf;
++        let dInner = max(qi.x, qi.y);
++        let covInner = clamp(0.5 - dInner / pxWidth, 0.0, 1.0);
++        cov = clamp(covOuter - covInner, 0.0, 1.0);
++    }
++    if (cov <= 0.0) { discard; }
++    return vec4<f32>(in.v_Color.rgb, in.v_Color.a * cov);
++}
++
++struct EffectVertexIn {
++    @location(0) a_Pos: vec2<f32>,
++    @location(1) a_UVOrLocal: vec2<f32>,
++    @location(2) a_Color: vec4<f32>,
++};
++
++struct EffectVaryings {
++    @builtin(position) position: vec4<f32>,
++    @location(0) v_UV: vec2<f32>,
++    @location(1) v_Color: vec4<f32>,
++};
++
++@vertex
++fn canonical_effect_vs(in: EffectVertexIn) -> EffectVaryings {
++    var out: EffectVaryings;
++    out.position = u_Frame.u_Projection * vec4<f32>(in.a_Pos, 0.0, 1.0);
++    out.v_UV     = in.a_UVOrLocal;
++    out.v_Color  = in.a_Color;
++    return out;
++}
++)WGSL";
++} // namespace ZenitUI::WebGPUShaders
+\ No newline at end of file
+diff --git a/backends/renderers/webgpu/WebGPUCommon.hpp b/backends/renderers/webgpu/WebGPUCommon.hpp
+new file mode 100644
+index 0000000..c607e5c
+--- /dev/null
++++ b/backends/renderers/webgpu/WebGPUCommon.hpp
+@@ -0,0 +1,238 @@
++#pragma once
++
++#include "CoreTypes.hpp"
++#include "Logger.hpp"
++
++#include <webgpu/webgpu.h>
++
++#include <cstdint>
++#include <string>
++#include <string_view>
++
++namespace ZenitUI::WebGPUDetail
++{
++	inline WGPUStringView makeStr(std::string_view sv) noexcept
++	{
++		WGPUStringView out{};
++		out.data = sv.data();
++		out.length = sv.size();
++		return out;
++	}
++
++	inline std::string toStdString(WGPUStringView sv)
++	{
++		if (!sv.data || sv.length == 0)
++			return {};
++		return std::string(sv.data, sv.length);
++	}
++
++	inline WGPUAdapter requestAdapterSync(WGPUInstance instance, WGPUSurface surface)
++	{
++		if (!instance)
++			return nullptr;
++
++		struct Result
++		{
++			WGPUAdapter adapter{nullptr};
++			bool done{false};
++		} res{};
++
++		WGPURequestAdapterOptions opts{};
++		opts.compatibleSurface = surface;
++		opts.powerPreference = WGPUPowerPreference_HighPerformance;
++
++		WGPURequestAdapterCallbackInfo cb{};
++		cb.mode = WGPUCallbackMode_AllowSpontaneous;
++		cb.userdata1 = &res;
++		cb.callback = [](WGPURequestAdapterStatus status, WGPUAdapter adapter,
++						 WGPUStringView message, void *userdata1, void *)
++		{
++			auto *r = static_cast<Result *>(userdata1);
++			if (status == WGPURequestAdapterStatus_Success && adapter)
++			{
++				r->adapter = adapter;
++			}
++			else
++			{
++				logError("WebGPU", "", 0, 0,
++						 "wgpuInstanceRequestAdapter failed: " + toStdString(message));
++			}
++			r->done = true;
++		};
++
++		wgpuInstanceRequestAdapter(instance, &opts, cb);
++		return res.adapter;
++	}
++
++	inline WGPUDevice requestDeviceSync(WGPUAdapter adapter)
++	{
++		if (!adapter)
++			return nullptr;
++
++		struct Result
++		{
++			WGPUDevice device{nullptr};
++			bool done{false};
++		} res{};
++
++		WGPUDeviceDescriptor desc{};
++		desc.label = makeStr("ZenitUI::Device");
++
++		desc.uncapturedErrorCallbackInfo.callback =
++			[](WGPUDevice const *, WGPUErrorType type, WGPUStringView message, void *, void *)
++		{
++			logError("WebGPU", "", 0, 0,
++					 "Uncaptured WebGPU error (" + std::to_string(static_cast<int>(type)) +
++						 "): " + toStdString(message));
++		};
++
++		desc.deviceLostCallbackInfo.mode = WGPUCallbackMode_AllowSpontaneous;
++		desc.deviceLostCallbackInfo.callback =
++			[](WGPUDevice const *, WGPUDeviceLostReason reason, WGPUStringView message, void *, void *)
++		{
++			if (reason != WGPUDeviceLostReason_Destroyed)
++			{
++				logWarn("WebGPU", "", 0, 0,
++						"WebGPU device lost (" + std::to_string(static_cast<int>(reason)) +
++							"): " + toStdString(message));
++			}
++		};
++
++		WGPURequestDeviceCallbackInfo cb{};
++		cb.mode = WGPUCallbackMode_AllowSpontaneous;
++		cb.userdata1 = &res;
++		cb.callback = [](WGPURequestDeviceStatus status, WGPUDevice device,
++						 WGPUStringView message, void *userdata1, void *)
++		{
++			auto *r = static_cast<Result *>(userdata1);
++			if (status == WGPURequestDeviceStatus_Success && device)
++			{
++				r->device = device;
++			}
++			else
++			{
++				logError("WebGPU", "", 0, 0,
++						 "wgpuAdapterRequestDevice failed: " + toStdString(message));
++			}
++			r->done = true;
++		};
++
++		wgpuAdapterRequestDevice(adapter, &desc, cb);
++		return res.device;
++	}
++
++	inline WGPUTextureFormat pickSurfaceFormat(WGPUSurface surface, WGPUAdapter adapter)
++	{
++		WGPUTextureFormat chosen = WGPUTextureFormat_BGRA8Unorm;
++		WGPUSurfaceCapabilities caps{};
++		if (wgpuSurfaceGetCapabilities(surface, adapter, &caps) != WGPUStatus_Success)
++			return chosen;
++
++		if (caps.formatCount > 0 && caps.formats)
++		{
++			// Prefer non-sRGB BGRA8 / RGBA8 so UI colors match OpenGL/D3D/Vulkan/Metal without double gamma
++			chosen = caps.formats[0];
++			for (size_t i = 0; i < caps.formatCount; ++i)
++			{
++				if (caps.formats[i] == WGPUTextureFormat_BGRA8Unorm)
++				{
++					chosen = WGPUTextureFormat_BGRA8Unorm;
++					break;
++				}
++				if (caps.formats[i] == WGPUTextureFormat_RGBA8Unorm)
++					chosen = WGPUTextureFormat_RGBA8Unorm;
++			}
++		}
++		wgpuSurfaceCapabilitiesFreeMembers(caps);
++		return chosen;
++	}
++
++	inline bool configureSurface(WGPUSurface surface,
++								 WGPUAdapter adapter,
++								 WGPUDevice device,
++								 WGPUTextureFormat format,
++								 uint32_t width,
++								 uint32_t height,
++								 bool vsync)
++	{
++		if (!surface || !adapter || !device || width == 0 || height == 0)
++			return false;
++
++		WGPUPresentMode presentMode = WGPUPresentMode_Fifo;
++		WGPUCompositeAlphaMode alphaMode = WGPUCompositeAlphaMode_Opaque;
++
++		WGPUSurfaceCapabilities caps{};
++		if (wgpuSurfaceGetCapabilities(surface, adapter, &caps) == WGPUStatus_Success)
++		{
++			if (!vsync && caps.presentModeCount > 0 && caps.presentModes)
++			{
++				for (size_t i = 0; i < caps.presentModeCount; ++i)
++				{
++					if (caps.presentModes[i] == WGPUPresentMode_Mailbox)
++					{
++						presentMode = WGPUPresentMode_Mailbox;
++						break;
++					}
++					if (caps.presentModes[i] == WGPUPresentMode_Immediate)
++						presentMode = WGPUPresentMode_Immediate;
++				}
++			}
++
++			if (caps.alphaModeCount > 0 && caps.alphaModes)
++			{
++				alphaMode = caps.alphaModes[0];
++				for (size_t i = 0; i < caps.alphaModeCount; ++i)
++				{
++					if (caps.alphaModes[i] == WGPUCompositeAlphaMode_Opaque)
++					{
++						alphaMode = WGPUCompositeAlphaMode_Opaque;
++						break;
++					}
++				}
++			}
++			wgpuSurfaceCapabilitiesFreeMembers(caps);
++		}
++
++		WGPUSurfaceConfiguration cfg{};
++		cfg.device = device;
++		cfg.format = format;
++		cfg.usage = WGPUTextureUsage_RenderAttachment;
++		cfg.width = width;
++		cfg.height = height;
++		cfg.presentMode = presentMode;
++		cfg.alphaMode = alphaMode;
++		wgpuSurfaceConfigure(surface, &cfg);
++		return true;
++	}
++
++	inline void encodeClearPass(WGPUCommandEncoder encoder,
++								WGPUTextureView view,
++								Color clearColor)
++	{
++		if (!encoder || !view)
++			return;
++
++		WGPURenderPassColorAttachment att{};
++		att.view = view;
++		att.depthSlice = WGPU_DEPTH_SLICE_UNDEFINED;
++		att.loadOp = WGPULoadOp_Clear;
++		att.storeOp = WGPUStoreOp_Store;
++		att.clearValue = {
++			clearColor.r / 255.0,
++			clearColor.g / 255.0,
++			clearColor.b / 255.0,
++			clearColor.a / 255.0};
++
++		WGPURenderPassDescriptor rpd{};
++		rpd.label = makeStr("ZenitUI::ClearPass");
++		rpd.colorAttachmentCount = 1;
++		rpd.colorAttachments = &att;
++
++		WGPURenderPassEncoder rp = wgpuCommandEncoderBeginRenderPass(encoder, &rpd);
++		if (rp)
++		{
++			wgpuRenderPassEncoderEnd(rp);
++			wgpuRenderPassEncoderRelease(rp);
++		}
++	}
++} // namespace ZenitUI::WebGPUDetail
+\ No newline at end of file
+diff --git a/backends/renderers/webgpu/WgslReflector.hpp b/backends/renderers/webgpu/WgslReflector.hpp
+new file mode 100644
+index 0000000..c70c290
+--- /dev/null
++++ b/backends/renderers/webgpu/WgslReflector.hpp
+@@ -0,0 +1,417 @@
++#pragma once
++
++#include "render/RenderTypes.hpp"
++
++#include <algorithm>
++#include <cctype>
++#include <cstdint>
++#include <cstdlib>
++#include <string>
++#include <string_view>
++
++namespace ZenitUI::WebGPUDetail
++{
++	inline uint32_t alignUpU32(uint32_t v, uint32_t a) noexcept
++	{
++		const uint32_t align = (a > 1u) ? a : 1u;
++		return ((v + align - 1u) / align) * align;
++	}
++
++	inline std::string stripWgslComments(std::string_view src)
++	{
++		std::string out;
++		out.reserve(src.size());
++		size_t i = 0;
++		const size_t n = src.size();
++		int blockDepth = 0;
++
++		while (i < n)
++		{
++			if (blockDepth > 0)
++			{
++				if (i + 1 < n && src[i] == '/' && src[i + 1] == '*')
++				{
++					++blockDepth;
++					i += 2;
++				}
++				else if (i + 1 < n && src[i] == '*' && src[i + 1] == '/')
++				{
++					--blockDepth;
++					i += 2;
++				}
++				else
++				{
++					if (src[i] == '\n')
++						out.push_back('\n');
++					++i;
++				}
++				continue;
++			}
++
++			if (i + 1 < n && src[i] == '/' && src[i + 1] == '/')
++			{
++				i += 2;
++				while (i < n && src[i] != '\n')
++					++i;
++			}
++			else if (i + 1 < n && src[i] == '/' && src[i + 1] == '*')
++			{
++				blockDepth = 1;
++				i += 2;
++			}
++			else
++			{
++				out.push_back(src[i]);
++				++i;
++			}
++		}
++		return out;
++	}
++
++	inline std::string_view trimWs(std::string_view sv) noexcept
++	{
++		while (!sv.empty() && std::isspace(static_cast<unsigned char>(sv.front())))
++			sv.remove_prefix(1);
++		while (!sv.empty() && std::isspace(static_cast<unsigned char>(sv.back())))
++			sv.remove_suffix(1);
++		return sv;
++	}
++
++	inline bool isIdentChar(char c) noexcept
++	{
++		return std::isalnum(static_cast<unsigned char>(c)) || c == '_';
++	}
++
++	inline bool parseWgslFieldType(std::string_view rawType,
++								   UniformFieldType &outType,
++								   uint32_t &outSize,
++								   uint32_t &outAlign,
++								   bool &outSupported)
++	{
++		std::string t;
++		t.reserve(rawType.size());
++		for (char c : rawType)
++		{
++			if (!std::isspace(static_cast<unsigned char>(c)))
++				t.push_back(c);
++		}
++
++		outSupported = true;
++		if (t == "f32")
++		{
++			outType = UniformFieldType::Float;
++			outSize = 4;
++			outAlign = 4;
++			return true;
++		}
++		if (t == "i32" || t == "u32")
++		{
++			outType = UniformFieldType::Int;
++			outSize = 4;
++			outAlign = 4;
++			return true;
++		}
++		if (t == "vec2<f32>" || t == "vec2f")
++		{
++			outType = UniformFieldType::Vec2;
++			outSize = 8;
++			outAlign = 8;
++			return true;
++		}
++		if (t == "vec3<f32>" || t == "vec3f")
++		{
++			outType = UniformFieldType::Vec3;
++			outSize = 12;
++			outAlign = 16;
++			return true;
++		}
++		if (t == "vec4<f32>" || t == "vec4f")
++		{
++			outType = UniformFieldType::Vec4;
++			outSize = 16;
++			outAlign = 16;
++			return true;
++		}
++		if (t == "mat4x4<f32>" || t == "mat4x4f")
++		{
++			outType = UniformFieldType::Mat4;
++			outSize = 64;
++			outAlign = 16;
++			return true;
++		}
++
++		// Unsupported WGSL numeric vectors still occupy known alignment/size in the struct
++		outSupported = false;
++		if (t == "vec2<i32>" || t == "vec2<u32>" || t == "vec2i" || t == "vec2u")
++		{
++			outSize = 8;
++			outAlign = 8;
++			return true;
++		}
++		if (t == "vec3<i32>" || t == "vec3<u32>" || t == "vec3i" || t == "vec3u")
++		{
++			outSize = 12;
++			outAlign = 16;
++			return true;
++		}
++		if (t == "vec4<i32>" || t == "vec4<u32>" || t == "vec4i" || t == "vec4u")
++		{
++			outSize = 16;
++			outAlign = 16;
++			return true;
++		}
++		return false;
++	}
++
++	inline bool parseAttrUint(std::string_view text, std::string_view attrName, uint32_t &outVal)
++	{
++		size_t pos = text.find(attrName);
++		while (pos != std::string_view::npos)
++		{
++			size_t p = pos + attrName.size();
++			while (p < text.size() && std::isspace(static_cast<unsigned char>(text[p])))
++				++p;
++			if (p < text.size() && text[p] == '(')
++			{
++				++p;
++				while (p < text.size() && std::isspace(static_cast<unsigned char>(text[p])))
++					++p;
++				size_t start = p;
++				while (p < text.size() && std::isdigit(static_cast<unsigned char>(text[p])))
++					++p;
++				if (p > start)
++				{
++					outVal = static_cast<uint32_t>(std::strtoul(std::string(text.substr(start, p - start)).c_str(), nullptr, 10));
++					return true;
++				}
++			}
++			pos = text.find(attrName, pos + attrName.size());
++		}
++		return false;
++	}
++
++	inline void reflectWgsl(std::string_view wgslSource, UniformLayout &out)
++	{
++		out.fields.clear();
++		out.extraTextures.clear();
++		out.blockSize = 0;
++
++		if (wgslSource.empty())
++			return;
++
++		const std::string clean = stripWgslComments(wgslSource);
++		const std::string_view sv(clean);
++
++		std::string uniformStructName;
++
++		// 1. Scan @binding(N) declarations for uniform block (@binding(3)) and extra textures (@binding(4..5))
++		size_t searchPos = 0;
++		while (true)
++		{
++			const size_t bPos = sv.find("@binding", searchPos);
++			if (bPos == std::string_view::npos)
++				break;
++
++			const size_t semi = sv.find(';', bPos);
++			if (semi == std::string_view::npos)
++				break;
++
++			const std::string_view decl = sv.substr(bPos, semi - bPos);
++			searchPos = semi + 1;
++
++			uint32_t bindingIdx = UINT32_MAX;
++			if (!parseAttrUint(decl, "@binding", bindingIdx))
++				continue;
++
++			const size_t varPos = decl.find("var");
++			if (varPos == std::string_view::npos)
++				continue;
++
++			size_t p = varPos + 3;
++			while (p < decl.size() && std::isspace(static_cast<unsigned char>(decl[p])))
++				++p;
++
++			bool isUniformVar = false;
++			if (p < decl.size() && decl[p] == '<')
++			{
++				const size_t closeAngle = decl.find('>', p);
++				if (closeAngle == std::string_view::npos)
++					continue;
++				const std::string_view addrSpace = decl.substr(p + 1, closeAngle - p - 1);
++				if (addrSpace.find("uniform") != std::string_view::npos)
++					isUniformVar = true;
++				p = closeAngle + 1;
++			}
++
++			while (p < decl.size() && std::isspace(static_cast<unsigned char>(decl[p])))
++				++p;
++			const size_t nameStart = p;
++			while (p < decl.size() && isIdentChar(decl[p]))
++				++p;
++			const std::string_view varName = decl.substr(nameStart, p - nameStart);
++
++			const size_t colonPos = decl.find(':', p);
++			if (colonPos == std::string_view::npos)
++				continue;
++			const std::string_view typeName = trimWs(decl.substr(colonPos + 1));
++
++			if (isUniformVar && bindingIdx == 3u && !typeName.empty())
++			{
++				uniformStructName = std::string(typeName);
++			}
++			else if (!isUniformVar &&
++					 bindingIdx >= 4u &&
++					 bindingIdx < 4u + kMaxExtraEffectTextures &&
++					 typeName.find("texture_") != std::string_view::npos &&
++					 !varName.empty())
++			{
++				out.extraTextures.push_back(TextureSlotDesc{
++					std::string(varName),
++					bindingIdx - 4u});
++			}
++		}
++
++		if (uniformStructName.empty())
++			uniformStructName = "EffectParams";
++
++		// 2. Locate `struct <uniformStructName> { ... }`
++		size_t sPos = 0;
++		std::string_view structBody;
++		while (true)
++		{
++			sPos = sv.find("struct", sPos);
++			if (sPos == std::string_view::npos)
++				break;
++
++			if (sPos > 0 && isIdentChar(sv[sPos - 1]))
++			{
++				sPos += 6;
++				continue;
++			}
++			size_t p = sPos + 6;
++			if (p < sv.size() && isIdentChar(sv[p]))
++			{
++				sPos += 6;
++				continue;
++			}
++			while (p < sv.size() && std::isspace(static_cast<unsigned char>(sv[p])))
++				++p;
++			const size_t nameStart = p;
++			while (p < sv.size() && isIdentChar(sv[p]))
++				++p;
++			const std::string_view sName = sv.substr(nameStart, p - nameStart);
++
++			while (p < sv.size() && std::isspace(static_cast<unsigned char>(sv[p])))
++				++p;
++			if (p < sv.size() && sv[p] == '{')
++			{
++				const size_t bodyStart = p + 1;
++				const size_t bodyEnd = sv.find('}', bodyStart);
++				if (bodyEnd == std::string_view::npos)
++					break;
++				if (sName == uniformStructName)
++				{
++					structBody = sv.substr(bodyStart, bodyEnd - bodyStart);
++					break;
++				}
++				sPos = bodyEnd + 1;
++			}
++			else
++			{
++				sPos = p;
++			}
++		}
++
++		if (structBody.empty())
++			return;
++
++		// 3. Parse comma-separated struct members with WGSL alignment rules
++		uint32_t cursor = 0;
++		uint32_t maxAlign = 16u;
++
++		size_t start = 0;
++		while (start < structBody.size())
++		{
++			size_t comma = structBody.find(',', start);
++			if (comma == std::string_view::npos)
++				comma = structBody.size();
++
++			std::string_view member = trimWs(structBody.substr(start, comma - start));
++			start = comma + 1;
++			if (member.empty())
++				continue;
++
++			uint32_t attrAlign = 1u;
++			uint32_t attrSize = 0u;
++			parseAttrUint(member, "@align", attrAlign);
++			parseAttrUint(member, "@size", attrSize);
++
++			// Strip leading @attributes(...) before member name
++			size_t p = 0;
++			while (p < member.size())
++			{
++				while (p < member.size() && std::isspace(static_cast<unsigned char>(member[p])))
++					++p;
++				if (p < member.size() && member[p] == '@')
++				{
++					++p;
++					while (p < member.size() && isIdentChar(member[p]))
++						++p;
++					while (p < member.size() && std::isspace(static_cast<unsigned char>(member[p])))
++						++p;
++					if (p < member.size() && member[p] == '(')
++					{
++						int depth = 1;
++						++p;
++						while (p < member.size() && depth > 0)
++						{
++							if (member[p] == '(')
++								++depth;
++							else if (member[p] == ')')
++								--depth;
++							++p;
++						}
++					}
++				}
++				else
++				{
++					break;
++				}
++			}
++
++			member = trimWs(member.substr(p));
++			const size_t colon = member.find(':');
++			if (colon == std::string_view::npos)
++				continue;
++
++			const std::string_view fieldName = trimWs(member.substr(0, colon));
++			const std::string_view fieldTypeStr = trimWs(member.substr(colon + 1));
++
++			UniformFieldType ftype = UniformFieldType::Float;
++			uint32_t fsize = 0;
++			uint32_t falign = 4;
++			bool supported = false;
++			if (!parseWgslFieldType(fieldTypeStr, ftype, fsize, falign, supported))
++				continue;
++
++			const uint32_t effectiveAlign = std::max(falign, attrAlign);
++			const uint32_t effectiveSize = std::max(fsize, attrSize);
++			const uint32_t offset = alignUpU32(cursor, effectiveAlign);
++
++			if (supported && !fieldName.empty())
++			{
++				out.fields.push_back(UniformFieldDesc{
++					std::string(fieldName),
++					offset,
++					fsize,
++					ftype});
++			}
++
++			cursor = offset + effectiveSize;
++			maxAlign = std::max(maxAlign, effectiveAlign);
++		}
++
++		if (cursor > 0)
++			out.blockSize = alignUpU32(cursor, maxAlign);
++	}
++} // namespace ZenitUI::WebGPUDetail
+\ No newline at end of file
+diff --git a/docs/custom_backends.dox b/docs/custom_backends.dox
+index 3806aaf..d30ad06 100644
+--- a/docs/custom_backends.dox
++++ b/docs/custom_backends.dox
+@@ -90,7 +90,7 @@
+  *   `supportsNestedTargets`, `supportsTargetSubRect`,
+  *   `supportsNativeReflection`, `uniformAlignment`).
+  *
+- * Consult \ref ZenitUI::OpenGLBackend , \ref ZenitUI::D3D11Backend , \ref ZenitUI::VulkanBackend and \ref ZenitUI::MetalBackend for full
++ * Consult \ref ZenitUI::OpenGLBackend , \ref ZenitUI::D3D11Backend , \ref ZenitUI::VulkanBackend, \ref ZenitUI::WebGPUBackend and \ref ZenitUI::MetalBackend for full
+  * GPU SDF implementations, \ref ZenitUI::RaylibGpuBackend for a minimal
+  * CPU-tessellated `IGpuBackend` (`supportsGpuSdf = false`),
+  * \ref ZenitUI::SDL3Platform / \ref ZenitUI::GLFWPlatform for `IPlatform`, and
+@@ -143,6 +143,8 @@
+  *      preserving `OpName`/`OpMemberName`): `layout(set = 0, binding = 1, std140) uniform EffectParams`
+  *    - MSL (`assets/shaders/msl/*.metal`): `constant EffectParams& params [[buffer(1)]]`
+  *      with `u_Texture [[texture(0)]]` and `u_Sampler [[sampler(0)]]`
++ *    - WGSL (`assets/shaders/wgsl/*.wgsl`): `@group(0) @binding(3) var<uniform> params: EffectParams;`
++ *      with `u_Sampler` at `@binding(1)`, `u_Texture` at `@binding(2)`, and extra textures at `@binding(4..5)`
+  *    Backends with native reflection (including `VulkanBackend`'s SPIR-V reflector)
+  *    populate `UniformLayout` in `createEffect()`; stripped bytecode backends accept
+  *    an explicit `EffectDesc::layout`.
+diff --git a/docs/gen_backends.cmake b/docs/gen_backends.cmake
+index 4b4564d..19a5961 100644
+--- a/docs/gen_backends.cmake
++++ b/docs/gen_backends.cmake
+@@ -112,8 +112,8 @@ if(NOT table_rows STREQUAL "")
+         " * \\page page_available_backends Available Backends\n"
+         " *\n"
+         " * This catalog is generated automatically from the modular headers under `backends/{platforms,renderers,hosts}/`.\n"
+-        " * Enable standalone adapters via `-DZENITUI_PLATFORMS=\"sdl3;glfw\"` / `-DZENITUI_RENDERERS=\"opengl;d3d11;d3d12;vulkan;metal\"`,\n"
+-        " * or composite hosts via `-DZENITUI_BACKENDS=\"raylib;sdl3_opengl;sdl3_d3d11;sdl3_d3d12;sdl3_vulkan;sdl3_metal;glfw_opengl;glfw_d3d11;glfw_d3d12;glfw_vulkan;glfw_metal;mock\"`.\n"
++        " * Enable standalone adapters via `-DZENITUI_PLATFORMS=\"sdl3;glfw\"` / `-DZENITUI_RENDERERS=\"opengl;d3d11;d3d12;vulkan;metal;webgpu\"`,\n"
++      " * or composite hosts via `-DZENITUI_BACKENDS=\"raylib;sdl3_opengl;sdl3_d3d11;sdl3_d3d12;sdl3_vulkan;sdl3_metal;sdl3_webgpu;glfw_opengl;glfw_d3d11;glfw_d3d12;glfw_vulkan;glfw_metal;glfw_webgpu;mock\"`.\n"
+         " *\n"
+         " * | Layer | Name | CMake Target | Role | Optional Features | Classes |\n"
+         " * | :--- | :--- | :--- | :--- | :--- | :--- |\n"
+diff --git a/examples/CMakeLists.txt b/examples/CMakeLists.txt
+index 8aa19e2..f113f8f 100644
+--- a/examples/CMakeLists.txt
++++ b/examples/CMakeLists.txt
+@@ -74,4 +74,16 @@ foreach(MAIN_SRC IN LISTS EXAMPLE_MAINS)
+         RUNTIME_OUTPUT_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/bin/${EXAMPLE_NAME}"
+         OUTPUT_NAME "main"
+     )
++
++    if(WIN32)
++        get_property(_zenit_wgpu_dll GLOBAL PROPERTY ZENITUI_WGPU_RUNTIME_DLL)
++        if(_zenit_wgpu_dll AND EXISTS "${_zenit_wgpu_dll}")
++            add_custom_command(TARGET ${EXAMPLE_NAME} POST_BUILD
++                COMMAND ${CMAKE_COMMAND} -E copy_if_different
++                    "${_zenit_wgpu_dll}"
++                    "$<TARGET_FILE_DIR:${EXAMPLE_NAME}>"
++                COMMENT "Copying wgpu_native.dll next to ${EXAMPLE_NAME}"
++            )
++        endif()
++    endif()
+ endforeach()
+\ No newline at end of file
+diff --git a/tests/test_vulkan_spirv.cpp b/tests/test_shader_reflection.cpp
+similarity index 63%
+rename from tests/test_vulkan_spirv.cpp
+rename to tests/test_shader_reflection.cpp
+index 16069ba..3fec7d0 100644
+--- a/tests/test_vulkan_spirv.cpp
++++ b/tests/test_shader_reflection.cpp
+@@ -1,8 +1,10 @@
+ #include "TestFramework.hpp"
+ #include "../backends/renderers/vulkan/SpirvReflector.hpp"
++#include "../backends/renderers/webgpu/WgslReflector.hpp"
+ 
+-#include <cstring>
+ #include <fstream>
++#include <sstream>
++#include <cstring>
+ #include <initializer_list>
+ #include <span>
+ #include <vector>
+@@ -80,4 +82,53 @@ TEST(VulkanSpirvReflector, reflects_effect_params_and_extra_samplers)
+ 		CHECK(blurLayout.blockSize >= 20u);
+ 		CHECK(blurLayout.fields.size() == 3u);
+ 	}
++}
++
++TEST(WebGpuWgslReflector, reflects_effect_params_and_extra_textures)
++{
++	const char *wgsl = R"WGSL(
++		// Custom effect with comments and extra texture
++		struct CustomParams {
++			u_TexSize: vec2<f32>,
++			/* inline comment */
++			radius: f32,
++			tint: vec4f,
++			count: i32,
++		};
++
++		@group(0) @binding(1) var u_Sampler: sampler;
++		@group(0) @binding(2) var u_Texture: texture_2d<f32>;
++		@group(0) @binding(3) var<uniform> params: CustomParams;
++		@group(0) @binding(4) var u_Noise: texture_2d<f32>;
++		@group(0) @binding(5) var u_Mask: texture_2d<f32>;
++	)WGSL";
++
++	UniformLayout layout{};
++	WebGPUDetail::reflectWgsl(wgsl, layout);
++
++	CHECK(layout.fields.size() == 4u);
++	CHECK(layout.fields[0].name == "u_TexSize" && layout.fields[0].offset == 0u && layout.fields[0].type == UniformFieldType::Vec2);
++	CHECK(layout.fields[1].name == "radius" && layout.fields[1].offset == 8u && layout.fields[1].type == UniformFieldType::Float);
++	CHECK(layout.fields[2].name == "tint" && layout.fields[2].offset == 16u && layout.fields[2].type == UniformFieldType::Vec4);
++	CHECK(layout.fields[3].name == "count" && layout.fields[3].offset == 32u && layout.fields[3].type == UniformFieldType::Int);
++	CHECK(layout.blockSize == 48u);
++
++	CHECK(layout.extraTextures.size() == 2u);
++	CHECK(layout.extraTextures[0].name == "u_Noise" && layout.extraTextures[0].slot == 0u);
++	CHECK(layout.extraTextures[1].name == "u_Mask" && layout.extraTextures[1].slot == 1u);
++
++	// Also verify assets/shaders/wgsl/blur.wgsl if present in working directory
++	std::ifstream f("assets/shaders/wgsl/blur.wgsl");
++	if (f)
++	{
++		std::ostringstream ss;
++		ss << f.rdbuf();
++		UniformLayout blurLayout{};
++		WebGPUDetail::reflectWgsl(ss.str(), blurLayout);
++		CHECK(blurLayout.fields.size() == 3u);
++		CHECK(blurLayout.fields[0].name == "u_TexSize" && blurLayout.fields[0].offset == 0u);
++		CHECK(blurLayout.fields[1].name == "direction" && blurLayout.fields[1].offset == 8u);
++		CHECK(blurLayout.fields[2].name == "radius" && blurLayout.fields[2].offset == 16u);
++		CHECK(blurLayout.blockSize == 32u);
++	}
+ }
+\ No newline at end of file
+-- 
+2.40.0.windows.1
+

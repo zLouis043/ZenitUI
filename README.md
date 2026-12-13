@@ -298,6 +298,8 @@ The core library is backend-agnostic and separates **Platforms** (`IPlatform`), 
 Enable standalone modules via `-DZENITUI_PLATFORMS="sdl3;glfw"` / `-DZENITUI_RENDERERS="opengl;d3d11;d3d12;vulkan;metal;webgpu"`, or composite hosts via `-DZENITUI_BACKENDS="raylib;sdl3_opengl;sdl3_d3d12;mock"` (tests pull in `mock` automatically; examples accept `-DZENITUI_EXAMPLES_BACKEND=<name>`).
 To embed ZenitUI in an existing engine, wire your `IPlatform`, an `IGpuBackend` wrapped in `Renderer`, and `DefaultAssetProvider` (or your own `IAssetProvider`). See `docs/custom_backends.dox` and `backends/` for reference implementations.
 
+> **Shader pipeline (dev-time only):** Built-in SDF shaders (`backends/renderers/shaders/uber.slang`) and stock effects (`assets/shaders/effects/*.slang`) are compiled offline to GLSL 330, HLSL 5.0, SPIR-V 1.3, MSL, and WGSL via `make shaders` (`tools/compile_shaders.cmake`, requires `slangc`). Generated outputs are committed to the repository, so library consumers need zero shader-compiler dependencies and can continue writing native shaders for any single backend.
+
 ```cmake
 target_link_libraries(my_app PRIVATE
     ZenitUI::ZenitUI
