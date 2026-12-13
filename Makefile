@@ -185,4 +185,7 @@ docs: docgen
 	cmake -P docs/gen_backends.cmake
 	doxygen Doxyfile
 
-.PHONY: all libzenit tests test-verbose test examples run-% bench bench-run bench-backend bench-backend-run bench-update clean rebuild dist dist-all docgen docs
+shaders:
+	cmake -P tools/compile_shaders.cmake
+
+.PHONY: all libzenit tests test-verbose test examples run-% bench bench-run bench-backend bench-backend-run bench-update clean rebuild dist dist-all docgen docs shaders

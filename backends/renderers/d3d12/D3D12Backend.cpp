@@ -173,20 +173,33 @@ namespace ZenitUI
 						continue;
 
 					uint32_t maxEnd = 0;
-					for (UINT v = 0; v < cbDesc.Variables; ++v)
+					auto emitType = [&](auto &&self, const char *name, uint32_t baseOffset,
+										ID3D11ShaderReflectionType *vtype) -> void
 					{
-						ID3D11ShaderReflectionVariable *var = cb->GetVariableByIndex(v);
-						if (!var)
-							continue;
-						D3D11_SHADER_VARIABLE_DESC vdesc{};
-						if (FAILED(var->GetDesc(&vdesc)) || !vdesc.Name)
-							continue;
-						ID3D11ShaderReflectionType *vtype = var->GetType();
 						if (!vtype)
-							continue;
+							return;
 						D3D11_SHADER_TYPE_DESC tdesc{};
 						if (FAILED(vtype->GetDesc(&tdesc)))
-							continue;
+							return;
+
+						if (tdesc.Class == D3D_SVC_STRUCT)
+						{
+							for (UINT m = 0; m < tdesc.Members; ++m)
+							{
+								const char *mName = vtype->GetMemberTypeName(m);
+								ID3D11ShaderReflectionType *mType = vtype->GetMemberTypeByIndex(m);
+								if (!mType)
+									continue;
+								D3D11_SHADER_TYPE_DESC mDesc{};
+								if (FAILED(mType->GetDesc(&mDesc)))
+									continue;
+								self(self, mName, baseOffset + mDesc.Offset, mType);
+							}
+							return;
+						}
+
+						if (!name || name[0] == '\0')
+							return;
 
 						UniformFieldType ftype = UniformFieldType::Float;
 						uint32_t fsize = 4;
@@ -242,15 +255,27 @@ namespace ZenitUI
 						}
 
 						if (!supported)
-							continue;
+							return;
 
 						out.fields.push_back(UniformFieldDesc{
-							std::string(vdesc.Name),
-							vdesc.StartOffset,
+							std::string(name),
+							baseOffset,
 							fsize,
 							ftype});
-						maxEnd = std::max(maxEnd, vdesc.StartOffset + fsize);
+						maxEnd = std::max(maxEnd, baseOffset + fsize);
+					};
+
+					for (UINT v = 0; v < cbDesc.Variables; ++v)
+					{
+						ID3D11ShaderReflectionVariable *var = cb->GetVariableByIndex(v);
+						if (!var)
+							continue;
+						D3D11_SHADER_VARIABLE_DESC vdesc{};
+						if (FAILED(var->GetDesc(&vdesc)))
+							continue;
+						emitType(emitType, vdesc.Name, vdesc.StartOffset, var->GetType());
 					}
+
 					if (maxEnd > 0)
 						out.blockSize = static_cast<uint32_t>(alignUpU64(maxEnd, 16u));
 				}

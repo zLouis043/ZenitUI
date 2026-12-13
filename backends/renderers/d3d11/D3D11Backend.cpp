@@ -12,6 +12,8 @@
 #include "D3D11Backend.hpp"
 #include "Logger.hpp"
 
+#include "D3D11BuiltInShaders.hpp"
+
 #include <algorithm>
 #include <array>
 #include <cstdint>
@@ -26,8 +28,7 @@ namespace ZenitUI
 	{
 		// Explicit IID_ID3D11ShaderReflection (d3dcompiler_47) so both MinGW and MSVC link without dxguid.
 		constexpr GUID kIID_ID3D11ShaderReflection = {
-			0x8d536ca1u, 0x0ccau, 0x4956u,
-			{0xa8u, 0x37u, 0x78u, 0x69u, 0x63u, 0x75u, 0x55u, 0x84u}};
+			0x8d536ca1u, 0x0ccau, 0x4956u, {0xa8u, 0x37u, 0x78u, 0x69u, 0x63u, 0x75u, 0x55u, 0x84u}};
 
 		constexpr size_t kInitialVboVertices = 65536;
 		constexpr size_t kInitialEboIndices = 196608;
@@ -81,199 +82,9 @@ namespace ZenitUI
 
 		// ---- ZenitUI Core 2D Unified Uber-Shader (HLSL 5.0) ----
 
-		constexpr const char *kUberVertexShaderHlsl = R"hlsl(
-cbuffer FrameConstants : register(b0) {
-    column_major float4x4 u_Projection;
-};
-
-struct VSIn {
-    float2 pos         : POSITION;
-    float2 uvOrLocal   : TEXCOORD0;
-    float4 color       : COLOR0;
-    float4 rectParams  : TEXCOORD1;
-    float4 extraParams : TEXCOORD2;
-};
-
-struct PSIn {
-    float4 pos         : SV_Position;
-    float2 uv          : TEXCOORD0;
-    float4 color       : COLOR0;
-    float4 rectParams  : TEXCOORD1;
-    float4 extraParams : TEXCOORD2;
-};
-
-PSIn main(VSIn input) {
-    PSIn o;
-    o.pos = mul(u_Projection, float4(input.pos, 0.0, 1.0));
-    o.uv = input.uvOrLocal;
-    o.color = input.color;
-    o.rectParams = input.rectParams;
-    o.extraParams = input.extraParams;
-    return o;
-}
-)hlsl";
-
-		constexpr const char *kUberPixelShaderHlsl = R"hlsl(
-Texture2D    u_Texture : register(t0);
-SamplerState u_Sampler : register(s0);
-
-struct PSIn {
-    float4 pos         : SV_Position;
-    float2 uv          : TEXCOORD0;
-    float4 color       : COLOR0;
-    float4 rectParams  : TEXCOORD1;
-    float4 extraParams : TEXCOORD2;
-};
-
-float sdRoundedBox(float2 p, float2 b, float r) {
-    float2 q = abs(p) - b + float2(r, r);
-    return min(max(q.x, q.y), 0.0) + length(max(q, 0.0)) - r;
-}
-
-float aaWidth(float d) {
-    return max(length(float2(ddx(d), ddy(d))), 1e-4);
-}
-
-float4 erfApprox(float4 x) {
-    float4 s = sign(x);
-    float4 a = abs(x);
-    x = 1.0 + (0.278393 + (0.230389 + 0.078108 * (a * a)) * a) * a;
-    x *= x;
-    return s - s / (x * x);
-}
-
-float roundedBoxShadowX(float x, float y, float sigma, float corner, float2 halfSize) {
-    float delta = min(halfSize.y - corner - abs(y), 0.0);
-    float curved = halfSize.x - corner + sqrt(max(0.0, corner * corner - delta * delta));
-    float2 integral = 0.5 + 0.5 * erfApprox(float4(x + curved, x - curved, 0.0, 0.0) * (0.70710678 / sigma)).xy;
-    return integral.x - integral.y;
-}
-
-float roundedBoxShadow(float2 p, float2 halfSize, float radius, float sigma) {
-    if (sigma < 0.25) {
-        float d = sdRoundedBox(p, halfSize, radius);
-        return saturate(0.5 - d / aaWidth(d));
-    }
-    float corner = min(radius, min(halfSize.x, halfSize.y));
-    float low = p.y - halfSize.y;
-    float high = p.y + halfSize.y;
-    float start = clamp(-3.0 * sigma, low, high);
-    float end = clamp(3.0 * sigma, low, high);
-
-    float step = (end - start) * 0.25;
-    float y = start + step * 0.5;
-    float value = 0.0;
-    float invTwoSigmaSq = 1.0 / (2.0 * sigma * sigma);
-    float norm = step / (2.50662827 * sigma);
-
-    [unroll]
-    for (int i = 0; i < 4; ++i) {
-        value += roundedBoxShadowX(p.x, p.y - y, sigma, corner, halfSize)
-               * exp(-(y * y) * invTwoSigmaSq) * norm;
-        y += step;
-    }
-    return saturate(value);
-}
-
-float4 main(PSIn input) : SV_Target {
-    float mode = input.extraParams.x;
-
-    if (mode < 0.5) {
-        return u_Texture.Sample(u_Sampler, input.uv) * input.color;
-    }
-    if (mode > 5.5) {
-        return input.color;
-    }
-    if (mode < 1.5) {
-        float d = sdRoundedBox(input.uv, input.rectParams.xy, input.rectParams.z);
-        float cov = saturate(0.5 - d / aaWidth(d));
-        if (cov <= 0.0) discard;
-        return float4(input.color.rgb, input.color.a * cov);
-    }
-    if (mode < 2.5) {
-        float2 halfSize = input.rectParams.xy;
-        float rOuter = input.rectParams.z;
-        float thickness = input.rectParams.w;
-
-        float dOuter = sdRoundedBox(input.uv, halfSize, rOuter);
-        float covOuter = saturate(0.5 - dOuter / aaWidth(dOuter));
-        float cov = covOuter;
-        if (thickness < min(halfSize.x, halfSize.y)) {
-            float2 halfInner = max(halfSize - float2(thickness, thickness), float2(0.0, 0.0));
-            float rInner = max(rOuter - thickness, 0.0);
-            float dInner = sdRoundedBox(input.uv, halfInner, rInner);
-            float covInner = saturate(0.5 - dInner / aaWidth(dInner));
-            cov = saturate(covOuter - covInner);
-        }
-        if (cov <= 0.0) discard;
-        return float4(input.color.rgb, input.color.a * cov);
-    }
-    if (mode < 3.5) {
-        float d = length(input.uv) - input.rectParams.x;
-        float cov = saturate(0.5 - d / aaWidth(d));
-        if (cov <= 0.0) discard;
-        return float4(input.color.rgb, input.color.a * cov);
-    }
-    if (mode < 4.5) {
-        float cov = roundedBoxShadow(input.uv, input.rectParams.xy, input.rectParams.z, input.rectParams.w);
-        if (cov <= 0.0) discard;
-        return float4(input.color.rgb, input.color.a * cov);
-    }
-
-    float2 halfSize = input.rectParams.xy;
-    float topW = input.rectParams.z;
-    float rightW = input.rectParams.w;
-    float botW = input.extraParams.y;
-    float leftW = input.extraParams.z;
-
-    float2 qo = abs(input.uv) - halfSize;
-    float dOuter = max(qo.x, qo.y);
-    float covOuter = saturate(0.5 - dOuter / aaWidth(dOuter));
-
-    float inMinX = -halfSize.x + leftW;
-    float inMaxX =  halfSize.x - rightW;
-    float inMinY = -halfSize.y + topW;
-    float inMaxY =  halfSize.y - botW;
-
-    float cov = covOuter;
-    if (inMaxX > inMinX && inMaxY > inMinY) {
-        float2 inCenter = 0.5 * float2(inMinX + inMaxX, inMinY + inMaxY);
-        float2 inHalf   = 0.5 * float2(inMaxX - inMinX, inMaxY - inMinY);
-        float2 qi = abs(input.uv - inCenter) - inHalf;
-        float dInner = max(qi.x, qi.y);
-        float covInner = saturate(0.5 - dInner / aaWidth(dInner));
-        cov = saturate(covOuter - covInner);
-    }
-    if (cov <= 0.0) discard;
-    return float4(input.color.rgb, input.color.a * cov);
-}
-)hlsl";
-
-		constexpr const char *kCanonicalEffectVertexShaderHlsl = R"hlsl(
-cbuffer FrameConstants : register(b0) {
-    column_major float4x4 u_Projection;
-};
-
-struct VSIn {
-    float2 pos       : POSITION;
-    float2 uvOrLocal : TEXCOORD0;
-    float4 color     : COLOR0;
-};
-
-struct PSIn {
-    float4 pos   : SV_Position;
-    float2 uv    : TEXCOORD0;
-    float4 color : COLOR0;
-};
-
-PSIn main(VSIn input) {
-    PSIn o;
-    o.pos = mul(u_Projection, float4(input.pos, 0.0, 1.0));
-    o.uv = input.uvOrLocal;
-    o.color = input.color;
-    return o;
-}
-)hlsl";
+		constexpr const char *kUberVertexShaderHlsl = D3D11Shaders::kUberVsHlsl;
+		constexpr const char *kUberPixelShaderHlsl = D3D11Shaders::kUberPsHlsl;
+		constexpr const char *kCanonicalEffectVertexShaderHlsl = D3D11Shaders::kCanonicalEffectVsHlsl;
 
 		void makeOrthoTopDownD3D(float w, float h, float out[16])
 		{
@@ -508,25 +319,54 @@ PSIn main(VSIn input) {
 				if (cb && SUCCEEDED(cb->GetDesc(&cbDesc)))
 				{
 					outLayout->blockSize = cbDesc.Size;
+
+					auto emitType = [&](auto &&self, const char *name, uint32_t baseOffset,
+										ID3D11ShaderReflectionType *vtype) -> void
+					{
+						if (!vtype)
+							return;
+						D3D11_SHADER_TYPE_DESC tdesc{};
+						if (FAILED(vtype->GetDesc(&tdesc)))
+							return;
+
+						if (tdesc.Class == D3D_SVC_STRUCT)
+						{
+							for (UINT m = 0; m < tdesc.Members; ++m)
+							{
+								const char *mName = vtype->GetMemberTypeName(m);
+								ID3D11ShaderReflectionType *mType = vtype->GetMemberTypeByIndex(m);
+								if (!mType)
+									continue;
+								D3D11_SHADER_TYPE_DESC mDesc{};
+								if (FAILED(mType->GetDesc(&mDesc)))
+									continue;
+								self(self, mName, baseOffset + mDesc.Offset, mType);
+							}
+							return;
+						}
+
+						if (!name || name[0] == '\0')
+							return;
+
+						UniformFieldType ftype{};
+						uint32_t fsize = 0;
+						if (!mapHlslType(tdesc, ftype, fsize))
+							return;
+
+						outLayout->fields.push_back(UniformFieldDesc{
+							std::string(name),
+							baseOffset,
+							fsize,
+							ftype});
+					};
+
 					for (UINT vi = 0; vi < cbDesc.Variables; ++vi)
 					{
 						ID3D11ShaderReflectionVariable *var = cb->GetVariableByIndex(vi);
 						D3D11_SHADER_VARIABLE_DESC vdesc{};
-						if (!var || FAILED(var->GetDesc(&vdesc)) || !vdesc.Name)
+						if (!var || FAILED(var->GetDesc(&vdesc)))
 							continue;
-						ID3D11ShaderReflectionType *vtype = var->GetType();
-						D3D11_SHADER_TYPE_DESC tdesc{};
-						if (!vtype || FAILED(vtype->GetDesc(&tdesc)))
-							continue;
-						UniformFieldType ftype{};
-						uint32_t fsize = 0;
-						if (!mapHlslType(tdesc, ftype, fsize))
-							continue;
-						outLayout->fields.push_back(UniformFieldDesc{
-							std::string(vdesc.Name),
-							vdesc.StartOffset,
-							fsize,
-							ftype});
+						emitType(emitType, vdesc.Name, vdesc.StartOffset, var->GetType());
 					}
 				}
 			}
