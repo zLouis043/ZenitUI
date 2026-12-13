@@ -1,8 +1,10 @@
 #include "TestFramework.hpp"
 #include "../backends/renderers/vulkan/SpirvReflector.hpp"
+#include "../backends/renderers/webgpu/WgslReflector.hpp"
 
-#include <cstring>
 #include <fstream>
+#include <sstream>
+#include <cstring>
 #include <initializer_list>
 #include <span>
 #include <vector>
@@ -79,5 +81,54 @@ TEST(VulkanSpirvReflector, reflects_effect_params_and_extra_samplers)
 		VulkanDetail::reflectSpirv(fileBytes, blurLayout);
 		CHECK(blurLayout.blockSize >= 20u);
 		CHECK(blurLayout.fields.size() == 3u);
+	}
+}
+
+TEST(WebGpuWgslReflector, reflects_effect_params_and_extra_textures)
+{
+	const char *wgsl = R"WGSL(
+		// Custom effect with comments and extra texture
+		struct CustomParams {
+			u_TexSize: vec2<f32>,
+			/* inline comment */
+			radius: f32,
+			tint: vec4f,
+			count: i32,
+		};
+
+		@group(0) @binding(1) var u_Sampler: sampler;
+		@group(0) @binding(2) var u_Texture: texture_2d<f32>;
+		@group(0) @binding(3) var<uniform> params: CustomParams;
+		@group(0) @binding(4) var u_Noise: texture_2d<f32>;
+		@group(0) @binding(5) var u_Mask: texture_2d<f32>;
+	)WGSL";
+
+	UniformLayout layout{};
+	WebGPUDetail::reflectWgsl(wgsl, layout);
+
+	CHECK(layout.fields.size() == 4u);
+	CHECK(layout.fields[0].name == "u_TexSize" && layout.fields[0].offset == 0u && layout.fields[0].type == UniformFieldType::Vec2);
+	CHECK(layout.fields[1].name == "radius" && layout.fields[1].offset == 8u && layout.fields[1].type == UniformFieldType::Float);
+	CHECK(layout.fields[2].name == "tint" && layout.fields[2].offset == 16u && layout.fields[2].type == UniformFieldType::Vec4);
+	CHECK(layout.fields[3].name == "count" && layout.fields[3].offset == 32u && layout.fields[3].type == UniformFieldType::Int);
+	CHECK(layout.blockSize == 48u);
+
+	CHECK(layout.extraTextures.size() == 2u);
+	CHECK(layout.extraTextures[0].name == "u_Noise" && layout.extraTextures[0].slot == 0u);
+	CHECK(layout.extraTextures[1].name == "u_Mask" && layout.extraTextures[1].slot == 1u);
+
+	// Also verify assets/shaders/wgsl/blur.wgsl if present in working directory
+	std::ifstream f("assets/shaders/wgsl/blur.wgsl");
+	if (f)
+	{
+		std::ostringstream ss;
+		ss << f.rdbuf();
+		UniformLayout blurLayout{};
+		WebGPUDetail::reflectWgsl(ss.str(), blurLayout);
+		CHECK(blurLayout.fields.size() == 3u);
+		CHECK(blurLayout.fields[0].name == "u_TexSize" && blurLayout.fields[0].offset == 0u);
+		CHECK(blurLayout.fields[1].name == "direction" && blurLayout.fields[1].offset == 8u);
+		CHECK(blurLayout.fields[2].name == "radius" && blurLayout.fields[2].offset == 16u);
+		CHECK(blurLayout.blockSize == 32u);
 	}
 }

@@ -153,6 +153,7 @@ jobs:
             build/_deps/sdl3-src
             build/_deps/glfw-src
             build/_deps/vulkan_headers-src
+            build/_deps/wgpu_native-src
           key: examples-deps-${{ runner.os }}-${{ hashFiles('CMakeLists.txt', 'backends/**/CMakeLists.txt') }}
           restore-keys: |
             examples-deps-${{ runner.os }}-
@@ -218,6 +219,8 @@ jobs:
           make -j4 examples CXX=${{ matrix.cxx }} BACKEND=glfw_opengl
           make -j4 examples CXX=${{ matrix.cxx }} BACKEND=sdl3_vulkan
           make -j4 examples CXX=${{ matrix.cxx }} BACKEND=glfw_vulkan
+          make -j4 examples CXX=${{ matrix.cxx }} BACKEND=sdl3_webgpu
+          make -j4 examples CXX=${{ matrix.cxx }} BACKEND=glfw_webgpu
 
       - name: Build examples — Raylib, SDL3 & GLFW (Windows / MinGW)
         if: matrix.compiler_setup == 'msys2'
@@ -232,6 +235,8 @@ jobs:
           make -j4 examples CXX=${{ matrix.cxx }} BACKEND=glfw_vulkan
           make -j4 examples CXX=${{ matrix.cxx }} BACKEND=sdl3_d3d12
           make -j4 examples CXX=${{ matrix.cxx }} BACKEND=glfw_d3d12
+          make -j4 examples CXX=${{ matrix.cxx }} BACKEND=sdl3_webgpu
+          make -j4 examples CXX=${{ matrix.cxx }} BACKEND=glfw_webgpu
 
       - name: Build examples — Raylib, SDL3 & GLFW 00_demo (Windows / MSVC)
         if: matrix.compiler_setup == 'msvc'
@@ -260,6 +265,10 @@ jobs:
           cmake --build build --parallel --target 00_demo
           cmake -S . -B build -Wno-deprecated -DZENITUI_DEMO_BACKEND=glfw_d3d12
           cmake --build build --parallel --target 00_demo
+          cmake -S . -B build -Wno-deprecated -DZENITUI_DEMO_BACKEND=sdl3_webgpu
+          cmake --build build --parallel --target 00_demo
+          cmake -S . -B build -Wno-deprecated -DZENITUI_DEMO_BACKEND=glfw_webgpu
+          cmake --build build --parallel --target 00_demo
 
 
   macos:
@@ -282,6 +291,7 @@ jobs:
             build/_deps/sdl3-src
             build/_deps/glfw-src
             build/_deps/vulkan_headers-src
+            build/_deps/wgpu_native-src
           key: examples-deps-${{ runner.os }}-${{ hashFiles('CMakeLists.txt', 'backends/**/CMakeLists.txt') }}
           restore-keys: |
             examples-deps-${{ runner.os }}-
@@ -310,6 +320,8 @@ jobs:
           make -j4 examples CXX=clang++ BACKEND=glfw_vulkan
           make -j4 examples CXX=clang++ BACKEND=sdl3_metal
           make -j4 examples CXX=clang++ BACKEND=glfw_metal
+          make -j4 examples CXX=clang++ BACKEND=sdl3_webgpu
+          make -j4 examples CXX=clang++ BACKEND=glfw_webgpu
 
   package-smoke:
     name: Package install & find_package smoke test
