@@ -1108,9 +1108,17 @@ namespace ZenitUI
 		}
 
 		
-	    param($m)
-	    $m.Groups[1].Value + ($m.Groups[2].Value -replace '(?m)^\t\t', "`t") + $m.Groups[3].Value
-	 = BlendMode::Alpha;
+	    // 3. Set baseline pipeline state
+		glDisable(GL_DEPTH_TEST);
+		glDisable(GL_CULL_FACE);
+		glDisable(GL_SCISSOR_TEST);
+		glEnable(GL_BLEND);
+#if !defined(__EMSCRIPTEN__)
+		glEnable(GL_MULTISAMPLE);
+#endif
+		gl.BlendFuncSeparate(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA, GL_ONE, GL_ONE_MINUS_SRC_ALPHA);
+
+		BlendMode curBlend = BlendMode::Alpha;
 		bool curScissorEn = false;
 		int curScissor[4]{0, 0, 0, 0};
 		GLuint curProgram = 0;
