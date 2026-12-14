@@ -132,3 +132,21 @@ TEST(WebGpuWgslReflector, reflects_effect_params_and_extra_textures)
 		CHECK(blurLayout.blockSize == 32u);
 	}
 }
+
+TEST(WebGpuWgslReflector, fails_closed_on_unsupported_member_type)
+{
+	const std::string wgsl = R"wgsl(
+struct Nested { a: f32, };
+struct EffectParams {
+    u_TexSize: vec2<f32>,
+    weights: array<vec4<f32>, 4>,
+    radius: f32,
+};
+@group(0) @binding(3) var<uniform> params: EffectParams;
+)wgsl";
+
+	UniformLayout layout{};
+	CHECK(!WebGPUDetail::reflectWgsl(wgsl, layout));
+	CHECK(layout.fields.empty());
+	CHECK(layout.blockSize == 0u);
+}

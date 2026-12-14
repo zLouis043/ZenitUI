@@ -67,6 +67,13 @@
  * backend.shutdown();
  * \endcode
  *
+ * \note **Global library lifecycle:** Standalone `IBackend` hosts (such as
+ * `SDL3*Host` and `GLFW*Host`) own the global initialization and teardown of
+ * their underlying windowing library (`SDL_Init`/`SDL_Quit` or
+ * `glfwInit`/`glfwTerminate`). If your application already manages its own SDL3
+ * or GLFW lifecycle, use the **embedding** path above (`IPlatform` +
+ * `IGpuBackend` + `Renderer`) instead of a standalone host.
+ * 
  * ---
  *
  * \section sec_backend_minimum 2. Implementing an IGpuBackend
@@ -152,6 +159,16 @@
  *    Backends with native reflection (including `VulkanBackend`'s SPIR-V reflector
  *    and `WebGPUBackend`'s WGSL reflector) populate `UniformLayout` in `createEffect()`;
  *    stripped bytecode backends accept an explicit `EffectDesc::layout`.
+ *
+ *    **WGSL reflection scope (`WebGPUBackend`):** `WebGPUDetail::reflectWgsl()`
+ *    reflects flat `EffectParams` structs composed of `f32`, `i32`, `u32`,
+ *    `vec2<f32>`/`vec2f`, `vec3<f32>`/`vec3f`, `vec4<f32>`/`vec4f`, and
+ *    `mat4x4<f32>`/`mat4x4f` (with optional `@align`/`@size` attributes) plus
+ *    extra textures at `@binding(4..5)`. If an unsupported or malformed member
+ *    (such as an `array<...>` or nested `struct`) is encountered, reflection
+ *    **fails closed** — clearing the reflected `UniformLayout` and logging a
+ *    warning instead of producing corrupted offsets. Pass an explicit
+ *    `EffectDesc::layout` when using layouts outside this subset.
  *
  *    **Offline Slang pipeline (dev-time only):** Built-in 2D SDF shaders
  *    (`backends/renderers/shaders/uber.slang`) and stock effects

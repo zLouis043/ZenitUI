@@ -29,6 +29,17 @@ if(APPLE)
     )
 endif()
 
+if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
+    find_package(PkgConfig QUIET)
+    if(PkgConfig_FOUND)
+        pkg_check_modules(_zenit_wgpu_wayland QUIET wayland-client)
+    endif()
+    if(_zenit_wgpu_wayland_FOUND AND (NOT DEFINED GLFW_BUILD_WAYLAND OR GLFW_BUILD_WAYLAND))
+        target_compile_definitions(ZenitHost_glfw_webgpu PRIVATE ZENITUI_GLFW_HAS_WAYLAND=1)
+        target_include_directories(ZenitHost_glfw_webgpu PRIVATE ${_zenit_wgpu_wayland_INCLUDE_DIRS})
+    endif()
+endif()
+
 target_include_directories(ZenitHost_glfw_webgpu
     PUBLIC
         $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}>

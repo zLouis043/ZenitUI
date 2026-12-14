@@ -792,7 +792,14 @@ namespace ZenitUI
 		}
 
 		if (outReflectedLayout)
-			WebGPUDetail::reflectWgsl(desc.fragmentSource, *outReflectedLayout);
+		{
+			if (!WebGPUDetail::reflectWgsl(desc.fragmentSource, *outReflectedLayout))
+			{
+				logWarn("WebGPUBackend", "", 0, 0,
+						"WGSL EffectParams reflection failed closed due to an unsupported member type "
+						"(supported: f32, i32, u32, vec2/3/4<f32>, mat4x4<f32>); pass an explicit EffectDesc::layout.");
+			}
+		}
 
 		const uint32_t id = impl_->nextId++;
 		impl_->effects[id] = std::move(fx);
