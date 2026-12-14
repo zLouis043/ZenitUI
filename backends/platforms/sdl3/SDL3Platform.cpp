@@ -96,6 +96,17 @@ namespace ZenitUI
 			case SDL_EVENT_KEY_DOWN:
 				if (!ev->key.repeat)
 					self->input.pushKey(mapScancode(ev->key.scancode), true);
+#if defined(EMSCRIPTEN)
+				// SDL3 Emscripten marks any ctrlKey keydown as a nav key (preventDefault),
+				// suppressing keypress -> SDL_EVENT_TEXT_INPUT for Windows AltGr (Ctrl+Alt).
+				if ((ev->key.mod & SDL_KMOD_CTRL) && (ev->key.mod & SDL_KMOD_ALT) &&
+					(ev->key.key & SDLK_SCANCODE_MASK) == 0)
+				{
+					const uint32_t cp = static_cast<uint32_t>(ev->key.key);
+					if (Utf8::isPrintable(cp))
+						self->input.pushTextUtf8(Utf8::encode(cp));
+				}
+#endif
 				break;
 			case SDL_EVENT_KEY_UP:
 				self->input.pushKey(mapScancode(ev->key.scancode), false);

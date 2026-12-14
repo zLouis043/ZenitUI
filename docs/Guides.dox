@@ -33,7 +33,7 @@
  *
  * \include 01_hello_markup/main.cpp
  *
- * \section sec_modules Browse by Topic
+ * ### Modules
  *
  * | Module | Contents | Recommended Examples |
  * |--------|----------|----------------------|
@@ -56,7 +56,7 @@
  * 6. \ref 17_inspector/main.cpp "17_inspector" — embedding the isolated runtime visual debugger (`ZenitUI::Inspector`) with live editing, performance telemetry, and diagnostics.
  * 7. \ref 00_demo/main.cpp "00_demo" — complete multi-tab end-to-end showcase.
  *
- * \section sec_guides Topic Guides
+ * ### Guides
  *
  * - \ref page_zstyle_reference — Auto-generated reference of all ZStyle
  *   properties, value types, selectors, pseudo-classes, and `@media` features.
@@ -226,4 +226,19 @@
  *
  * **Guide:** \ref page_inspector
  * **Live example:** \ref 17_inspector/main.cpp "17_inspector"
+ */
+
+ /**
+ * \page page_language_ref Language Reference
+ *
+ * - \subpage page_zstyle_reference
+ * - \subpage page_zmarkup_reference
+ */
+
+/**
+ * \page page_architecture Architecture & Tooling
+ *
+ * - \subpage page_custom_backends
+ * - \subpage page_available_backends
+ * - \subpage page_inspector
  */

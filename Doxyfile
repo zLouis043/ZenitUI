@@ -46,6 +46,8 @@ SEARCHENGINE           = YES
 HTML_EXTRA_STYLESHEET  = docs/theme/doxygen-awesome.css \
                          docs/theme/doxygen-awesome-sidebar-only.css \
                          docs/theme/custom.css
+REPEAT_BRIEF           = NO
+LAYOUT_FILE            = docs/DoxygenLayout.xml
 
 # ---- Unused formats ----
 GENERATE_LATEX         = NO

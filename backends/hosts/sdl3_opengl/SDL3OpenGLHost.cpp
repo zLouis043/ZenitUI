@@ -11,7 +11,11 @@
 #include "Logger.hpp"
 
 #include <SDL3/SDL.h>
+#if defined(__EMSCRIPTEN__)
+#include <GLES3/gl3.h>
+#else
 #include <SDL3/SDL_opengl.h>
+#endif
 
 #include <algorithm>
 
@@ -36,9 +40,15 @@ namespace ZenitUI
 			return false;
 		}
 
+#if defined(__EMSCRIPTEN__)
+		SDL_GL_SetAttribute(SDL_GL_CONTEXT_MAJOR_VERSION, 3);
+		SDL_GL_SetAttribute(SDL_GL_CONTEXT_MINOR_VERSION, 0);
+		SDL_GL_SetAttribute(SDL_GL_CONTEXT_PROFILE_MASK, SDL_GL_CONTEXT_PROFILE_ES);
+#else
 		SDL_GL_SetAttribute(SDL_GL_CONTEXT_MAJOR_VERSION, 3);
 		SDL_GL_SetAttribute(SDL_GL_CONTEXT_MINOR_VERSION, 3);
 		SDL_GL_SetAttribute(SDL_GL_CONTEXT_PROFILE_MASK, SDL_GL_CONTEXT_PROFILE_CORE);
+#endif
 		SDL_GL_SetAttribute(SDL_GL_DOUBLEBUFFER, 1);
 		SDL_GL_SetAttribute(SDL_GL_RED_SIZE, 8);
 		SDL_GL_SetAttribute(SDL_GL_GREEN_SIZE, 8);
@@ -83,7 +93,9 @@ namespace ZenitUI
 		}
 
 		SDL_GL_MakeCurrent(window_, glContext_);
+#if !defined(__EMSCRIPTEN__)
 		SDL_GL_SetSwapInterval(config.vsync ? 1 : 0);
+#endif
 
 		platform_ = std::make_unique<SDL3Platform>(window_);
 		gpu_ = std::make_unique<OpenGLBackend>(&sdlGlProcLoader, config.msaa ? 4 : 1);

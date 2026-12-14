@@ -277,20 +277,28 @@ int main()
     inspector.attach(ctx);
     inspector.selectNode(ui.ref("accent-pill"));
 
-    while (backend->pollFrame())
-    {
-        const float dt = backend->deltaTime();
-        inspector.update(dt);
-        ctx.runFrame(dt);
+    ZenitExample::runLoop(
+        [&]() -> bool
+        {
+            if (!backend->pollFrame())
+                return false;
 
-        backend->beginDraw(Color{13, 17, 26, 255});
-        ctx.renderFrame();
-        inspector.render();
-        backend->endDraw();
-    }
+            const float dt = backend->deltaTime();
+            inspector.update(dt);
+            ctx.runFrame(dt);
 
-    inspector.detach();
-    ctx.unmount();
-    backend->shutdown();
+            backend->beginDraw(Color{13, 17, 26, 255});
+            ctx.renderFrame();
+            inspector.render();
+            backend->endDraw();
+            return true;
+        },
+        [&]()
+        {
+            inspector.detach();
+            ctx.unmount();
+            backend->shutdown();
+        });
+
     return 0;
 }

@@ -6,6 +6,8 @@ obj/
 lib/
 benchmarks/bin/
 examples/bin/
+/*.patch
+/*.zip
 deps/
 dist/
 *.o
