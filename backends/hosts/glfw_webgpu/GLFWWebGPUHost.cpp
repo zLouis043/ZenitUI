@@ -16,7 +16,11 @@
 #define GLFW_EXPOSE_NATIVE_WIN32
 #elif defined(__linux__)
 #define GLFW_EXPOSE_NATIVE_X11
+#if defined(ZENITUI_GLFW_HAS_WAYLAND)
+#define GLFW_EXPOSE_NATIVE_WAYLAND
 #endif
+#endif
+
 
 #include <GLFW/glfw3.h>
 #if defined(_WIN32) || defined(__linux__)
@@ -89,6 +93,24 @@ namespace ZenitUI
 		return wgpuInstanceCreateSurface(instance_, &desc);
 
 #elif defined(__linux__)
+#if defined(ZENITUI_GLFW_HAS_WAYLAND) && defined(GLFW_PLATFORM_WAYLAND)
+		if (glfwGetPlatform() == GLFW_PLATFORM_WAYLAND)
+		{
+			wl_display *wlDisplay = glfwGetWaylandDisplay();
+			wl_surface *wlSurface = glfwGetWaylandWindow(window_);
+			if (!wlDisplay || !wlSurface)
+			{
+				logError("GLFWWebGPUHost", "", 0, 0, "Failed to retrieve Wayland handles from GLFW window");
+				return nullptr;
+			}
+			WGPUSurfaceSourceWaylandSurface src{};
+			src.chain.sType = WGPUSType_SurfaceSourceWaylandSurface;
+			src.display = wlDisplay;
+			src.surface = wlSurface;
+			desc.nextInChain = &src.chain;
+			return wgpuInstanceCreateSurface(instance_, &desc);
+		}
+#endif
 		Display *x11Display = glfwGetX11Display();
 		Window x11Window = glfwGetX11Window(window_);
 		if (!x11Display || !x11Window)
@@ -126,7 +148,7 @@ namespace ZenitUI
 		if (!adapter_)
 			return false;
 
-		device_ = WebGPUDetail::requestDeviceSync(adapter_);
+		device_ = WebGPUDetail::requestDeviceSync(instance_, adapter_);
 		if (!device_)
 			return false;
 
