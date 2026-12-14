@@ -124,7 +124,7 @@ namespace ZenitUI
 		if (!adapter_)
 			return false;
 
-		device_ = WebGPUDetail::requestDeviceSync(adapter_);
+		device_ = WebGPUDetail::requestDeviceSync(instance_, adapter_);
 		if (!device_)
 			return false;
 

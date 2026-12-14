@@ -5,9 +5,13 @@
 
 #include <webgpu/webgpu.h>
 
+#include <chrono>
 #include <cstdint>
+#include <memory>
+#include <mutex>
 #include <string>
 #include <string_view>
+#include <thread>
 
 namespace ZenitUI::WebGPUDetail
 {
@@ -31,49 +35,93 @@ namespace ZenitUI::WebGPUDetail
 		if (!instance)
 			return nullptr;
 
-		struct Result
+		struct State
 		{
+			std::mutex mtx;
 			WGPUAdapter adapter{nullptr};
 			bool done{false};
-		} res{};
+			bool abandoned{false};
+		};
+
+		auto state = std::make_shared<State>();
+		auto *cbState = new std::shared_ptr<State>(state);
 
 		WGPURequestAdapterOptions opts{};
 		opts.compatibleSurface = surface;
 		opts.powerPreference = WGPUPowerPreference_HighPerformance;
 
 		WGPURequestAdapterCallbackInfo cb{};
-		cb.mode = WGPUCallbackMode_AllowSpontaneous;
-		cb.userdata1 = &res;
+		cb.mode = WGPUCallbackMode_AllowProcessEvents;
+		cb.userdata1 = cbState;
 		cb.callback = [](WGPURequestAdapterStatus status, WGPUAdapter adapter,
 						 WGPUStringView message, void *userdata1, void *)
 		{
-			auto *r = static_cast<Result *>(userdata1);
+			std::unique_ptr<std::shared_ptr<State>> holder(
+				static_cast<std::shared_ptr<State> *>(userdata1));
+			auto &st = **holder;
+			std::lock_guard<std::mutex> lock(st.mtx);
+			if (st.abandoned)
+			{
+				if (adapter)
+					wgpuAdapterRelease(adapter);
+				return;
+			}
 			if (status == WGPURequestAdapterStatus_Success && adapter)
 			{
-				r->adapter = adapter;
+				st.adapter = adapter;
 			}
 			else
 			{
 				logError("WebGPU", "", 0, 0,
 						 "wgpuInstanceRequestAdapter failed: " + toStdString(message));
 			}
-			r->done = true;
+			st.done = true;
 		};
 
 		wgpuInstanceRequestAdapter(instance, &opts, cb);
-		return res.adapter;
+
+		const auto deadline = std::chrono::steady_clock::now() + std::chrono::seconds(5);
+		for (;;)
+		{
+			{
+				std::lock_guard<std::mutex> lock(state->mtx);
+				if (state->done)
+					return state->adapter;
+			}
+			wgpuInstanceProcessEvents(instance);
+			{
+				std::lock_guard<std::mutex> lock(state->mtx);
+				if (state->done)
+					return state->adapter;
+			}
+			if (std::chrono::steady_clock::now() >= deadline)
+			{
+				std::lock_guard<std::mutex> lock(state->mtx);
+				if (state->done)
+					return state->adapter;
+				state->abandoned = true;
+				logError("WebGPU", "", 0, 0, "wgpuInstanceRequestAdapter timed out");
+				return nullptr;
+			}
+			std::this_thread::sleep_for(std::chrono::milliseconds(1));
+		}
 	}
 
-	inline WGPUDevice requestDeviceSync(WGPUAdapter adapter)
+	inline WGPUDevice requestDeviceSync(WGPUInstance instance, WGPUAdapter adapter)
 	{
-		if (!adapter)
+		if (!instance || !adapter)
 			return nullptr;
 
-		struct Result
+		struct State
 		{
+			std::mutex mtx;
 			WGPUDevice device{nullptr};
 			bool done{false};
-		} res{};
+			bool abandoned{false};
+		};
+
+		auto state = std::make_shared<State>();
+		auto *cbState = new std::shared_ptr<State>(state);
 
 		WGPUDeviceDescriptor desc{};
 		desc.label = makeStr("ZenitUI::Device");
@@ -99,28 +147,62 @@ namespace ZenitUI::WebGPUDetail
 		};
 
 		WGPURequestDeviceCallbackInfo cb{};
-		cb.mode = WGPUCallbackMode_AllowSpontaneous;
-		cb.userdata1 = &res;
+		cb.mode = WGPUCallbackMode_AllowProcessEvents;
+		cb.userdata1 = cbState;
 		cb.callback = [](WGPURequestDeviceStatus status, WGPUDevice device,
 						 WGPUStringView message, void *userdata1, void *)
 		{
-			auto *r = static_cast<Result *>(userdata1);
+			std::unique_ptr<std::shared_ptr<State>> holder(
+				static_cast<std::shared_ptr<State> *>(userdata1));
+			auto &st = **holder;
+			std::lock_guard<std::mutex> lock(st.mtx);
+			if (st.abandoned)
+			{
+				if (device)
+					wgpuDeviceRelease(device);
+				return;
+			}
 			if (status == WGPURequestDeviceStatus_Success && device)
 			{
-				r->device = device;
+				st.device = device;
 			}
 			else
 			{
 				logError("WebGPU", "", 0, 0,
 						 "wgpuAdapterRequestDevice failed: " + toStdString(message));
 			}
-			r->done = true;
+			st.done = true;
 		};
 
 		wgpuAdapterRequestDevice(adapter, &desc, cb);
-		return res.device;
-	}
 
+		const auto deadline = std::chrono::steady_clock::now() + std::chrono::seconds(5);
+		for (;;)
+		{
+			{
+				std::lock_guard<std::mutex> lock(state->mtx);
+				if (state->done)
+					return state->device;
+			}
+			wgpuInstanceProcessEvents(instance);
+			{
+				std::lock_guard<std::mutex> lock(state->mtx);
+				if (state->done)
+					return state->device;
+			}
+			if (std::chrono::steady_clock::now() >= deadline)
+			{
+				std::lock_guard<std::mutex> lock(state->mtx);
+				if (state->done)
+					return state->device;
+				state->abandoned = true;
+				logError("WebGPU", "", 0, 0, "wgpuAdapterRequestDevice timed out");
+				return nullptr;
+			}
+			std::this_thread::sleep_for(std::chrono::milliseconds(1));
+		}
+	}
+	
 	inline WGPUTextureFormat pickSurfaceFormat(WGPUSurface surface, WGPUAdapter adapter)
 	{
 		WGPUTextureFormat chosen = WGPUTextureFormat_BGRA8Unorm;

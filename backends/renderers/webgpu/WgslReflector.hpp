@@ -190,19 +190,20 @@ namespace ZenitUI::WebGPUDetail
 		return false;
 	}
 
-	inline void reflectWgsl(std::string_view wgslSource, UniformLayout &out)
+	inline bool reflectWgsl(std::string_view wgslSource, UniformLayout &out)
 	{
 		out.fields.clear();
 		out.extraTextures.clear();
 		out.blockSize = 0;
 
 		if (wgslSource.empty())
-			return;
+			return true;
 
 		const std::string clean = stripWgslComments(wgslSource);
 		const std::string_view sv(clean);
 
 		std::string uniformStructName;
+		bool hasUniformBinding = false;
 
 		// 1. Scan @binding(N) declarations for uniform block (@binding(3)) and extra textures (@binding(4..5))
 		size_t searchPos = 0;
@@ -258,6 +259,7 @@ namespace ZenitUI::WebGPUDetail
 			if (isUniformVar && bindingIdx == 3u && !typeName.empty())
 			{
 				uniformStructName = std::string(typeName);
+				hasUniformBinding = true;
 			}
 			else if (!isUniformVar &&
 					 bindingIdx >= 4u &&
@@ -323,21 +325,38 @@ namespace ZenitUI::WebGPUDetail
 		}
 
 		if (structBody.empty())
-			return;
+			return !hasUniformBinding;
 
-		// 3. Parse comma-separated struct members with WGSL alignment rules
+		// 3. Parse top-level comma-separated struct members with WGSL alignment rules.
+		// Fail closed on malformed members or unsupported field types so subsequent
+		// field offsets can never be silently corrupted.
 		uint32_t cursor = 0;
 		uint32_t maxAlign = 16u;
 
 		size_t start = 0;
 		while (start < structBody.size())
 		{
-			size_t comma = structBody.find(',', start);
-			if (comma == std::string_view::npos)
-				comma = structBody.size();
+			size_t comma = start;
+			int angleDepth = 0;
+			int parenDepth = 0;
+			while (comma < structBody.size())
+			{
+				const char c = structBody[comma];
+				if (c == '<')
+					++angleDepth;
+				else if (c == '>' && angleDepth > 0)
+					--angleDepth;
+				else if (c == '(')
+					++parenDepth;
+				else if (c == ')' && parenDepth > 0)
+					--parenDepth;
+				else if (c == ',' && angleDepth == 0 && parenDepth == 0)
+					break;
+				++comma;
+			}
 
 			std::string_view member = trimWs(structBody.substr(start, comma - start));
-			start = comma + 1;
+			start = (comma < structBody.size()) ? (comma + 1) : structBody.size();
 			if (member.empty())
 				continue;
 
@@ -382,7 +401,11 @@ namespace ZenitUI::WebGPUDetail
 			member = trimWs(member.substr(p));
 			const size_t colon = member.find(':');
 			if (colon == std::string_view::npos)
-				continue;
+			{
+				out.fields.clear();
+				out.blockSize = 0;
+				return false;
+			}
 
 			const std::string_view fieldName = trimWs(member.substr(0, colon));
 			const std::string_view fieldTypeStr = trimWs(member.substr(colon + 1));
@@ -392,7 +415,11 @@ namespace ZenitUI::WebGPUDetail
 			uint32_t falign = 4;
 			bool supported = false;
 			if (!parseWgslFieldType(fieldTypeStr, ftype, fsize, falign, supported))
-				continue;
+			{
+				out.fields.clear();
+				out.blockSize = 0;
+				return false;
+			}
 
 			const uint32_t effectiveAlign = std::max(falign, attrAlign);
 			const uint32_t effectiveSize = std::max(fsize, attrSize);
@@ -413,5 +440,6 @@ namespace ZenitUI::WebGPUDetail
 
 		if (cursor > 0)
 			out.blockSize = alignUpU32(cursor, maxAlign);
+		return true;
 	}
 } // namespace ZenitUI::WebGPUDetail
