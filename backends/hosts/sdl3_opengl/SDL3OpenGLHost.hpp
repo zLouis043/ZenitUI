@@ -37,7 +37,14 @@ namespace ZenitUI
 		void beginDraw(Color clearColor) override;
 		void endDraw() override;
 
-		std::string_view name() const override { return "SDL3 + OpenGL 3.3"; }
+		std::string_view name() const override
+		{
+#if defined(__EMSCRIPTEN__)
+			return "SDL3 + WebGL 2";
+#else
+			return "SDL3 + OpenGL 3.3";
+#endif
+		}
 
 		IPlatform &platform() override { return *platform_; }
 		OpenGLBackend &gpuBackend() override { return *gpu_; }

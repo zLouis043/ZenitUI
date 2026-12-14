@@ -71,22 +71,30 @@ int main()
     constexpr ZenitUI::Color kClearColor{0x11, 0x12, 0x17, 0xFF};
     float smoothedDt = 1.0f / 60.0f;
 
-    while (backend->pollFrame())
-    {
-        const float dt = backend->deltaTime();
-        smoothedDt = smoothedDt * 0.9f + dt * 0.1f;
-        const int fps = (smoothedDt > 0.0001f) ? static_cast<int>(std::lround(1.0f / smoothedDt)) : 0;
+    ZenitExample::runLoop(
+        [&]() -> bool
+        {
+            if (!backend->pollFrame())
+                return false;
 
-        ctx.runFrame(dt);
+            const float dt = backend->deltaTime();
+            smoothedDt = smoothedDt * 0.9f + dt * 0.1f;
+            const int fps = (smoothedDt > 0.0001f) ? static_cast<int>(std::lround(1.0f / smoothedDt)) : 0;
 
-        backend->beginDraw(kClearColor);
-        ctx.renderFrame();
-        backend->endDraw();
+            ctx.runFrame(dt);
 
-        app.tickStats(fps, dt * 1000.0f);
-    }
+            backend->beginDraw(kClearColor);
+            ctx.renderFrame();
+            backend->endDraw();
 
-    ctx.unmount();
-    backend->shutdown();
+            app.tickStats(fps, dt * 1000.0f);
+            return true;
+        },
+        [&]()
+        {
+            ctx.unmount();
+            backend->shutdown();
+        });
+
     return 0;
 }

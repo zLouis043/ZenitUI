@@ -292,7 +292,9 @@ namespace ZenitUI::UI
         }
 
         // 2. Insert committed chars (typing or IME commit).
-        if (!(ctx->modifiers.ctrl || ctx->modifiers.super))
+        // On Windows, AltGr sets both Ctrl and Alt; treat only non-Alt Ctrl (or Super) as a command shortcut.
+        const bool shortcutMod = (ctx->modifiers.ctrl && !ctx->modifiers.alt) || ctx->modifiers.super;
+        if (!shortcutMod)
         {
             bool inserted = false;
             for (int c : ev.chars)
@@ -371,7 +373,7 @@ namespace ZenitUI::UI
             return;
         }
 
-        if (ctx->modifiers.ctrl || ctx->modifiers.super)
+        if (shortcutMod)
         {
             for (int k : ev.keys)
             {
@@ -428,7 +430,7 @@ namespace ZenitUI::UI
         auto doAction = [&](int key)
         {
             bool actionChanged = false;
-            const bool wordJump = (ctx->modifiers.ctrl || ctx->modifiers.super);
+            const bool wordJump = shortcutMod;
             switch (key)
             {
             case Key::Backspace:

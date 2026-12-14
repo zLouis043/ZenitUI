@@ -293,14 +293,19 @@ endif()
 add_executable(zenit_docgen EXCLUDE_FROM_ALL tools/docgen/docgen.cpp)
 target_link_libraries(zenit_docgen PRIVATE ZenitUI::ZenitUI)
 
+set(_zenit_default_backend "raylib")
+if(EMSCRIPTEN)
+    set(_zenit_default_backend "sdl3_opengl")
+endif()
+
 # ---- Modular Platforms, GPU Renderers & Composite Hosts ----
 set(ZENITUI_RENDERERS "" CACHE STRING
     "Semicolon-separated standalone GPU renderers to build (e.g. opengl, d3d11, d3d12, vulkan, metal, webgpu).")
 set(ZENITUI_BACKENDS "" CACHE STRING
     "Semicolon-separated host backends to build (sdl3_opengl, sdl3_d3d11, sdl3_d3d12, sdl3_vulkan, sdl3_metal, sdl3_webgpu, glfw_opengl, glfw_d3d11, glfw_d3d12, glfw_vulkan, glfw_metal, glfw_webgpu, raylib, mock).")
-set(ZENITUI_EXAMPLES_BACKEND "raylib" CACHE STRING
+set(ZENITUI_EXAMPLES_BACKEND ${_zenit_default_backend} CACHE STRING
     "Host backend used by tutorial examples (sdl3_opengl, sdl3_d3d11, sdl3_d3d12, sdl3_vulkan, sdl3_metal, sdl3_webgpu, glfw_opengl, glfw_d3d11, glfw_d3d12, glfw_vulkan, glfw_metal, glfw_webgpu, raylib, mock).")
-set(ZENITUI_DEMO_BACKEND "raylib" CACHE STRING
+set(ZENITUI_DEMO_BACKEND ${_zenit_default_backend} CACHE STRING
     "Host backend used by 00_demo (sdl3_opengl, sdl3_d3d11, sdl3_d3d12, sdl3_vulkan, sdl3_metal, sdl3_webgpu, glfw_opengl, glfw_d3d11, glfw_d3d12, glfw_vulkan, glfw_metal, glfw_webgpu, raylib, mock).")
 set(ZENITUI_BENCH_BACKEND "" CACHE STRING
     "Optional real host backend for GPU/rendering benchmarks (sdl3_opengl, sdl3_d3d11, sdl3_d3d12, sdl3_vulkan, sdl3_metal, sdl3_webgpu, glfw_opengl, glfw_d3d11, glfw_d3d12, glfw_vulkan, glfw_metal, glfw_webgpu, raylib, mock).")

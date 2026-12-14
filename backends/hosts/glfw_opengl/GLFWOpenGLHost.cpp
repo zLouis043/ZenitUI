@@ -8,7 +8,9 @@
 #include <windows.h>
 #endif
 
-#if defined(__APPLE__)
+#if defined(__EMSCRIPTEN__)
+#include <GLES3/gl3.h>
+#elif defined(__APPLE__)
 #define GL_SILENCE_DEPRECATION
 #include <OpenGL/gl3.h>
 #else
@@ -17,6 +19,9 @@
 
 #define GLFW_INCLUDE_NONE
 #include <GLFW/glfw3.h>
+#if defined(__EMSCRIPTEN__)
+#include <GLFW/emscripten_glfw3.h>
+#endif
 
 #include "GLFWOpenGLHost.hpp"
 #include "Logger.hpp"
@@ -53,14 +58,22 @@ namespace ZenitUI
 		glfwInitialized_ = true;
 
 		glfwDefaultWindowHints();
+#if defined(__EMSCRIPTEN__)
+		glfwWindowHint(GLFW_CLIENT_API, GLFW_OPENGL_ES_API);
+		glfwWindowHint(GLFW_CONTEXT_VERSION_MAJOR, 3);
+		glfwWindowHint(GLFW_CONTEXT_VERSION_MINOR, 0);
+		glfwWindowHint(GLFW_SCALE_FRAMEBUFFER, GLFW_TRUE);
+		emscripten_glfw_set_next_window_canvas_selector("#canvas");
+#else
 		glfwWindowHint(GLFW_CONTEXT_VERSION_MAJOR, 3);
 		glfwWindowHint(GLFW_CONTEXT_VERSION_MINOR, 3);
 		glfwWindowHint(GLFW_OPENGL_PROFILE, GLFW_OPENGL_CORE_PROFILE);
 #if defined(__APPLE__)
 		glfwWindowHint(GLFW_OPENGL_FORWARD_COMPAT, GLFW_TRUE);
 #endif
-		glfwWindowHint(GLFW_RESIZABLE, config.resizable ? GLFW_TRUE : GLFW_FALSE);
 		glfwWindowHint(GLFW_SCALE_TO_MONITOR, GLFW_TRUE);
+#endif
+		glfwWindowHint(GLFW_RESIZABLE, config.resizable ? GLFW_TRUE : GLFW_FALSE);
 		glfwWindowHint(GLFW_SAMPLES, config.msaa ? 4 : 0);
 
 		window_ = glfwCreateWindow(config.width, config.height, config.title.c_str(), nullptr, nullptr);
@@ -76,11 +89,18 @@ namespace ZenitUI
 			return false;
 		}
 
+#if defined(__EMSCRIPTEN__)
+		if (config.resizable)
+			emscripten_glfw_make_canvas_resizable(window_, "window", nullptr);
+#else
 		if (config.minWidth > 0 && config.minHeight > 0)
 			glfwSetWindowSizeLimits(window_, config.minWidth, config.minHeight, GLFW_DONT_CARE, GLFW_DONT_CARE);
+#endif
 
 		glfwMakeContextCurrent(window_);
+#if !defined(__EMSCRIPTEN__)
 		glfwSwapInterval(config.vsync ? 1 : 0);
+#endif
 
 		platform_ = std::make_unique<GLFWPlatform>(window_);
 		gpu_ = std::make_unique<OpenGLBackend>(&glfwGlProcLoader, config.msaa ? 4 : 1);

@@ -1,7 +1,9 @@
 zenitui_add_platform(glfw)
 zenitui_add_renderer(opengl)
 
-find_package(OpenGL REQUIRED)
+if(NOT EMSCRIPTEN)
+    find_package(OpenGL REQUIRED)
+endif()
 
 add_library(ZenitHost_glfw_opengl STATIC
     GLFWOpenGLHost.cpp
@@ -14,9 +16,10 @@ target_link_libraries(ZenitHost_glfw_opengl
         ZenitUI::ZenitUI
         ZenitUI::PlatformGLFW
         ZenitUI::RendererOpenGL
-    PRIVATE
-        OpenGL::GL
 )
+if(NOT EMSCRIPTEN)
+    target_link_libraries(ZenitHost_glfw_opengl PRIVATE OpenGL::GL)
+endif()
 target_include_directories(ZenitHost_glfw_opengl
     PUBLIC
         $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}>

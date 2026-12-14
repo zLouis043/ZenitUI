@@ -8,7 +8,9 @@
 #include <windows.h>
 #endif
 
-#if defined(__APPLE__)
+#if defined(__EMSCRIPTEN__)
+#include <GLES3/gl3.h>
+#elif defined(__APPLE__)
 #define GL_SILENCE_DEPRECATION
 #include <OpenGL/gl3.h>
 #else
@@ -140,9 +142,15 @@ namespace ZenitUI
 {
 	namespace
 	{
+#if defined(__EMSCRIPTEN__)
+		using ZenitGLchar = GLchar;
+		using ZenitGLintptr = GLintptr;
+		using ZenitGLsizeiptr = GLsizeiptr;
+#else
 		using ZenitGLchar = char;
 		using ZenitGLintptr = std::ptrdiff_t;
 		using ZenitGLsizeiptr = std::ptrdiff_t;
+#endif
 
 		using PFN_GenVertexArrays = void(APIENTRY *)(GLsizei, GLuint *);
 		using PFN_DeleteVertexArrays = void(APIENTRY *)(GLsizei, const GLuint *);
@@ -278,9 +286,66 @@ namespace ZenitUI
 
 			bool loadAll(GLProcLoader loader)
 			{
+#if defined(__EMSCRIPTEN__)
+				(void)loader;
+				GenVertexArrays = &glGenVertexArrays;
+				DeleteVertexArrays = &glDeleteVertexArrays;
+				BindVertexArray = &glBindVertexArray;
+				GenBuffers = &glGenBuffers;
+				DeleteBuffers = &glDeleteBuffers;
+				BindBuffer = &glBindBuffer;
+				BindBufferRange = &glBindBufferRange;
+				BufferData = &glBufferData;
+				BufferSubData = &glBufferSubData;
+				EnableVertexAttribArray = &glEnableVertexAttribArray;
+				VertexAttribPointer = &glVertexAttribPointer;
+
+				CreateShader = &glCreateShader;
+				ShaderSource = &glShaderSource;
+				CompileShader = &glCompileShader;
+				GetShaderiv = &glGetShaderiv;
+				GetShaderInfoLog = &glGetShaderInfoLog;
+				DeleteShader = &glDeleteShader;
+
+				CreateProgram = &glCreateProgram;
+				AttachShader = &glAttachShader;
+				LinkProgram = &glLinkProgram;
+				GetProgramiv = &glGetProgramiv;
+				GetProgramInfoLog = &glGetProgramInfoLog;
+				DeleteProgram = &glDeleteProgram;
+				UseProgram = &glUseProgram;
+				GetUniformLocation = &glGetUniformLocation;
+				Uniform1i = &glUniform1i;
+				UniformMatrix4fv = &glUniformMatrix4fv;
+
+				GetUniformBlockIndex = &glGetUniformBlockIndex;
+				UniformBlockBinding = &glUniformBlockBinding;
+				GetActiveUniformBlockiv = &glGetActiveUniformBlockiv;
+				GetActiveUniformsiv = &glGetActiveUniformsiv;
+				GetActiveUniformName = nullptr;
+				GetActiveUniform = &glGetActiveUniform;
+
+				ActiveTexture = &glActiveTexture;
+				BlendFuncSeparate = &glBlendFuncSeparate;
+
+				GenFramebuffers = &glGenFramebuffers;
+				DeleteFramebuffers = &glDeleteFramebuffers;
+				BindFramebuffer = &glBindFramebuffer;
+				FramebufferTexture2D = &glFramebufferTexture2D;
+				CheckFramebufferStatus = &glCheckFramebufferStatus;
+				DrawElementsBaseVertex = nullptr;
+
+				GenRenderbuffers = &glGenRenderbuffers;
+				DeleteRenderbuffers = &glDeleteRenderbuffers;
+				BindRenderbuffer = &glBindRenderbuffer;
+				RenderbufferStorageMultisample = &glRenderbufferStorageMultisample;
+				FramebufferRenderbuffer = &glFramebufferRenderbuffer;
+				BlitFramebuffer = &glBlitFramebuffer;
+				hasMsaa = true;
+				return true;
+#else
 				if (!loader)
 					return false;
-
 				bool ok = true;
 				ok &= loadOne(loader, GenVertexArrays, "glGenVertexArrays");
 				ok &= loadOne(loader, DeleteVertexArrays, "glDeleteVertexArrays");
@@ -337,6 +402,7 @@ namespace ZenitUI
 				hasMsaa &= loadOne(loader, FramebufferRenderbuffer, "glFramebufferRenderbuffer", false);
 				hasMsaa &= loadOne(loader, BlitFramebuffer, "glBlitFramebuffer", false);
 				return ok;
+#endif
 			}
 		};
 
@@ -453,8 +519,30 @@ namespace ZenitUI
 
 		GLuint compileStage(GLenum type, const char *src)
 		{
+#if defined(__EMSCRIPTEN__)
+			std::string esSrc(src ? src : "");
+			const size_t firstNonWs = esSrc.find_first_not_of(" \t\r\n");
+			if (firstNonWs != std::string::npos && firstNonWs > 0)
+				esSrc.erase(0, firstNonWs);
+
+			if (esSrc.rfind("#version 330 core", 0) == 0)
+			{
+				esSrc.replace(0, 17, "#version 300 es\nprecision highp float;\nprecision highp int;");
+			}
+			else if (esSrc.rfind("#version 330", 0) == 0)
+			{
+				esSrc.replace(0, 12, "#version 300 es\nprecision highp float;\nprecision highp int;");
+			}
+			else if (esSrc.rfind("#version 300 es", 0) != 0)
+			{
+				esSrc.insert(0, "#version 300 es\nprecision highp float;\nprecision highp int;\n");
+			}
+			const char *finalSrc = esSrc.c_str();
+#else
+			const char *finalSrc = src;
+#endif
 			GLuint s = gl.CreateShader(type);
-			gl.ShaderSource(s, 1, &src, nullptr);
+			gl.ShaderSource(s, 1, &finalSrc, nullptr);
 			gl.CompileShader(s);
 			GLint ok = 0;
 			gl.GetShaderiv(s, GL_COMPILE_STATUS, &ok);
@@ -534,10 +622,15 @@ namespace ZenitUI
 
 						std::vector<GLint> offsets(static_cast<size_t>(activeCount), 0);
 						std::vector<GLint> types(static_cast<size_t>(activeCount), 0);
-						std::vector<GLint> nameLens(static_cast<size_t>(activeCount), 0);
 						gl.GetActiveUniformsiv(prog, activeCount, uIndices.data(), GL_UNIFORM_OFFSET, offsets.data());
 						gl.GetActiveUniformsiv(prog, activeCount, uIndices.data(), GL_UNIFORM_TYPE, types.data());
-						gl.GetActiveUniformsiv(prog, activeCount, uIndices.data(), GL_UNIFORM_NAME_LENGTH, nameLens.data());
+
+						std::vector<GLint> nameLens;
+						if (gl.GetActiveUniformName)
+						{
+							nameLens.assign(static_cast<size_t>(activeCount), 0);
+							gl.GetActiveUniformsiv(prog, activeCount, uIndices.data(), GL_UNIFORM_NAME_LENGTH, nameLens.data());
+						}
 
 						for (int i = 0; i < activeCount; ++i)
 						{
@@ -547,11 +640,25 @@ namespace ZenitUI
 							if (!mapGlUniformType(static_cast<GLenum>(types[idx]), ftype, fsize))
 								continue;
 
-							std::string uname(static_cast<size_t>(std::max(1, nameLens[idx])), '\0');
-							GLsizei written = 0;
-							gl.GetActiveUniformName(prog, uIndices[idx],
-													static_cast<GLsizei>(uname.size()), &written, uname.data());
-							uname.resize(static_cast<size_t>(std::max(0, written)));
+							std::string uname;
+							if (gl.GetActiveUniformName)
+							{
+								uname.assign(static_cast<size_t>(std::max(1, nameLens[idx])), '\0');
+								GLsizei written = 0;
+								gl.GetActiveUniformName(prog, uIndices[idx],
+														static_cast<GLsizei>(uname.size()), &written, uname.data());
+								uname.resize(static_cast<size_t>(std::max(0, written)));
+							}
+							else
+							{
+								char nameBuf[256]{};
+								GLsizei written = 0;
+								GLint uSize = 0;
+								GLenum uType = 0;
+								gl.GetActiveUniform(prog, uIndices[idx],
+													static_cast<GLsizei>(sizeof(nameBuf)), &written, &uSize, &uType, nameBuf);
+								uname.assign(nameBuf, static_cast<size_t>(std::max(0, written)));
+							}
 
 							// Strip optional instance block prefix ("EffectParams.field" -> "field")
 							if (const size_t dot = uname.find('.'); dot != std::string::npos)
@@ -944,7 +1051,7 @@ namespace ZenitUI
 							  nullptr, GL_STREAM_DRAW);
 				impl_->vboWriteOffset = 0;
 			}
-			else if (impl_->vboWriteOffset + vCount > impl_->vboCapacity)
+			else if (!gl.DrawElementsBaseVertex || impl_->vboWriteOffset + vCount > impl_->vboCapacity)
 			{
 				gl.BufferData(GL_ARRAY_BUFFER,
 							  static_cast<ZenitGLsizeiptr>(impl_->vboCapacity * sizeof(UberVertex)),
@@ -1000,15 +1107,10 @@ namespace ZenitUI
 							 frame.uniformData.data());
 		}
 
-		// 3. Set baseline pipeline state
-		glDisable(GL_DEPTH_TEST);
-		glDisable(GL_CULL_FACE);
-		glDisable(GL_SCISSOR_TEST);
-		glEnable(GL_BLEND);
-		glEnable(GL_MULTISAMPLE);
-		gl.BlendFuncSeparate(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA, GL_ONE, GL_ONE_MINUS_SRC_ALPHA);
-
-		BlendMode curBlend = BlendMode::Alpha;
+		
+	    param($m)
+	    $m.Groups[1].Value + ($m.Groups[2].Value -replace '(?m)^\t\t', "`t") + $m.Groups[3].Value
+	 = BlendMode::Alpha;
 		bool curScissorEn = false;
 		int curScissor[4]{0, 0, 0, 0};
 		GLuint curProgram = 0;
@@ -1170,12 +1272,23 @@ namespace ZenitUI
 									   static_cast<ZenitGLsizeiptr>(d.uniformSize));
 				}
 
-				gl.DrawElementsBaseVertex(
-					GL_TRIANGLES,
-					static_cast<GLsizei>(d.indexCount),
-					GL_UNSIGNED_INT,
-					reinterpret_cast<const void *>((eboBase + d.firstIndex) * sizeof(uint32_t)),
-					static_cast<GLint>(vboBase));
+				if (gl.DrawElementsBaseVertex)
+				{
+					gl.DrawElementsBaseVertex(
+						GL_TRIANGLES,
+						static_cast<GLsizei>(d.indexCount),
+						GL_UNSIGNED_INT,
+						reinterpret_cast<const void *>((eboBase + d.firstIndex) * sizeof(uint32_t)),
+						static_cast<GLint>(vboBase));
+				}
+				else
+				{
+					glDrawElements(
+						GL_TRIANGLES,
+						static_cast<GLsizei>(d.indexCount),
+						GL_UNSIGNED_INT,
+						reinterpret_cast<const void *>((eboBase + d.firstIndex) * sizeof(uint32_t)));
+				}
 			}
 
 			// Resolve MSAA off-screen FBO into sampleable color texture before next pass reads it

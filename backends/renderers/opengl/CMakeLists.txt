@@ -1,5 +1,9 @@
 find_package(OpenGL REQUIRED)
 
+if(NOT EMSCRIPTEN)
+    find_package(OpenGL REQUIRED)
+endif()
+
 add_library(ZenitRenderer_opengl STATIC
     OpenGLBackend.cpp
 )
@@ -9,9 +13,10 @@ target_compile_features(ZenitRenderer_opengl PUBLIC cxx_std_20)
 target_link_libraries(ZenitRenderer_opengl
     PUBLIC
         ZenitUI::ZenitUI
-    PRIVATE
-        OpenGL::GL
 )
+if(NOT EMSCRIPTEN)
+    target_link_libraries(ZenitRenderer_opengl PRIVATE OpenGL::GL)
+endif()
 target_include_directories(ZenitRenderer_opengl
     PUBLIC
         $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}>
