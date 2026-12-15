@@ -1,5 +1,6 @@
 # ---- Project ----
 PROJECT_NAME           = "ZenitUI"
+PROJECT_NUMBER         = "1.0.0"
 PROJECT_BRIEF          = "Retained-mode C++20 UI framework"
 OUTPUT_DIRECTORY       = build/docs
 
@@ -45,7 +46,8 @@ FULL_SIDEBAR           = NO
 SEARCHENGINE           = YES
 HTML_EXTRA_STYLESHEET  = docs/theme/doxygen-awesome.css \
                          docs/theme/doxygen-awesome-sidebar-only.css \
-                         docs/theme/custom.css
+                         docs/theme/custom.css \
+                         docs/theme/zenit-tutorial.css
 REPEAT_BRIEF           = NO
 LAYOUT_FILE            = docs/DoxygenLayout.xml
 
@@ -62,5 +64,3 @@ INCLUDE_GRAPH          = NO
 INCLUDED_BY_GRAPH      = NO
 DOT_IMAGE_FORMAT       = svg
 INTERACTIVE_SVG        = YES
-
-HTML_EXTRA_STYLESHEET += docs/theme/zenit-tutorial.css

@@ -31,6 +31,7 @@ jobs:
           path: |
             build/_deps/freetype-src
             build/_deps/harfbuzz-src
+            build/_deps/sheenbidi-src
           key: core-deps-${{ runner.os }}-${{ hashFiles('CMakeLists.txt') }}
 
       - name: Install build dependencies

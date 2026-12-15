@@ -252,6 +252,7 @@ to [zlouis043.github.io/ZenitUI](https://zlouis043.github.io/ZenitUI/):
   inherit them automatically.
 - **Guides** — narrative pages in `docs/`:
   - `docs/Guides.dox` — main page, mental model, and module definitions (`grp_*`).
+  - `docs/getting_started/` — 8-step Getting Started tutorial (`ZenitUI::App`).
   - `docs/custom_backends.dox` — step-by-step guide to implementing new backends.
   - `docs/Inspector.dox` — runtime DevTools integration guide.
 - **Examples & Backends galleries** — `docs/gen_examples.cmake` automatically
@@ -260,8 +261,9 @@ to [zlouis043.github.io/ZenitUI](https://zlouis043.github.io/ZenitUI/):
   `backends/{platforms,renderers,hosts}/*/*.hpp` from `@backend_*` tags.
   Add `// @doc` and `// @group` tags at the top of any new example's `main.cpp`.
 
-Always run `make docs` locally and check for broken `\ref` links or
-Doxygen warnings before opening a PR.
+Always run `make docs` (or `make docs-web WEB_BACKEND=glfw_opengl` when
+changing examples or the Getting Started tutorial) locally and check for
+broken `\ref` links or Doxygen warnings before opening a PR.
 
 ---
 
@@ -269,10 +271,9 @@ Doxygen warnings before opening a PR.
 
 - **Bug reports & regression tests** — especially around Flexbox edge
   cases, scrolling, text editing/wrapping, and ZStyle cascade rules.
-- **Custom platforms & GPU backends** — ports of `IPlatform` and
-  `IGpuBackend` (Vulkan, Direct3D 12, Metal, WebGPU, Wayland/Win32, etc.).
+- **Custom platforms & GPU backends** — additional ports of `IPlatform` and
+  `IGpuBackend` (Wayland, Win32, Android, iOS, SDL_GPU, etc.).
 - **Widgets & ZStyle coverage** — refinements to existing widgets,
-  accessibility/keyboard navigation, and ZStyle diagnostics.
 - **Documentation & examples** — clearer docstrings, walkthroughs, and
   focused examples.
 

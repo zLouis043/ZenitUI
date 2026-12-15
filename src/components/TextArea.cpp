@@ -821,7 +821,9 @@ namespace ZenitUI::UI
             (composing || selectionStart == -1 || selectionStart == cursorPos) && textLayout_)
         {
             Style cursorStyle = partStyle(PART_CURSOR);
-            const Color cursorColor = cursorStyle.color.is_set ? cursorStyle.color.value : textColor;
+            const Color cursorColor = cursorStyle.color.is_set
+                                          ? cursorStyle.color.value
+                                          : (cursorStyle.background.is_set ? cursorStyle.background.value : textColor);
             const float cursorW = cursorStyle.borderWidth.is_set
                                       ? cursorStyle.borderWidth.value.left.resolveH(fs, fs, vp)
                                       : 2.0f;
