@@ -39,6 +39,7 @@ static constexpr const char *kStyle = R"zs(
         --danger-bg: #451A1A;
         --danger-border: #7F1D1D;
         --danger-text: #FCA5A5;
+        --checkbox-border: #64748B;
 
         font-size: 14px;
         color: var(--text);
@@ -58,12 +59,14 @@ static constexpr const char *kStyle = R"zs(
         --danger-bg: #FEE2E2;
         --danger-border: #FCA5A5;
         --danger-text: #B91C1C;
+        --checkbox-border: #475569;
     }
 
     .page {
         width: 100%;
         height: 100%;
         background: var(--bg);
+        color: var(--text);
         padding: 28px 20px;
         overflow-x: hidden;
         overflow-y: auto;
@@ -155,15 +158,18 @@ static constexpr const char *kStyle = R"zs(
     }
     TextInput.input:focus { border-color: var(--accent); }
     TextInput.input::placeholder { color: var(--muted); }
-    TextInput.input::cursor { background: var(--accent); }
+    TextInput.input::cursor { color: var(--accent); }
     TextInput.input::selection { background: var(--accent-soft); }
 
     Checkbox::box {
         background: var(--surface);
-        border-width: 1px;
-        border-color: var(--border-hover);
+        border-width: 2px;
+        border-color: var(--checkbox-border);
         radius: 5px;
         transition-time: 0.12;
+    }
+    Checkbox:hover::box {
+        border-color: var(--accent);
     }
     Checkbox:checked::box {
         background: var(--accent);

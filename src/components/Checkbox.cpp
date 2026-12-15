@@ -83,6 +83,16 @@ namespace ZenitUI::UI
 
         r->fillRoundedRect(innerRect, rPx, box.withAlpha(op));
 
+        if (boxStyle.borderWidth.is_set)
+        {
+            const float bw = boxStyle.borderWidth.value.left.resolveH(innerW, innerH, vp);
+            if (bw > 0.0f)
+            {
+                const Color bc = boxStyle.borderColor.is_set ? boxStyle.borderColor.value : style.borderColor;
+                r->strokeRoundedRect(innerRect, rPx, bw, bc.withAlpha(op));
+            }
+        }
+
         if (checked)
         {
             Color mark = Colors::White;

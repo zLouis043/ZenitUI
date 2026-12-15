@@ -48,6 +48,10 @@
  * }
  * \endcode
  *
+ * > **Tip:** Declare `color: var(--text);` on `.page` (where `.light` overrides
+ * > `--text`) so inherited text color re-resolves for plain `Text` children
+ * > whenever you switch themes.
+ *
  * ---
  *
  * ### 2. Interaction States & Opt-In Transitions
@@ -81,7 +85,6 @@
  * | Widget | Available `::part` Selectors |
  * | --- | --- |
  * | `Checkbox` | `::box` (outer frame), `::mark` (check glyph) |
- * | `Toggle` | `::track`, `::knob` |
  * | `Slider` / `ProgressBar` | `::track`, `::fill`, `::knob` |
  * | `TextInput` / `TextArea` | `::placeholder`, `::cursor`, `::selection` |
  * | `SplitPane` | `::splitter` |
@@ -95,18 +98,21 @@
  *     color: var(--muted);
  * }
  * TextInput.input::cursor {
- *     background: var(--accent);
+ *     color: var(--accent);
  * }
  * TextInput.input::selection {
  *     background: var(--accent-soft);
  * }
  *
  * Checkbox::box {
- *     background: var(--surface-2);
- *     border-width: 1px;
- *     border-color: var(--border-hover);
+ *     background: var(--surface);
+ *     border-width: 2px;
+ *     border-color: var(--checkbox-border);
  *     radius: 5px;
  *     transition-time: 0.12;
+ * }
+ * Checkbox:hover::box {
+ *     border-color: var(--accent);
  * }
  * Checkbox:checked::box {
  *     background: var(--accent);
@@ -159,6 +165,7 @@
  *         --accent: #3B82F6;
  *         --accent-hover: #60A5FA;
  *         --accent-soft: #1E3A5F;
+ *         --checkbox-border: #64748B;
  *         font-size: 14px;
  *         color: var(--text);
  *     }
@@ -174,12 +181,14 @@
  *         --accent: #2563EB;
  *         --accent-hover: #1D4ED8;
  *         --accent-soft: #DBEAFE;
+ *         --checkbox-border: #475569;
  *     }
  *
  *     .page {
  *         width: 100%;
  *         height: 100%;
  *         background: var(--bg);
+ *         color: var(--text);
  *         padding: 28px 20px;
  *         overflow-x: hidden;
  *         overflow-y: auto;
@@ -226,16 +235,17 @@
  *     }
  *     TextInput.input:focus { border-color: var(--accent); }
  *     TextInput.input::placeholder { color: var(--muted); }
- *     TextInput.input::cursor { background: var(--accent); }
+ *     TextInput.input::cursor { color: var(--accent); }
  *     TextInput.input::selection { background: var(--accent-soft); }
  *
  *     Checkbox::box {
- *         background: var(--surface-2);
- *         border-width: 1px;
- *         border-color: var(--border-hover);
+ *         background: var(--surface);
+ *         border-width: 2px;
+ *         border-color: var(--checkbox-border);
  *         radius: 5px;
  *         transition-time: 0.12;
  *     }
+ *     Checkbox:hover::box { border-color: var(--accent); }
  *     Checkbox:checked::box {
  *         background: var(--accent);
  *         border-color: var(--accent);

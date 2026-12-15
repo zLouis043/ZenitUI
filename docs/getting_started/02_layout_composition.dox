@@ -170,20 +170,11 @@
  *                     Text.title "ZenitTasks"
  *                     Text.muted "Step 2 — Responsive layout skeleton"
  *                 }
- *                 Button "Light Theme"
  *             }
  *             VStack.card {
  *                 HStack width="100%" gap="10px" wrap="true" align-items="center" {
  *                     TextInput.input@newTask placeholder="What needs to be done?"
  *                     Button@addBtn "+ Add"
- *                 }
- *                 HStack width="100%" gap="10px" wrap="true" justify="space-between" align-items="center" {
- *                     HStack gap="8px" {
- *                         Button "All"
- *                         Button "Active"
- *                         Button "Done"
- *                     }
- *                     TextInput.input placeholder="Filter tasks..."
  *                 }
  *             }
  *             VStack.card {

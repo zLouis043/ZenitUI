@@ -131,21 +131,49 @@
  *         --surface: #161B26;
  *         --surface-2: #111520;
  *         --border: #263044;
+ *         --border-hover: #3B4B6B;
  *         --text: #F1F5F9;
  *         --muted: #94A3B8;
  *         --accent: #3B82F6;
  *         --accent-hover: #60A5FA;
  *         --accent-soft: #1E3A5F;
+ *         --danger-bg: #451A1A;
+ *         --danger-border: #7F1D1D;
+ *         --danger-text: #FCA5A5;
  *         font-size: 14px;
  *         color: var(--text);
+ *     }
+ *     .page.light {
+ *         --bg: #F1F5F9;
+ *         --surface: #FFFFFF;
+ *         --surface-2: #F8FAFC;
+ *         --border: #CBD5E1;
+ *         --border-hover: #94A3B8;
+ *         --text: #0F172A;
+ *         --muted: #475569;
+ *         --accent: #2563EB;
+ *         --accent-hover: #1D4ED8;
+ *         --accent-soft: #DBEAFE;
+ *         --danger-bg: #FEE2E2;
+ *         --danger-border: #FCA5A5;
+ *         --danger-text: #B91C1C;
  *     }
  *     .page {
  *         width: 100%;
  *         height: 100%;
  *         background: var(--bg);
+ *         color: var(--text);
  *         padding: 28px 20px;
  *         overflow-x: hidden;
  *         overflow-y: auto;
+ *         transition-time: 0.16;
+ *     }
+ *     .header {
+ *         width: 100%;
+ *         justify: space-between;
+ *         align-items: center;
+ *         wrap: true;
+ *         gap: 12px;
  *     }
  *     .shell { width: 100%; max-width: 720px; margin: auto; gap: 16px; }
  *     .title { font-size: 26px; color: var(--text); }
@@ -194,6 +222,9 @@
  *         color: var(--text);
  *     }
  *     TextInput.input:focus { border-color: var(--accent); }
+ *     TextInput.input::placeholder { color: var(--muted); }
+ *     TextInput.input::cursor { color: var(--accent); }
+ *     TextInput.input::selection { background: var(--accent-soft); }
  *     Button.btn-primary {
  *         padding: 10px 18px;
  *         radius: 8px;
@@ -203,16 +234,28 @@
  *         transition-time: 0.12;
  *     }
  *     Button.btn-primary:hover { background: var(--accent-hover); }
+ *     Button.btn-ghost {
+ *         padding: 7px 13px;
+ *         radius: 8px;
+ *         background: var(--surface-2);
+ *         border-width: 1px;
+ *         border-color: var(--border);
+ *         color: var(--muted);
+ *         cursor: pointer;
+ *         transition-time: 0.12;
+ *     }
+ *     Button.btn-ghost:hover { border-color: var(--border-hover); color: var(--text); }
  *     Button.btn-danger {
  *         padding: 7px 13px;
  *         radius: 8px;
- *         background: #451A1A;
+ *         background: var(--danger-bg);
  *         border-width: 1px;
- *         border-color: #7F1D1D;
- *         color: #FCA5A5;
+ *         border-color: var(--danger-border);
+ *         color: var(--danger-text);
  *         cursor: pointer;
+ *         transition-time: 0.12;
  *     }
- *     Button.btn-danger:hover { background: #DC2626; color: #FFFFFF; }
+ *     Button.btn-danger:hover { background: #DC2626; border-color: #DC2626; color: #FFFFFF; }
  * )zs";
  *
  * static constexpr const char *kSectionCardPrefab = R"zm(
@@ -236,11 +279,14 @@
  * )zm";
  *
  * static constexpr const char *kMarkup = R"zm(
- *     ScrollView.page {
+ *     ScrollView.page@page {
  *         VStack.shell {
- *             VStack gap="3px" {
- *                 Text.title "ZenitTasks"
- *                 Text.muted "Step 5 — Reusable SectionCard prefab & named slots"
+ *             HStack.header {
+ *                 VStack gap="3px" {
+ *                     Text.title "ZenitTasks"
+ *                     Text.muted "Step 5 — Reusable SectionCard prefab & named slots"
+ *                 }
+ *                 Button.btn-ghost@themeBtn "Light Theme"
  *             }
  *
  *             SectionCard {
@@ -274,6 +320,7 @@
  * struct AppState {
  *     std::vector<std::string> tasks;
  *     Bindable<bool> hasTasks{false};
+ *     bool lightTheme{false};
  * };
  *
  * int main()
@@ -319,6 +366,16 @@
  *     ui.onClickRef("clearAll", [state, syncView]() {
  *         state->tasks.clear();
  *         syncView();
+ *     });
+ *
+ *     ui.onClickRef("themeBtn", [state, uiWeak, &app]() {
+ *         state->lightTheme = !state->lightTheme;
+ *         app.setClearColor(state->lightTheme ? Color{241, 245, 249, 255}
+ *                                             : Color{13, 17, 23, 255});
+ *         if (auto locked = uiWeak.lock()) {
+ *             locked->toggleClassRef("page", "light", state->lightTheme);
+ *             locked->setButtonTextRef("themeBtn", state->lightTheme ? "Dark Theme" : "Light Theme");
+ *         }
  *     });
  *
  *     syncView();

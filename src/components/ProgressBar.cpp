@@ -71,7 +71,9 @@ namespace ZenitUI::UI
         if (w > 0.5f)
         {
             Color fillColor = config.enabled ? style.color : Color{90, 90, 95, 255};
-            if (fillStyle.color.is_set)
+            if (fillStyle.background.is_set)
+                fillColor = fillStyle.background.value;
+            else if (fillStyle.color.is_set)
                 fillColor = fillStyle.color.value;
             Rect fill = {innerX, innerY, w, innerH};
             r->fillRoundedRect(fill, rPx, fillColor.withAlpha(op));
