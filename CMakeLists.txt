@@ -299,11 +299,14 @@ add_executable(zenit_docgen EXCLUDE_FROM_ALL tools/docgen/docgen.cpp)
 target_link_libraries(zenit_docgen PRIVATE ZenitUI::ZenitUI)
 
 set(_zenit_default_backend "raylib")
+
 if(EMSCRIPTEN)
     set(_zenit_default_backend "sdl3_opengl")
 endif()
 
 # ---- Modular Platforms, GPU Renderers & Composite Hosts ----
+set(ZENITUI_PLATFORMS "" CACHE STRING
+    "Semicolon-separated standalone platforms to build (e.g. sdl3, glfw).")
 set(ZENITUI_RENDERERS "" CACHE STRING
     "Semicolon-separated standalone GPU renderers to build (e.g. opengl, d3d11, d3d12, vulkan, metal, webgpu).")
 set(ZENITUI_BACKENDS "" CACHE STRING
@@ -377,11 +380,13 @@ if(ZENITUI_BUILD_BENCHMARKS AND NOT ZENITUI_BENCH_BACKEND STREQUAL "")
 endif()
 
 set(_zenit_build_app_effective ${ZENITUI_BUILD_APP})
+
 if(ZENITUI_BUILD_EXAMPLES)
     set(_zenit_build_app_effective ON)
 endif()
 
 set(_zenit_app_backend "${ZENITUI_APP_BACKEND}")
+
 if(_zenit_app_backend STREQUAL "" OR _zenit_app_backend STREQUAL "auto")
     if(ZENITUI_BUILD_EXAMPLES AND NOT ZENITUI_BUILD_APP)
         set(_zenit_app_backend "${ZENITUI_EXAMPLES_BACKEND}")
@@ -412,7 +417,8 @@ endforeach()
 if(_zenit_build_app_effective)
     get_property(_app_target GLOBAL PROPERTY ZENITUI_BACKEND_${_zenit_app_backend}_TARGET)
     get_property(_app_header GLOBAL PROPERTY ZENITUI_BACKEND_${_zenit_app_backend}_HEADER)
-    get_property(_app_class  GLOBAL PROPERTY ZENITUI_BACKEND_${_zenit_app_backend}_CLASS)
+    get_property(_app_class GLOBAL PROPERTY ZENITUI_BACKEND_${_zenit_app_backend}_CLASS)
+
     if(NOT _app_target OR NOT _app_header OR NOT _app_class)
         message(FATAL_ERROR
             "ZENITUI_APP_BACKEND='${_zenit_app_backend}' is not registered.")
@@ -423,15 +429,16 @@ if(_zenit_build_app_effective)
 
     if(ZENITUI_APP_EMBED_DEFAULT_FONT)
         set(_zenit_default_font_ttf "${CMAKE_CURRENT_SOURCE_DIR}/assets/fonts/Inter/Inter_18pt-Regular.ttf")
+
         if(EXISTS "${_zenit_default_font_ttf}")
             set(_zenit_default_font_cpp "${CMAKE_CURRENT_BINARY_DIR}/generated/ZenitAppDefaultFont.cpp")
             add_custom_command(
                 OUTPUT "${_zenit_default_font_cpp}"
                 COMMAND ${CMAKE_COMMAND}
-                    -DINPUT_FILE=${_zenit_default_font_ttf}
-                    -DOUTPUT_FILE=${_zenit_default_font_cpp}
-                    -DSYMBOL_NAME=kDefaultFont
-                    -P "${CMAKE_CURRENT_SOURCE_DIR}/cmake/EmbedBinary.cmake"
+                -DINPUT_FILE=${_zenit_default_font_ttf}
+                -DOUTPUT_FILE=${_zenit_default_font_cpp}
+                -DSYMBOL_NAME=kDefaultFont
+                -P "${CMAKE_CURRENT_SOURCE_DIR}/cmake/EmbedBinary.cmake"
                 DEPENDS "${_zenit_default_font_ttf}" "${CMAKE_CURRENT_SOURCE_DIR}/cmake/EmbedBinary.cmake"
                 COMMENT "Embedding default Inter Regular font into ZenitUI::App"
                 VERBATIM
@@ -451,12 +458,12 @@ if(_zenit_build_app_effective)
     )
     target_include_directories(ZenitApp
         PUBLIC
-            $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include/app>
+        $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include/app>
     )
     target_compile_definitions(ZenitApp
         PRIVATE
-            ZENITUI_APP_BACKEND_HEADER=${_app_header}
-            ZENITUI_APP_BACKEND_CLASS=${_app_class}
+        ZENITUI_APP_BACKEND_HEADER=${_app_header}
+        ZENITUI_APP_BACKEND_CLASS=${_app_class}
     )
 
     if(_zenit_app_has_font)
@@ -580,6 +587,7 @@ if(ZENITUI_INSTALL)
 
     install(DIRECTORY include/
         DESTINATION ${CMAKE_INSTALL_INCLUDEDIR}
+        PATTERN "app" EXCLUDE
     )
 
     if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/LICENSE")

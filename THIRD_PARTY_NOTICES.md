@@ -21,6 +21,13 @@ third-party components are included or fetched:
 ### Bundled font assets (`assets/fonts/`)
 - **Fonts:** Inter, Noto Sans Arabic, Noto Sans Hebrew
 - **License:** [SIL Open Font License 1.1](assets/fonts/OFL.txt)
+- **Embedded binary:** Inter_18pt-Regular.ttf is embedded into ZenitUI::App by default (ZENITUI_APP_EMBED_DEFAULT_FONT=ON)
+
+### `doxygen-awesome-css` (`docs/theme/`)
+- **Used by:** HTML documentation theme (`Doxyfile`)
+- **Author:** jothepro
+- **License:** MIT License
+- **Source:** https://github.com/jothepro/doxygen-awesome-css
 
 ## Optional / Fetched dependencies (`ZENITUI_TEXT_BACKEND=full` & backends)
 
@@ -31,3 +38,4 @@ third-party components are included or fetched:
 - **SDL3** *(optional platform backend)* — zlib License (https://libsdl.org)
 - **GLFW** *(optional platform backend)* — zlib/libpng License (https://www.glfw.org)
 - **Vulkan-Headers** *(optional GPU backend)* — Apache License 2.0 / MIT License (https://github.com/KhronosGroup/Vulkan-Headers)
+- **wgpu-native** *(optional WebGPU backend)* — Dual-licensed under MIT / Apache License 2.0 ([https://github.com/gfx-rs/wgpu-native](https://github.com/gfx-rs/wgpu-native))
