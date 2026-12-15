@@ -17,6 +17,10 @@ option(ZENITUI_BUILD_BACKEND "Legacy alias to enable the Raylib backend" OFF)
 option(ZENITUI_BUILD_EXAMPLES "Build ZenitUI examples" OFF)
 option(ZENITUI_BUILD_BENCHMARKS "Build ZenitUI benchmarks" OFF)
 option(ZENITUI_BUILD_INSPECTOR "Build ZenitUI runtime visual inspector (ZenitUI::Inspector)" ${_zenit_top_level})
+option(ZENITUI_BUILD_APP "Build high-level plug-and-play application runner (ZenitUI::App)" OFF)
+set(ZENITUI_APP_BACKEND "auto" CACHE STRING
+    "Host backend used by ZenitUI::App ('auto' selects glfw_opengl, or any registered host).")
+option(ZENITUI_APP_EMBED_DEFAULT_FONT "Embed Inter Regular as the default fallback font in ZenitUI::App" ON)
 option(ZENITUI_INSTALL "Generate install rules" ${_zenit_top_level})
 option(ZENITUI_FIND_PACKAGES "Try find_package() for deps before FetchContent" OFF)
 option(ZENITUI_ALLOW_FETCH "Allow FetchContent fallback for missing deps" ON)
@@ -44,6 +48,7 @@ file(GLOB_RECURSE ZENITUI_SOURCES CONFIGURE_DEPENDS
     "${CMAKE_CURRENT_SOURCE_DIR}/src/*.cpp"
 )
 list(FILTER ZENITUI_SOURCES EXCLUDE REGEX "/src/inspector/")
+list(FILTER ZENITUI_SOURCES EXCLUDE REGEX "/src/app/")
 list(FILTER ZENITUI_SOURCES EXCLUDE REGEX "/src/text/TextBackend(Full|Lite)\\.cpp$")
 
 if(_zenit_text_backend STREQUAL "full")
@@ -371,6 +376,24 @@ if(ZENITUI_BUILD_BENCHMARKS AND NOT ZENITUI_BENCH_BACKEND STREQUAL "")
     list(APPEND _zenit_active_backends "${ZENITUI_BENCH_BACKEND}")
 endif()
 
+set(_zenit_build_app_effective ${ZENITUI_BUILD_APP})
+if(ZENITUI_BUILD_EXAMPLES)
+    set(_zenit_build_app_effective ON)
+endif()
+
+set(_zenit_app_backend "${ZENITUI_APP_BACKEND}")
+if(_zenit_app_backend STREQUAL "" OR _zenit_app_backend STREQUAL "auto")
+    if(ZENITUI_BUILD_EXAMPLES AND NOT ZENITUI_BUILD_APP)
+        set(_zenit_app_backend "${ZENITUI_EXAMPLES_BACKEND}")
+    else()
+        set(_zenit_app_backend "glfw_opengl")
+    endif()
+endif()
+
+if(_zenit_build_app_effective)
+    list(APPEND _zenit_active_backends "${_zenit_app_backend}")
+endif()
+
 list(REMOVE_DUPLICATES _zenit_active_backends)
 
 # Shadow cache variable locally for subdirectories without making it sticky in CMakeCache.txt.
@@ -386,20 +409,101 @@ foreach(_backend IN LISTS ZENITUI_BACKENDS)
     add_subdirectory("backends/hosts/${_backend}")
 endforeach()
 
+if(_zenit_build_app_effective)
+    get_property(_app_target GLOBAL PROPERTY ZENITUI_BACKEND_${_zenit_app_backend}_TARGET)
+    get_property(_app_header GLOBAL PROPERTY ZENITUI_BACKEND_${_zenit_app_backend}_HEADER)
+    get_property(_app_class  GLOBAL PROPERTY ZENITUI_BACKEND_${_zenit_app_backend}_CLASS)
+    if(NOT _app_target OR NOT _app_header OR NOT _app_class)
+        message(FATAL_ERROR
+            "ZENITUI_APP_BACKEND='${_zenit_app_backend}' is not registered.")
+    endif()
+
+    set(_zenit_app_sources "${CMAKE_CURRENT_SOURCE_DIR}/src/app/ZenitApp.cpp")
+    set(_zenit_app_has_font OFF)
+
+    if(ZENITUI_APP_EMBED_DEFAULT_FONT)
+        set(_zenit_default_font_ttf "${CMAKE_CURRENT_SOURCE_DIR}/assets/fonts/Inter/Inter_18pt-Regular.ttf")
+        if(EXISTS "${_zenit_default_font_ttf}")
+            set(_zenit_default_font_cpp "${CMAKE_CURRENT_BINARY_DIR}/generated/ZenitAppDefaultFont.cpp")
+            add_custom_command(
+                OUTPUT "${_zenit_default_font_cpp}"
+                COMMAND ${CMAKE_COMMAND}
+                    -DINPUT_FILE=${_zenit_default_font_ttf}
+                    -DOUTPUT_FILE=${_zenit_default_font_cpp}
+                    -DSYMBOL_NAME=kDefaultFont
+                    -P "${CMAKE_CURRENT_SOURCE_DIR}/cmake/EmbedBinary.cmake"
+                DEPENDS "${_zenit_default_font_ttf}" "${CMAKE_CURRENT_SOURCE_DIR}/cmake/EmbedBinary.cmake"
+                COMMENT "Embedding default Inter Regular font into ZenitUI::App"
+                VERBATIM
+            )
+            list(APPEND _zenit_app_sources "${_zenit_default_font_cpp}")
+            set(_zenit_app_has_font ON)
+        endif()
+    endif()
+
+    add_library(ZenitApp STATIC ${_zenit_app_sources})
+    add_library(ZenitUI::App ALIAS ZenitApp)
+    set_target_properties(ZenitApp PROPERTIES EXPORT_NAME App)
+
+    target_link_libraries(ZenitApp
+        PUBLIC ZenitUI::ZenitUI
+        PRIVATE ${_app_target}
+    )
+    target_include_directories(ZenitApp
+        PUBLIC
+            $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include/app>
+    )
+    target_compile_definitions(ZenitApp
+        PRIVATE
+            ZENITUI_APP_BACKEND_HEADER=${_app_header}
+            ZENITUI_APP_BACKEND_CLASS=${_app_class}
+    )
+
+    if(_zenit_app_has_font)
+        target_compile_definitions(ZenitApp PRIVATE ZENITUI_APP_HAS_DEFAULT_FONT=1)
+    endif()
+
+    if(ZENITUI_BUILD_INSPECTOR)
+        target_link_libraries(ZenitApp PUBLIC ZenitUI::Inspector)
+        target_compile_definitions(ZenitApp PRIVATE ZENITUI_APP_HAS_INSPECTOR=1)
+    endif()
+
+    if(EMSCRIPTEN)
+        target_link_options(ZenitApp INTERFACE
+            "-sMAX_WEBGL_VERSION=2"
+            "-sMIN_WEBGL_VERSION=2"
+            "-sALLOW_MEMORY_GROWTH=1"
+            "-sINITIAL_MEMORY=33554432"
+        )
+    endif()
+
+    if(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
+        target_compile_options(ZenitApp PRIVATE
+            -Wall -Wextra -Wno-missing-field-initializers)
+    elseif(MSVC)
+        target_compile_options(ZenitApp PRIVATE /W4)
+    endif()
+endif()
+
 if(ZENITUI_BUILD_TESTS)
     file(GLOB ZENITUI_TEST_SOURCES CONFIGURE_DEPENDS
         "${CMAKE_CURRENT_SOURCE_DIR}/tests/*.cpp")
 
-    add_executable(ZenitTests ${ZENITUI_TEST_SOURCES})
+    add_executable(ZenitTests
+        ${ZENITUI_TEST_SOURCES}
+        "${CMAKE_CURRENT_SOURCE_DIR}/src/app/ZenitApp.cpp")
     target_link_libraries(ZenitTests
         PRIVATE ZenitUI::ZenitUI ZenitUI::MockBackend)
     target_compile_definitions(ZenitTests PRIVATE ZENITUI_DEBUG)
     target_include_directories(ZenitTests PRIVATE
-        "${CMAKE_CURRENT_SOURCE_DIR}/tests")
+        "${CMAKE_CURRENT_SOURCE_DIR}/tests"
+        "${CMAKE_CURRENT_SOURCE_DIR}/include/app")
 
     if(ZENITUI_BUILD_INSPECTOR)
         target_link_libraries(ZenitTests PRIVATE ZenitUI::Inspector)
-        target_compile_definitions(ZenitTests PRIVATE ZENITUI_HAS_INSPECTOR)
+        target_compile_definitions(ZenitTests PRIVATE
+            ZENITUI_HAS_INSPECTOR
+            ZENITUI_APP_HAS_INSPECTOR=1)
     endif()
 
     enable_testing()

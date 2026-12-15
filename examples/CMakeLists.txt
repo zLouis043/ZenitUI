@@ -55,6 +55,8 @@ foreach(MAIN_SRC IN LISTS EXAMPLE_MAINS)
                 ${_demo_define}
                 ZENITUI_EXAMPLE_BACKEND_HEADER=${_demo_header}
                 ZENITUI_EXAMPLE_BACKEND_CLASS=${_demo_class})
+    elseif(EXAMPLE_NAME STREQUAL "18_zenit_app")
+        target_link_libraries(${EXAMPLE_NAME} PRIVATE ZenitUI::App)
     else()
         target_link_libraries(${EXAMPLE_NAME}
             PRIVATE ZenitUI::ZenitUI ${_ex_target})
@@ -62,7 +64,7 @@ foreach(MAIN_SRC IN LISTS EXAMPLE_MAINS)
         if(EXAMPLE_NAME STREQUAL "17_inspector")
             target_link_libraries(${EXAMPLE_NAME} PRIVATE ZenitUI::Inspector)
         endif()
-        
+
         target_compile_definitions(${EXAMPLE_NAME}
             PRIVATE
                 ${_ex_define}
@@ -76,20 +78,26 @@ foreach(MAIN_SRC IN LISTS EXAMPLE_MAINS)
             OUTPUT_NAME "index"
             SUFFIX ".html"
         )
-        target_link_options(${EXAMPLE_NAME} PRIVATE
-            "-sMAX_WEBGL_VERSION=2"
-            "-sMIN_WEBGL_VERSION=2"
-            "-sALLOW_MEMORY_GROWTH=1"
-            "-sINITIAL_MEMORY=33554432"
-            "--shell-file=${CMAKE_CURRENT_SOURCE_DIR}/common/shell.html"
-            "SHELL:--preload-file \"${PROJECT_SOURCE_DIR}/assets/fonts@/assets/fonts\""
-            "SHELL:--preload-file \"${PROJECT_SOURCE_DIR}/assets/images@/assets/images\""
-            "SHELL:--preload-file \"${PROJECT_SOURCE_DIR}/assets/shaders/glsl@/assets/shaders/glsl\""
-        )
-        if(EXAMPLE_NAME STREQUAL "00_demo")
+        if(EXAMPLE_NAME STREQUAL "18_zenit_app")
             target_link_options(${EXAMPLE_NAME} PRIVATE
-                "SHELL:--preload-file \"${PROJECT_SOURCE_DIR}/examples/00_demo/theme.zstyle@/examples/00_demo/theme.zstyle\""
+                "--shell-file=${CMAKE_CURRENT_SOURCE_DIR}/common/shell.html"
             )
+        else()
+            target_link_options(${EXAMPLE_NAME} PRIVATE
+                "-sMAX_WEBGL_VERSION=2"
+                "-sMIN_WEBGL_VERSION=2"
+                "-sALLOW_MEMORY_GROWTH=1"
+                "-sINITIAL_MEMORY=33554432"
+                "--shell-file=${CMAKE_CURRENT_SOURCE_DIR}/common/shell.html"
+                "SHELL:--preload-file \"${PROJECT_SOURCE_DIR}/assets/fonts@/assets/fonts\""
+                "SHELL:--preload-file \"${PROJECT_SOURCE_DIR}/assets/images@/assets/images\""
+                "SHELL:--preload-file \"${PROJECT_SOURCE_DIR}/assets/shaders/glsl@/assets/shaders/glsl\""
+            )
+            if(EXAMPLE_NAME STREQUAL "00_demo")
+                target_link_options(${EXAMPLE_NAME} PRIVATE
+                    "SHELL:--preload-file \"${PROJECT_SOURCE_DIR}/examples/00_demo/theme.zstyle@/examples/00_demo/theme.zstyle\""
+                )
+            endif()
         endif()
     else()
         set_target_properties(${EXAMPLE_NAME} PROPERTIES

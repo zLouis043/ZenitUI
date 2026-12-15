@@ -62,3 +62,5 @@ INCLUDE_GRAPH          = NO
 INCLUDED_BY_GRAPH      = NO
 DOT_IMAGE_FORMAT       = svg
 INTERACTIVE_SVG        = YES
+
+HTML_EXTRA_STYLESHEET += docs/theme/zenit-tutorial.css

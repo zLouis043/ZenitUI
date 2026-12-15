@@ -1,0 +1,121 @@
+/**
+ * \page page_gs_step1 1. Setup & First Window
+ *
+ * \htmlonly
+ * <div class="zt-step-bar">Step 1 of 8 &middot; Setup &amp; First Window</div>
+ * <div class="zt-callout">
+ *   <strong>Goal:</strong> Go from an empty folder to a running desktop window
+ *   with a live click counter — no manual GPU setup and no external font files.
+ * </div>
+ * \endhtmlonly
+ *
+ * ### 1. Create `CMakeLists.txt`
+ *
+ * Create an empty directory `zenit_tasks/` with a `CMakeLists.txt`. Setting
+ * `ZENITUI_BUILD_APP=ON` provides the **`ZenitUI::App`** target, which
+ * automatically selects a portable host (`glfw_opengl`) and embeds the Inter
+ * Regular font for out-of-the-box text rendering.
+ *
+ * \code{.cmake}
+ * cmake_minimum_required(VERSION 3.20)
+ * project(ZenitTasks LANGUAGES CXX)
+ *
+ * include(FetchContent)
+ * set(ZENITUI_BUILD_APP ON CACHE BOOL "" FORCE)
+ *
+ * FetchContent_Declare(
+ *     zenitui
+ *     GIT_REPOSITORY https://github.com/zLouis043/ZenitUI.git
+ *     GIT_TAG v1.0.0
+ *     GIT_SHALLOW TRUE
+ * )
+ * FetchContent_MakeAvailable(zenitui)
+ *
+ * add_executable(zenit_tasks main.cpp)
+ * target_link_libraries(zenit_tasks PRIVATE ZenitUI::App)
+ * \endcode
+ *
+ * ---
+ *
+ * ### 2. The Three-Step App Lifecycle
+ *
+ * Every standalone `ZenitUI::App` program follows the same rhythm:
+ *
+ * 1. **Create the host (`App`):** opens the window, initializes graphics, and
+ *    registers the embedded default font.
+ * 2. **Load style & build markup:** `app.loadStyle(...)` parses ZStyle rules;
+ *    `app.buildMarkup(...)` builds the retained `Layout` tree.
+ * 3. **Connect C++ logic & run:** bind callbacks via local `@ref` handles
+ *    (`@counter`, `@addBtn`), then hand off to `app.run(ui)`.
+ *
+ * \code{.cpp}
+ * #include "ZenitApp.hpp"
+ * #include <string>
+ *
+ * using namespace ZenitUI;
+ *
+ * int main()
+ * {
+ *     App app({ .title = "ZenitTasks", .width = 640, .height = 420 });
+ *     if (!app.isReady())
+ *         return 1;
+ *
+ *     app.loadStyle(R"zs(
+ *         .page {
+ *             width: 100%;
+ *             height: 100%;
+ *             justify: center;
+ *             align-items: center;
+ *             gap: 14px;
+ *             background: #0D1117;
+ *         }
+ *         .title { font-size: 26px; color: #F1F5F9; }
+ *         .muted { font-size: 14px; color: #94A3B8; }
+ *         Button.primary {
+ *             padding: 10px 18px;
+ *             radius: 8px;
+ *             background: #3B82F6;
+ *             color: #FFFFFF;
+ *             cursor: pointer;
+ *         }
+ *     )zs");
+ *
+ *     int count = 0;
+ *     auto ui = app.buildMarkup(R"zm(
+ *         VStack.page {
+ *             Text.title "ZenitTasks"
+ *             Text.muted@counter "Tasks queued: 0"
+ *             Button.primary@addBtn "+ Add Sample Task"
+ *         }
+ *     )zm");
+ *
+ *     ui.onClickRef("addBtn", [&]() {
+ *         ui.setTextRef("counter", "Tasks queued: " + std::to_string(++count));
+ *     });
+ *
+ *     return app.run(ui);
+ * }
+ * \endcode
+ *
+ * ---
+ *
+ * ### 3. Build & Run
+ *
+ * \code{.bash}
+ * cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release
+ * cmake --build build --parallel
+ * ./build/zenit_tasks
+ * \endcode
+ *
+ * \htmlonly
+ * <div class="zt-tip">
+ *   <strong>Windows note:</strong> If both MSVC and MinGW-w64 are installed,
+ *   either run inside a <em>Developer Command Prompt</em> or pass
+ *   <code>-DCMAKE_C_COMPILER=gcc -DCMAKE_CXX_COMPILER=g++</code>.
+ * </div>
+ * <div class="zt-nav">
+ *   <a href="page_getting_started.html">&larr; Tutorial Overview</a>
+ *   <a class="zt-next" href="page_gs_step2.html">Next: 2. Layout &amp; Composition &rarr;</a>
+ * </div>
+ * \endhtmlonly
+ */

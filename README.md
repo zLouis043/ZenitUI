@@ -86,58 +86,384 @@ the same per-context ZStyle cascade, input routing, and rendering pipeline.
 
 ---
 
-## Quick start
+Ecco gli ultimi 4 pezzi per chiudere `feat/app-layer` e arrivare pronti alla `v1.0.0`: la guida completa `docs/GettingStarted.dox`, gli aggiornamenti a `docs/Guides.dox` e `README.md`, e lo smoke test `FetchContent` + `ZenitUI::App` in `.github/workflows/ci.yml`.
 
-Every application wires a `UIContext` to any `IBackend` host — switching hosts is a one-line type change (`SDL3OpenGLHost` ↔ `SDL3D3D11Host` ↔ `GLFWOpenGLHost` ↔ `GLFWD3D11Host` ↔ `RaylibBackend`):
+---
+
+### 1. Crea `docs/GettingStarted.dox`
+
+Porta uno sviluppatore da una cartella vuota fino al Task Manager completo (`18_zenit_app`), coprendo `FetchContent`, font integrato, layout + ZStyle + temi, stato reattivo (`Bindable<T>`, `If`, `Each` keyed, `WeakUINode`), `Inspector`, build WebAssembly e passaggio al livello Low-Level:
 
 ```cpp
-#include "ZenitUI.hpp"
-#include "SDL3OpenGLHost.hpp" // or "SDL3D3D11Host.hpp", "GLFWOpenGLHost.hpp", "RaylibBackend.hpp"
+/**
+ * \page page_getting_started Getting Started
+ *
+ * This tutorial takes you from an empty folder to a complete, responsive
+ * **Task Manager** (`ZenitTasks`) running on Windows, Linux, macOS, and
+ * WebAssembly — using the high-level **ZenitUI::App** runner with zero manual
+ * backend or font setup.
+ *
+ * You can try the finished application live in your browser on the
+ * \ref 18_zenit_app/main.cpp "18_zenit_app" example page.
+ *
+ * \tableofcontents
+ *
+ * ---
+ *
+ * \section gs_step1 1. From Empty Folder to First Window
+ *
+ * Create a new folder with two files: `CMakeLists.txt` and `main.cpp`.
+ *
+ * ### `CMakeLists.txt`
+ *
+ * Enable `ZENITUI_BUILD_APP` and link `ZenitUI::App`. By default
+ * (`ZENITUI_APP_BACKEND=auto`), ZenitUI selects a portable `glfw_opengl` host
+ * and embeds the Inter Regular font automatically — no external asset files
+ * are required to render crisp text.
+ *
+ * \code{.cmake}
+ * cmake_minimum_required(VERSION 3.20)
+ * project(ZenitTasks LANGUAGES CXX)
+ *
+ * include(FetchContent)
+ * set(ZENITUI_BUILD_APP ON CACHE BOOL "" FORCE)
+ * set(ZENITUI_BUILD_INSPECTOR ON CACHE BOOL "" FORCE) # optional: enables runtime DevTools
+ *
+ * FetchContent_Declare(
+ *     zenitui
+ *     GIT_REPOSITORY https://github.com/zLouis043/ZenitUI.git
+ *     GIT_TAG v1.0.0
+ *     GIT_SHALLOW TRUE
+ * )
+ * FetchContent_MakeAvailable(zenitui)
+ *
+ * add_executable(zenit_tasks main.cpp)
+ * target_link_libraries(zenit_tasks PRIVATE ZenitUI::App)
+ * \endcode
+ *
+ * ### `main.cpp` (minimal hello window)
+ *
+ * \code{.cpp}
+ * #include "ZenitApp.hpp"
+ * #include <string>
+ *
+ * using namespace ZenitUI;
+ *
+ * int main() {
+ *     App app({ .title = "Hello ZenitUI", .width = 520, .height = 340 });
+ *     if (!app.isReady())
+ *         return 1;
+ *
+ *     app.loadStyle(R"zs(
+ *         .page { width: 100%; height: 100%; justify: center; align-items: center; gap: 16px; background: #0D1117; }
+ *         .title { font-size: 24px; color: #F1F5F9; }
+ *         Button.primary { padding: 10px 20px; radius: 8px; background: #3B82F6; color: #FFFFFF; cursor: pointer; transition-time: 0.12; }
+ *         Button.primary:hover { background: #60A5FA; }
+ *         Button.primary:pressed { scale: 0.98; }
+ *     )zs");
+ *
+ *     int clicks = 0;
+ *     auto ui = app.buildMarkup(R"zm(
+ *         VStack.page {
+ *             Text.title@label "Clicks: 0"
+ *             Button.primary@btn "Click me"
+ *         }
+ *     )zm");
+ *
+ *     ui.onClickRef("btn", [&] {
+ *         ui.setTextRef("label", "Clicks: " + std::to_string(++clicks));
+ *     });
+ *
+ *     return app.run(ui);
+ * }
+ * \endcode
+ *
+ * ### Build and run
+ *
+ * \code{.bash}
+ * cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release
+ * cmake --build build --parallel
+ * ./build/zenit_tasks
+ * \endcode
+ *
+ * On Linux, install the standard X11/OpenGL development headers once
+ * (`libx11-dev libxrandr-dev libxinerama-dev libxcursor-dev libxi-dev libgl1-mesa-dev`).
+ *
+ * ---
+ *
+ * \section gs_step2 2. Layout, Responsive Rules & Live Themes (ZStyle)
+ *
+ * ZenitUI layouts compose with three Flexbox-like containers (`VStack`,
+ * `HStack`, `Stack`) plus 2D `Grid` and `ScrollView`. Styling follows CSS
+ * rules loaded into `app.loadStyle(...)`:
+ *
+ * - **Theme tokens (`--var`):** declare color tokens on `:root`, then override
+ *   them on a modifier class (`.page.light`). Toggling a single class switches
+ *   the entire application palette at runtime.
+ * - **Interaction states & motion:** style `:hover`, `:pressed`, `:focus`, and
+ *   `:checked`, and opt into smooth interpolation with `transition-time`.
+ * - **Responsive breakpoints:** use `@media (max-width: 560px)` to tighten
+ *   padding and font sizes automatically on narrow windows.
+ *
+ * \code{.css}
+ * :root {
+ *     --bg: #0D1117;
+ *     --surface: #161B26;
+ *     --border: #263044;
+ *     --text: #F1F5F9;
+ *     --accent: #3B82F6;
+ *     font-size: 14px;
+ *     color: var(--text);
+ * }
+ *
+ * .page.light {
+ *     --bg: #F1F5F9;
+ *     --surface: #FFFFFF;
+ *     --border: #CBD5E1;
+ *     --text: #0F172A;
+ *     --accent: #2563EB;
+ * }
+ *
+ * .page { width: 100%; height: 100%; background: var(--bg); padding: 28px 20px; }
+ * .shell { width: 100%; max-width: 720px; margin: auto; gap: 16px; }
+ *
+ * @media (max-width: 560px) {
+ *     .page { padding: 16px 12px; }
+ * }
+ * \endcode
+ *
+ * ---
+ *
+ * \section gs_step3 3. Reactive State, Prefabs & Keyed Lists
+ *
+ * As an app grows beyond simple callbacks, keep all application data in a
+ * plain C++ struct owned by the root layout (`ui.root()->retainObject(state)`)
+ * and connect it to the tree with four ZMarkup primitives:
+ *
+ * 1. **Local `@ref` handles:** address nodes via `@newTask`, `@addBtn`,
+ *    `@tasks` instead of global `#id` selectors. Capture `ZMarkup::WeakUINode`
+ *    (`ui.weak()`) inside callbacks to prevent `std::shared_ptr` reference
+ *    cycles.
+ * 2. **Reusable Prefabs:** register a row template once per context with
+ *    `ZMarkup::registerPrefab(app.context(), "TaskItem", kTaskItemPrefab)`.
+ * 3. **Conditional blocks (`If@ref`):** bind `If@hasDone` to a `Bindable<bool>`
+ *    with `ui.bindCondition("hasDone", state->hasDone, true)` so the
+ *    "Clear Done" button mounts and unmounts automatically.
+ * 4. **Keyed lists (`Each@ref`):** bind `Each@tasks prefab="TaskItem"` to a
+ *    `Bindable<std::vector<Task>>` with `ui.bindEachKeyed(...)`:
+ *    - `onCreate` runs **once** per unique `task.id` to wire row callbacks.
+ *    - `onUpdate` runs on every state change to refresh labels, classes, and
+ *      checkbox state in place without recreating `Layout` nodes.
+ *    - Any children declared inside `Each@tasks { ... }` act as an automatic
+ *      empty-state fallback whenever the filtered list is empty.
+ *
+ * \code{.cpp}
+ * ui.bindEachKeyed(
+ *     "tasks",
+ *     state->visibleTasks,
+ *     [](const Task &t) { return t.id; },
+ *     [state, syncView](ZMarkup::UINode &row, const Task &t) {
+ *         const int id = t.id;
+ *         row.onToggleRef("done", [state, id, syncView](bool checked) {
+ *             for (auto &item : state->all)
+ *                 if (item.id == id)
+ *                     item.done = checked;
+ *             syncView();
+ *         });
+ *     },
+ *     [](ZMarkup::UINode &row, const Task &t, size_t) {
+ *         row.setTextRef("title", t.title);
+ *         if (auto cb = row.ref<UI::Checkbox>("done"))
+ *             cb->setChecked(t.done);
+ *     },
+ *     false);
+ * \endcode
+ *
+ * See \ref 18_zenit_app/main.cpp "examples/18_zenit_app/main.cpp" for the
+ * complete, self-contained Task Manager combining search, filters, priority
+ * tags, Dark/Light theming, and live progress badges.
+ *
+ * ---
+ *
+ * \section gs_step4 4. Live DevTools (`Inspector`) & WebAssembly
+ *
+ * ### Runtime Inspector in one flag
+ *
+ * When `ZENITUI_BUILD_INSPECTOR=ON`, enabling DevTools takes a single field in
+ * `AppConfig`. All ZStyle and ZMarkup diagnostics are automatically routed to
+ * the Inspector's **Diag** tab:
+ *
+ * \code{.cpp}
+ * App app({
+ *     .title = "ZenitTasks",
+ *     .width = 860,
+ *     .height = 660,
+ *     .enableInspector = true,
+ *     .inspectorOpen = false, // start closed; toggle from a button or menu
+ * });
+ * // ...
+ * ui.onClickRef("inspBtn", [&app]() { app.toggleInspector(); });
+ * \endcode
+ *
+ * ### Compiling the exact same project to WebAssembly
+ *
+ * `App::run()` automatically uses `emscripten_set_main_loop_arg`, and
+ * `ZenitUI::App` propagates WebGL 2 link flags under Emscripten. To run your
+ * app in a browser, configure with `emcmake` — no C++ changes required:
+ *
+ * \code{.bash}
+ * emcmake cmake -S . -B build-web -G Ninja -DCMAKE_BUILD_TYPE=Release
+ * cmake --build build-web --parallel
+ * python3 -m http.server 8080 -d build-web
+ * \endcode
+ *
+ * ---
+ *
+ * \section gs_step5 5. Switching Backends & Dropping Down to Low-Level APIs
+ *
+ * ### Switching the `ZenitUI::App` host backend (no C++ changes)
+ *
+ * Override `ZENITUI_APP_BACKEND` at configure time to target a different
+ * windowing/GPU stack without modifying `main.cpp`:
+ *
+ * \code{.bash}
+ * cmake -S . -B build -DZENITUI_APP_BACKEND=sdl3_opengl   # SDL3 + OpenGL 3.3
+ * cmake -S . -B build -DZENITUI_APP_BACKEND=glfw_d3d11    # GLFW + Direct3D 11 (Windows)
+ * cmake -S . -B build -DZENITUI_APP_BACKEND=glfw_metal    # GLFW + Metal (macOS)
+ * cmake -S . -B build -DZENITUI_APP_BACKEND=glfw_vulkan   # GLFW + Vulkan 1.1
+ * cmake -S . -B build -DZENITUI_APP_BACKEND=glfw_webgpu   # GLFW + WebGPU
+ * \endcode
+ *
+ * ### Progressive disclosure: escape hatches & engine embedding
+ *
+ * - Need direct access while keeping `ZenitUI::App`? Call `app.context()`,
+ *   `app.theme()`, `app.backend()`, or `app.inspector()` at any point.
+ * - Embedding ZenitUI inside an **existing game engine or graphics loop** that
+ *   already owns its window, swapchain, and main loop? Skip `ZenitUI::App`
+ *   altogether, link `ZenitUI::ZenitUI` directly, and wire `UIContext` with
+ *   your own `IPlatform` + `IGpuBackend` (+ `Renderer`) + `IAssetProvider`.
+ *   See \ref page_custom_backends and \ref page_available_backends for details.
+ */
+
+```
+
+---
+
+### 2. Aggiorna `docs/Guides.dox`
+
+Applica questi 4 piccoli aggiornamenti mirati in `docs/Guides.dox`:
+
+1. Subito sotto il paragrafo introduttivo di `\mainpage` (prima di `\section sec_mental_model`), aggiungi il link diretto al percorso guidato:
+```cpp
+ * > **New to ZenitUI?** Start with the step-by-step \ref page_getting_started
+ * > tutorial (empty folder to desktop & WebAssembly app using `ZenitUI::App`),
+ * > or try the live browser demos in the **Live Examples** tab.
+
+```
+
+
+2. Sostituisci `\section sec_quickstart Quick Start (Hello Markup)` con il nuovo percorso plug-and-play (lasciando comunque il rimando a `01_hello_markup` per l'approccio `IBackend` esplicito):
+```cpp
+ * \section sec_quickstart Quick Start (ZenitUI::App)
+ *
+ * The fastest way to build a standalone desktop or WebAssembly app is linking
+ * `ZenitUI::App` (embedded default font, automatic backend selection,
+ * optional runtime `Inspector`). See \ref page_getting_started for the full
+ * CMake `FetchContent` setup and walkthrough, or inspect
+ * \ref 18_zenit_app/main.cpp "examples/18_zenit_app/main.cpp" (Task Manager)
+ * and \ref 01_hello_markup/main.cpp "examples/01_hello_markup/main.cpp"
+ * (explicit `IBackend` + `UIContext` setup).
+
+```
+
+
+3. Nella tabella `### Modules`, aggiungi la prima riga per `grp_app`:
+```cpp
+ * | \ref grp_app | High-level plug-and-play `App`, `AppConfig`, embedded default font, automatic backend host & Emscripten main loop | \ref 18_zenit_app/main.cpp "18_zenit_app" |
+
+```
+
+
+4. In `### Guides` (in fondo a `\mainpage`), metti `\ref page_getting_started` come prima voce, e in `\section sec_learning_path` aggiungi:
+```cpp
+ * 0. \ref page_getting_started & \ref 18_zenit_app/main.cpp "18_zenit_app" — plug-and-play `ZenitUI::App` setup from an empty project to a full Task Manager.
+
+```
+
+
+
+---
+
+### 3. Aggiorna `README.md`
+
+Fai questi 4 aggiornamenti mirati in `README.md`:
+
+1. **Sezione `## Quick start`:** sostituisci il vecchio blocco `SDL3OpenGLHost` con il percorso plug-and-play `ZenitUI::App` (20 righe di C++ + `CMakeLists.txt` con `FetchContent`) e aggiungi subito sotto una nota per chi integra in un engine esistente (`ZenitUI::ZenitUI` + `IPlatform` / `IGpuBackend` / `Renderer`):
+
+## Quick start
+
+### Standalone apps (plug-and-play via `ZenitUI::App`)
+
+Link `ZenitUI::App` to get window creation, a portable default host (`glfw_opengl` on desktop & Emscripten WebGL 2), an embedded Inter Regular fallback font, and optional runtime DevTools with zero backend boilerplate:
+
+```cmake
+# CMakeLists.txt
+cmake_minimum_required(VERSION 3.20)
+project(MyApp LANGUAGES CXX)
+
+include(FetchContent)
+set(ZENITUI_BUILD_APP ON CACHE BOOL "" FORCE)
+FetchContent_Declare(
+    zenitui
+    GIT_REPOSITORY [https://github.com/zLouis043/ZenitUI.git](https://github.com/zLouis043/ZenitUI.git)
+    GIT_TAG v1.0.0
+    GIT_SHALLOW TRUE
+)
+FetchContent_MakeAvailable(zenitui)
+
+add_executable(my_app main.cpp)
+target_link_libraries(my_app PRIVATE ZenitUI::App)
+
+```
+
+```cpp
+// main.cpp
+#include "ZenitApp.hpp"
+#include <string>
 
 using namespace ZenitUI;
 
 int main() {
-    SDL3OpenGLHost backend; // or RaylibBackend backend;
-    UIContext ctx;
-
-    WindowConfig cfg;
-    cfg.title = "Hello ZenitUI";
-    cfg.width = 800;
-    cfg.height = 600;
-
-    if (!backend.initAndBind(cfg, ctx))
+    App app({ .title = "Hello ZenitUI", .width = 520, .height = 340 });
+    if (!app.isReady())
         return 1;
 
-    ctx.setDefaultFont(ctx.loadFont("inter", "assets/fonts/Inter/Inter_18pt-Regular.ttf"));
-    ZMarkup::loadStyleString(R"zs(
-        .page { width: 100%; height: 100%; justify: center; align-items: center; background: #0F1117; }
-        Button { padding: 12px 20px; radius: 8px; background: #2563EB; color: #FFFFFF; cursor: pointer; }
-        Button:hover { background: #3B82F6; }
-    )zs", ctx.theme);
+    app.loadStyle(R"zs(
+        .page { width: 100%; height: 100%; justify: center; align-items: center; gap: 16px; background: #0D1117; }
+        .title { font-size: 24px; color: #F1F5F9; }
+        Button.primary { padding: 10px 20px; radius: 8px; background: #3B82F6; color: #FFFFFF; cursor: pointer; transition-time: 0.12; }
+        Button.primary:hover { background: #60A5FA; }
+    )zs");
 
-    auto ui = ZMarkup::build(R"zm(
+    int clicks = 0;
+    auto ui = app.buildMarkup(R"zm(
         VStack.page {
-            Button@hello "Hello, ZenitUI!"
+            Text.title@label "Clicks: 0"
+            Button.primary@btn "Click me"
         }
-    )zm", ctx);
-    ui.onClickRef("hello", [] { std::printf("Hello!\n"); });
+    )zm");
+    ui.onClickRef("btn", [&] {
+        ui.setTextRef("label", "Clicks: " + std::to_string(++clicks));
+    });
 
-    ctx.mount(ui.root());
-
-    while (backend.pollFrame()) {
-        ctx.runFrame(backend.deltaTime());
-        backend.beginDraw({15, 17, 23, 255});
-        ctx.renderFrame();
-        backend.endDraw();
-    }
-
-    ctx.unmount();
-    backend.shutdown();
-    return 0;
+    return app.run(ui);
 }
+
 ```
 
-See [`examples/01_hello_markup/main.cpp`](examples/01_hello_markup/main.cpp) for a ready-to-run version, or run `make run-00_demo` to launch the full showcase.
+Switch host backend at configure time with `-DZENITUI_APP_BACKEND=sdl3_opengl` (or `glfw_d3d11`, `glfw_metal`, `glfw_vulkan`, `glfw_webgpu`, `raylib`) without changing `main.cpp`. Follow the full step-by-step **[Getting Started Guide](https://www.google.com/search?q=https://zlouis043.github.io/ZenitUI/page_getting_started.html)** or inspect [`examples/18_zenit_app/main.cpp`](https://www.google.com/search?q=examples/18_zenit_app/main.cpp).
+
+> **Embedding in an existing engine?** Skip `ZenitUI::App`, link `ZenitUI::ZenitUI` directly, and drive `UIContext` with your own `IPlatform` + `IGpuBackend` (+ `Renderer`) + `IAssetProvider` — see [`docs/custom_backends.dox`](https://www.google.com/search?q=docs/custom_backends.dox).
 
 ---
 
@@ -165,6 +491,7 @@ All examples (`01`–`17` plus `00_demo`) are **backend-agnostic** and build aga
 | `15_grid_dashboard` | Responsive 2D `Grid` dashboard: live track presets (`Bento`, `Equal 4-Col`, `Mixed auto+fr`), `column-gap`/`row-gap`, nested grids, RTL mirroring, and `@media` breakpoints |
 | `16_data_table` | 10,000-row virtualized `Table`: declarative `TableColumn`s, sticky horizontally-synced header, drag column resize, multi-column sorting, live filters, and custom widget cells |
 | `17_inspector` | Runtime DevTools (`ZenitUI::Inspector`): isolated `UIContext`, Push/Overlay viewport mode, Element Picker, Box-Model overlay, live `element.style` editing, Frame-Time graph, and `DiagnosticSink` log |
+| `18_zenit_app` | Complete plug-and-play **ZenitTasks** manager built with `ZenitUI::App` (embedded font, Dark/Light themes, search, keyed `Each`, `If`, `@media`, and one-line `Inspector`) |
 
 Run any example directly with:
 
@@ -194,7 +521,7 @@ at the repository root delegates every step to CMake so the two never drift.
 ### From source
 
 ```bash
-git clone [https://github.com/zLouis043/ZenitUI.git](https://github.com/zLouis043/ZenitUI.git)
+git clone https://github.com/zLouis043/ZenitUI.git
 cd ZenitUI
 
 make                                         # build libZenitUI + unit tests (full text backend)
