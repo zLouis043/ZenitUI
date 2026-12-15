@@ -1,0 +1,149 @@
+/**
+ * \page page_gs_step6 6. Keyed Lists, Search & Filters
+ *
+ * \htmlonly
+ * <div class="zt-step-bar">Step 6 of 8 &middot; Keyed Lists, Search &amp; Filters</div>
+ * <div class="zt-callout">
+ *   <strong>Goal:</strong> Combine a <code>TaskItem</code> prefab with keyed
+ *   <code>Each</code> reconciliation, empty-state fallbacks, live search, and
+ *   <code>All</code> / <code>Active</code> / <code>Done</code> filters to finish
+ *   <em>ZenitTasks</em>.
+ * </div>
+ * \endhtmlonly
+ *
+ * ### 1. Define the `TaskItem` Row Prefab
+ *
+ * Register a second prefab dedicated to each task row. Because every prefab
+ * instance owns its own local `@ref` table (`@done`, `@title`, `@meta`,
+ * `@prio`, `@del`), rows never collide:
+ *
+ * \code{.cpp}
+ * static constexpr const char *kTaskItemPrefab = R"zm(
+ *     HStack.task-row {
+ *         Checkbox@done checked="false"
+ *         VStack flex="1" min-width="0px" gap="2px" {
+ *             Text.task-title@title wrap="true" ""
+ *             Text.muted@meta wrap="true" ""
+ *         }
+ *         Button.tag-btn@prio "Low"
+ *         Button.del-btn@del "x"
+ *     }
+ * )zm";
+ *
+ * ZMarkup::registerPrefab(app.context(), "TaskItem", kTaskItemPrefab);
+ * \endcode
+ *
+ * ---
+ *
+ * ### 2. Declare `Each@ref` with an Automatic Empty State
+ *
+ * Inside the bottom `SectionCard`, point `Each@tasks` at `prefab="TaskItem"`.
+ * Any children placed inside `Each { ... }` act as a **fallback** whenever the
+ * filtered vector is empty:
+ *
+ * \code{.txt}
+ * SectionCard {
+ *     HStack slot="header" width="100%" justify="space-between" align-items="center" {
+ *         Text.section-title "Tasks"
+ *         Text.muted "Slot fallback active in footer"
+ *     }
+ *
+ *     VStack width="100%" gap="8px" {
+ *         Each@tasks prefab="TaskItem" {
+ *             VStack.empty-box {
+ *                 Text "No matching tasks"
+ *                 Text.muted wrap="true" "Add a task above or clear your active filter."
+ *             }
+ *         }
+ *     }
+ * }
+ * \endcode
+ *
+ * ---
+ *
+ * ### 3. Keyed Reconciliation: `onCreate` vs `onUpdate`
+ *
+ * `ui.bindEachKeyed(...)` matches items by stable key (`t.id`), reusing
+ * existing `Layout` nodes across edits, filters, and reorders so hover, focus,
+ * and transitions stay intact:
+ *
+ * | Callback | When It Runs | What Belongs Inside |
+ * | --- | --- | --- |
+ * | **Key extractor** | Every update | Return a stable ID (`t.id`), never the vector index |
+ * | **`onCreate`** | **Once** per new key | Wire `onToggleRef` and `onClickRef` capturing `const int id = t.id` |
+ * | **`onUpdate`** | Every state change | Refresh text (`setTextRef`), classes (`toggleClassRef`), and `Checkbox::setChecked` |
+ *
+ * \code{.cpp}
+ * ui.bindEachKeyed(
+ *     "tasks",
+ *     state->visibleTasks,
+ *     [](const Task &t) { return t.id; },
+ *
+ *     // Runs ONCE per unique task.id
+ *     [state, syncView](ZMarkup::UINode &row, const Task &t) {
+ *         const int id = t.id;
+ *         row.onToggleRef("done", [state, id, syncView](bool checked) {
+ *             for (auto &item : state->all)
+ *                 if (item.id == id) item.done = checked;
+ *             syncView();
+ *         });
+ *         row.onClickRef("del", [state, id, syncView]() {
+ *             auto &v = state->all;
+ *             v.erase(std::remove_if(v.begin(), v.end(),
+ *                 [id](const Task &x) { return x.id == id; }), v.end());
+ *             syncView();
+ *         });
+ *     },
+ *
+ *     // Runs on every state change — updates existing nodes in place
+ *     [](ZMarkup::UINode &row, const Task &t, size_t) {
+ *         row.setTextRef("title", t.title);
+ *         row.setTextRef("meta", t.done ? "Completed" : "Active");
+ *         if (auto cb = row.ref<UI::Checkbox>("done"))
+ *             cb->setChecked(t.done);
+ *     },
+ *     false);
+ * \endcode
+ *
+ * ---
+ *
+ * ### 4. Live Search & Status Filters
+ *
+ * Wire `search->onTextChanged` and the `All` / `Active` / `Done` filter tabs to
+ * recompute `state->visibleTasks` inside `syncView()`:
+ *
+ * \code{.cpp}
+ * if (auto search = ui.ref<UI::TextInput>("search")) {
+ *     search->onTextChanged = [state, syncView](const std::string &q) {
+ *         state->query = q;
+ *         syncView();
+ *     };
+ * }
+ *
+ * ui.onClickRef("fAll",    [state, syncView]() { state->filter = Filter::All;    syncView(); });
+ * ui.onClickRef("fActive", [state, syncView]() { state->filter = Filter::Active; syncView(); });
+ * ui.onClickRef("fDone",   [state, syncView]() { state->filter = Filter::Done;   syncView(); });
+ * \endcode
+ *
+ * ---
+ *
+ * ### 5. Finished Application Source & Live Demo
+ *
+ * Everything from Steps 1–6 is assembled in
+ * \ref 18_zenit_app/main.cpp "examples/18_zenit_app/main.cpp" — where you can
+ * read the complete source and launch the interactive WebAssembly build live
+ * in your browser.
+ *
+ * \htmlonly
+ * <div class="zt-tip">
+ *   <strong>Scaling to 10,000+ rows?</strong> Switch from <code>Each</code> to
+ *   <code>UI::VirtualList</code> or <code>UI::Table</code> (see
+ *   <code>08_virtual_list</code> and <code>16_data_table</code>) to recycle a
+ *   fixed pool of visible rows at 60 FPS.
+ * </div>
+ * <div class="zt-nav">
+ *   <a href="page_gs_step5.html">&larr; Previous: 5. Reusable Prefabs &amp; Slots</a>
+ *   <a class="zt-next" href="page_gs_step7.html">Next: 7. DevTools &amp; WebAssembly &rarr;</a>
+ * </div>
+ * \endhtmlonly
+ */

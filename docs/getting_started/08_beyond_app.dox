@@ -1,0 +1,71 @@
+/**
+ * \page page_gs_step8 8. Beyond ZenitUI::App
+ *
+ * \htmlonly
+ * <div class="zt-step-bar">Step 8 of 8 &middot; Scaling &amp; Engine Integration</div>
+ * <div class="zt-callout">
+ *   <strong>Progressive disclosure:</strong> Start fast with
+ *   <code>ZenitUI::App</code>, swap GPU backends via CMake, reach for low-level
+ *   escape hatches when needed, or embed the core library directly inside an
+ *   existing engine.
+ * </div>
+ * \endhtmlonly
+ *
+ * ### 1. Switch Host Backends Without Touching C++
+ *
+ * By default (`ZENITUI_APP_BACKEND=auto`), `ZenitUI::App` uses `glfw_opengl`.
+ * Target any other built-in host at configure time:
+ *
+ * \code{.bash}
+ * cmake -S . -B build -DZENITUI_APP_BACKEND=sdl3_opengl   # SDL3 + OpenGL 3.3
+ * cmake -S . -B build -DZENITUI_APP_BACKEND=glfw_d3d11    # GLFW + Direct3D 11 (Windows)
+ * cmake -S . -B build -DZENITUI_APP_BACKEND=glfw_metal    # GLFW + Metal (macOS)
+ * cmake -S . -B build -DZENITUI_APP_BACKEND=glfw_vulkan   # GLFW + Vulkan 1.1
+ * cmake -S . -B build -DZENITUI_APP_BACKEND=glfw_webgpu   # GLFW + WebGPU
+ * cmake -S . -B build -DZENITUI_APP_BACKEND=raylib        # Raylib
+ * \endcode
+ *
+ * ---
+ *
+ * ### 2. Escape Hatches Inside `ZenitUI::App`
+ *
+ * You never have to rewrite your app when you need lower-level control — every
+ * subsystem remains directly accessible:
+ *
+ * - **`app.context()`** — load custom fonts (`loadFont`), images (`loadTexture`),
+ *   fragment shaders (`loadEffectAsset`), or register custom `TLayout` widgets.
+ * - **`app.theme()`** — inspect or hot-reload stylesheets at runtime.
+ * - **`app.backend()`** — access the underlying `IBackend`, `IPlatform`,
+ *   `IGpuBackend`, and `Renderer`.
+ * - **`app.inspector()`** — toggle or configure `ZenitUI::Inspector` from code.
+ *
+ * ---
+ *
+ * ### 3. Embedding in an Existing Engine (Low-Level Path)
+ *
+ * If your project already owns its window, swapchain, and frame loop (e.g. a
+ * game engine or editor), skip `ZenitUI::App` and link `ZenitUI::ZenitUI`
+ * directly:
+ *
+ * 1. Provide an `IPlatform` adapter (or reuse `PlatformSDL3` / `PlatformGLFW`).
+ * 2. Provide an `IGpuBackend` (or reuse `RendererOpenGL`, `RendererD3D11`,
+ *    `RendererD3D12`, `RendererVulkan`, `RendererMetal`, `RendererWebGPU`) and
+ *    wrap it in `ZenitUI::Renderer`.
+ * 3. Bind them to a `UIContext` with `ctx.attachBackend(&renderer, &platform, &assets)`
+ *    and call `ctx.runFrame(dt)` + `ctx.renderFrame()` inside your loop.
+ *
+ * ### Where to Go Next
+ *
+ * - \ref page_zstyle_reference — Complete ZStyle property, selector, `::part`, and `@media` reference.
+ * - \ref page_zmarkup_reference — Complete ZMarkup syntax, attributes, prefabs, and slots reference.
+ * - \ref page_custom_backends — Writing custom `IPlatform` and `IGpuBackend` backends.
+ * - \ref page_available_backends — Catalog of all built-in platforms, renderers, and hosts.
+ * - \ref page_inspector — Deep dive into `ZenitUI::Inspector`.
+ *
+ * \htmlonly
+ * <div class="zt-nav">
+ *   <a href="page_gs_step7.html">&larr; Previous: 7. DevTools &amp; WebAssembly</a>
+ *   <a class="zt-next" href="18_zenit_app_2main_8cpp-example.html">Explore Live Example 18 &rarr;</a>
+ * </div>
+ * \endhtmlonly
+ */

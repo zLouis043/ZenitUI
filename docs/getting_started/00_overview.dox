@@ -1,0 +1,88 @@
+/**
+ * \page page_getting_started Getting Started
+ *
+ * \htmlonly
+ * <div class="zt-hero">
+ *   <span class="zt-hero-kicker">Hands-On Tutorial &middot; 8 Focused Steps</span>
+ *   <h2>Build <em>ZenitTasks</em> from an Empty Folder</h2>
+ *   <p>
+ *     Learn ZenitUI one core concept at a time — layout, ZStyle theming &amp;
+ *     <code>::part</code> selectors, reactive state, reusable prefabs with
+ *     named slots, keyed lists, DevTools, and WebAssembly — by evolving a real
+ *     Task Manager with <strong>ZenitUI::App</strong> and zero backend boilerplate.
+ *   </p>
+ *   <div class="zt-hero-actions">
+ *     <a class="zt-btn-primary" href="page_gs_step1.html">Start Step 1: Setup &amp; First Window &rarr;</a>
+ *     <a class="zt-btn-secondary" href="18_zenit_app_2main_8cpp-example.html">Try Live Browser Demo (18_zenit_app)</a>
+ *   </div>
+ * </div>
+ * \endhtmlonly
+ *
+ * Each chapter focuses on **one pillar** with short, readable snippets and ends
+ * with a collapsible, self-contained `main.cpp` checkpoint you can compile and
+ * see on screen immediately.
+ *
+ * ### Tutorial Roadmap
+ *
+ * \htmlonly
+ * <div class="zt-grid">
+ *   <a class="zt-step-card" href="page_gs_step1.html">
+ *     <div class="zt-step-num">Step 1 &middot; 3 min</div>
+ *     <div class="zt-step-title">Setup &amp; First Window</div>
+ *     <div class="zt-step-desc">Configure CMake with <code>FetchContent</code>, link <code>ZenitUI::App</code>, and run your first interactive window.</div>
+ *   </a>
+ *   <a class="zt-step-card" href="page_gs_step2.html">
+ *     <div class="zt-step-num">Step 2 &middot; 5 min</div>
+ *     <div class="zt-step-title">Layout &amp; Composition</div>
+ *     <div class="zt-step-desc">Master containers (<code>VStack</code>, <code>HStack</code>, <code>Stack</code>, <code>ScrollView</code>, <code>Grid</code>), sizing units, and alignment.</div>
+ *   </a>
+ *   <a class="zt-step-card" href="page_gs_step3.html">
+ *     <div class="zt-step-num">Step 3 &middot; 6 min</div>
+ *     <div class="zt-step-title">Styling, Parts &amp; Themes</div>
+ *     <div class="zt-step-desc">Use selectors, <code>::part</code> pseudo-elements, state transitions, <code>@media</code> breakpoints, and Dark/Light CSS variables.</div>
+ *   </a>
+ *   <a class="zt-step-card" href="page_gs_step4.html">
+ *     <div class="zt-step-num">Step 4 &middot; 5 min</div>
+ *     <div class="zt-step-title">State, Input &amp; Conditional UI</div>
+ *     <div class="zt-step-desc">Manage C++ state cleanly with <code>retainObject</code>, <code>WeakUINode</code>, <code>TextInput</code>, <code>Bindable&lt;T&gt;</code>, and <code>If</code>.</div>
+ *   </a>
+ *   <a class="zt-step-card" href="page_gs_step5.html">
+ *     <div class="zt-step-num">Step 5 &middot; 5 min</div>
+ *     <div class="zt-step-title">Reusable Prefabs &amp; Slots</div>
+ *     <div class="zt-step-desc">Compose UI components with anonymous &amp; named <code>Slot</code> zones, per-slot fallbacks, and zero-parse <code>instantiate()</code>.</div>
+ *   </a>
+ *   <a class="zt-step-card" href="page_gs_step6.html">
+ *     <div class="zt-step-num">Step 6 &middot; 5 min</div>
+ *     <div class="zt-step-title">Keyed Lists, Search &amp; Filters</div>
+ *     <div class="zt-step-desc">Render dynamic lists with keyed <code>Each</code> reconciliation, empty fallbacks, live search, and status tabs.</div>
+ *   </a>
+ *   <a class="zt-step-card" href="page_gs_step7.html">
+ *     <div class="zt-step-num">Step 7 &middot; 3 min</div>
+ *     <div class="zt-step-title">DevTools &amp; WebAssembly</div>
+ *     <div class="zt-step-desc">Turn on <code>ZenitUI::Inspector</code> in one line and compile the exact same app to WebGL 2 in the browser.</div>
+ *   </a>
+ *   <a class="zt-step-card" href="page_gs_step8.html">
+ *     <div class="zt-step-num">Step 8 &middot; 3 min</div>
+ *     <div class="zt-step-title">Beyond ZenitUI::App</div>
+ *     <div class="zt-step-desc">Switch GPU backends via CMake, use escape hatches, or embed ZenitUI inside an existing game engine.</div>
+ *   </a>
+ * </div>
+ * \endhtmlonly
+ *
+ * ### Prerequisites
+ *
+ * - **CMake** &ge; 3.20 and **Ninja** (recommended)
+ * - A **C++20** compiler (GCC, Clang, Apple Clang, MSVC, or MinGW-w64)
+ * - **Git** (used by `FetchContent`)
+ * - **Linux X11/OpenGL headers** (Ubuntu/Debian):
+ *   `sudo apt-get install -y libx11-dev libxrandr-dev libxinerama-dev libxcursor-dev libxi-dev libgl1-mesa-dev`
+ *
+ * - \subpage page_gs_step1
+ * - \subpage page_gs_step2
+ * - \subpage page_gs_step3
+ * - \subpage page_gs_step4
+ * - \subpage page_gs_step5
+ * - \subpage page_gs_step6
+ * - \subpage page_gs_step7
+ * - \subpage page_gs_step8
+ */

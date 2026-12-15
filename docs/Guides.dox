@@ -6,6 +6,10 @@
  * (**ZMarkup**), full Unicode/Bidi text shaping, and pluggable
  * rendering/platform backends.
  *
+ * > **New to ZenitUI?** Start with the step-by-step \ref page_getting_started
+ * > tutorial (empty folder to desktop & WebAssembly app using `ZenitUI::App`),
+ * > or try the live browser demos in the **Live Examples** tab.
+ *
  * \section sec_mental_model Mental Model
  *
  * 1. **One node type:** every container and widget derives from
@@ -26,17 +30,21 @@
  *    `ctx.markupRegistry().instantiate(...)`), and style both with `.zstyle`
  *    stylesheets loaded into `ctx.theme`.
  *
- * \section sec_quickstart Quick Start (Hello Markup)
+ * \section sec_quickstart Quick Start (ZenitUI::App)
  *
- * Directly from \ref 01_hello_markup/main.cpp "examples/01_hello_markup/main.cpp"
- * (compiled against every registered backend in CI):
- *
- * \include 01_hello_markup/main.cpp
+ * The fastest way to build a standalone desktop or WebAssembly app is linking
+ * `ZenitUI::App` (embedded default font, automatic backend selection,
+ * optional runtime `Inspector`). See \ref page_getting_started for the full
+ * CMake `FetchContent` setup and walkthrough, or inspect
+ * \ref 18_zenit_app/main.cpp "examples/18_zenit_app/main.cpp" (Task Manager)
+ * and \ref 01_hello_markup/main.cpp "examples/01_hello_markup/main.cpp"
+ * (explicit `IBackend` + `UIContext` setup).
  *
  * ### Modules
  *
  * | Module | Contents | Recommended Examples |
  * |--------|----------|----------------------|
+ * | \ref grp_app | High-level plug-and-play `App`, `AppConfig`, embedded default font, automatic backend host & Emscripten main loop | \ref 18_zenit_app/main.cpp "18_zenit_app" |
  * | \ref grp_core | `Layout`, `TLayout`, Flexbox & 2D `Grid`, frame lifecycle, `UIContext`, compact `Value` units, Drag & Drop, cursors, scroll | \ref 02_layout_flex/main.cpp "02_layout_flex", \ref 15_grid_dashboard/main.cpp "15_grid_dashboard", \ref 09_drag_drop/main.cpp "09_drag_drop", \ref 10_overlays_cursors/main.cpp "10_overlays_cursors", \ref 13_i18n_rtl/main.cpp "13_i18n_rtl" |
  * | \ref grp_widgets | Built-in widgets (`Text`, `Button`, `TextInput`, `TextArea`, `Dropdown`, `Modal`, `VirtualList`, `Table`, `TabView`, `SplitPane`, `TreeView`, `MenuBar`, `ImageContainer`, `CanvasLayout`, …) | \ref 04_widget_forms/main.cpp "04_widget_forms", \ref 08_virtual_list/main.cpp "08_virtual_list", \ref 14_desktop_workspace/main.cpp "14_desktop_workspace", \ref 16_data_table/main.cpp "16_data_table", \ref 10_overlays_cursors/main.cpp "10_overlays_cursors", \ref 12_effects_canvas/main.cpp "12_effects_canvas" |
  * | \ref grp_zmarkup | Per-context ZMarkup DSL, `UINode` / `WeakUINode`, Prefabs & `<Slot>`, `If` / `Each` (keyed), `Bindable<T>` | \ref 01_hello_markup/main.cpp "01_hello_markup", \ref 05_data_binding/main.cpp "05_data_binding", \ref 06_prefabs_slots/main.cpp "06_prefabs_slots", \ref 07_dynamic_lists/main.cpp "07_dynamic_lists" |
@@ -48,6 +56,7 @@
  * \section sec_learning_path Suggested Reading Order
  *
  * New to ZenitUI? Walk through the **Examples** tab in order:
+ * 0. \ref page_getting_started & \ref 18_zenit_app/main.cpp "18_zenit_app" — plug-and-play `ZenitUI::App` setup from an empty project to a full Task Manager.
  * 1. \ref 01_hello_markup/main.cpp "01_hello_markup" & \ref 02_layout_flex/main.cpp "02_layout_flex" — minimal app lifecycle, responsive Flexbox, and `@media`.
  * 2. \ref 03_selectors_theme/main.cpp "03_selectors_theme" & \ref 04_widget_forms/main.cpp "04_widget_forms" — live CSS variable themes, combinators, and built-in form widgets.
  * 3. \ref 05_data_binding/main.cpp "05_data_binding", \ref 06_prefabs_slots/main.cpp "06_prefabs_slots", \ref 07_dynamic_lists/main.cpp "07_dynamic_lists" & \ref 08_virtual_list/main.cpp "08_virtual_list" — `Bindable<T>`, reusable prefabs/slots, keyed `Each`, and 50k-row virtualization.
@@ -58,6 +67,7 @@
  *
  * ### Guides
  *
+ * - \ref page_getting_started
  * - \ref page_zstyle_reference — Auto-generated reference of all ZStyle
  *   properties, value types, selectors, pseudo-classes, and `@media` features.
  * - \ref page_zmarkup_reference — Auto-generated reference of ZMarkup

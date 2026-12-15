@@ -222,6 +222,32 @@ jobs:
           make -j4 examples CXX=${{ matrix.cxx }} BACKEND=sdl3_webgpu
           make -j4 examples CXX=${{ matrix.cxx }} BACKEND=glfw_webgpu
 
+      - name: Smoke test FetchContent consumer with ZenitUI::App (auto backend)
+        if: matrix.os == 'ubuntu-latest' && matrix.cxx == 'g++'
+        run: |
+          mkdir -p /tmp/zenit-app-consumer
+          cat > /tmp/zenit-app-consumer/CMakeLists.txt << 'EOF'
+          cmake_minimum_required(VERSION 3.20)
+          project(ZenitAppConsumer LANGUAGES CXX)
+          include(FetchContent)
+          set(ZENITUI_BUILD_APP ON CACHE BOOL "" FORCE)
+          set(ZENITUI_BUILD_INSPECTOR ON CACHE BOOL "" FORCE)
+          FetchContent_Declare(zenitui SOURCE_DIR "${ZENITUI_LOCAL_DIR}")
+          FetchContent_MakeAvailable(zenitui)
+          add_executable(app_consumer main.cpp)
+          target_link_libraries(app_consumer PRIVATE ZenitUI::App)
+          EOF
+          cp examples/18_zenit_app/main.cpp /tmp/zenit-app-consumer/main.cpp
+          cmake -S /tmp/zenit-app-consumer -B /tmp/zenit-app-consumer-build -G Ninja -Wno-deprecated \
+            -DCMAKE_BUILD_TYPE=Release \
+            -DCMAKE_CXX_COMPILER=g++ \
+            -DZENITUI_LOCAL_DIR="$PWD" \
+            -DFETCHCONTENT_SOURCE_DIR_FREETYPE="$PWD/build/_deps/freetype-src" \
+            -DFETCHCONTENT_SOURCE_DIR_HARFBUZZ="$PWD/build/_deps/harfbuzz-src" \
+            -DFETCHCONTENT_SOURCE_DIR_SHEENBIDI="$PWD/build/_deps/sheenbidi-src" \
+            -DFETCHCONTENT_SOURCE_DIR_GLFW="$PWD/build/_deps/glfw-src"
+          cmake --build /tmp/zenit-app-consumer-build --parallel
+
       - name: Build examples — Raylib, SDL3 & GLFW (Windows / MinGW)
         if: matrix.compiler_setup == 'msys2'
         shell: msys2 {0}

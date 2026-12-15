@@ -1,0 +1,67 @@
+/**
+ * \page page_gs_step7 7. DevTools & WebAssembly
+ *
+ * \htmlonly
+ * <div class="zt-step-bar">Step 7 of 8 &middot; DevTools &amp; WebAssembly</div>
+ * <div class="zt-callout">
+ *   <strong>Goal:</strong> Attach the built-in runtime visual debugger
+ *   (<code>ZenitUI::Inspector</code>) with one flag, then compile the exact
+ *   same C++ project to run in a browser via WebAssembly + WebGL 2.
+ * </div>
+ * \endhtmlonly
+ *
+ * ### 1. Enable the Runtime Visual Inspector
+ *
+ * Add `set(ZENITUI_BUILD_INSPECTOR ON CACHE BOOL "" FORCE)` in `CMakeLists.txt`
+ * before `FetchContent_MakeAvailable(zenitui)`. Then turn it on in `AppConfig`:
+ *
+ * \code{.cpp}
+ * App app({
+ *     .title = "ZenitTasks",
+ *     .width = 860,
+ *     .height = 680,
+ *     .enableInspector = true,
+ *     .inspectorOpen = false, // start closed; open via button or menu
+ * });
+ *
+ * ui.onClickRef("inspBtn", [&app]() {
+ *     app.toggleInspector();
+ * });
+ * \endcode
+ *
+ * What you get out of the box:
+ * - **Isolated `UIContext`:** DevTools styles and trees never leak into your app.
+ * - **Element Picker & Box-Model overlay:** click any widget to inspect margin,
+ *   border, padding, and live Flexbox/Grid bounds.
+ * - **Live style editing:** edit inline `element.style` properties and watch
+ *   your app update immediately (Push mode even triggers `@media` reflow as you
+ *   drag the dock splitter).
+ * - **Automatic diagnostics:** `.zstyle` and ZMarkup warnings/errors route
+ *   straight into the **Diag** tab.
+ *
+ * ---
+ *
+ * ### 2. Compile to WebAssembly (Zero C++ Changes)
+ *
+ * `App::run()` automatically switches to `emscripten_set_main_loop_arg` under
+ * Emscripten, and `ZenitUI::App` propagates the WebGL 2 linker flags and
+ * embedded font automatically.
+ *
+ * With the Emscripten SDK (`emsdk`) activated in your shell, run:
+ *
+ * \code{.bash}
+ * emcmake cmake -S . -B build-web -G Ninja -DCMAKE_BUILD_TYPE=Release
+ * cmake --build build-web --parallel
+ * python3 -m http.server 8080 -d build-web
+ * \endcode
+ *
+ * Open `http://localhost:8080/zenit_tasks.html` — your desktop Task Manager now
+ * runs natively in the browser with WebGL 2 and the live Inspector.
+ *
+ * \htmlonly
+ * <div class="zt-nav">
+ *   <a href="page_gs_step6.html">&larr; Previous: 6. Keyed Lists, Search &amp; Filters</a>
+ *   <a class="zt-next" href="page_gs_step8.html">Next: 8. Beyond ZenitUI::App &rarr;</a>
+ * </div>
+ * \endhtmlonly
+ */
