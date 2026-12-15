@@ -297,10 +297,53 @@ jobs:
           cmake --build build --parallel --target 00_demo
 
 
-  macos:
-    name: macos-latest - clang++ (tests + lite + examples)
+  macos-test:
+    name: macos-latest - clang++ (tests + lite)
     runs-on: macos-latest
-    timeout-minutes: 45
+    timeout-minutes: 25
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+
+      - name: Cache core FetchContent sources
+        uses: actions/cache@v5
+        with:
+          path: |
+            build/_deps/freetype-src
+            build/_deps/harfbuzz-src
+            build/_deps/sheenbidi-src
+          key: core-deps-${{ runner.os }}-${{ hashFiles('CMakeLists.txt') }}
+          restore-keys: |
+            core-deps-${{ runner.os }}-
+
+      - name: Build and run tests — full profile (macOS)
+        run: make -j4 test CXX=clang++
+
+      - name: Build and run tests — lite profile (offline, macOS)
+        run: |
+          cmake -S . -B build-lite -G Ninja -Wno-deprecated \
+            -DCMAKE_BUILD_TYPE=Release \
+            -DZENITUI_TEXT_BACKEND=lite \
+            -DZENITUI_ALLOW_FETCH=OFF \
+            -DZENITUI_BUILD_TESTS=ON \
+            -DZENITUI_BUILD_EXAMPLES=OFF \
+            -DZENITUI_BUILD_BENCHMARKS=OFF
+          cmake --build build-lite --parallel
+          ctest --test-dir build-lite --output-on-failure --no-tests=error
+
+  macos-examples:
+    name: Examples (macos-latest - ${{ matrix.group }})
+    runs-on: macos-latest
+    timeout-minutes: 35
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - group: opengl-metal
+            backends: raylib sdl3_opengl glfw_opengl sdl3_metal glfw_metal
+          - group: vulkan-webgpu
+            backends: sdl3_vulkan glfw_vulkan sdl3_webgpu glfw_webgpu
 
     steps:
       - name: Checkout
@@ -318,36 +361,17 @@ jobs:
             build/_deps/glfw-src
             build/_deps/vulkan_headers-src
             build/_deps/wgpu_native-src
-          key: examples-deps-${{ runner.os }}-${{ hashFiles('CMakeLists.txt', 'backends/**/CMakeLists.txt') }}
+          key: examples-deps-${{ runner.os }}-${{ matrix.group }}-${{ hashFiles('CMakeLists.txt', 'backends/**/CMakeLists.txt') }}
           restore-keys: |
+            examples-deps-${{ runner.os }}-${{ matrix.group }}-
             examples-deps-${{ runner.os }}-
 
-      - name: Build and run tests — full profile (macOS)
-        run: make -j4 test CXX=clang++
-
-      - name: Build and run tests — lite profile (offline, macOS)
+      - name: Build examples (${{ matrix.group }}) (macOS)
         run: |
-          cmake -S . -B build-lite -G Ninja -Wno-deprecated \
-            -DCMAKE_BUILD_TYPE=Release \
-            -DZENITUI_TEXT_BACKEND=lite \
-            -DZENITUI_ALLOW_FETCH=OFF \
-            -DZENITUI_BUILD_TESTS=ON \
-            -DZENITUI_BUILD_EXAMPLES=OFF \
-            -DZENITUI_BUILD_BENCHMARKS=OFF
-          cmake --build build-lite --parallel
-          ctest --test-dir build-lite --output-on-failure --no-tests=error
-
-      - name: Build examples — Raylib, Platform x Renderer (Hosts) (macOS)
-        run: |
-          make -j4 examples CXX=clang++ BACKEND=raylib
-          make -j4 examples CXX=clang++ BACKEND=sdl3_opengl
-          make -j4 examples CXX=clang++ BACKEND=glfw_opengl
-          make -j4 examples CXX=clang++ BACKEND=sdl3_vulkan
-          make -j4 examples CXX=clang++ BACKEND=glfw_vulkan
-          make -j4 examples CXX=clang++ BACKEND=sdl3_metal
-          make -j4 examples CXX=clang++ BACKEND=glfw_metal
-          make -j4 examples CXX=clang++ BACKEND=sdl3_webgpu
-          make -j4 examples CXX=clang++ BACKEND=glfw_webgpu
+          for b in ${{ matrix.backends }}; do
+            echo "=== Building macOS examples: $b ==="
+            make -j4 examples CXX=clang++ BACKEND="$b"
+          done
 
   package-smoke:
     name: Package install & find_package smoke test
