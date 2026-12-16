@@ -25,3 +25,11 @@ First stable production release of **ZenitUI**, a retained-mode C++20 UI framewo
 
 - **Documentation (`README.md`):** Cleaned up Quick Start snippets, links, and CMake integration notes.
 - **Release Packaging (`release.yml`):** Added prebuilt `windows-x64-mingw` (`full` and `lite`) archives alongside Linux, macOS, and Windows MSVC.
+
+## [1.0.2] — 2026-12-16
+
+### Fixed
+- **Popup & ContextMenu:** prevented same-frame outside-click dismissal when opening a popup from mouse-down / `onRightClick` handlers.
+- **Popup & ContextMenu:** fixed `ContextMenu` auto-sizing (shrink-to-fit via `Align::Stretch` instead of `width: 100%` items), respected explicit `width`/`height`/`min-*`/`max-*` style constraints in `Popup::computePopupSize()`, closed menus before firing item callbacks, and guarded viewport clamping against oversized popups.
+- **Style animations:** switched `lerpProp(Color, Color, float)` to premultiplied-alpha interpolation (CSS Color 4), eliminating dark/gray mid-frame artifacts when transitioning to or from `transparent`.
+- **Box & border rendering:** snapped box draw rects and border widths to physical pixels (`dpiScale`), fixing asymmetric `2px` blurred horizontal/vertical borders on subpixel-centered widgets.

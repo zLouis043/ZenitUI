@@ -1035,13 +1035,18 @@ namespace ZenitUI
 							 style.boxShadow.color.withAlpha(op));
 		}
 
+		const float dpiScale = (context() && context()->dpiScale > 0.01f)
+								   ? context()->dpiScale
+								   : 1.0f;
+		const Rect drawRect = snapRectToPixels(rect, dpiScale);
+
 		Color bg = style.background.withAlpha(op);
 		if (bg.a > 0)
 		{
 			if (rPx > 0.0f && maxRadius > 0.0f)
-				r->fillRoundedRect(rect, rPx, bg);
+				r->fillRoundedRect(drawRect, rPx, bg);
 			else
-				r->fillRect(rect, bg);
+				r->fillRect(drawRect, bg);
 		}
 
 		auto resolved = resolveBgTexture(style, bgTexture, bgPatchInfo);
@@ -1051,22 +1056,28 @@ namespace ZenitUI
 			if (resolved.slice.left || resolved.slice.top ||
 				resolved.slice.right || resolved.slice.bottom)
 			{
-				r->drawNineSlice(resolved.tex, resolved.slice, rect, tint);
+				r->drawNineSlice(resolved.tex, resolved.slice, drawRect, tint);
 			}
 			else
 			{
 				Rect src{0, 0, (float)resolved.tex.width, (float)resolved.tex.height};
-				r->drawTexture(resolved.tex, src, rect, tint);
+				r->drawTexture(resolved.tex, src, drawRect, tint);
 			}
 		}
 
 		Color bc = style.borderColor.withAlpha(op);
 		const auto &bws = style.borderWidth;
 		float bwRef = maxRadius * 2.0f;
-		float bwl = bws.left.resolveH(bwRef, bwRef, vp);
-		float bwr = bws.right.resolveH(bwRef, bwRef, vp);
-		float bwt = bws.top.resolveH(bwRef, bwRef, vp);
-		float bwb = bws.bottom.resolveH(bwRef, bwRef, vp);
+		auto snapBorder = [dpiScale](float bw) -> float
+		{
+			if (bw <= 0.0f)
+				return 0.0f;
+			return std::max(1.0f / dpiScale, snapToPhysicalPixel(bw, dpiScale));
+		};
+		float bwl = snapBorder(bws.left.resolveH(bwRef, bwRef, vp));
+		float bwr = snapBorder(bws.right.resolveH(bwRef, bwRef, vp));
+		float bwt = snapBorder(bws.top.resolveV(bwRef, bwRef, vp));
+		float bwb = snapBorder(bws.bottom.resolveV(bwRef, bwRef, vp));
 
 		const bool anyBorder = (bwl > 0.0f || bwr > 0.0f || bwt > 0.0f || bwb > 0.0f);
 		const bool uniform = (bwl == bwr && bwr == bwb && bwb == bwt);
@@ -1074,11 +1085,11 @@ namespace ZenitUI
 		if (bc.a > 0 && anyBorder)
 		{
 			if (uniform && rPx > 0.0f && maxRadius > 0.0f)
-				r->strokeRoundedRect(rect, rPx, bwl, bc);
+				r->strokeRoundedRect(drawRect, rPx, bwl, bc);
 			else if (uniform)
-				r->strokeRect(rect, bwl, bc);
+				r->strokeRect(drawRect, bwl, bc);
 			else
-				r->fillBorder(rect, EdgeInsets{bwt, bwr, bwb, bwl}, bc);
+				r->fillBorder(drawRect, EdgeInsets{bwt, bwr, bwb, bwl}, bc);
 		}
 	}
 
