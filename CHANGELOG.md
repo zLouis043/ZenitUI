@@ -18,3 +18,10 @@ First stable production release of **ZenitUI**, a retained-mode C++20 UI framewo
 - **Modular Backends & WebAssembly:** Separated `IPlatform` × `IGpuBackend` (+ `Renderer`) × `IAssetProvider` architecture with composite hosts for **SDL3**, **GLFW**, **OpenGL 3.3**, **Direct3D 11**, **Direct3D 12**, **Vulkan 1.1**, **Metal**, **WebGPU**, **Raylib**, headless **Mock**, and **Emscripten WebGL 2**.
 - **Runtime Visual Debugger (`ZenitUI::Inspector`):** Isolated-context DevTools with Element Picker, Box-Model & Grid overlay, live tree search, inline style editor, frame-time graph, and live `DiagnosticSink`.
 - **Documentation & Examples:** 8-step Getting Started tutorial (`docs/getting_started/`), auto-generated ZStyle/ZMarkup references, and 19 cross-backend examples (`00_demo` through `18_zenit_app`).
+
+## [1.0.1] — 2026-12-16
+
+### Fixed & Changed
+
+- **Documentation (`README.md`):** Cleaned up Quick Start snippets, links, and CMake integration notes.
+- **Release Packaging (`release.yml`):** Added prebuilt `windows-x64-mingw` (`full` and `lite`) archives alongside Linux, macOS, and Windows MSVC.
