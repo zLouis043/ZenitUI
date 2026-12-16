@@ -238,3 +238,20 @@ TEST(DefaultAssetProvider, loads_memory_tga_texture_and_binary_effect_desc)
 	CHECK(gpu.lastCreatedBinary);
 	CHECK(assets.getEffect("spv_fx").id == fx.id);
 }
+
+TEST(PixelSnapping, subpixel_centered_rect_snaps_edges_cleanly)
+{
+    const Rect r = snapRectToPixels({10.0f, 16.5f, 120.0f, 27.0f}, 1.0f);
+    CHECK_NEAR(r.x, 10.0f, 1e-6f);
+    CHECK_NEAR(r.y, 17.0f, 1e-6f);
+    CHECK_NEAR(r.width, 120.0f, 1e-6f);
+    CHECK_NEAR(r.height, 27.0f, 1e-6f);
+
+    const Rect left = snapRectToPixels({0.0f, 0.0f, 100.4f, 50.0f}, 1.0f);
+    const Rect right = snapRectToPixels({100.4f, 0.0f, 100.6f, 50.0f}, 1.0f);
+    CHECK_NEAR(left.x + left.width, right.x, 1e-6f);
+
+    const Rect hidpi = snapRectToPixels({10.26f, 16.5f, 120.0f, 27.0f}, 2.0f);
+    CHECK_NEAR(hidpi.x, 10.5f, 1e-6f);
+    CHECK_NEAR(hidpi.y, 16.5f, 1e-6f);
+}

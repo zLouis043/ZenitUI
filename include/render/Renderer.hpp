@@ -231,5 +231,21 @@ namespace ZenitUI
 		std::unordered_map<uint32_t, TextureHandle> targetTextures_;
 	};
 
+	inline float snapToPhysicalPixel(float v, float dpiScale = 1.0f) noexcept
+    {
+        const float s = (dpiScale > 0.01f) ? dpiScale : 1.0f;
+        return std::round(v * s) / s;
+    }
+
+    inline Rect snapRectToPixels(Rect r, float dpiScale = 1.0f) noexcept
+    {
+        const float s = (dpiScale > 0.01f) ? dpiScale : 1.0f;
+        const float x0 = std::round(r.x * s) / s;
+        const float y0 = std::round(r.y * s) / s;
+        const float x1 = std::round((r.x + r.width) * s) / s;
+        const float y1 = std::round((r.y + r.height) * s) / s;
+        return {x0, y0, std::max(0.0f, x1 - x0), std::max(0.0f, y1 - y0)};
+    }
+
 	/** @} */
 } // namespace ZenitUI
