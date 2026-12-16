@@ -76,13 +76,16 @@ jobs:
           - os: windows-latest
             platform: windows-x64-msvc
             ext: zip
+          - os: windows-latest
+            platform: windows-x64-mingw
+            ext: zip
 
     steps:
       - name: Checkout
         uses: actions/checkout@v5
 
-      - name: Setup MSVC (Windows)
-        if: runner.os == 'Windows'
+      - name: Setup MSVC (Windows MSVC)
+        if: matrix.platform == 'windows-x64-msvc'
         uses: ilammy/msvc-dev-cmd@v1
 
       - name: Install Ninja (Linux / macOS)
@@ -93,8 +96,8 @@ jobs:
         if: runner.os == 'macOS'
         run: brew install ninja
 
-      - name: Install Ninja (Windows)
-        if: runner.os == 'Windows'
+      - name: Install Ninja (Windows MSVC)
+        if: matrix.platform == 'windows-x64-msvc'
         shell: cmd
         run: choco install ninja -y --no-progress
 
@@ -127,7 +130,7 @@ jobs:
           done
 
       - name: Build and archive dist/full & dist/lite (Windows MSVC)
-        if: runner.os == 'Windows'
+        if: matrix.platform == 'windows-x64-msvc'
         shell: cmd
         env:
           TAG: ${{ needs.check.outputs.tag }}
@@ -165,6 +168,52 @@ jobs:
 
           pwsh -NoProfile -Command "Compress-Archive -Path 'dist/full/*' -DestinationPath 'release-assets/ZenitUI-%TAG%-%PLATFORM%-full.zip' -Force"
           pwsh -NoProfile -Command "Compress-Archive -Path 'dist/lite/*' -DestinationPath 'release-assets/ZenitUI-%TAG%-%PLATFORM%-lite.zip' -Force"
+
+      - name: Setup MSYS2 (Windows MinGW)
+        if: matrix.platform == 'windows-x64-mingw'
+        uses: msys2/setup-msys2@v2
+        with:
+          msystem: MINGW64
+          update: true
+
+      - name: Install MinGW toolchain
+        if: matrix.platform == 'windows-x64-mingw'
+        shell: msys2 {0}
+        run: |
+          pkgs="git mingw-w64-x86_64-gcc mingw-w64-x86_64-cmake mingw-w64-x86_64-ninja"
+          for i in 1 2 3; do
+            pacman -S --noconfirm --needed $pkgs && exit 0
+            sleep $((15 * i))
+          done
+          exit 1
+
+      - name: Build and archive dist/full & dist/lite (Windows MinGW)
+        if: matrix.platform == 'windows-x64-mingw'
+        shell: msys2 {0}
+        env:
+          TAG: ${{ needs.check.outputs.tag }}
+          PLATFORM: ${{ matrix.platform }}
+        run: |
+          set -euo pipefail
+          mkdir -p release-assets
+          for profile in full lite; do
+            FETCH_OPT="ON"
+            if [ "$profile" = "lite" ]; then
+              FETCH_OPT="OFF"
+            fi
+            cmake -S . -B "build-${profile}" -G Ninja -Wno-deprecated \
+              -DCMAKE_BUILD_TYPE=Release \
+              -DZENITUI_TEXT_BACKEND="${profile}" \
+              -DZENITUI_ALLOW_FETCH="${FETCH_OPT}" \
+              -DZENITUI_BUILD_TESTS=OFF \
+              -DZENITUI_BUILD_EXAMPLES=OFF \
+              -DZENITUI_BUILD_BENCHMARKS=OFF \
+              -DZENITUI_BUILD_INSPECTOR=ON \
+              -DZENITUI_INSTALL=ON
+            cmake --build "build-${profile}" --parallel
+            cmake --install "build-${profile}" --prefix "dist/${profile}"
+            powershell.exe -NoProfile -Command "Compress-Archive -Path 'dist/${profile}/*' -DestinationPath 'release-assets/ZenitUI-${TAG}-${PLATFORM}-${profile}.zip' -Force"
+          done
 
       - name: Upload release artifacts
         uses: actions/upload-artifact@v4
