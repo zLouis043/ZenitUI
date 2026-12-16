@@ -56,6 +56,7 @@ namespace ZenitUI::UI
         bool isOpen() const { return isOpen_; }
 
         bool closeOnClickOutside{true}; ///< Close on any button press outside the popup.
+        bool closeOnScrollOutside{true}; ///< Close on any scroll happening outside the popup.
         bool closeOnEscape{true};       ///< Close on Escape.
         float offsetBelow{4.0f};        ///< Gap between the anchor and the popup.
         std::function<void()> onOpen;   ///< Fired after `open*`.
