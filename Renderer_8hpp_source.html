@@ -30,7 +30,7 @@
  <tbody>
  <tr id="projectrow">
   <td id="projectalign">
-   <div id="projectname">ZenitUI<span id="projectnumber">&#160;1.0.1</span>
+   <div id="projectname">ZenitUI<span id="projectnumber">&#160;1.0.2</span>
    </div>
    <div id="projectbrief">Retained-mode C++20 UI framework</div>
   </td>
@@ -316,8 +316,24 @@ $(function(){initNavTree('Renderer_8hpp_source.html','',''); });
 <div class="line"><a id="l00231" name="l00231"></a><span class="lineno">  231</span>        std::unordered_map&lt;uint32_t, TextureHandle&gt; targetTextures_;</div>
 <div class="line"><a id="l00232" name="l00232"></a><span class="lineno">  232</span>    };</div>
 </div>
-<div class="line"><a id="l00233" name="l00233"></a><span class="lineno">  233</span></div>
-<div class="line"><a id="l00235" name="l00235"></a><span class="lineno">  235</span>} <span class="comment">// namespace ZenitUI</span></div>
+<div class="line"><a id="l00233" name="l00233"></a><span class="lineno">  233</span> </div>
+<div class="line"><a id="l00234" name="l00234"></a><span class="lineno">  234</span>    <span class="keyword">inline</span> <span class="keywordtype">float</span> snapToPhysicalPixel(<span class="keywordtype">float</span> v, <span class="keywordtype">float</span> dpiScale = 1.0f) noexcept</div>
+<div class="line"><a id="l00235" name="l00235"></a><span class="lineno">  235</span>    {</div>
+<div class="line"><a id="l00236" name="l00236"></a><span class="lineno">  236</span>        <span class="keyword">const</span> <span class="keywordtype">float</span> s = (dpiScale &gt; 0.01f) ? dpiScale : 1.0f;</div>
+<div class="line"><a id="l00237" name="l00237"></a><span class="lineno">  237</span>        <span class="keywordflow">return</span> std::round(v * s) / s;</div>
+<div class="line"><a id="l00238" name="l00238"></a><span class="lineno">  238</span>    }</div>
+<div class="line"><a id="l00239" name="l00239"></a><span class="lineno">  239</span> </div>
+<div class="line"><a id="l00240" name="l00240"></a><span class="lineno">  240</span>    <span class="keyword">inline</span> Rect snapRectToPixels(Rect r, <span class="keywordtype">float</span> dpiScale = 1.0f) noexcept</div>
+<div class="line"><a id="l00241" name="l00241"></a><span class="lineno">  241</span>    {</div>
+<div class="line"><a id="l00242" name="l00242"></a><span class="lineno">  242</span>        <span class="keyword">const</span> <span class="keywordtype">float</span> s = (dpiScale &gt; 0.01f) ? dpiScale : 1.0f;</div>
+<div class="line"><a id="l00243" name="l00243"></a><span class="lineno">  243</span>        <span class="keyword">const</span> <span class="keywordtype">float</span> x0 = std::round(r.x * s) / s;</div>
+<div class="line"><a id="l00244" name="l00244"></a><span class="lineno">  244</span>        <span class="keyword">const</span> <span class="keywordtype">float</span> y0 = std::round(r.y * s) / s;</div>
+<div class="line"><a id="l00245" name="l00245"></a><span class="lineno">  245</span>        <span class="keyword">const</span> <span class="keywordtype">float</span> x1 = std::round((r.x + r.width) * s) / s;</div>
+<div class="line"><a id="l00246" name="l00246"></a><span class="lineno">  246</span>        <span class="keyword">const</span> <span class="keywordtype">float</span> y1 = std::round((r.y + r.height) * s) / s;</div>
+<div class="line"><a id="l00247" name="l00247"></a><span class="lineno">  247</span>        <span class="keywordflow">return</span> {x0, y0, std::max(0.0f, x1 - x0), std::max(0.0f, y1 - y0)};</div>
+<div class="line"><a id="l00248" name="l00248"></a><span class="lineno">  248</span>    }</div>
+<div class="line"><a id="l00249" name="l00249"></a><span class="lineno">  249</span></div>
+<div class="line"><a id="l00251" name="l00251"></a><span class="lineno">  251</span>} <span class="comment">// namespace ZenitUI</span></div>
 <div class="ttc" id="aclassZenitUI_1_1IGpuBackend_html"><div class="ttname"><a href="classZenitUI_1_1IGpuBackend.html">ZenitUI::IGpuBackend</a></div><div class="ttdef"><b>Definition</b> IGpuBackend.hpp:29</div></div>
 <div class="ttc" id="aclassZenitUI_1_1IRendererObserver_html"><div class="ttname"><a href="classZenitUI_1_1IRendererObserver.html">ZenitUI::IRendererObserver</a></div><div class="ttdoc">Optional diagnostic/test hook invoked by Renderer (default nullptr, zero overhead in production).</div><div class="ttdef"><b>Definition</b> Renderer.hpp:24</div></div>
 <div class="ttc" id="agroup__grp__core_html_ga0d8a6b67f826836db3c3c2e11b22f70c"><div class="ttname"><a href="group__grp__core.html#ga0d8a6b67f826836db3c3c2e11b22f70c">ZenitUI::GeometryMode</a></div><div class="ttdeci">GeometryMode</div><div class="ttdef"><b>Definition</b> RenderTypes.hpp:37</div></div>
