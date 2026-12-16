@@ -75,6 +75,7 @@ namespace ZenitUI::UI
         Vec2 pos_{0.0f, 0.0f};
         bool isOpen_{false};
         bool above_{false};
+        bool suppressOutsideClickThisFrame_{false};
 
         void openInternal();
         void closeInternal(bool restoreFocus);
