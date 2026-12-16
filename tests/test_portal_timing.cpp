@@ -316,3 +316,41 @@ TEST(Popup_callbacks, context_menu_closes_before_item_callback)
     CHECK(!wasOpenInCallback);
     CHECK(!menu->isOpen());
 }
+
+TEST(Popup_callbacks, wheel_outside_closes_popup_while_wheel_inside_keeps_it_open)
+{
+    Env env;
+    env.ctx.theme.clear();
+
+    auto popup = UI::Popup::create();
+    auto content = std::make_shared<Layout>(LayoutType::Stack);
+    content->size(Px(140.0f), Px(60.0f));
+    popup->setContent(content);
+
+    auto root = std::make_shared<Layout>(LayoutType::Stack);
+    root->size(Percent(100), Percent(100));
+    root->addChild(popup);
+
+    env.frame(root);
+    popup->openAt({200.0f, 200.0f});
+    env.frame(root);
+    CHECK(popup->isOpen());
+
+    env.platform.moveMouse({240.0f, 220.0f});
+    env.platform.scrollWheel(-1.0f);
+    env.frame(root);
+    CHECK(popup->isOpen());
+
+    env.platform.moveMouse({20.0f, 20.0f});
+    env.platform.scrollWheel(-1.0f);
+    env.frame(root);
+    CHECK(!popup->isOpen());
+
+    popup->closeOnScrollOutside = false;
+    popup->openAt({200.0f, 200.0f});
+    env.frame(root);
+    env.platform.moveMouse({20.0f, 20.0f});
+    env.platform.scrollWheel(-1.0f);
+    env.frame(root);
+    CHECK(popup->isOpen());
+}
