@@ -211,3 +211,108 @@ TEST(Popup_callbacks, onOpen_fires)
     popup->openAt({200, 200});
     CHECK(openCount == 2);
 }
+
+TEST(Popup_callbacks, right_click_open_does_not_dismiss_same_frame)
+{
+    Env env;
+    env.ctx.theme.clear();
+
+    auto popup = UI::Popup::create();
+    auto content = std::make_shared<Layout>(LayoutType::Stack);
+    content->size(Px(140.0f), Px(60.0f));
+    popup->setContent(content);
+
+    auto target = std::make_shared<Layout>(LayoutType::Stack);
+    target->size(Px(120.0f), Px(40.0f));
+    target->setInteractive(true);
+    target->onRightClick = [&]()
+    {
+        popup->openAt({300.0f, 300.0f});
+    };
+
+    auto root = std::make_shared<Layout>(LayoutType::Stack);
+    root->size(Percent(100), Percent(100));
+    root->addChild(target);
+    root->addChild(popup);
+
+    env.frame(root);
+
+    env.platform.pressRight({20.0f, 20.0f});
+    env.frame(root);
+    CHECK(popup->isOpen());
+
+    env.platform.releaseRight({20.0f, 20.0f});
+    env.frame(root);
+    CHECK(popup->isOpen());
+
+    env.platform.pressLeft({20.0f, 20.0f});
+    env.frame(root);
+    CHECK(!popup->isOpen());
+}
+
+TEST(Popup_callbacks, context_menu_shrinks_to_content_and_respects_explicit_width)
+{
+    Env env;
+    env.ctx.theme.clear();
+
+    std::vector<std::pair<std::string, std::function<void()>>> items = {
+        {"Action", {}},
+        {"Other voice", {}},
+    };
+    auto menu = UI::ContextMenu(std::move(items));
+
+    auto root = std::make_shared<Layout>(LayoutType::Stack);
+    root->size(Percent(100), Percent(100));
+    root->addChild(menu);
+
+    env.frame(root);
+    menu->openAt({20.0f, 20.0f});
+    env.frame(root);
+
+    const Rect autoRect = menu->getRect();
+    CHECK(autoRect.width > 0.0f);
+    CHECK(autoRect.width < root->getRect().width * 0.5f);
+
+    menu->getInlineBase().width = Px(220.0f);
+    env.frame(root);
+    CHECK(menu->getRect().width >= 219.0f && menu->getRect().width <= 221.0f);
+}
+
+TEST(Popup_callbacks, context_menu_closes_before_item_callback)
+{
+    Env env;
+    env.ctx.theme.clear();
+
+    std::shared_ptr<UI::Popup> menu;
+    bool callbackFired = false;
+    bool wasOpenInCallback = true;
+
+    std::vector<std::pair<std::string, std::function<void()>>> items = {
+        {"Confirm", [&]()
+         {
+             callbackFired = true;
+             wasOpenInCallback = menu && menu->isOpen();
+         }},
+    };
+    menu = UI::ContextMenu(std::move(items));
+
+    auto root = std::make_shared<Layout>(LayoutType::Stack);
+    root->size(Percent(100), Percent(100));
+    root->addChild(menu);
+
+    env.frame(root);
+    menu->openAt({20.0f, 20.0f});
+    env.frame(root);
+
+    const Rect r = menu->getRect();
+    const Vec2 center{r.x + r.width * 0.5f, r.y + r.height * 0.5f};
+
+    env.platform.pressLeft(center);
+    env.frame(root);
+    env.platform.releaseLeft(center);
+    env.frame(root);
+
+    CHECK(callbackFired);
+    CHECK(!wasOpenInCallback);
+    CHECK(!menu->isOpen());
+}

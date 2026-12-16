@@ -49,6 +49,7 @@ namespace ZenitUI::UI
     void Popup::openAbove(std::shared_ptr<Layout> anchor)
     {
         anchor_ = anchor;
+        pos_ = {0.0f, 0.0f};
         above_ = true;
         openInternal();
     }
@@ -71,6 +72,7 @@ namespace ZenitUI::UI
         if (!isOpen_)
             return;
         isOpen_ = false;
+        suppressOutsideClickThisFrame_ = false;
         anchor_.reset();
 
         if (auto *ctx = context())
@@ -126,11 +128,11 @@ namespace ZenitUI::UI
             return;
         const Vec2 vp = viewportSize();
 
-        Vec2 size = computePopupSize();
+        const Vec2 size = computePopupSize();
         float x = pos_.x, y = pos_.y;
         if (auto anchor = anchor_.lock())
         {
-            Rect a = anchor->getRect();
+            const Rect a = anchor->getRect();
             x = a.x;
 
             if (above_)
@@ -142,33 +144,28 @@ namespace ZenitUI::UI
             else
             {
                 y = a.y + a.height + offsetBelow;
-                if (y + size.y > vp.y)
+                if (vp.y > 0.0f && y + size.y > vp.y)
                     y = a.y - size.y - offsetBelow;
             }
         }
 
+        if (vp.x > 0.0f && x + size.x > vp.x)
+            x = vp.x - size.x;
+        if (vp.y > 0.0f && y + size.y > vp.y)
+            y = vp.y - size.y;
         if (x < 0.0f)
             x = 0.0f;
         if (y < 0.0f)
             y = 0.0f;
-        if (x + size.x > vp.x)
-            x = vp.x - size.x;
-        if (y + size.y > vp.y)
-            y = vp.y - size.y;
 
         rect = {x, y, size.x, size.y};
         arrangeInto(rect);
 
-        if (closeOnClickOutside && ctx->pointer[MouseButton::Left].pressed)
-        {
-            if (!rect.contains(ctx->pointer.pos))
-            {
-                closeInternal(false);
-                return;
-            }
-        }
+        const bool skipOutsideClick = suppressOutsideClickThisFrame_;
+        suppressOutsideClickThisFrame_ = false;
 
-        if (closeOnClickOutside && ctx->pointer[MouseButton::Right].pressed)
+        if (!skipOutsideClick && closeOnClickOutside &&
+            (ctx->pointer[MouseButton::Left].pressed || ctx->pointer[MouseButton::Right].pressed))
         {
             if (!rect.contains(ctx->pointer.pos))
             {
@@ -199,6 +196,9 @@ namespace ZenitUI::UI
         }
         isOpen_ = true;
         above_ = (above_ && !anchor_.expired());
+        suppressOutsideClickThisFrame_ =
+            ctx->pointer[MouseButton::Left].pressed ||
+            ctx->pointer[MouseButton::Right].pressed;
         setEnabled(true);
         style_.ensureInlineBase().opacity = 1.0f;
         beginTransition();
@@ -211,22 +211,47 @@ namespace ZenitUI::UI
 
     Vec2 Popup::computePopupSize()
     {
-        if (!content_)
-            return {100.0f, 40.0f};
-
-        Vec2 s = content_->getMeasuredSize();
         const Vec2 vp = viewportSize();
-        if (s.x <= 0.0f && s.y <= 0.0f)
+        const float vpW = vp.x > 0.0f ? vp.x : 1000.0f;
+        const float vpH = vp.y > 0.0f ? vp.y : 1000.0f;
+        const ComputedStyle &cs = style_.currentStyle;
+
+        const float pl = cs.padding.left.resolveH(vpW, 0.0f, vp);
+        const float pr = cs.padding.right.resolveH(vpW, 0.0f, vp);
+        const float pt = cs.padding.top.resolveV(vpH, 0.0f, vp);
+        const float pb = cs.padding.bottom.resolveV(vpH, 0.0f, vp);
+        const float padH = pl + pr;
+        const float padV = pt + pb;
+
+        const bool hasExplicitW = !cs.width.isAuto();
+        const bool hasExplicitH = !cs.height.isAuto();
+        const float explicitW = hasExplicitW ? cs.width.resolveH(vpW, 0.0f, vp) : 0.0f;
+        const float explicitH = hasExplicitH ? cs.height.resolveV(vpH, 0.0f, vp) : 0.0f;
+
+        const float minW = cs.minWidth.isAuto() ? 0.0f : cs.minWidth.resolveH(vpW, 0.0f, vp);
+        const float minH = cs.minHeight.isAuto() ? 0.0f : cs.minHeight.resolveV(vpH, 0.0f, vp);
+        float maxW = cs.maxWidth.isAuto() ? vpW : std::min(vpW, cs.maxWidth.resolveH(vpW, 0.0f, vp));
+        float maxH = cs.maxHeight.isAuto() ? vpH : std::min(vpH, cs.maxHeight.resolveV(vpH, 0.0f, vp));
+        if (maxW < minW)
+            maxW = minW;
+        if (maxH < minH)
+            maxH = minH;
+
+        if (!content_)
         {
-            content_->measure(1000.0f, 1000.0f);
-            s = content_->getMeasuredSize();
+            const float w = hasExplicitW ? explicitW : 100.0f;
+            const float h = hasExplicitH ? explicitH : 40.0f;
+            return {std::clamp(w, minW, maxW), std::clamp(h, minH, maxH)};
         }
 
-        float pl = style_.currentStyle.padding.left.resolveH(0.0f, 0.0f, vp);
-        float pr = style_.currentStyle.padding.right.resolveH(0.0f, 0.0f, vp);
-        float pt = style_.currentStyle.padding.top.resolveV(0.0f, 0.0f, vp);
-        float pb = style_.currentStyle.padding.bottom.resolveV(0.0f, 0.0f, vp);
-        return {s.x + pl + pr, s.y + pt + pb};
+        const float availW = std::max(0.0f, (hasExplicitW ? std::clamp(explicitW, minW, maxW) : maxW) - padH);
+        const float availH = std::max(0.0f, (hasExplicitH ? std::clamp(explicitH, minH, maxH) : maxH) - padV);
+        content_->measure(availW, availH);
+        const Vec2 s = content_->getMeasuredSize();
+
+        const float w = std::clamp(hasExplicitW ? explicitW : (s.x + padH), minW, maxW);
+        const float h = std::clamp(hasExplicitH ? explicitH : (s.y + padV), minH, maxH);
+        return {w, h};
     }
 
     std::shared_ptr<Popup> ContextMenu(
@@ -235,18 +260,19 @@ namespace ZenitUI::UI
         auto popup = Popup::create();
         auto stack = VStack();
         stack->getInlineBase().gap = Px(2.0f);
+        stack->getInlineBase().alignItems = Align::Stretch;
 
         std::weak_ptr<Popup> weakPopup = popup;
         for (auto &[label, cb] : items)
         {
             auto item = Btn(label, [weakPopup, cb]()
                             {
-                if (cb)
-                    cb();
+                auto callback = cb;
                 if (auto p = weakPopup.lock())
-                    p->close(); });
+                    p->close();
+                if (callback)
+                    callback(); });
             item->cls("popup-item");
-            item->getInlineBase().width = Percent(100);
             item->getInlineBase().justify = Justify::Start;
             stack->addChild(item);
         }

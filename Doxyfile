@@ -1,6 +1,6 @@
 # ---- Project ----
 PROJECT_NAME           = "ZenitUI"
-PROJECT_NUMBER         = "1.0.1"
+PROJECT_NUMBER         = "1.0.2"
 PROJECT_BRIEF          = "Retained-mode C++20 UI framework"
 OUTPUT_DIRECTORY       = build/docs
 

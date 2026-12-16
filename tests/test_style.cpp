@@ -165,10 +165,17 @@ TEST(Style_lerp, color) {
     Color a{ 0,   0,   0,   0   };
     Color b{ 100, 200, 100, 100 };
     Color c = lerpProp(a, b, 0.5f);
-    CHECK(c.r == 50);
-    CHECK(c.g == 100);
-    CHECK(c.b == 50);
+    CHECK(c.r == 100);
+    CHECK(c.g == 200);
+    CHECK(c.b == 100);
     CHECK(c.a == 50);
+
+    Color d{ 0,   0,   0,   100 };
+    Color m = lerpProp(d, b, 0.5f);
+    CHECK(m.r == 50);
+    CHECK(m.g == 100);
+    CHECK(m.b == 50);
+    CHECK(m.a == 100);
 }
 
 TEST(Style_lerp, value_same_shape) {
@@ -255,6 +262,42 @@ TEST(Style_lerpTimed, per_property_override) {
     CHECK_NEAR(done.opacity, 1.0f, 1e-4);
 }
 
+TEST(Style_color_lerp, transparent_to_light_color_keeps_target_rgb)
+{
+    const Color from{0, 0, 0, 0};
+    const Color to{229, 218, 195, 255};
+
+    const Color midIn = lerpProp(from, to, 0.5f);
+    CHECK(midIn.r == 229);
+    CHECK(midIn.g == 218);
+    CHECK(midIn.b == 195);
+    CHECK(midIn.a == 128);
+
+    const Color midOut = lerpProp(to, from, 0.5f);
+    CHECK(midOut.r == 229);
+    CHECK(midOut.g == 218);
+    CHECK(midOut.b == 195);
+    CHECK(midOut.a == 128);
+}
+
+TEST(Style_color_lerp, opaque_and_semitransparent_and_overshoot)
+{
+    const Color red{200, 0, 0, 255};
+    const Color blue{0, 0, 100, 255};
+    const Color midOpaque = lerpProp(red, blue, 0.5f);
+    CHECK(midOpaque.r == 100);
+    CHECK(midOpaque.g == 0);
+    CHECK(midOpaque.b == 50);
+    CHECK(midOpaque.a == 255);
+
+    const Color under = lerpProp(Color{0, 0, 0, 0}, Color{200, 100, 50, 255}, -0.1f);
+    CHECK(under.a == 0);
+    const Color over = lerpProp(Color{0, 0, 0, 0}, Color{200, 100, 50, 255}, 1.1f);
+    CHECK(over.r == 200);
+    CHECK(over.g == 100);
+    CHECK(over.b == 50);
+    CHECK(over.a == 255);
+}
 
 TEST(Style_overlayComputed, updates_only_set_fields) {
     ComputedStyle c;

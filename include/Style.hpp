@@ -1098,12 +1098,34 @@ namespace ZenitUI
 
     inline Color lerpProp(const Color &a, const Color &b, float t)
     {
-        auto mix = [t](uint8_t x, uint8_t y)
+        if (t == 0.0f || a == b)
+            return a;
+        if (t == 1.0f)
+            return b;
+
+        auto toByte = [](float v) -> uint8_t
         {
-            float v = static_cast<float>(x) + (static_cast<float>(y) - static_cast<float>(x)) * t;
-            return static_cast<uint8_t>(std::clamp(std::lround(v), 0L, 255L));
+            return static_cast<uint8_t>(std::clamp(v, 0.0f, 255.0f) + 0.5f);
         };
-        return {mix(a.r, b.r), mix(a.g, b.g), mix(a.b, b.b), mix(a.a, b.a)};
+
+        const float aA = static_cast<float>(a.a) / 255.0f;
+        const float bA = static_cast<float>(b.a) / 255.0f;
+        const float outA = aA + (bA - aA) * t;
+
+        if (outA <= 1e-6f)
+            return Color{0, 0, 0, 0};
+
+        const float invA = 1.0f / outA;
+        const float pR = static_cast<float>(a.r) * aA + (static_cast<float>(b.r) * bA - static_cast<float>(a.r) * aA) * t;
+        const float pG = static_cast<float>(a.g) * aA + (static_cast<float>(b.g) * bA - static_cast<float>(a.g) * aA) * t;
+        const float pB = static_cast<float>(a.b) * aA + (static_cast<float>(b.b) * bA - static_cast<float>(a.b) * aA) * t;
+
+        return Color{
+            toByte(pR * invA),
+            toByte(pG * invA),
+            toByte(pB * invA),
+            toByte(outA * 255.0f),
+        };
     }
 
     inline FontStack lerpProp(const FontStack &a, const FontStack &b, float t)
