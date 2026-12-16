@@ -1,0 +1,5 @@
+<map id="ZenitUI::D3D11Backend" name="ZenitUI::D3D11Backend">
+<area shape="rect" id="Node000001" title="Platform&#45;independent Direct3D 11 IGpuBackend with unified HLSL 5.0 2D SDF Uber&#45;Shader,..." alt="" coords="5,81,182,109"/>
+<area shape="rect" id="Node000002" href="$classZenitUI_1_1IGpuBackend.html" title=" " alt="" coords="12,5,175,33"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="95,47,96,82,91,80,92,51"/>
+</map>

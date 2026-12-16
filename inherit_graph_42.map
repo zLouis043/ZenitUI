@@ -1,0 +1,7 @@
+<map id="Graphical Class Hierarchy" name="Graphical Class Hierarchy">
+<area shape="rect" id="Node000000" href="$classZenitUI_1_1IAssetProvider.html" title=" " alt="" coords="5,36,177,64"/>
+<area shape="rect" id="Node000001" href="$classZenitUI_1_1DefaultAssetProvider.html" title=" " alt="" coords="225,5,440,33"/>
+<area shape="poly" id="edge64_Node000000_Node000001" title=" " alt="" coords="192,34,227,32,222,34,193,40"/>
+<area shape="rect" id="Node000002" href="$classZenitUI_1_1Test_1_1MockAssetProvider.html" title="In&#45;memory IAssetProvider that mints synthetic texture and shader handles without touching the filesys..." alt="" coords="241,57,424,102"/>
+<area shape="poly" id="edge65_Node000000_Node000002" title=" " alt="" coords="192,59,243,68,238,68,192,65"/>
+</map>

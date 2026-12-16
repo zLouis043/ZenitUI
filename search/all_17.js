@@ -1,0 +1,26 @@
+var searchData=
+[
+  ['name_0',['name',['../structZenitUI_1_1InspectedStyleProp.html#a3d2f5d5861302d6a7a7e1f715ed8e7a6',1,'ZenitUI::InspectedStyleProp::name'],['../structZenitUI_1_1PropDesc.html#a0f932bb218b32f9cf6d13940df733a3b',1,'ZenitUI::PropDesc::name'],['../structZenitUI_1_1PropSpec.html#af5e4e0d9d4cb60c90cc9128ed52f8365',1,'ZenitUI::PropSpec::name'],['../structZenitUI_1_1ZMarkup_1_1TagDoc.html#ae50e5dde86ec9e63626fff23676cef6f',1,'ZenitUI::ZMarkup::TagDoc::name'],['../classZenitUI_1_1IBackend.html#adf3fe7e223028727c873a6aa4584b38c',1,'ZenitUI::IBackend::name()'],['../classZenitUI_1_1GLFWD3D11Host.html#addd5e49f9b0e18461f477ff47e979be0',1,'ZenitUI::GLFWD3D11Host::name()'],['../classZenitUI_1_1GLFWD3D12Host.html#ab42376ec7c3a7c8bcedb44d15f1ef5f3',1,'ZenitUI::GLFWD3D12Host::name()'],['../classZenitUI_1_1GLFWMetalHost.html#ac13f379a6bcb1f67ffe51ad724f7f163',1,'ZenitUI::GLFWMetalHost::name()'],['../classZenitUI_1_1GLFWOpenGLHost.html#ab7fdf47f4236d6890190eaad8777f8b4',1,'ZenitUI::GLFWOpenGLHost::name()'],['../classZenitUI_1_1GLFWVulkanHost.html#ac93fdb67f3555a0ee48f61838281c697',1,'ZenitUI::GLFWVulkanHost::name()'],['../classZenitUI_1_1GLFWWebGPUHost.html#a1d2a6425e0ef8b3b96e07bfa11992c26',1,'ZenitUI::GLFWWebGPUHost::name()'],['../classZenitUI_1_1Test_1_1MockBackend.html#a10e4ce5faf08dfc45cdd52f23702cef2',1,'ZenitUI::Test::MockBackend::name()'],['../classZenitUI_1_1RaylibBackend.html#a2ff99994e0aeb894318ead826be6c48c',1,'ZenitUI::RaylibBackend::name()'],['../classZenitUI_1_1SDL3D3D11Host.html#addd8bbadd0261a06156c57053dd5493d',1,'ZenitUI::SDL3D3D11Host::name()'],['../classZenitUI_1_1SDL3D3D12Host.html#aca169bb527a797d2cf653ed7292f8203',1,'ZenitUI::SDL3D3D12Host::name()'],['../classZenitUI_1_1SDL3MetalHost.html#aee2f18da0cb9bad0c4ce80bc59e7fb72',1,'ZenitUI::SDL3MetalHost::name()'],['../classZenitUI_1_1SDL3OpenGLHost.html#a56697d57aa727c51a41ce6cae55f1e34',1,'ZenitUI::SDL3OpenGLHost::name()'],['../classZenitUI_1_1SDL3VulkanHost.html#a1c3263f5f16097cb44cd32f57c391815',1,'ZenitUI::SDL3VulkanHost::name()'],['../classZenitUI_1_1SDL3WebGPUHost.html#a7f0e3efa8d07b4f9b43423969202a3c4',1,'ZenitUI::SDL3WebGPUHost::name()']]],
+  ['named_20slots_1',['1. Defining a Prefab with Anonymous &amp;amp; Named Slots',['../page_gs_step5.html#autotoc_md33',1,'']]],
+  ['needsfullarrange_2',['needsFullArrange',['../structZenitUI_1_1ScrollController.html#afa201b517d3bc353fd00b86273ce2778',1,'ZenitUI::ScrollController']]],
+  ['negateditem_3',['NegatedItem',['../structZenitUI_1_1SimpleSelector_1_1NegatedItem.html',1,'ZenitUI::SimpleSelector']]],
+  ['negation_4',['Negation',['../structZenitUI_1_1SimpleSelector_1_1Negation.html',1,'ZenitUI::SimpleSelector']]],
+  ['nestedtargets_5',['NestedTargets',['../group__grp__core.html#ggada7f34c1ace3e7a57e6c0b00b86505cea1bee6f1687595d13d1ff7531bd1f3688',1,'ZenitUI']]],
+  ['next_6',['Where to Go Next',['../page_gs_step8.html#autotoc_md55',1,'']]],
+  ['next_7',['next',['../group__grp__backends.html#ga8452def7b2a4c82e2f74d8a89321e451',1,'ZenitUI::Utf8']]],
+  ['nextcluster_8',['nextCluster',['../group__grp__backends.html#ga8fa23c9532b872e7c7d37a553e96a6d2',1,'ZenitUI::Utf8']]],
+  ['nextcodepoint_9',['nextCodepoint',['../group__grp__backends.html#ga3eff068bb97d90377fad60fd9bd84269',1,'ZenitUI::Utf8']]],
+  ['nextwordboundary_10',['nextWordBoundary',['../group__grp__backends.html#ga42cba58c90d805e2bbd12e6352144eb4',1,'ZenitUI::Utf8']]],
+  ['nineslice_11',['NineSlice',['../structZenitUI_1_1NineSlice.html',1,'ZenitUI']]],
+  ['node_12',['node',['../structZenitUI_1_1UI_1_1FlatTreeRow.html#af43df9c61e68578a36a610274516f94a',1,'ZenitUI::UI::FlatTreeRow::node'],['../structZenitUI_1_1FilterContext.html#abfc5294e0488f2c73d739881ad4f7789',1,'ZenitUI::FilterContext::node']]],
+  ['nodeconfig_13',['NodeConfig',['../structZenitUI_1_1NodeConfig.html',1,'ZenitUI']]],
+  ['nodeid_14',['nodeId',['../classZenitUI_1_1Layout.html#a4aa89657fd5cc6063d01533a539a56ff',1,'ZenitUI::Layout']]],
+  ['nodeinternal_15',['NodeInternal',['../structZenitUI_1_1NodeInternal.html',1,'ZenitUI']]],
+  ['nodematchessimple_16',['nodeMatchesSimple',['../group__grp__core.html#ga2589cc2fb5af6f324e0567ede1affa4e',1,'ZenitUI']]],
+  ['nodestate_17',['NodeState',['../structZenitUI_1_1NodeState.html',1,'ZenitUI']]],
+  ['none_18',['None',['../group__grp__widgets.html#ggae111ba8837ac6b220f53e3398489ee56a6adf97f83acf6453d4a6a4b1070f3754',1,'NoneZenitUI::UI'],['../group__grp__core.html#gga544be25d4522a6a93f8e7a6300def03ea6adf97f83acf6453d4a6a4b1070f3754',1,'NoneZenitUI']]],
+  ['normalizekeyframes_19',['normalizeKeyframes',['../group__grp__zstyle.html#ga77d30165c1ff680d89b64166035db1c1',1,'ZenitUI::ZMarkup']]],
+  ['notallowed_20',['NotAllowed',['../group__grp__core.html#ggac7381a394932a6d9ab7b3a01aa984a8bafa89fcc81e9dcfd52671c968fe4e6ddf',1,'ZenitUI']]],
+  ['notifydescendantfocused_21',['notifyDescendantFocused',['../classZenitUI_1_1Layout.html#a1db2fe0c0851859b2f054d8fbe6d124d',1,'ZenitUI::Layout']]],
+  ['nulldiagnosticsink_22',['NullDiagnosticSink',['../classZenitUI_1_1NullDiagnosticSink.html',1,'ZenitUI']]]
+];

@@ -1,0 +1,5 @@
+<map id="ZenitUI::ZMarkup::Registry" name="ZenitUI::ZMarkup::Registry">
+<area shape="rect" id="Node000001" title="Tag → factory map plus the prefab table (either per&#45;UIContext or standalone/global)." alt="" coords="5,98,202,126"/>
+<area shape="rect" id="Node000002" title=" " alt="" coords="16,5,191,50"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="105,64,106,98,101,96,102,68"/>
+</map>

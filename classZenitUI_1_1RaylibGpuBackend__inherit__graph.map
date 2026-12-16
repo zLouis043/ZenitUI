@@ -1,0 +1,5 @@
+<map id="ZenitUI::RaylibGpuBackend" name="ZenitUI::RaylibGpuBackend">
+<area shape="rect" id="Node000001" title="IGpuBackend executing RenderFrameData via Raylib / rlgl." alt="" coords="5,81,205,109"/>
+<area shape="rect" id="Node000002" href="$classZenitUI_1_1IGpuBackend.html" title=" " alt="" coords="24,5,186,33"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="107,47,107,82,103,79,103,51"/>
+</map>

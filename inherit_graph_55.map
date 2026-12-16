@@ -1,0 +1,9 @@
+<map id="Graphical Class Hierarchy" name="Graphical Class Hierarchy">
+<area shape="rect" id="Node000000" href="$classZenitUI_1_1IRendererObserver.html" title="Optional diagnostic/test hook invoked by Renderer (default nullptr, zero overhead in production)." alt="" coords="17,5,216,33"/>
+<area shape="rect" id="Node000001" href="$classZenitUI_1_1Test_1_1MockRenderer.html" title=" " alt="" coords="276,57,481,85"/>
+<area shape="poly" id="edge93_Node000000_Node000001" title=" " alt="" coords="205,34,307,56,302,58,205,39"/>
+<area shape="rect" id="Node000002" href="$structZenitUI_1_1Test_1_1MockGpuStorage.html" title=" " alt="" coords="5,57,228,85"/>
+<area shape="poly" id="edge94_Node000002_Node000001" title=" " alt="" coords="243,69,278,71,272,72,243,74"/>
+<area shape="rect" id="Node000003" href="$classZenitUI_1_1Renderer.html" title="Concrete command&#45;list renderer driving any IGpuBackend." alt="" coords="48,109,185,137"/>
+<area shape="poly" id="edge95_Node000003_Node000001" title=" " alt="" coords="199,104,302,86,308,85,200,109"/>
+</map>

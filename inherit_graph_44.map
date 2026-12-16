@@ -1,0 +1,19 @@
+<map id="Graphical Class Hierarchy" name="Graphical Class Hierarchy">
+<area shape="rect" id="Node000000" href="$classZenitUI_1_1IGpuBackend.html" title=" " alt="" coords="5,188,168,216"/>
+<area shape="rect" id="Node000001" href="$classZenitUI_1_1D3D11Backend.html" title="Platform&#45;independent Direct3D 11 IGpuBackend with unified HLSL 5.0 2D SDF Uber&#45;Shader,..." alt="" coords="241,5,418,33"/>
+<area shape="poly" id="edge80_Node000000_Node000001" title=" " alt="" coords="100,173,145,107,177,73,214,44,244,32,240,35,217,48,181,77,149,111,105,176"/>
+<area shape="rect" id="Node000002" href="$classZenitUI_1_1D3D12Backend.html" title="Platform&#45;agnostic Windows Direct3D 12 IGpuBackend with analytical 2D SDF uber&#45;shader,..." alt="" coords="241,57,418,85"/>
+<area shape="poly" id="edge81_Node000000_Node000002" title=" " alt="" coords="109,175,156,134,184,113,215,95,249,84,245,87,217,100,187,118,159,138,113,179"/>
+<area shape="rect" id="Node000003" href="$classZenitUI_1_1MetalBackend.html" title="Platform&#45;agnostic Apple Metal IGpuBackend with analytical 2D SDF uber&#45;shader, runtime MSL compilation..." alt="" coords="245,109,414,137"/>
+<area shape="poly" id="edge82_Node000000_Node000003" title=" " alt="" coords="132,179,215,147,262,136,258,139,217,152,135,184"/>
+<area shape="rect" id="Node000004" href="$classZenitUI_1_1OpenGLBackend.html" title="Platform&#45;independent OpenGL 3.3 Core IGpuBackend with unified 2D SDF Uber&#45;Shader and native EffectPar..." alt="" coords="238,161,421,189"/>
+<area shape="poly" id="edge83_Node000000_Node000004" title=" " alt="" coords="182,189,240,184,235,187,184,194"/>
+<area shape="rect" id="Node000005" href="$classZenitUI_1_1RaylibGpuBackend.html" title="IGpuBackend executing RenderFrameData via Raylib / rlgl." alt="" coords="230,213,429,241"/>
+<area shape="poly" id="edge84_Node000000_Node000005" title=" " alt="" coords="183,209,232,216,227,218,184,214"/>
+<area shape="rect" id="Node000006" href="$classZenitUI_1_1Test_1_1MockGpuBackend.html" title=" " alt="" coords="216,265,443,293"/>
+<area shape="poly" id="edge85_Node000000_Node000006" title=" " alt="" coords="135,220,216,250,263,264,258,265,215,255,135,225"/>
+<area shape="rect" id="Node000007" href="$classZenitUI_1_1VulkanBackend.html" title="Platform&#45;agnostic Vulkan 1.1 IGpuBackend with analytical 2D SDF uber&#45;shader, SPIR&#45;V reflection,..." alt="" coords="242,317,417,345"/>
+<area shape="poly" id="edge86_Node000000_Node000007" title=" " alt="" coords="112,224,159,265,187,285,217,302,251,317,245,317,215,307,184,290,156,269,111,229"/>
+<area shape="rect" id="Node000008" href="$classZenitUI_1_1WebGPUBackend.html" title="Cross&#45;platform WebGPU IGpuBackend with analytical 2D SDF uber&#45;shader, runtime WGSL effect compilation..." alt="" coords="235,369,424,397"/>
+<area shape="poly" id="edge87_Node000000_Node000008" title=" " alt="" coords="104,226,150,292,181,326,217,354,244,369,239,369,214,359,177,330,145,295,102,231"/>
+</map>

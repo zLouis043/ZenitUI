@@ -1,0 +1,7 @@
+<map id="ZenitUI::IAssetProvider" name="ZenitUI::IAssetProvider">
+<area shape="rect" id="Node000001" title=" " alt="" coords="138,5,309,33"/>
+<area shape="rect" id="Node000002" href="$classZenitUI_1_1DefaultAssetProvider.html" title=" " alt="" coords="5,90,221,117"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="196,42,132,91,129,87,191,43"/>
+<area shape="rect" id="Node000003" href="$classZenitUI_1_1Test_1_1MockAssetProvider.html" title="In&#45;memory IAssetProvider that mints synthetic texture and shader handles without touching the filesys..." alt="" coords="244,81,427,126"/>
+<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="254,40,309,80,303,80,253,45"/>
+</map>

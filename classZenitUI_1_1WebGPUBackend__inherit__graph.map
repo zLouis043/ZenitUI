@@ -1,0 +1,5 @@
+<map id="ZenitUI::WebGPUBackend" name="ZenitUI::WebGPUBackend">
+<area shape="rect" id="Node000001" title="Cross&#45;platform WebGPU IGpuBackend with analytical 2D SDF uber&#45;shader, runtime WGSL effect compilation..." alt="" coords="5,81,194,109"/>
+<area shape="rect" id="Node000002" href="$classZenitUI_1_1IGpuBackend.html" title=" " alt="" coords="18,5,181,33"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="101,47,102,82,97,80,98,51"/>
+</map>

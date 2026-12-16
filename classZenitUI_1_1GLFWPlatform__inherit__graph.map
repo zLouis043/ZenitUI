@@ -1,0 +1,5 @@
+<map id="ZenitUI::GLFWPlatform" name="ZenitUI::GLFWPlatform">
+<area shape="rect" id="Node000001" title="Reference IPlatform backed by GLFW window, input, cursor, and clipboard APIs." alt="" coords="5,81,177,109"/>
+<area shape="rect" id="Node000002" href="$classZenitUI_1_1IPlatform.html" title=" " alt="" coords="22,5,160,33"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="93,47,93,82,89,80,89,51"/>
+</map>

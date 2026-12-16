@@ -1,0 +1,17 @@
+<map id="backends/renderers" name="backends/renderers">
+<area shape="rect" id="node2" href="dir_ab069194339d6b98f0f56fd3b152cb55.html" title="d3d11" alt="" coords="144,65,205,93"/>
+<area shape="rect" id="node3" href="dir_18434a8a82ef97f460bd5f4dddb74dd1.html" title="d3d12" alt="" coords="229,65,291,93"/>
+<area shape="rect" id="node8" href="dir_d44c64559bbebec7f509842c48db8b23.html" title="include" alt="" coords="486,141,554,168"/>
+<area shape="poly" id="edge1" href="dir_000006_000018.html" alt="" coords="273,90,304,112,346,127,390,138,473,151,468,151,389,143,345,132,301,116,272,96"/>
+<area shape="rect" id="edge1-headlabel" href="dir_000006_000018.html" title="1" alt="" coords="464,134,472,151"/>
+<area shape="rect" id="node4" href="dir_228c37d43d441ddd0967a7ab7b1dec41.html" title="metal" alt="" coords="314,65,374,93"/>
+<area shape="rect" id="node5" href="dir_0fe47b4c79f72521957fece33ff19b5c.html" title="opengl" alt="" coords="398,65,463,93"/>
+<area shape="rect" id="node6" href="dir_c3fa4eae1d6b906297b9cb46e3268071.html" title="vulkan" alt="" coords="488,65,552,93"/>
+<area shape="poly" id="edge2" href="dir_000036_000018.html" alt="" coords="522,91,522,127,518,123,518,95"/>
+<area shape="rect" id="edge2-headlabel" href="dir_000036_000018.html" title="1" alt="" coords="524,114,532,131"/>
+<area shape="rect" id="node7" href="dir_a421480c6f3b71f629f8740367d09d00.html" title="webgpu" alt="" coords="576,65,648,93"/>
+<area shape="poly" id="edge3" href="dir_000037_000018.html" alt="" coords="598,92,549,133,547,129,593,94"/>
+<area shape="rect" id="edge3-headlabel" href="dir_000037_000018.html" title="2" alt="" coords="552,127,560,144"/>
+<area shape="rect" id="clust2" href="dir_6d338ca24680f33ab6f127ad252dc955.html" alt="" coords="27,54,659,103"/>
+<area shape="rect" id="clust1" href="dir_dec21994cd756836ecefab773235960a.html" title="backends" alt="" coords="16,16,669,114"/>
+</map>

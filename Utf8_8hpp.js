@@ -1,0 +1,26 @@
+var Utf8_8hpp =
+[
+    [ "ZenitUI::Utf8::clusterBoundaries", "group__grp__backends.html#gac25a60a5464e36b9a20fd03e5f762476", null ],
+    [ "ZenitUI::Utf8::codepointCount", "group__grp__backends.html#ga0491f2b3d2f8c95a72db4ccf26164bfe", null ],
+    [ "ZenitUI::Utf8::decode", "group__grp__backends.html#gaa245d34e67c2fefd727066b7677db67a", null ],
+    [ "ZenitUI::Utf8::encode", "group__grp__backends.html#ga3d8d611ca62ead5cfc396eb733698fe6", null ],
+    [ "ZenitUI::Utf8::encode", "group__grp__backends.html#ga9947128365e1e347f0429ff763ec6de4", null ],
+    [ "ZenitUI::Utf8::isClusterExtend", "group__grp__backends.html#ga1e82dde26fb4c62a1e1c67c5f2f4120f", null ],
+    [ "ZenitUI::Utf8::isContinuation", "group__grp__backends.html#ga096d41652456b959967f3a741b56f7ad", null ],
+    [ "ZenitUI::Utf8::isPrintable", "group__grp__backends.html#ga34c1cd69883f294c0919a1e276c2c4d8", null ],
+    [ "ZenitUI::Utf8::isRegionalIndicator", "group__grp__backends.html#ga44d44e5a8676d95ce62cf53580bf3eb9", null ],
+    [ "ZenitUI::Utf8::isValidCodepoint", "group__grp__backends.html#ga0da4297aad7dd24abbe31122461b114a", null ],
+    [ "ZenitUI::Utf8::isWordChar", "group__grp__backends.html#ga3402c4dd831fa041e44906585680f754", null ],
+    [ "ZenitUI::Utf8::next", "group__grp__backends.html#ga8452def7b2a4c82e2f74d8a89321e451", null ],
+    [ "ZenitUI::Utf8::nextCluster", "group__grp__backends.html#ga8fa23c9532b872e7c7d37a553e96a6d2", null ],
+    [ "ZenitUI::Utf8::nextCodepoint", "group__grp__backends.html#ga3eff068bb97d90377fad60fd9bd84269", null ],
+    [ "ZenitUI::Utf8::nextWordBoundary", "group__grp__backends.html#ga42cba58c90d805e2bbd12e6352144eb4", null ],
+    [ "ZenitUI::Utf8::prevCluster", "group__grp__backends.html#ga5885488e603177aa50165d266c2827bc", null ],
+    [ "ZenitUI::Utf8::prevCodepoint", "group__grp__backends.html#gacebc6e7f14050ed7c7f769f12db60c56", null ],
+    [ "ZenitUI::Utf8::prevWordBoundary", "group__grp__backends.html#ga7678b2b6f35c33697479f75156cb7176", null ],
+    [ "ZenitUI::Utf8::sanitizeMultiLine", "group__grp__backends.html#ga08a993cafc55aad633f28e5b6756c8cd", null ],
+    [ "ZenitUI::Utf8::sanitizeSingleLine", "group__grp__backends.html#ga62b510f5a4d9495ccd9edbf67411b05a", null ],
+    [ "ZenitUI::Utf8::seqLenFromLead", "group__grp__backends.html#gab66ced9cb278814fcca0c4f221ac03da", null ],
+    [ "ZenitUI::Utf8::snapCeil", "group__grp__backends.html#ga9e4af68a60b69aadcb98336eaae19c52", null ],
+    [ "ZenitUI::Utf8::snapFloor", "group__grp__backends.html#gaa78769040d4b8987f6f72375dcc0b07c", null ]
+];

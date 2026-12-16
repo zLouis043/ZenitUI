@@ -1,0 +1,28 @@
+var classZenitUI_1_1App =
+[
+    [ "App", "classZenitUI_1_1App.html#a703c9f8b6c84a9f81d3a41c95c72dd3e", null ],
+    [ "App", "classZenitUI_1_1App.html#a13f0cc1eb7918e0d038c2ca0e9063184", null ],
+    [ "~App", "classZenitUI_1_1App.html#ac3c21ad200b3130e837c6a5ea6fb37cf", null ],
+    [ "backend", "classZenitUI_1_1App.html#ad44f3c13720825d0551564d90faec252", null ],
+    [ "backendName", "classZenitUI_1_1App.html#a6d59a4dfcbfdc8cab98a1dd46fad01fb", null ],
+    [ "buildMarkup", "classZenitUI_1_1App.html#a8cb3ad9982770152cf3097804d30ef68", null ],
+    [ "closeInspector", "classZenitUI_1_1App.html#ae701b1aa0e4d883b0e7785e6b73d0336", null ],
+    [ "context", "classZenitUI_1_1App.html#a7ae5cca90ba00d01cf3cc08b3b03d6a6", null ],
+    [ "inspector", "classZenitUI_1_1App.html#a4101f393e2374e6ef49e81db6060a2bf", null ],
+    [ "isReady", "classZenitUI_1_1App.html#ad8d028e02f01acd1b2fcb5393ddf1700", null ],
+    [ "loadFont", "classZenitUI_1_1App.html#a31efe87dff219e965e1899b8b9e72092", null ],
+    [ "loadMarkupFile", "classZenitUI_1_1App.html#a4fe18fe2c5496fcabce21cc552142618", null ],
+    [ "loadStyle", "classZenitUI_1_1App.html#a6aca4e9ba0de10aae1597ffe1c3225b9", null ],
+    [ "loadStyleFile", "classZenitUI_1_1App.html#aafc096dfbc8d244373befc208eb671dc", null ],
+    [ "onUpdate", "classZenitUI_1_1App.html#a19ee8f873b16526ed42dc069b340abd4", null ],
+    [ "openInspector", "classZenitUI_1_1App.html#a3f9bc558da23ade84a423a4d029905e3", null ],
+    [ "quit", "classZenitUI_1_1App.html#ab20e0411455e664eeab349880f4cb87e", null ],
+    [ "run", "classZenitUI_1_1App.html#ab6272040409f05098a09ba7b20056a32", null ],
+    [ "run", "classZenitUI_1_1App.html#a01729da349feacc52bd52e6cb4bd633c", null ],
+    [ "run", "classZenitUI_1_1App.html#a1cae6fb497ad0b8306eb4d4f82d4082f", null ],
+    [ "setClearColor", "classZenitUI_1_1App.html#ac0f34c1fc666953b5108096cf5ea1e9c", null ],
+    [ "setRoot", "classZenitUI_1_1App.html#af606c8bcc9fd038af115ac226fa5ba0a", null ],
+    [ "setRoot", "classZenitUI_1_1App.html#a941fe0cac0c5b87da36624b5a05ff563", null ],
+    [ "theme", "classZenitUI_1_1App.html#aa0ec6f9f4ba43c8b6c9341209b159333", null ],
+    [ "toggleInspector", "classZenitUI_1_1App.html#aeb3a69bf962468313eaa79bdadf68e82", null ]
+];

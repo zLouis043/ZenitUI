@@ -1,0 +1,31 @@
+<map id="Graphical Class Hierarchy" name="Graphical Class Hierarchy">
+<area shape="rect" id="Node000000" href="$classZenitUI_1_1IBackend.html" title="Unified window, frame&#45;loop, and subsystem host for interchangeable backends." alt="" coords="5,344,142,372"/>
+<area shape="rect" id="Node000001" href="$classZenitUI_1_1GLFWD3D11Host.html" title=" " alt="" coords="196,5,385,33"/>
+<area shape="poly" id="edge66_Node000000_Node000001" title=" " alt="" coords="74,328,83,268,101,192,116,152,135,112,159,76,188,44,209,31,206,36,191,48,163,79,140,115,121,154,107,194,88,269,80,329"/>
+<area shape="rect" id="Node000002" href="$classZenitUI_1_1GLFWD3D12Host.html" title=" " alt="" coords="196,57,385,85"/>
+<area shape="poly" id="edge67_Node000000_Node000002" title=" " alt="" coords="77,328,88,278,109,215,141,151,163,121,188,96,211,83,208,88,191,100,167,125,146,154,114,217,93,279,82,329"/>
+<area shape="rect" id="Node000003" href="$classZenitUI_1_1GLFWMetalHost.html" title=" " alt="" coords="199,109,382,137"/>
+<area shape="poly" id="edge68_Node000000_Node000003" title=" " alt="" coords="80,328,94,288,117,239,148,190,188,148,212,135,209,140,191,152,152,193,121,241,99,290,85,330"/>
+<area shape="rect" id="Node000004" href="$classZenitUI_1_1GLFWOpenGLHost.html" title=" " alt="" coords="192,161,388,189"/>
+<area shape="poly" id="edge69_Node000000_Node000004" title=" " alt="" coords="85,329,125,264,154,229,188,200,215,188,212,192,191,204,158,233,129,267,90,331"/>
+<area shape="rect" id="Node000005" href="$classZenitUI_1_1GLFWVulkanHost.html" title=" " alt="" coords="196,213,384,241"/>
+<area shape="poly" id="edge70_Node000000_Node000005" title=" " alt="" coords="94,331,136,290,188,252,220,240,217,244,191,256,139,294,99,334"/>
+<area shape="rect" id="Node000006" href="$classZenitUI_1_1GLFWWebGPUHost.html" title=" " alt="" coords="190,265,391,293"/>
+<area shape="poly" id="edge71_Node000000_Node000006" title=" " alt="" coords="115,335,189,303,231,292,227,295,191,308,118,339"/>
+<area shape="rect" id="Node000007" href="$classZenitUI_1_1RaylibBackend.html" title="Unified IBackend host wrapping Raylib windowing, RaylibGpuBackend, concrete Renderer,..." alt="" coords="204,317,377,345"/>
+<area shape="poly" id="edge72_Node000000_Node000007" title=" " alt="" coords="155,345,205,340,201,344,158,350"/>
+<area shape="rect" id="Node000008" href="$classZenitUI_1_1SDL3D3D11Host.html" title=" " alt="" coords="198,369,382,397"/>
+<area shape="poly" id="edge73_Node000000_Node000008" title=" " alt="" coords="156,365,200,371,195,374,158,370"/>
+<area shape="rect" id="Node000009" href="$classZenitUI_1_1SDL3D3D12Host.html" title=" " alt="" coords="198,421,382,449"/>
+<area shape="poly" id="edge74_Node000000_Node000009" title=" " alt="" coords="117,376,191,406,232,420,227,422,189,411,118,381"/>
+<area shape="rect" id="Node000010" href="$classZenitUI_1_1SDL3MetalHost.html" title=" " alt="" coords="202,473,379,501"/>
+<area shape="poly" id="edge75_Node000000_Node000010" title=" " alt="" coords="96,381,139,421,191,458,222,472,216,474,188,463,136,425,97,386"/>
+<area shape="rect" id="Node000011" href="$classZenitUI_1_1SDL3OpenGLHost.html" title=" " alt="" coords="195,525,386,553"/>
+<area shape="poly" id="edge76_Node000000_Node000011" title=" " alt="" coords="88,383,130,448,158,482,191,510,216,524,211,525,188,515,154,486,125,452,88,388"/>
+<area shape="rect" id="Node000012" href="$classZenitUI_1_1SDL3VulkanHost.html" title=" " alt="" coords="199,577,382,605"/>
+<area shape="poly" id="edge77_Node000000_Node000012" title=" " alt="" coords="83,384,99,426,121,474,152,522,191,562,213,576,208,577,188,567,148,525,117,476,95,428,83,389"/>
+<area shape="rect" id="Node000013" href="$classZenitUI_1_1SDL3WebGPUHost.html" title=" " alt="" coords="192,629,388,657"/>
+<area shape="poly" id="edge78_Node000000_Node000013" title=" " alt="" coords="80,384,93,436,114,498,146,561,167,590,191,614,212,629,207,629,188,619,163,593,141,564,109,500,88,438,79,390"/>
+<area shape="rect" id="Node000014" href="$classZenitUI_1_1Test_1_1MockBackend.html" title="Headless IBackend host wrapping MockPlatform, MockRenderer (MockGpuBackend), and MockAssetProvider." alt="" coords="190,681,391,709"/>
+<area shape="poly" id="edge79_Node000000_Node000014" title=" " alt="" coords="77,385,88,446,107,521,121,561,140,600,163,635,191,666,211,681,205,680,188,671,159,639,135,602,116,563,102,523,83,447,77,390"/>
+</map>
