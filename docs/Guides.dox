@@ -6,6 +6,10 @@
  * (**ZMarkup**), full Unicode/Bidi text shaping, and pluggable
  * rendering/platform backends.
  *
+ * > **New to ZenitUI?** Start with the step-by-step \ref page_getting_started
+ * > tutorial (empty folder to desktop & WebAssembly app using `ZenitUI::App`),
+ * > or try the live browser demos in the **Live Examples** tab.
+ *
  * \section sec_mental_model Mental Model
  *
  * 1. **One node type:** every container and widget derives from
@@ -26,28 +30,33 @@
  *    `ctx.markupRegistry().instantiate(...)`), and style both with `.zstyle`
  *    stylesheets loaded into `ctx.theme`.
  *
- * \section sec_quickstart Quick Start (Hello Markup)
+ * \section sec_quickstart Quick Start (ZenitUI::App)
  *
- * Directly from \ref 01_hello_markup/main.cpp "examples/01_hello_markup/main.cpp"
- * (compiled against every registered backend in CI):
+ * The fastest way to build a standalone desktop or WebAssembly app is linking
+ * `ZenitUI::App` (embedded default font, automatic backend selection,
+ * optional runtime `Inspector`). See \ref page_getting_started for the full
+ * CMake `FetchContent` setup and walkthrough, or inspect
+ * \ref 18_zenit_app/main.cpp "examples/18_zenit_app/main.cpp" (Task Manager)
+ * and \ref 01_hello_markup/main.cpp "examples/01_hello_markup/main.cpp"
+ * (explicit `IBackend` + `UIContext` setup).
  *
- * \include 01_hello_markup/main.cpp
- *
- * \section sec_modules Browse by Topic
+ * ### Modules
  *
  * | Module | Contents | Recommended Examples |
  * |--------|----------|----------------------|
+ * | \ref grp_app | High-level plug-and-play `App`, `AppConfig`, embedded default font, automatic backend host & Emscripten main loop | \ref 18_zenit_app/main.cpp "18_zenit_app" |
  * | \ref grp_core | `Layout`, `TLayout`, Flexbox & 2D `Grid`, frame lifecycle, `UIContext`, compact `Value` units, Drag & Drop, cursors, scroll | \ref 02_layout_flex/main.cpp "02_layout_flex", \ref 15_grid_dashboard/main.cpp "15_grid_dashboard", \ref 09_drag_drop/main.cpp "09_drag_drop", \ref 10_overlays_cursors/main.cpp "10_overlays_cursors", \ref 13_i18n_rtl/main.cpp "13_i18n_rtl" |
  * | \ref grp_widgets | Built-in widgets (`Text`, `Button`, `TextInput`, `TextArea`, `Dropdown`, `Modal`, `VirtualList`, `Table`, `TabView`, `SplitPane`, `TreeView`, `MenuBar`, `ImageContainer`, `CanvasLayout`, …) | \ref 04_widget_forms/main.cpp "04_widget_forms", \ref 08_virtual_list/main.cpp "08_virtual_list", \ref 14_desktop_workspace/main.cpp "14_desktop_workspace", \ref 16_data_table/main.cpp "16_data_table", \ref 10_overlays_cursors/main.cpp "10_overlays_cursors", \ref 12_effects_canvas/main.cpp "12_effects_canvas" |
  * | \ref grp_zmarkup | Per-context ZMarkup DSL, `UINode` / `WeakUINode`, Prefabs & `<Slot>`, `If` / `Each` (keyed), `Bindable<T>` | \ref 01_hello_markup/main.cpp "01_hello_markup", \ref 05_data_binding/main.cpp "05_data_binding", \ref 06_prefabs_slots/main.cpp "06_prefabs_slots", \ref 07_dynamic_lists/main.cpp "07_dynamic_lists" |
  * | \ref grp_zstyle | `.zstyle` cascade, `>`, `+`, `~`, `*`, `:not()`, `Theme`, custom properties, `@media`, `dir:`, linting & diagnostics | \ref 03_selectors_theme/main.cpp "03_selectors_theme", \ref 02_layout_flex/main.cpp "02_layout_flex", \ref 15_grid_dashboard/main.cpp "15_grid_dashboard", \ref 13_i18n_rtl/main.cpp "13_i18n_rtl" |
  * | \ref grp_anim | Transitions, `@keyframes`, imperative `UIAnimation`, `FilterRegistry`, `LayerCache` & shaders | \ref 11_animations/main.cpp "11_animations", \ref 12_effects_canvas/main.cpp "12_effects_canvas" |
- * | \ref grp_backends | Pluggable backends (`IBackend`, `IRenderer`, `IPlatform`, `IAssetProvider`), `TextEngine` (FreeType/HarfBuzz/SheenBidi), `Utf8`, `Debug` | \ref 01_hello_markup/main.cpp "01_hello_markup", \ref 12_effects_canvas/main.cpp "12_effects_canvas", \ref 13_i18n_rtl/main.cpp "13_i18n_rtl", \ref 00_demo/main.cpp "00_demo" |
- * * | \ref grp_inspector | Optional runtime DevTools (`Inspector`, `InspectorConfig`, Element Picker, Box-Model overlay, Style/Rules live editor, Perf graph, `DiagnosticSink`) | \ref 17_inspector/main.cpp "17_inspector" |
+ * | \ref grp_backends | Modular backends (`IPlatform`, `IGpuBackend`, `Renderer`, `DefaultAssetProvider`, `IBackend`), `TextEngine` (`full`/`lite`), `Utf8`, `Debug` | \ref 01_hello_markup/main.cpp "01_hello_markup", \ref 12_effects_canvas/main.cpp "12_effects_canvas", \ref 13_i18n_rtl/main.cpp "13_i18n_rtl", \ref 00_demo/main.cpp "00_demo" |
+ * | \ref grp_inspector | Optional runtime DevTools (`Inspector`, `InspectorConfig`, Element Picker, Box-Model overlay, Style/Rules live editor, Perf graph, `DiagnosticSink`) | \ref 17_inspector/main.cpp "17_inspector" |
  *
  * \section sec_learning_path Suggested Reading Order
  *
  * New to ZenitUI? Walk through the **Examples** tab in order:
+ * 0. \ref page_getting_started & \ref 18_zenit_app/main.cpp "18_zenit_app" — plug-and-play `ZenitUI::App` setup from an empty project to a full Task Manager.
  * 1. \ref 01_hello_markup/main.cpp "01_hello_markup" & \ref 02_layout_flex/main.cpp "02_layout_flex" — minimal app lifecycle, responsive Flexbox, and `@media`.
  * 2. \ref 03_selectors_theme/main.cpp "03_selectors_theme" & \ref 04_widget_forms/main.cpp "04_widget_forms" — live CSS variable themes, combinators, and built-in form widgets.
  * 3. \ref 05_data_binding/main.cpp "05_data_binding", \ref 06_prefabs_slots/main.cpp "06_prefabs_slots", \ref 07_dynamic_lists/main.cpp "07_dynamic_lists" & \ref 08_virtual_list/main.cpp "08_virtual_list" — `Bindable<T>`, reusable prefabs/slots, keyed `Each`, and 50k-row virtualization.
@@ -56,17 +65,18 @@
  * 6. \ref 17_inspector/main.cpp "17_inspector" — embedding the isolated runtime visual debugger (`ZenitUI::Inspector`) with live editing, performance telemetry, and diagnostics.
  * 7. \ref 00_demo/main.cpp "00_demo" — complete multi-tab end-to-end showcase.
  *
- * \section sec_guides Topic Guides
+ * ### Guides
  *
- * - \subpage page_zstyle_reference — Auto-generated reference of all ZStyle
+ * - \ref page_getting_started
+ * - \ref page_zstyle_reference — Auto-generated reference of all ZStyle
  *   properties, value types, selectors, pseudo-classes, and `@media` features.
- * - \subpage page_zmarkup_reference — Auto-generated reference of ZMarkup
+ * - \ref page_zmarkup_reference — Auto-generated reference of ZMarkup
  *   syntax, universal/structural attributes, and built-in widgets.
- * - \subpage page_custom_backends — Implement `IPlatform`, `IRenderer`,
- *   `IAssetProvider`, and `IBackend` for your own engine or graphics API.
- * - \subpage page_available_backends — Auto-generated catalog of all built-in
+ * - \ref page_custom_backends — Implement `IPlatform`, `IGpuBackend`,
+ *   `IAssetProvider`, or a composite `IBackend` host for your own engine or graphics API.
+ * - \ref page_available_backends — Auto-generated catalog of all built-in
  *   reference backends.
- * - \subpage page_inspector — Embed the optional runtime visual debugger
+ * - \ref page_inspector — Embed the optional runtime visual debugger
  *   (`ZenitUI::Inspector`) in an isolated `UIContext` with Push/Overlay
  *   viewport modes, live style editing, and telemetry.
  */
@@ -191,20 +201,22 @@
 
 /**
  * \defgroup grp_backends Backends, TextEngine, UTF-8 & Debugging
- * \brief Pluggable backend implementations, FreeType/HarfBuzz/SheenBidi `TextEngine`, Unicode utilities (`Utf8`), logging, and debug dumps.
+ * \brief Modular Platforms, GPU Renderers (`IGpuBackend` + `Renderer`), `DefaultAssetProvider`, `TextEngine`, Unicode utilities (`Utf8`), logging, and debug dumps.
  *
- * The core library depends solely on `IPlatform`, `IRenderer`, and
- * `IAssetProvider` (optionally wrapped by `IBackend` for multi-backend apps
- * and auto-discovered in CMake via `zenitui_register_backend()`).
- * Browse \ref page_available_backends for all built-in implementations, or
- * follow \ref page_custom_backends to port ZenitUI to your own engine.
+ * The core library separates windowing (`IPlatform`), stateless GPU execution
+ * (`IGpuBackend` driven by `Renderer` with unified 2D SDF batching),
+ * and asset loading (`IAssetProvider` / `DefaultAssetProvider`), with optional
+ * composite `IBackend` hosts auto-discovered via `zenitui_register_backend()`.
+ * Browse \ref page_available_backends for all built-in platforms, renderers,
+ * and hosts, or follow \ref page_custom_backends to port ZenitUI to your own engine.
  *
  * Fonts, textures, and shaders are loaded per context through the unified
  * `UIContext` asset facade (`ctx.loadFont`, `ctx.loadTexture`,
- * `ctx.loadEffectAsset`). `TextEngine` combines HarfBuzz OpenType shaping,
- * `SheenBidi` UAX #9 Bidi reordering, and a FreeType on-demand HiDPI glyph
- * atlas, while `ZenitUI::Debug` (`ZENITUI_DEBUG`) inspects live layout trees,
- * styles, and render stats.
+ * `ctx.loadEffectAsset`). `TextEngine` supports both a **`full`** profile
+ * (HarfBuzz OpenType shaping, `SheenBidi` UAX #9 Bidi reordering, FreeType
+ * HiDPI glyph atlas) and a zero-dependency **`lite`** profile (`stb_truetype`),
+ * while `ZenitUI::Debug` (`ZENITUI_DEBUG`) inspects live layout trees, styles,
+ * and render stats.
  *
  * **Live examples:** \ref 01_hello_markup/main.cpp "01_hello_markup" ·
  * \ref 12_effects_canvas/main.cpp "12_effects_canvas" ·
@@ -224,4 +236,19 @@
  *
  * **Guide:** \ref page_inspector
  * **Live example:** \ref 17_inspector/main.cpp "17_inspector"
+ */
+
+ /**
+ * \page page_language_ref Language Reference
+ *
+ * - \subpage page_zstyle_reference
+ * - \subpage page_zmarkup_reference
+ */
+
+/**
+ * \page page_architecture Architecture & Tooling
+ *
+ * - \subpage page_custom_backends
+ * - \subpage page_available_backends
+ * - \subpage page_inspector
  */

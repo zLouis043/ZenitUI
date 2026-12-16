@@ -1,35 +1,18 @@
 // @doc   Flagship ZenitUI showcase: live Dark/Light theming, ZMarkup prefabs & keyed Each, Bindable<T>, UTF-8 TextArea, 10k-row VirtualView, portals, filters, and CanvasLayout.
 // @group grp_core grp_widgets grp_zmarkup grp_zstyle grp_anim grp_backends
 
-#include "Backend.hpp"
-#include "ZenitUI.hpp"
-
-#if defined(ZENITUI_DEMO_BACKEND_SDL3)
-#include "SDL3Backend.hpp"
-static std::unique_ptr<ZenitUI::IBackend> createDemoBackend()
-{
-    return std::make_unique<ZenitUI::SDL3Backend>();
-}
-#else
-#include "RaylibBackend.hpp"
-static std::unique_ptr<ZenitUI::IBackend> createDemoBackend()
-{
-    return std::make_unique<ZenitUI::RaylibBackend>();
-}
-#endif
-
+#include "ExampleHost.hpp"
 #include "ShowcaseApp.hpp"
 
 #include <cmath>
 #include <cstdio>
-#include <memory>
 #include <string>
 
 using namespace ZenitUI;
 
 int main()
 {
-    auto backend = createDemoBackend();
+    auto backend = ZenitExample::createBackend();
     UIContext ctx;
 
     WindowConfig cfg;
@@ -50,19 +33,18 @@ int main()
         return 1;
     }
 
-    // 1. Load SIL OFL Inter font weights into the context's FreeType/HarfBuzz TextEngine.
-    ctx.textEngine.loadFont("inter", "assets/fonts/Inter/Inter_18pt-Regular.ttf");
-    ctx.textEngine.loadFont("inter-semibold", "assets/fonts/Inter/Inter_18pt-SemiBold.ttf");
-    ctx.textEngine.loadFont("inter-bold", "assets/fonts/Inter/Inter_18pt-Bold.ttf");
+    // 1. Load SIL OFL Inter font weights into the context's TextEngine.
+    ZenitExample::loadDefaultFonts(ctx);
 
     auto &assets = backend->assets();
 
     // 2. Load shared nine-slice texture and post-processing shaders.
-    assets.loadTexture("npatches", "assets/images/npatches_y.png");
-    assets.loadEffect("blur", "assets/shaders/blur.fs");
-    assets.loadEffect("dropShadow", "assets/shaders/drop_shadow.fs");
-    assets.loadEffect("hueShift", "assets/shaders/hue_shift.fs");
-    assets.loadEffect("sepia", "assets/shaders/sepia.fs");
+    const std::string shaderDir = ZenitExample::assetPath("assets/shaders");
+    assets.loadTexture("npatches", ZenitExample::assetPath("assets/images/npatches_y.png"));
+    ctx.loadEffectAsset("blur", shaderDir, "blur");
+    ctx.loadEffectAsset("dropShadow", shaderDir, "drop_shadow");
+    ctx.loadEffectAsset("hueShift", shaderDir, "hue_shift");
+    ctx.loadEffectAsset("sepia", shaderDir, "sepia");;
 
     // 3. Register the custom `sepia` filter in FilterRegistry.
     ctx.filters.add(FilterDef{
@@ -73,9 +55,10 @@ int main()
     });
 
     // 4. Load the showcase stylesheet (co-located with the example).
-    if (!ZMarkup::loadStyleFile("examples/00_demo/theme.zstyle", ctx.theme))
+    const std::string themePath = ZenitExample::assetPath("examples/00_demo/theme.zstyle");
+    if (!ZMarkup::loadStyleFile(themePath, ctx.theme))
     {
-        std::fprintf(stderr, "[00_demo] Failed to load examples/00_demo/theme.zstyle\n");
+        std::fprintf(stderr, "[00_demo] Failed to load %s\n", themePath.c_str());
         backend->shutdown();
         return 1;
     }
@@ -88,21 +71,30 @@ int main()
     constexpr ZenitUI::Color kClearColor{0x11, 0x12, 0x17, 0xFF};
     float smoothedDt = 1.0f / 60.0f;
 
-    while (backend->pollFrame())
-    {
-        const float dt = backend->deltaTime();
-        smoothedDt = smoothedDt * 0.9f + dt * 0.1f;
-        const int fps = (smoothedDt > 0.0001f) ? static_cast<int>(std::lround(1.0f / smoothedDt)) : 0;
+    ZenitExample::runLoop(
+        [&]() -> bool
+        {
+            if (!backend->pollFrame())
+                return false;
 
-        ctx.runFrame(dt);
+            const float dt = backend->deltaTime();
+            smoothedDt = smoothedDt * 0.9f + dt * 0.1f;
+            const int fps = (smoothedDt > 0.0001f) ? static_cast<int>(std::lround(1.0f / smoothedDt)) : 0;
 
-        backend->beginDraw(kClearColor);
-        ctx.renderFrame();
-        backend->endDraw();
+            ctx.runFrame(dt);
 
-        app.tickStats(fps, dt * 1000.0f);
-    }
+            backend->beginDraw(kClearColor);
+            ctx.renderFrame();
+            backend->endDraw();
 
-    backend->shutdown();
+            app.tickStats(fps, dt * 1000.0f);
+            return true;
+        },
+        [&]()
+        {
+            ctx.unmount();
+            backend->shutdown();
+        });
+
     return 0;
 }

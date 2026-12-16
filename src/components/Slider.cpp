@@ -135,13 +135,17 @@ namespace ZenitUI::UI
         r->fillRoundedRect(trackRect, trackRadius, trackColor.withAlpha(op));
 
         Color fillColor = config.enabled ? style.color : Color{100, 100, 105, 255};
-        if (fillStyle.color.is_set)
+        if (fillStyle.background.is_set)
+            fillColor = fillStyle.background.value;
+        else if (fillStyle.color.is_set)
             fillColor = fillStyle.color.value;
         Rect fillRect = {trackRect.x, trackRect.y, trackRect.width * value, trackRect.height};
         r->fillRoundedRect(fillRect, trackRadius, fillColor.withAlpha(op));
 
         Color knobColor = config.enabled ? style.color : Color{130, 130, 135, 255};
-        if (knobStyle.color.is_set)
+        if (knobStyle.background.is_set)
+            knobColor = knobStyle.background.value;
+        else if (knobStyle.color.is_set)
             knobColor = knobStyle.color.value;
         float knobR = knobStyle.radius.is_set
                           ? knobStyle.radius.value.resolveH(innerH * 0.5f, innerH * 0.5f, vp)

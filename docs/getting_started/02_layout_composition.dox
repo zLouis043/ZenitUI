@@ -1,0 +1,214 @@
+/**
+ * \page page_gs_step2 2. Layout & Composition
+ *
+ * \htmlonly
+ * <div class="zt-step-bar">Step 2 of 8 &middot; Layout &amp; Composition</div>
+ * <div class="zt-callout">
+ *   <strong>Goal:</strong> Understand how ZenitUI sizes and arranges widgets,
+ *   then build the responsive structural skeleton of <em>ZenitTasks</em>.
+ * </div>
+ * \endhtmlonly
+ *
+ * ### 1. The Container Toolkit
+ *
+ * Every UI node in ZenitUI derives from `Layout`. Pick the container that
+ * matches how its children should flow:
+ *
+ * | Container | Direction / Behavior | Typical Use |
+ * | --- | --- | --- |
+ * | `VStack` | Vertical Flexbox flow (top to bottom) | Page sections, cards, forms, lists |
+ * | `HStack` | Horizontal Flexbox flow (left to right) | Toolbars, input + button rows, headers |
+ * | `Stack` | Overlapping Z-layers (anchored by alignment) | Badges over icons, overlays, centered modals |
+ * | `ScrollView` | Viewport clipper with smooth scrolling | Long lists or pages taller than the window |
+ * | `Grid` | 2D rows &amp; columns (`grid-template-columns`, `fr`, `repeat()`) | Dashboards and multi-column forms (see \ref 15_grid_dashboard/main.cpp "15_grid_dashboard") |
+ *
+ * ---
+ *
+ * ### 2. Sizing Units & Flexibility
+ *
+ * - **`px` and `%`:** fixed pixels (`padding: 20px`) or percentage of parent (`width: 100%`).
+ * - **`auto` (default):** shrink-wraps the child's intrinsic content size.
+ * - **`max-width` + `margin: auto`:** centers content on wide monitors while filling narrow windows.
+ * - **`flex="1"` + `wrap="true"`:** inside an `HStack`, a child with `flex="1"` absorbs leftover space, while `wrap="true"` wraps onto a new line once a child hits its `min-width`.
+ *
+ * \code{.txt}
+ * // Input stretches to fill the row, then wraps cleanly below 180px:
+ * HStack width="100%" gap="10px" wrap="true" align-items="center" {
+ *     TextInput@newTask flex="1" min-width="180px" placeholder="Add a task..."
+ *     Button@addBtn "+ Add"
+ * }
+ * \endcode
+ *
+ * ---
+ *
+ * ### 3. Main Axis vs Cross Axis
+ *
+ * Every `VStack` and `HStack` aligns children with three properties:
+ *
+ * - **`gap`** — spacing *between* siblings (never adds outer margin).
+ * - **`justify`** — distribution along the **main axis** (`start`, `center`, `end`, `space-between`).
+ * - **`align-items`** — alignment along the **cross axis** (`start`, `center`, `end`, `stretch`).
+ *
+ * \code{.txt}
+ * HStack width="100%" justify="space-between" align-items="center" wrap="true" gap="12px" {
+ *     VStack gap="3px" {
+ *         Text.title "ZenitTasks"
+ *         Text.muted "Step 2 — Layout skeleton"
+ *     }
+ *     HStack gap="8px" {
+ *         Button "Light Theme"
+ *         Button "Inspector"
+ *     }
+ * }
+ * \endcode
+ *
+ * ---
+ *
+ * ### 4. The *ZenitTasks* Structural Blueprint
+ *
+ * Composing a root `ScrollView`, a centered `.shell`, and two stacked `.card`
+ * containers gives us the skeleton we will style in Step 3:
+ *
+ * \code{.txt}
+ * ScrollView.page {
+ *     VStack.shell {
+ *         HStack.header { ... }        // Title left, toolbar buttons right
+ *         VStack.card {
+ *             HStack { ... }           // TextInput (flex=1) + Add button
+ *             HStack { ... }           // Filter tabs + Search bar
+ *         }
+ *         VStack.card {
+ *             VStack.empty-box { ... } // Task list area (empty for now)
+ *         }
+ *     }
+ * }
+ * \endcode
+ *
+ * \htmlonly
+ * <div class="zt-tip">
+ *   <strong>Try resizing the window:</strong> Drag the window narrower than
+ *   450 px — the input bar and header wrap cleanly onto new lines instead of
+ *   clipping off screen.
+ * </div>
+ * <details class="zt-checkpoint">
+ *   <summary>Checkpoint: Full runnable <code>main.cpp</code> for Step 2</summary>
+ * \endhtmlonly
+ *
+ * \code{.cpp}
+ * #include "ZenitApp.hpp"
+ *
+ * using namespace ZenitUI;
+ *
+ * static constexpr const char *kLayoutStyle = R"zs(
+ *     :root {
+ *         font-size: 14px;
+ *         color: #F1F5F9;
+ *     }
+ *     .page {
+ *         width: 100%;
+ *         height: 100%;
+ *         background: #0D1117;
+ *         padding: 28px 20px;
+ *         overflow-x: hidden;
+ *         overflow-y: auto;
+ *     }
+ *     .shell {
+ *         width: 100%;
+ *         max-width: 720px;
+ *         margin: auto;
+ *         gap: 16px;
+ *     }
+ *     .header {
+ *         width: 100%;
+ *         justify: space-between;
+ *         align-items: center;
+ *         wrap: true;
+ *         gap: 12px;
+ *     }
+ *     .card {
+ *         width: 100%;
+ *         background: #161B26;
+ *         border-width: 1px;
+ *         border-color: #263044;
+ *         radius: 10px;
+ *         padding: 18px;
+ *         gap: 14px;
+ *     }
+ *     .title { font-size: 24px; }
+ *     .muted { font-size: 13px; color: #94A3B8; }
+ *     .input {
+ *         flex: 1;
+ *         min-width: 180px;
+ *         padding: 10px 12px;
+ *         background: #111520;
+ *         border-width: 1px;
+ *         border-color: #263044;
+ *         radius: 8px;
+ *         color: #F1F5F9;
+ *     }
+ *     Button {
+ *         padding: 8px 14px;
+ *         background: #1E293B;
+ *         color: #F1F5F9;
+ *         radius: 8px;
+ *     }
+ *     .empty-box {
+ *         width: 100%;
+ *         padding: 28px 16px;
+ *         align-items: center;
+ *         gap: 6px;
+ *         background: #111520;
+ *         radius: 8px;
+ *     }
+ * )zs";
+ *
+ * static constexpr const char *kMarkup = R"zm(
+ *     ScrollView.page {
+ *         VStack.shell {
+ *             HStack.header {
+ *                 VStack gap="3px" {
+ *                     Text.title "ZenitTasks"
+ *                     Text.muted "Step 2 — Responsive layout skeleton"
+ *                 }
+ *             }
+ *             VStack.card {
+ *                 HStack width="100%" gap="10px" wrap="true" align-items="center" {
+ *                     TextInput.input@newTask placeholder="What needs to be done?"
+ *                     Button@addBtn "+ Add"
+ *                 }
+ *             }
+ *             VStack.card {
+ *                 VStack.empty-box {
+ *                     Text "Task list container"
+ *                     Text.muted wrap="true" "Resize the window to watch the Flexbox layout reflow."
+ *                 }
+ *             }
+ *         }
+ *     }
+ * )zm";
+ *
+ * int main()
+ * {
+ *     App app({
+ *         .title = "ZenitTasks — Step 2",
+ *         .width = 860,
+ *         .height = 600,
+ *         .minWidth = 360,
+ *         .minHeight = 380,
+ *     });
+ *     if (!app.isReady())
+ *         return 1;
+ *
+ *     app.loadStyle(kLayoutStyle);
+ *     return app.run(app.buildMarkup(kMarkup));
+ * }
+ * \endcode
+ *
+ * \htmlonly
+ * </details>
+ * <div class="zt-nav">
+ *   <a href="page_gs_step1.html">&larr; Previous: 1. Setup &amp; First Window</a>
+ *   <a class="zt-next" href="page_gs_step3.html">Next: 3. Styling, Parts &amp; Themes &rarr;</a>
+ * </div>
+ * \endhtmlonly
+ */

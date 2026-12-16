@@ -154,7 +154,7 @@ namespace ZenitUI
 			return Color{v, v, v, v};
 		}
 
-		inline void blitCachedLayer(IRenderer *renderer,
+		inline void blitCachedLayer(Renderer *renderer,
 									TargetHandle target,
 									const Rect &srcRect,
 									const Rect &region,
@@ -713,9 +713,9 @@ namespace ZenitUI
 		if (currentEffect_.valid() && renderer->supports(Feature::Effects))
 			renderer->pushEffect(currentEffect_);
 
-		renderChrome(globalOp, renderStyle);
-		renderContent(globalOp, renderStyle);
-		drawChildren(globalOp);
+		renderChrome(1.0f, renderStyle);
+		renderContent(1.0f, renderStyle);
+		drawChildren(1.0f);
 
 		if (currentEffect_.valid() && renderer->supports(Feature::Effects))
 			renderer->popEffect();

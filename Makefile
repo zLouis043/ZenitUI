@@ -14,6 +14,17 @@ CMAKE        ?= cmake
 BACKEND      ?= raylib
 FORCE_CONFIG ?= 0
 
+WEB_BUILD_DIR ?= $(BUILD_DIR)/web
+WEB_BACKEND   ?= sdl3_opengl
+WEB_PORT      ?= 5173
+EMCMAKE       ?= emcmake
+
+ifeq ($(OS),Windows_NT)
+  PYTHON ?= python
+else
+  PYTHON ?= python3
+endif
+
 ifeq ($(OS),Windows_NT)
   EXE   := .exe
   NPROC := $(NUMBER_OF_PROCESSORS)
@@ -114,6 +125,19 @@ define configure
 	fi
 endef
 
+WEB_CMAKE_FLAGS   := $(CMAKE_GEN) -DCMAKE_BUILD_TYPE=$(BUILD_TYPE) -DZENITUI_TEXT_BACKEND=$(TEXT_BACKEND) -Wno-deprecated
+WEB_BUILD_CMD     := $(CMAKE) --build $(WEB_BUILD_DIR) --parallel $(JOBS)
+WEB_CONFIG_MARKER := $(WEB_BUILD_DIR)/.config
+
+define configure_web
+	@mkdir -p $(WEB_BUILD_DIR)
+	@WANT_CFG="$(BUILD_TYPE)|$(TEXT_BACKEND)|$(1)"; \
+	if [ "$(FORCE_CONFIG)" = "1" ] || [ ! -f "$(WEB_BUILD_DIR)/CMakeCache.txt" ] || [ ! -f "$(WEB_CONFIG_MARKER)" ] || [ "$$(cat $(WEB_CONFIG_MARKER))" != "$$WANT_CFG" ]; then \
+	    $(EMCMAKE) $(CMAKE) -S . -B $(WEB_BUILD_DIR) $(WEB_CMAKE_FLAGS) $(1) && \
+	    printf '%s' "$$WANT_CFG" > $(WEB_CONFIG_MARKER); \
+	fi
+endef
+
 # --- Targets -----------------------------------------------------------------
 all: libzenit tests
 
@@ -181,8 +205,42 @@ docgen:
 	@./$(BUILD_DIR)/zenit_docgen$(EXE) $(BUILD_DIR)/docs
 
 docs: docgen
-	cmake -P docs/gen_examples.cmake
+	cmake -DWEB_DEMOS_DIR="$(CURDIR)/$(WEB_BUILD_DIR)/examples/bin" -P docs/gen_examples.cmake
 	cmake -P docs/gen_backends.cmake
 	doxygen Doxyfile
+	@if [ -d "$(WEB_BUILD_DIR)/examples/bin" ]; then \
+	    rm -rf "$(BUILD_DIR)/docs/html/demos"; \
+	    mkdir -p "$(BUILD_DIR)/docs/html/demos"; \
+	    cp -r "$(WEB_BUILD_DIR)/examples/bin/." "$(BUILD_DIR)/docs/html/demos/"; \
+	    echo "[docs] Embedded WebAssembly demos -> $(BUILD_DIR)/docs/html/demos/"; \
+	fi
 
-.PHONY: all libzenit tests test-verbose test examples run-% bench bench-run bench-backend bench-backend-run bench-update clean rebuild dist dist-all docgen docs
+docs-web: web-examples docs
+
+docs-serve:
+	@echo "Serving $(BUILD_DIR)/docs/html on http://127.0.0.1:$(WEB_PORT)/"
+	@$(PYTHON) -m http.server $(WEB_PORT) --bind 127.0.0.1 --directory $(BUILD_DIR)/docs/html
+
+shaders:
+	cmake -P tools/compile_shaders.cmake
+
+web-examples:
+	$(call configure_web,-DZENITUI_BUILD_TESTS=OFF -DZENITUI_BUILD_EXAMPLES=ON -DZENITUI_BUILD_BENCHMARKS=OFF -DZENITUI_INSTALL=OFF -DZENITUI_EXAMPLES_BACKEND=$(WEB_BACKEND) -DZENITUI_DEMO_BACKEND=$(WEB_BACKEND) -DZENITUI_BACKENDS="")
+	@$(WEB_BUILD_CMD)
+
+web-build-%:
+	$(call configure_web,-DZENITUI_BUILD_TESTS=OFF -DZENITUI_BUILD_EXAMPLES=ON -DZENITUI_BUILD_BENCHMARKS=OFF -DZENITUI_INSTALL=OFF -DZENITUI_EXAMPLES_BACKEND=$(WEB_BACKEND) -DZENITUI_DEMO_BACKEND=$(WEB_BACKEND) -DZENITUI_BACKENDS="")
+	@$(WEB_BUILD_CMD) --target $*
+
+web-serve:
+	@echo "Serving $(WEB_BUILD_DIR)/examples/bin on http://127.0.0.1:$(WEB_PORT)/"
+	@$(PYTHON) -m http.server $(WEB_PORT) --bind 127.0.0.1 --directory $(WEB_BUILD_DIR)/examples/bin
+
+web-run-%: web-build-%
+	@echo "Open http://127.0.0.1:$(WEB_PORT)/$*/ (Ctrl+C to stop)"
+	@$(PYTHON) -m http.server $(WEB_PORT) --bind 127.0.0.1 --directory $(WEB_BUILD_DIR)/examples/bin
+
+web-clean:
+	rm -rf $(WEB_BUILD_DIR)
+
+.PHONY: all libzenit tests test-verbose test examples run-% bench bench-run bench-backend bench-backend-run bench-update clean rebuild dist dist-all docgen docs docs-web docs-serve shaders web-examples web-build-% web-run-% web-serve web-clean

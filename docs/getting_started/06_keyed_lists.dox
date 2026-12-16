@@ -1,0 +1,476 @@
+/**
+ * \page page_gs_step6 6. Keyed Lists, Search & Filters
+ *
+ * \htmlonly
+ * <div class="zt-step-bar">Step 6 of 8 &middot; Keyed Lists, Search &amp; Filters</div>
+ * <div class="zt-callout">
+ *   <strong>Goal:</strong> Combine a <code>TaskItem</code> prefab with keyed
+ *   <code>Each</code> reconciliation, empty-state fallbacks, live search, and
+ *   <code>All</code> / <code>Active</code> / <code>Done</code> filters to finish
+ *   <em>ZenitTasks</em>.
+ * </div>
+ * \endhtmlonly
+ *
+ * ### 1. Define the `TaskItem` Row Prefab
+ *
+ * Register a second prefab dedicated to each task row. Because every prefab
+ * instance owns its own local `@ref` table (`@done`, `@title`, `@meta`,
+ * `@prio`, `@del`), rows never collide:
+ *
+ * \code{.cpp}
+ * static constexpr const char *kTaskItemPrefab = R"zm(
+ *     HStack.task-row {
+ *         Checkbox@done checked="false"
+ *         VStack flex="1" min-width="0px" gap="2px" {
+ *             Text.task-title@title wrap="true" ""
+ *             Text.muted@meta wrap="true" ""
+ *         }
+ *         Button.tag-btn@prio "Low"
+ *         Button.del-btn@del "x"
+ *     }
+ * )zm";
+ *
+ * ZMarkup::registerPrefab(app.context(), "TaskItem", kTaskItemPrefab);
+ * \endcode
+ *
+ * ---
+ *
+ * ### 2. Declare `Each@ref` with an Automatic Empty State
+ *
+ * Inside the bottom `SectionCard`, point `Each@tasks` at `prefab="TaskItem"`.
+ * Any children placed inside `Each { ... }` act as a **fallback** whenever the
+ * filtered vector is empty:
+ *
+ * \code{.txt}
+ * SectionCard {
+ *     HStack slot="header" width="100%" justify="space-between" align-items="center" {
+ *         Text.section-title "Tasks"
+ *         Text.muted "Slot fallback active in footer"
+ *     }
+ *
+ *     VStack width="100%" gap="8px" {
+ *         Each@tasks prefab="TaskItem" {
+ *             VStack.empty-box {
+ *                 Text "No matching tasks"
+ *                 Text.muted wrap="true" "Add a task above or clear your active filter."
+ *             }
+ *         }
+ *     }
+ * }
+ * \endcode
+ *
+ * ---
+ *
+ * ### 3. Keyed Reconciliation: `onCreate` vs `onUpdate`
+ *
+ * `ui.bindEachKeyed(...)` matches items by stable key (`t.id`), reusing
+ * existing `Layout` nodes across edits, filters, and reorders so hover, focus,
+ * and transitions stay intact:
+ *
+ * | Callback | When It Runs | What Belongs Inside |
+ * | --- | --- | --- |
+ * | **Key extractor** | Every update | Return a stable ID (`t.id`), never the vector index |
+ * | **`onCreate`** | **Once** per new key | Wire `onToggleRef` and `onClickRef` capturing `const int id = t.id` |
+ * | **`onUpdate`** | Every state change | Refresh text (`setTextRef`), classes (`toggleClassRef`), and `Checkbox::setChecked` |
+ *
+ * \code{.cpp}
+ * ui.bindEachKeyed(
+ *     "tasks",
+ *     state->visibleTasks,
+ *     [](const Task &t) { return t.id; },
+ *
+ *     // Runs ONCE per unique task.id
+ *     [state, syncView](ZMarkup::UINode &row, const Task &t) {
+ *         const int id = t.id;
+ *         row.onToggleRef("done", [state, id, syncView](bool checked) {
+ *             for (auto &item : state->all)
+ *                 if (item.id == id) item.done = checked;
+ *             syncView();
+ *         });
+ *         row.onClickRef("del", [state, id, syncView]() {
+ *             auto &v = state->all;
+ *             v.erase(std::remove_if(v.begin(), v.end(),
+ *                 [id](const Task &x) { return x.id == id; }), v.end());
+ *             syncView();
+ *         });
+ *     },
+ *
+ *     // Runs on every state change — updates existing nodes in place
+ *     [](ZMarkup::UINode &row, const Task &t, size_t) {
+ *         row.setTextRef("title", t.title);
+ *         row.setTextRef("meta", t.done ? "Completed" : "Active");
+ *         if (auto cb = row.ref<UI::Checkbox>("done"))
+ *             cb->setChecked(t.done);
+ *     },
+ *     false);
+ * \endcode
+ *
+ * ---
+ *
+ * ### 4. Live Search & Status Filters
+ *
+ * Wire `search->onTextChanged` and the `All` / `Active` / `Done` filter tabs to
+ * recompute `state->visibleTasks` inside `syncView()`:
+ *
+ * \code{.cpp}
+ * if (auto search = ui.ref<UI::TextInput>("search")) {
+ *     search->onTextChanged = [state, syncView](const std::string &q) {
+ *         state->query = q;
+ *         syncView();
+ *     };
+ * }
+ *
+ * ui.onClickRef("fAll",    [state, syncView]() { state->filter = Filter::All;    syncView(); });
+ * ui.onClickRef("fActive", [state, syncView]() { state->filter = Filter::Active; syncView(); });
+ * ui.onClickRef("fDone",   [state, syncView]() { state->filter = Filter::Done;   syncView(); });
+ * \endcode
+ *
+ * ---
+ *
+ * ### 5. Checkpoint: Complete Task Manager (Before DevTools)
+ *
+ * This checkpoint combines everything from Steps 1–6 into the complete
+ * **ZenitTasks** app. In Step 7 we will add just three lines to enable the
+ * runtime `Inspector` and compile the exact same file to WebAssembly.
+ *
+ * \htmlonly
+ * <details class="zt-checkpoint">
+ *   <summary>Checkpoint: Full runnable <code>main.cpp</code> for Step 6</summary>
+ * \endhtmlonly
+ *
+ * \code{.cpp}
+ * #include "ZenitApp.hpp"
+ * #include <algorithm>
+ * #include <cctype>
+ * #include <memory>
+ * #include <string>
+ * #include <vector>
+ *
+ * using namespace ZenitUI;
+ *
+ * static constexpr const char *kStyle = R"zs(
+ *     :root {
+ *         --bg: #0D1117;
+ *         --surface: #161B26;
+ *         --surface-2: #111520;
+ *         --border: #263044;
+ *         --border-hover: #3B4B6B;
+ *         --text: #F1F5F9;
+ *         --muted: #94A3B8;
+ *         --accent: #3B82F6;
+ *         --accent-hover: #60A5FA;
+ *         --accent-soft: #1E3A5F;
+ *         --danger-bg: #451A1A;
+ *         --danger-border: #7F1D1D;
+ *         --danger-text: #FCA5A5;
+ *         --checkbox-border: #64748B;
+ *         font-size: 14px;
+ *         color: var(--text);
+ *     }
+ *     .page.light {
+ *         --bg: #F1F5F9;
+ *         --surface: #FFFFFF;
+ *         --surface-2: #F8FAFC;
+ *         --border: #CBD5E1;
+ *         --border-hover: #94A3B8;
+ *         --text: #0F172A;
+ *         --muted: #475569;
+ *         --accent: #2563EB;
+ *         --accent-hover: #1D4ED8;
+ *         --accent-soft: #DBEAFE;
+ *         --danger-bg: #FEE2E2;
+ *         --danger-border: #FCA5A5;
+ *         --danger-text: #B91C1C;
+ *         --checkbox-border: #475569;
+ *     }
+ *     .page {
+ *         width: 100%;
+ *         height: 100%;
+ *         background: var(--bg);
+ *         color: var(--text);
+ *         padding: 28px 20px;
+ *         overflow-x: hidden;
+ *         overflow-y: auto;
+ *         transition-time: 0.16;
+ *     }
+ *     .shell { width: 100%; max-width: 720px; margin: auto; gap: 16px; }
+ *     .header { width: 100%; justify: space-between; align-items: center; wrap: true; gap: 12px; }
+ *     .title { font-size: 26px; color: var(--text); }
+ *     .muted { font-size: 13px; color: var(--muted); }
+ *     .section-card { width: 100%; background: var(--surface); border-width: 1px; border-color: var(--border); radius: 12px; overflow: hidden; }
+ *     .section-header { width: 100%; padding: 12px 18px; background: var(--surface-2); border-bottom: 1px; border-color: var(--border); align-items: center; }
+ *     .section-title { font-size: 15px; color: var(--text); }
+ *     .section-body { width: 100%; padding: 18px; gap: 14px; }
+ *     .section-footer { width: 100%; padding: 11px 18px; background: var(--surface-2); border-top: 1px; border-color: var(--border); align-items: center; }
+ *     .badge { padding: 4px 10px; radius: 999px; background: var(--accent-soft); border-width: 1px; border-color: var(--border); color: var(--accent); font-size: 12px; }
+ *     TextInput.input { flex: 1; min-width: 180px; background: var(--surface-2); border-width: 1px; border-color: var(--border); radius: 8px; padding: 10px 12px; color: var(--text); }
+ *     TextInput.input:focus { border-color: var(--accent); }
+ *     TextInput.input::placeholder { color: var(--muted); }
+ *     TextInput.input::cursor { color: var(--accent); }
+ *     TextInput.input::selection { background: var(--accent-soft); }
+ *     Checkbox::box { background: var(--surface); border-width: 2px; border-color: var(--checkbox-border); radius: 5px; transition-time: 0.12; }
+ *     Checkbox:hover::box { border-color: var(--accent); }
+ *     Checkbox:checked::box { background: var(--accent); border-color: var(--accent); }
+ *     Checkbox::mark { color: #FFFFFF; }
+ *     Button.btn-primary { padding: 10px 18px; radius: 8px; background: var(--accent); color: #FFFFFF; cursor: pointer; transition-time: 0.12; ease: ease-out-quad; }
+ *     Button.btn-primary:hover { background: var(--accent-hover); }
+ *     Button.btn-primary:pressed { scale: 0.98; }
+ *     Button.btn-ghost { padding: 7px 13px; radius: 8px; background: var(--surface-2); border-width: 1px; border-color: var(--border); color: var(--muted); cursor: pointer; transition-time: 0.12; }
+ *     Button.btn-ghost:hover { border-color: var(--border-hover); color: var(--text); }
+ *     Button.btn-ghost.active { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
+ *     Button.btn-danger { padding: 7px 13px; radius: 8px; background: var(--danger-bg); border-width: 1px; border-color: var(--danger-border); color: var(--danger-text); cursor: pointer; transition-time: 0.12; }
+ *     Button.btn-danger:hover { background: #DC2626; border-color: #DC2626; color: #FFFFFF; }
+ *     .task-row { width: 100%; padding: 11px 14px; radius: 9px; background: var(--surface-2); border-width: 1px; border-color: var(--border); gap: 12px; align-items: center; transition-time: 0.12; }
+ *     .task-row:hover { border-color: var(--border-hover); }
+ *     .task-row.done { opacity: 0.62; }
+ *     .task-title { flex: 1; min-width: 0px; color: var(--text); }
+ *     .task-row.done .task-title { color: var(--muted); }
+ *     Button.tag-btn { padding: 4px 10px; radius: 999px; font-size: 12px; background: var(--surface); border-width: 1px; border-color: var(--border); color: var(--muted); cursor: pointer; }
+ *     Button.tag-btn.prio-med { border-color: #D97706; color: #F59E0B; }
+ *     Button.tag-btn.prio-high { border-color: #DC2626; color: #F87171; }
+ *     Button.del-btn { padding: 5px 10px; radius: 6px; background: var(--surface); border-width: 1px; border-color: var(--border); color: var(--muted); font-size: 12px; cursor: pointer; }
+ *     Button.del-btn:hover { background: #DC2626; border-color: #DC2626; color: #FFFFFF; }
+ *     .empty-box { width: 100%; padding: 28px 16px; radius: 10px; background: var(--surface-2); border-width: 1px; border-color: var(--border); align-items: center; gap: 6px; }
+ *     @media (max-width: 560px) {
+ *         .page { padding: 16px 12px; }
+ *         .section-body { padding: 14px; }
+ *         .title { font-size: 21px; }
+ *     }
+ * )zs";
+ *
+ * static constexpr const char *kSectionCardPrefab = R"zm(
+ *     VStack.section-card {
+ *         HStack.section-header {
+ *             Slot name="header" { Text.section-title "Section" }
+ *         }
+ *         VStack.section-body {
+ *             Slot { Text.muted "No content provided." }
+ *         }
+ *         HStack.section-footer {
+ *             Slot name="footer" {
+ *                 Text.muted wrap="true" "Tip: Click any priority tag to cycle Low / Med / High."
+ *             }
+ *         }
+ *     }
+ * )zm";
+ *
+ * static constexpr const char *kTaskItemPrefab = R"zm(
+ *     HStack.task-row {
+ *         Checkbox@done checked="false"
+ *         VStack flex="1" min-width="0px" gap="2px" {
+ *             Text.task-title@title wrap="true" ""
+ *             Text.muted@meta wrap="true" ""
+ *         }
+ *         Button.tag-btn@prio "Low"
+ *         Button.del-btn@del "x"
+ *     }
+ * )zm";
+ *
+ * static constexpr const char *kMarkup = R"zm(
+ *     ScrollView.page@page {
+ *         VStack.shell {
+ *             HStack.header {
+ *                 VStack gap="3px" {
+ *                     Text.title "ZenitTasks"
+ *                     Text.muted "Step 6 — Keyed lists, live search & filters"
+ *                 }
+ *                 Button.btn-ghost@themeBtn "Light Theme"
+ *             }
+ *             SectionCard {
+ *                 HStack slot="header" width="100%" justify="space-between" align-items="center" wrap="true" gap="8px" {
+ *                     Text.section-title "Workspace"
+ *                     Text.badge@backendBadge ""
+ *                 }
+ *                 HStack width="100%" gap="10px" wrap="true" align-items="center" {
+ *                     TextInput.input@newTask placeholder="What needs to be done? (Press Enter)"
+ *                     Button.btn-primary@addBtn "+ Add"
+ *                 }
+ *                 HStack width="100%" gap="10px" wrap="true" align-items="center" justify="space-between" {
+ *                     HStack gap="8px" wrap="true" align-items="center" {
+ *                         Button.btn-ghost.active@fAll "All"
+ *                         Button.btn-ghost@fActive "Active"
+ *                         Button.btn-ghost@fDone "Done"
+ *                     }
+ *                     TextInput.input@search placeholder="Filter tasks..."
+ *                 }
+ *                 HStack slot="footer" width="100%" gap="10px" wrap="true" align-items="center" justify="space-between" {
+ *                     Text.badge@progressBadge "0 / 0 completed (0%)"
+ *                     If@hasDone { Button.btn-danger@clearDone "Clear Done" }
+ *                 }
+ *             }
+ *             SectionCard {
+ *                 HStack slot="header" width="100%" justify="space-between" align-items="center" wrap="true" gap="8px" {
+ *                     Text.section-title "Tasks"
+ *                     Text.muted "Slot fallback active in footer"
+ *                 }
+ *                 VStack width="100%" gap="8px" {
+ *                     Each@tasks prefab="TaskItem" {
+ *                         VStack.empty-box {
+ *                             Text "No matching tasks"
+ *                             Text.muted wrap="true" "Add a task above or clear your active filter."
+ *                         }
+ *                     }
+ *                 }
+ *             }
+ *         }
+ *     }
+ * )zm";
+ *
+ * enum class Filter { All, Active, Done };
+ *
+ * struct Task {
+ *     int id{0};
+ *     std::string title;
+ *     int priority{1};
+ *     bool done{false};
+ *     bool operator==(const Task &) const = default;
+ * };
+ *
+ * struct AppState {
+ *     std::vector<Task> all;
+ *     int nextId{1};
+ *     Filter filter{Filter::All};
+ *     std::string query;
+ *     bool lightTheme{false};
+ *     Bindable<std::vector<Task>> visibleTasks;
+ *     Bindable<bool> hasDone{false};
+ * };
+ *
+ * static const char *priorityName(int p) { return p == 2 ? "High" : (p == 1 ? "Med" : "Low"); }
+ *
+ * static bool containsInsensitive(std::string_view haystack, std::string_view needle) {
+ *     if (needle.empty()) return true;
+ *     auto toLower = [](unsigned char c) { return static_cast<char>(std::tolower(c)); };
+ *     std::string h(haystack.size(), '\0'), n(needle.size(), '\0');
+ *     std::transform(haystack.begin(), haystack.end(), h.begin(), toLower);
+ *     std::transform(needle.begin(), needle.end(), n.begin(), toLower);
+ *     return h.find(n) != std::string::npos;
+ * }
+ *
+ * int main()
+ * {
+ *     App app({ .title = "ZenitTasks — Step 6", .width = 860, .height = 680, .minWidth = 380, .minHeight = 420 });
+ *     if (!app.isReady()) return 1;
+ *
+ *     app.loadStyle(kStyle);
+ *     ZMarkup::registerPrefab(app.context(), "SectionCard", kSectionCardPrefab);
+ *     ZMarkup::registerPrefab(app.context(), "TaskItem", kTaskItemPrefab);
+ *
+ *     auto ui = app.buildMarkup(kMarkup);
+ *     auto state = std::make_shared<AppState>();
+ *     ui.root()->retainObject(state);
+ *     ui.setTextRef("backendBadge", std::string(app.backendName()));
+ *     ui.bindCondition("hasDone", state->hasDone, true);
+ *
+ *     ZMarkup::WeakUINode uiWeak = ui.weak();
+ *     auto syncView = [state, uiWeak]() {
+ *         std::vector<Task> visible;
+ *         size_t doneCount = 0;
+ *         for (const auto &t : state->all) {
+ *             if (t.done) ++doneCount;
+ *             const bool matchFilter = state->filter == Filter::All ||
+ *                 (state->filter == Filter::Active && !t.done) ||
+ *                 (state->filter == Filter::Done && t.done);
+ *             if (matchFilter && containsInsensitive(t.title, state->query))
+ *                 visible.push_back(t);
+ *         }
+ *         state->hasDone.set(doneCount > 0);
+ *         state->visibleTasks.set(std::move(visible));
+ *         if (auto locked = uiWeak.lock()) {
+ *             const int pct = state->all.empty() ? 0 : static_cast<int>((doneCount * 100) / state->all.size());
+ *             locked->setTextRef("progressBadge",
+ *                 std::to_string(doneCount) + " / " + std::to_string(state->all.size()) +
+ *                 " completed (" + std::to_string(pct) + "%)");
+ *             locked->toggleClassRef("fAll", "active", state->filter == Filter::All);
+ *             locked->toggleClassRef("fActive", "active", state->filter == Filter::Active);
+ *             locked->toggleClassRef("fDone", "active", state->filter == Filter::Done);
+ *         }
+ *     };
+ *
+ *     ui.bindEachKeyed(
+ *         "tasks", state->visibleTasks,
+ *         [](const Task &t) { return t.id; },
+ *         [state, syncView](ZMarkup::UINode &row, const Task &t) {
+ *             const int id = t.id;
+ *             row.onToggleRef("done", [state, id, syncView](bool checked) {
+ *                 for (auto &item : state->all) if (item.id == id) item.done = checked;
+ *                 syncView();
+ *             });
+ *             row.onClickRef("prio", [state, id, syncView]() {
+ *                 for (auto &item : state->all) if (item.id == id) item.priority = (item.priority + 1) % 3;
+ *                 syncView();
+ *             });
+ *             row.onClickRef("del", [state, id, syncView]() {
+ *                 auto &v = state->all;
+ *                 v.erase(std::remove_if(v.begin(), v.end(), [id](const Task &x) { return x.id == id; }), v.end());
+ *                 syncView();
+ *             });
+ *         },
+ *         [](ZMarkup::UINode &row, const Task &t, size_t) {
+ *             row.setTextRef("title", t.title);
+ *             row.setTextRef("meta", t.done ? "Completed" : "Active");
+ *             row.setButtonTextRef("prio", priorityName(t.priority));
+ *             row.toggleClassRef("prio", "prio-med", t.priority == 1);
+ *             row.toggleClassRef("prio", "prio-high", t.priority == 2);
+ *             if (t.done) row.root()->addClass("done"); else row.root()->removeClass("done");
+ *             if (auto cb = row.ref<UI::Checkbox>("done")) cb->setChecked(t.done);
+ *         },
+ *         false);
+ *
+ *     auto addTask = [state, uiWeak, syncView]() {
+ *         auto locked = uiWeak.lock();
+ *         if (!locked) return;
+ *         auto input = locked->ref<UI::TextInput>("newTask");
+ *         if (!input || input->getText().empty()) return;
+ *         state->all.push_back({ state->nextId++, input->getText(), 1, false });
+ *         input->clear();
+ *         syncView();
+ *     };
+ *
+ *     if (auto input = ui.ref<UI::TextInput>("newTask"))
+ *         input->onSubmit = [addTask](const std::string &) { addTask(); };
+ *     if (auto search = ui.ref<UI::TextInput>("search"))
+ *         search->onTextChanged = [state, syncView](const std::string &q) { state->query = q; syncView(); };
+ *
+ *     ui.onClickRef("addBtn", addTask);
+ *     ui.onClickRef("fAll", [state, syncView]() { state->filter = Filter::All; syncView(); });
+ *     ui.onClickRef("fActive", [state, syncView]() { state->filter = Filter::Active; syncView(); });
+ *     ui.onClickRef("fDone", [state, syncView]() { state->filter = Filter::Done; syncView(); });
+ *     ui.onClickRef("clearDone", [state, syncView]() {
+ *         auto &v = state->all;
+ *         v.erase(std::remove_if(v.begin(), v.end(), [](const Task &x) { return x.done; }), v.end());
+ *         syncView();
+ *     });
+ *     ui.onClickRef("themeBtn", [state, uiWeak, &app]() {
+ *         state->lightTheme = !state->lightTheme;
+ *         app.setClearColor(state->lightTheme ? Color{241, 245, 249, 255} : Color{13, 17, 23, 255});
+ *         if (auto locked = uiWeak.lock()) {
+ *             locked->toggleClassRef("page", "light", state->lightTheme);
+ *             locked->setButtonTextRef("themeBtn", state->lightTheme ? "Dark Theme" : "Light Theme");
+ *         }
+ *     });
+ *
+ *     state->all = {
+ *         { state->nextId++, "Link ZenitUI::App with zero backend boilerplate", 2, true },
+ *         { state->nextId++, "Inspect SectionCard named slots and fallback footer", 1, false },
+ *         { state->nextId++, "Toggle Dark / Light theme to test CSS variables & ::part", 2, false },
+ *     };
+ *     syncView();
+ *     return app.run(ui);
+ * }
+ * \endcode
+ *
+ * \htmlonly
+ * </details>
+ * <div class="zt-tip">
+ *   <strong>Scaling to 10,000+ rows?</strong> Switch from <code>Each</code> to
+ *   <code>UI::VirtualList</code> or <code>UI::Table</code> (see
+ *   <code>08_virtual_list</code> and <code>16_data_table</code>) to recycle a
+ *   fixed pool of visible rows at 60 FPS.
+ * </div>
+ * <div class="zt-nav">
+ *   <a href="page_gs_step5.html">&larr; Previous: 5. Reusable Prefabs &amp; Slots</a>
+ *   <a class="zt-next" href="page_gs_step7.html">Next: 7. DevTools &amp; WebAssembly &rarr;</a>
+ * </div>
+ * \endhtmlonly
+ */

@@ -3,6 +3,10 @@
 #include "ZenitUI.hpp"
 #include "Backend.hpp"
 
+#if defined(__EMSCRIPTEN__)
+#include <emscripten.h>
+#endif
+
 #define ZENITUI_HEADER_STR_IMPL(x) #x
 #define ZENITUI_HEADER_STR(x) ZENITUI_HEADER_STR_IMPL(x)
 
@@ -96,19 +100,52 @@ namespace ZenitExample
 		anyCjk |= tryLoadFirst("cjk-sc", {"/System/Library/Fonts/PingFang.ttc", "/System/Library/Fonts/STHeiti Light.ttc"});
 		anyCjk |= tryLoadFirst("cjk-kr", {"/System/Library/Fonts/AppleSDGothicNeo.ttc"});
 #else
-		anyCjk |= tryLoadFirst("cjk-jp", {
-			"/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc",
-			"/usr/share/fonts/noto-cjk/NotoSansCJK-Regular.ttc",
-			"/usr/share/fonts/truetype/noto/NotoSansCJK-Regular.ttc",
-			"/usr/share/fonts/truetype/droid/DroidSansFallbackFull.ttf"});
-		anyCjk |= tryLoadFirst("cjk-sc", {
-			"/usr/share/fonts/truetype/wqy/wqy-zenhei.ttc",
-			"/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc"});
-		anyCjk |= tryLoadFirst("cjk-kr", {
-			"/usr/share/fonts/truetype/nanum/NanumGothic.ttf",
-			"/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc"});
+		anyCjk |= tryLoadFirst("cjk-jp", {"/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc",
+										  "/usr/share/fonts/noto-cjk/NotoSansCJK-Regular.ttc",
+										  "/usr/share/fonts/truetype/noto/NotoSansCJK-Regular.ttc",
+										  "/usr/share/fonts/truetype/droid/DroidSansFallbackFull.ttf"});
+		anyCjk |= tryLoadFirst("cjk-sc", {"/usr/share/fonts/truetype/wqy/wqy-zenhei.ttc",
+										  "/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc"});
+		anyCjk |= tryLoadFirst("cjk-kr", {"/usr/share/fonts/truetype/nanum/NanumGothic.ttf",
+										  "/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc"});
 #endif
 		return anyCjk;
+	}
+
+	/**
+	 * Run a frame loop across both desktop (blocking while-loop) and WebAssembly
+	 * (Emscripten requestAnimationFrame via emscripten_set_main_loop_arg).
+	 * `step()` returns false when the application should exit.
+	 */
+	inline void runLoop(std::function<bool()> step, std::function<void()> onExit = nullptr)
+	{
+#if defined(__EMSCRIPTEN__)
+		struct LoopState
+		{
+			std::function<bool()> step;
+			std::function<void()> onExit;
+		};
+		auto *state = new LoopState{std::move(step), std::move(onExit)};
+		emscripten_set_main_loop_arg(
+			[](void *arg)
+			{
+				auto *st = static_cast<LoopState *>(arg);
+				if (!st->step())
+				{
+					emscripten_cancel_main_loop();
+					if (st->onExit)
+						st->onExit();
+					delete st;
+				}
+			},
+			state, 0, true);
+#else
+		while (step())
+		{
+		}
+		if (onExit)
+			onExit();
+#endif
 	}
 
 	/**
@@ -134,20 +171,26 @@ namespace ZenitExample
 		}
 		ctx.mount(root);
 
-		while (backend->pollFrame())
-		{
-			const float dt = backend->deltaTime();
-			if (onTick)
-				onTick(ctx, dt);
-			ctx.runFrame(dt);
+		runLoop(
+			[&]() -> bool
+			{
+				if (!backend->pollFrame())
+					return false;
+				const float dt = backend->deltaTime();
+				if (onTick)
+					onTick(ctx, dt);
+				ctx.runFrame(dt);
 
-			backend->beginDraw(clearColor);
-			ctx.renderFrame();
-			backend->endDraw();
-		}
-
-		ctx.unmount();
-		backend->shutdown();
+				backend->beginDraw(clearColor);
+				ctx.renderFrame();
+				backend->endDraw();
+				return true;
+			},
+			[&]()
+			{
+				ctx.unmount();
+				backend->shutdown();
+			});
 		return 0;
 	}
 } // namespace ZenitExample

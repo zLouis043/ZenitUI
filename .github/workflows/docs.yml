@@ -17,23 +17,34 @@ permissions:
 jobs:
   deploy:
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     steps:
       - name: Checkout
         uses: actions/checkout@v5
 
-      - name: Cache core FetchContent dependencies
+      - name: Cache FetchContent dependencies (native + Wasm)
         uses: actions/cache@v5
         with:
-          path: build/_deps
-          key: docs-deps-${{ runner.os }}-${{ hashFiles('CMakeLists.txt') }}
+          path: |
+            build/_deps
+            build/web/_deps
+          key: docs-deps-${{ runner.os }}-${{ hashFiles('CMakeLists.txt', 'backends/**/CMakeLists.txt') }}
+          restore-keys: |
+            docs-deps-${{ runner.os }}-
 
       - name: Install build tools, Doxygen and Graphviz
         run: |
           sudo apt-get update
           sudo apt-get install -y cmake ninja-build doxygen graphviz
 
-      - name: Build Doxygen HTML
-        run: make docs
+      - name: Setup Emscripten SDK
+        uses: mymindstorm/setup-emsdk@v14
+        with:
+          version: latest
+          actions-cache-folder: emsdk-cache
+
+      - name: Build WebAssembly demos & Doxygen HTML
+        run: make -j4 docs-web WEB_BACKEND=glfw_opengl
 
       - name: Deploy to GitHub Pages
         uses: peaceiris/actions-gh-pages@v4

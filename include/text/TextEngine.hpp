@@ -30,7 +30,7 @@ namespace ZenitUI
      *  @{
      */
 
-    class IRenderer;
+    class Renderer;
 
     /**
      * \struct FontMetrics
@@ -190,7 +190,7 @@ namespace ZenitUI
         void setLayoutCacheCapacity(size_t maxEntries);
 
         /** \brief Destroy all GPU atlas pages on \p renderer and clear the glyph cache. */
-        void clearAtlas(IRenderer &renderer);
+        void clearAtlas(Renderer &renderer);
 
         /** \brief Clear the cached `TextLayout` entries without touching GPU atlas textures. */
         void clearLayoutCache();
@@ -278,7 +278,7 @@ namespace ZenitUI
          * \param cullRect     Optional layout-local clip rectangle; lines completely outside
          *                     its vertical range are skipped before rasterization and submission.
          */
-        void draw(IRenderer &renderer,
+        void draw(Renderer &renderer,
                   const TextLayout &layout,
                   Rect bounds,
                   Color color,

@@ -1026,41 +1026,13 @@ namespace ZenitUI
 		float maxRadius = std::min(rect.width, rect.height) * 0.5f;
 		float rPx = std::clamp(style.radius.resolveH(maxRadius * 2.0f, maxRadius * 2.0f, vp), 0.0f, maxRadius);
 
-		if (style.boxShadow.enabled)
+		if (style.boxShadow.enabled && style.boxShadow.color.a > 0)
 		{
-			const auto &sh = style.boxShadow;
-			float sx = sh.x.resolveSelfH(rect.width, rect.height, vp);
-			float sy = sh.y.resolveSelfV(rect.width, rect.height, vp);
-			float blur = sh.blur.resolveSelfH(rect.width, rect.height, vp);
-
-			Rect shadowRect = {
-				rect.x + sx,
-				rect.y + sy,
-				rect.width,
-				rect.height};
-
-			Color baseColor = sh.color.withAlpha(op);
-
-			if (blur <= 0.5f)
-			{
-				r->fillRoundedRect(shadowRect, rPx, baseColor);
-			}
-			else
-			{
-				constexpr int LAYERS = 5;
-				for (int i = 0; i < LAYERS; ++i)
-				{
-					float expand = blur * (float)(i + 1) / (float)LAYERS;
-					float alpha = (1.0f - (float)i / (float)LAYERS) * 0.35f;
-					Rect r2 = {
-						shadowRect.x - expand,
-						shadowRect.y - expand,
-						shadowRect.width + expand * 2.0f,
-						shadowRect.height + expand * 2.0f};
-					float rPx2 = std::clamp(rPx + expand, 0.0f, expand + maxRadius);
-					r->fillRoundedRect(r2, rPx2, sh.color.withAlpha(op * alpha));
-				}
-			}
+			const float sx = style.boxShadow.x.resolveSelfH(rect.width, rect.height, vp);
+			const float sy = style.boxShadow.y.resolveSelfV(rect.width, rect.height, vp);
+			const float blur = style.boxShadow.blur.resolveSelfH(rect.width, rect.height, vp);
+			r->drawBoxShadow(rect, rPx, {sx, sy}, blur,
+							 style.boxShadow.color.withAlpha(op));
 		}
 
 		Color bg = style.background.withAlpha(op);

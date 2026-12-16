@@ -2,7 +2,7 @@
 
 /**
  * \file Geometry2D.hpp
- * \brief Shared zero-allocation 2D tessellation helpers for `IRenderer` backends.
+ * \brief Shared zero-allocation 2D tessellation helpers for `Renderer` backends.
  *
  * Every builder emits counter-clockwise triangles in NDC (Y-down logical
  * screen space) so backends with OpenGL back-face culling enabled render
@@ -31,7 +31,7 @@ namespace ZenitUI::Geometry2D
 	 * \brief Fixed-capacity stack mesh returned by `Geometry2D` builders.
 	 *
 	 * Avoids heap allocations during per-frame tessellation while exposing
-	 * `std::span` views directly consumable by `IRenderer::drawGeometry`.
+	 * `std::span` views directly consumable by `Renderer::drawGeometry`.
 	 */
 	template <size_t MaxVertices, size_t MaxIndices>
 	struct StaticMesh
@@ -85,7 +85,7 @@ namespace ZenitUI::Geometry2D
 		bool isSolidFill{false};
 	};
 
-	/** \brief Build the inward-extruded rounded ring for `IRenderer::strokeRoundedRect`. */
+	/** \brief Build the inward-extruded rounded ring for `Renderer::strokeRoundedRect`. */
 	inline RoundedBorderRing buildRoundedBorderRing(Rect r, float radiusPx, float thickness)
 	{
 		RoundedBorderRing ring;

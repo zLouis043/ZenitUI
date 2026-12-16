@@ -1,0 +1,393 @@
+/**
+ * \page page_gs_step5 5. Reusable Prefabs & Slots
+ *
+ * \htmlonly
+ * <div class="zt-step-bar">Step 5 of 8 &middot; Reusable Prefabs &amp; Slots</div>
+ * <div class="zt-callout">
+ *   <strong>Goal:</strong> Extract repeated card chrome into a reusable
+ *   <code>SectionCard</code> prefab with an anonymous default <code>Slot</code>,
+ *   named <code>header</code> / <code>footer</code> slots, and automatic fallback
+ *   content when a caller omits a slot.
+ * </div>
+ * \endhtmlonly
+ *
+ * ### 1. Defining a Prefab with Anonymous & Named Slots
+ *
+ * A **Prefab** is a pre-parsed ZMarkup template registered on `app.context()`
+ * (context-local — never a global singleton). Inside a prefab, `Slot` declares
+ * where caller children should be injected:
+ *
+ * - **`Slot { ... }`** — anonymous default slot; receives any caller child that
+ *   does **not** specify a `slot="..."` attribute.
+ * - **`Slot name="header" { ... }`** — named slot; receives caller children
+ *   tagged with `slot="header"`.
+ * - **Fallback content:** any nodes written inside `Slot { ... }` render
+ *   automatically whenever the caller omits that slot.
+ *
+ * \code{.cpp}
+ * static constexpr const char *kSectionCardPrefab = R"zm(
+ *     VStack.section-card {
+ *         HStack.section-header {
+ *             Slot name="header" {
+ *                 Text.section-title "Section"
+ *             }
+ *         }
+ *         VStack.section-body {
+ *             Slot {
+ *                 Text.muted "No content provided."
+ *             }
+ *         }
+ *         HStack.section-footer {
+ *             Slot name="footer" {
+ *                 Text.muted wrap="true" "Tip: Click any priority tag to cycle Low / Med / High."
+ *             }
+ *         }
+ *     }
+ * )zm";
+ *
+ * ZMarkup::registerPrefab(app.context(), "SectionCard", kSectionCardPrefab);
+ * \endcode
+ *
+ * ---
+ *
+ * ### 2. Routing Children into Slots (and Using Fallbacks)
+ *
+ * Once registered, `SectionCard` can be used like any built-in tag. Notice how
+ * `@ref` handles placed on slotted children remain accessible on the outer
+ * `UINode`, and how extra classes (e.g. `SectionCard.highlight`) merge onto
+ * the prefab's root automatically:
+ *
+ * \code{.txt}
+ * // Card 1 provides all 3 slots: header, default body, and footer.
+ * SectionCard {
+ *     HStack slot="header" width="100%" justify="space-between" align-items="center" {
+ *         Text.section-title "Workspace"
+ *         Text.badge@backendBadge "GLFW + OpenGL"
+ *     }
+ *
+ *     // Unlabeled children route into the anonymous default Slot:
+ *     HStack width="100%" gap="10px" wrap="true" align-items="center" {
+ *         TextInput.input@newTask placeholder="What needs to be done?"
+ *         Button.btn-primary@addBtn "+ Add"
+ *     }
+ *
+ *     HStack slot="footer" width="100%" justify="space-between" align-items="center" {
+ *         Text.badge@summary "0 task(s) stored"
+ *         If@hasTasks {
+ *             Button.btn-danger@clearAll "Clear All"
+ *         }
+ *     }
+ * }
+ *
+ * // Card 2 omits slot="footer" -> the prefab's default fallback footer renders automatically.
+ * SectionCard {
+ *     HStack slot="header" width="100%" justify="space-between" align-items="center" {
+ *         Text.section-title "Tasks"
+ *         Text.muted "Fallback footer active"
+ *     }
+ *     Text@latest wrap="true" "(none yet)"
+ * }
+ * \endcode
+ *
+ * ---
+ *
+ * ### 3. Direct C++ Instantiation (Zero Re-Parsing)
+ *
+ * Prefabs are parsed once at registration time. Besides using them inside
+ * ZMarkup or `Each`, you can also spawn instances directly from C++ at any
+ * time without invoking the markup parser again:
+ *
+ * \code{.cpp}
+ * auto badge = app.context().markupRegistry().instantiate("StatusChip", {"accent"});
+ * badge.setTextRef("label", "Online");
+ * container->addChild(badge.root());
+ * \endcode
+ *
+ * *(See \ref 06_prefabs_slots/main.cpp "06_prefabs_slots" for a dedicated
+ * showcase of dynamic `instantiate()` spawning and dismissal.)*
+ *
+ * \htmlonly
+ * <div class="zt-tip">
+ *   <strong>Try it now:</strong> Run the checkpoint below and compare the two
+ *   <code>SectionCard</code> panels: the top panel overrides its footer with a
+ *   live counter and <code>If@hasTasks</code> button, while the bottom panel
+ *   automatically displays the prefab's default fallback footer.
+ * </div>
+ * <details class="zt-checkpoint">
+ *   <summary>Checkpoint: Full runnable <code>main.cpp</code> for Step 5</summary>
+ * \endhtmlonly
+ *
+ * \code{.cpp}
+ * #include "ZenitApp.hpp"
+ * #include <memory>
+ * #include <string>
+ * #include <vector>
+ *
+ * using namespace ZenitUI;
+ *
+ * static constexpr const char *kStyle = R"zs(
+ *     :root {
+ *         --bg: #0D1117;
+ *         --surface: #161B26;
+ *         --surface-2: #111520;
+ *         --border: #263044;
+ *         --border-hover: #3B4B6B;
+ *         --text: #F1F5F9;
+ *         --muted: #94A3B8;
+ *         --accent: #3B82F6;
+ *         --accent-hover: #60A5FA;
+ *         --accent-soft: #1E3A5F;
+ *         --danger-bg: #451A1A;
+ *         --danger-border: #7F1D1D;
+ *         --danger-text: #FCA5A5;
+ *         font-size: 14px;
+ *         color: var(--text);
+ *     }
+ *     .page.light {
+ *         --bg: #F1F5F9;
+ *         --surface: #FFFFFF;
+ *         --surface-2: #F8FAFC;
+ *         --border: #CBD5E1;
+ *         --border-hover: #94A3B8;
+ *         --text: #0F172A;
+ *         --muted: #475569;
+ *         --accent: #2563EB;
+ *         --accent-hover: #1D4ED8;
+ *         --accent-soft: #DBEAFE;
+ *         --danger-bg: #FEE2E2;
+ *         --danger-border: #FCA5A5;
+ *         --danger-text: #B91C1C;
+ *     }
+ *     .page {
+ *         width: 100%;
+ *         height: 100%;
+ *         background: var(--bg);
+ *         color: var(--text);
+ *         padding: 28px 20px;
+ *         overflow-x: hidden;
+ *         overflow-y: auto;
+ *         transition-time: 0.16;
+ *     }
+ *     .header {
+ *         width: 100%;
+ *         justify: space-between;
+ *         align-items: center;
+ *         wrap: true;
+ *         gap: 12px;
+ *     }
+ *     .shell { width: 100%; max-width: 720px; margin: auto; gap: 16px; }
+ *     .title { font-size: 26px; color: var(--text); }
+ *     .muted { font-size: 13px; color: var(--muted); }
+ *     .section-card {
+ *         width: 100%;
+ *         background: var(--surface);
+ *         border-width: 1px;
+ *         border-color: var(--border);
+ *         radius: 12px;
+ *         overflow: hidden;
+ *     }
+ *     .section-header {
+ *         width: 100%;
+ *         padding: 12px 18px;
+ *         background: var(--surface-2);
+ *         border-bottom: 1px;
+ *         border-color: var(--border);
+ *         align-items: center;
+ *     }
+ *     .section-title { font-size: 15px; color: var(--text); }
+ *     .section-body { width: 100%; padding: 18px; gap: 14px; }
+ *     .section-footer {
+ *         width: 100%;
+ *         padding: 11px 18px;
+ *         background: var(--surface-2);
+ *         border-top: 1px;
+ *         border-color: var(--border);
+ *         align-items: center;
+ *     }
+ *     .badge {
+ *         padding: 4px 10px;
+ *         radius: 999px;
+ *         background: var(--accent-soft);
+ *         color: var(--accent);
+ *         font-size: 12px;
+ *     }
+ *     TextInput.input {
+ *         flex: 1;
+ *         min-width: 180px;
+ *         background: var(--surface-2);
+ *         border-width: 1px;
+ *         border-color: var(--border);
+ *         radius: 8px;
+ *         padding: 10px 12px;
+ *         color: var(--text);
+ *     }
+ *     TextInput.input:focus { border-color: var(--accent); }
+ *     TextInput.input::placeholder { color: var(--muted); }
+ *     TextInput.input::cursor { color: var(--accent); }
+ *     TextInput.input::selection { background: var(--accent-soft); }
+ *     Button.btn-primary {
+ *         padding: 10px 18px;
+ *         radius: 8px;
+ *         background: var(--accent);
+ *         color: #FFFFFF;
+ *         cursor: pointer;
+ *         transition-time: 0.12;
+ *     }
+ *     Button.btn-primary:hover { background: var(--accent-hover); }
+ *     Button.btn-ghost {
+ *         padding: 7px 13px;
+ *         radius: 8px;
+ *         background: var(--surface-2);
+ *         border-width: 1px;
+ *         border-color: var(--border);
+ *         color: var(--muted);
+ *         cursor: pointer;
+ *         transition-time: 0.12;
+ *     }
+ *     Button.btn-ghost:hover { border-color: var(--border-hover); color: var(--text); }
+ *     Button.btn-danger {
+ *         padding: 7px 13px;
+ *         radius: 8px;
+ *         background: var(--danger-bg);
+ *         border-width: 1px;
+ *         border-color: var(--danger-border);
+ *         color: var(--danger-text);
+ *         cursor: pointer;
+ *         transition-time: 0.12;
+ *     }
+ *     Button.btn-danger:hover { background: #DC2626; border-color: #DC2626; color: #FFFFFF; }
+ * )zs";
+ *
+ * static constexpr const char *kSectionCardPrefab = R"zm(
+ *     VStack.section-card {
+ *         HStack.section-header {
+ *             Slot name="header" {
+ *                 Text.section-title "Section"
+ *             }
+ *         }
+ *         VStack.section-body {
+ *             Slot {
+ *                 Text.muted "No content provided."
+ *             }
+ *         }
+ *         HStack.section-footer {
+ *             Slot name="footer" {
+ *                 Text.muted wrap="true" "Default fallback footer (caller omitted slot=\"footer\")."
+ *             }
+ *         }
+ *     }
+ * )zm";
+ *
+ * static constexpr const char *kMarkup = R"zm(
+ *     ScrollView.page@page {
+ *         VStack.shell {
+ *             HStack.header {
+ *                 VStack gap="3px" {
+ *                     Text.title "ZenitTasks"
+ *                     Text.muted "Step 5 — Reusable SectionCard prefab & named slots"
+ *                 }
+ *                 Button.btn-ghost@themeBtn "Light Theme"
+ *             }
+ *
+ *             SectionCard {
+ *                 HStack slot="header" width="100%" justify="space-between" align-items="center" {
+ *                     Text.section-title "Workspace"
+ *                     Text.badge "3 Slots Filled"
+ *                 }
+ *                 HStack width="100%" gap="10px" wrap="true" align-items="center" {
+ *                     TextInput.input@newTask placeholder="Type a task and press Enter..."
+ *                     Button.btn-primary@addBtn "+ Add"
+ *                 }
+ *                 HStack slot="footer" width="100%" justify="space-between" align-items="center" {
+ *                     Text.badge@summary "0 task(s) stored"
+ *                     If@hasTasks {
+ *                         Button.btn-danger@clearAll "Clear All"
+ *                     }
+ *                 }
+ *             }
+ *
+ *             SectionCard {
+ *                 HStack slot="header" width="100%" justify="space-between" align-items="center" {
+ *                     Text.section-title "Latest Task"
+ *                     Text.muted "Fallback footer below"
+ *                 }
+ *                 Text@latest wrap="true" "(none yet — add one above)"
+ *             }
+ *         }
+ *     }
+ * )zm";
+ *
+ * struct AppState {
+ *     std::vector<std::string> tasks;
+ *     Bindable<bool> hasTasks{false};
+ *     bool lightTheme{false};
+ * };
+ *
+ * int main()
+ * {
+ *     App app({ .title = "ZenitTasks — Step 5", .width = 820, .height = 580 });
+ *     if (!app.isReady())
+ *         return 1;
+ *
+ *     app.loadStyle(kStyle);
+ *     ZMarkup::registerPrefab(app.context(), "SectionCard", kSectionCardPrefab);
+ *
+ *     auto ui = app.buildMarkup(kMarkup);
+ *     auto state = std::make_shared<AppState>();
+ *     ui.root()->retainObject(state);
+ *     ui.bindCondition("hasTasks", state->hasTasks, true);
+ *
+ *     ZMarkup::WeakUINode uiWeak = ui.weak();
+ *     auto syncView = [state, uiWeak]() {
+ *         state->hasTasks.set(!state->tasks.empty());
+ *         if (auto locked = uiWeak.lock()) {
+ *             locked->setTextRef("summary",
+ *                 std::to_string(state->tasks.size()) + " task(s) stored");
+ *             locked->setTextRef("latest",
+ *                 state->tasks.empty() ? "(none yet — add one above)"
+ *                                      : state->tasks.back());
+ *         }
+ *     };
+ *
+ *     auto addTask = [state, uiWeak, syncView]() {
+ *         auto locked = uiWeak.lock();
+ *         if (!locked) return;
+ *         auto input = locked->ref<UI::TextInput>("newTask");
+ *         if (!input || input->getText().empty())
+ *             return;
+ *         state->tasks.push_back(input->getText());
+ *         input->clear();
+ *         syncView();
+ *     };
+ *
+ *     if (auto input = ui.ref<UI::TextInput>("newTask"))
+ *         input->onSubmit = [addTask](const std::string &) { addTask(); };
+ *     ui.onClickRef("addBtn", addTask);
+ *     ui.onClickRef("clearAll", [state, syncView]() {
+ *         state->tasks.clear();
+ *         syncView();
+ *     });
+ *
+ *     ui.onClickRef("themeBtn", [state, uiWeak, &app]() {
+ *         state->lightTheme = !state->lightTheme;
+ *         app.setClearColor(state->lightTheme ? Color{241, 245, 249, 255}
+ *                                             : Color{13, 17, 23, 255});
+ *         if (auto locked = uiWeak.lock()) {
+ *             locked->toggleClassRef("page", "light", state->lightTheme);
+ *             locked->setButtonTextRef("themeBtn", state->lightTheme ? "Dark Theme" : "Light Theme");
+ *         }
+ *     });
+ *
+ *     syncView();
+ *     return app.run(ui);
+ * }
+ * \endcode
+ *
+ * \htmlonly
+ * </details>
+ * <div class="zt-nav">
+ *   <a href="page_gs_step4.html">&larr; Previous: 4. State, Input &amp; Conditional UI</a>
+ *   <a class="zt-next" href="page_gs_step6.html">Next: 6. Keyed Lists, Search &amp; Filters &rarr;</a>
+ * </div>
+ * \endhtmlonly
+ */

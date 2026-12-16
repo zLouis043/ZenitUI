@@ -8,7 +8,7 @@
  *
  * Unlike a regular widget mounted inside your UI tree, the Inspector runs in
  * its **own isolated `UIContext`** (dedicated `Theme`, `ZMarkup::Registry`,
- * `TextEngine`, and `TargetPool`), sharing only the host `IRenderer` and
+ * `TextEngine`, and `TargetPool`), sharing only the host `Renderer` and
  * `IPlatform`. Your `.zstyle` rules cannot break DevTools styling, and DevTools
  * nodes never pollute your application's hit-testing, focus cycle, or
  * `RenderStats`.

@@ -1,0 +1,11 @@
+prefix=${pcfiledir}/@_zenit_pc_prefix_rel@
+libdir=${prefix}/@CMAKE_INSTALL_LIBDIR@
+includedir=${prefix}/@CMAKE_INSTALL_INCLUDEDIR@
+
+Name: ZenitUI
+Description: Retained-mode C++20 UI framework (text backend: @ZENITUI_TEXT_BACKEND_CONFIG@)
+Version: @PROJECT_VERSION@
+Requires.private: @ZENITUI_PC_REQUIRES_PRIVATE@
+Libs: -L${libdir} -lZenitUI
+Libs.private: @ZENITUI_PC_LIBS_PRIVATE@
+Cflags: -I${includedir} @ZENITUI_PC_CFLAGS@
