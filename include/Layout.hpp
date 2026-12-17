@@ -392,6 +392,14 @@ namespace ZenitUI
 		std::shared_ptr<Layout> getParent() const { return parent.lock(); }
 		bool hasParent() const { return !parent.expired(); }
 
+		std::shared_ptr<Layout> getStyleParent() const
+		{
+			if (auto p = parent.lock())
+				return p;
+			return styleParent_.lock();
+		}
+		void setStyleParent(const std::shared_ptr<Layout> &p) { styleParent_ = p; }
+
 		/**
 		 * \brief `true` if this node is an ancestor of \p other.
 		 *
@@ -1040,6 +1048,7 @@ namespace ZenitUI
 		AnimationPlayer anim_;
 
 		std::weak_ptr<Layout> parent;
+		std::weak_ptr<Layout> styleParent_;
 
 		/**
 		 * \brief Mark this node and every descendant as needing style re-resolution.

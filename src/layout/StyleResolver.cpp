@@ -107,8 +107,9 @@ namespace ZenitUI
 		const Vec2 vp = node.viewportSize();
 
 		const auto parent = node.getParent();
+		const auto styleParent = node.getStyleParent();
 		const SharedPropMap &inheritedProps =
-			parent ? parent->getStyle().customProps : theme.root.customProps;
+			styleParent ? styleParent->getStyle().customProps : theme.root.customProps;
 		const bool cacheable =
 			(!inlineBase_ || (inlineBase_->customProps.empty() && inlineBase_->unresolvedProps.empty())) &&
 			(!inlineDefaults_ || (inlineDefaults_->customProps.empty() && inlineDefaults_->unresolvedProps.empty()));
@@ -144,6 +145,15 @@ namespace ZenitUI
 			}
 
 			for (auto p = node.getParent(); p; p = p->getParent())
+			{
+				mix(p->getEnabled() ? 1u : 0u);
+				mix((uint32_t)p->isHoveredState());
+				mix((uint32_t)p->isPressedState());
+				mix((uint32_t)p->isFocusedState());
+				mix((uint32_t)p->isCheckedState());
+			}
+
+			for (auto p = styleParent; p; p = p->getStyleParent())
 			{
 				mix(p->getEnabled() ? 1u : 0u);
 				mix((uint32_t)p->isHoveredState());
@@ -242,7 +252,7 @@ namespace ZenitUI
 			finalStyle.unresolvedProps.clear();
 		}
 
-		const ComputedStyle *parentStyle = parent ? &parent->getStyle() : nullptr;
+		const ComputedStyle *parentStyle = styleParent ? &styleParent->getStyle() : nullptr;
 
 		ComputedStyle result = ComputedStyle::from(finalStyle, parentStyle, &theme.root);
 		result.customProps = std::move(allCustomProps);
