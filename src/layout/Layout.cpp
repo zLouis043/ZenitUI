@@ -359,6 +359,10 @@ namespace ZenitUI
 								if (ghost->isPortal())
 									ghost->setPortal(false);
 								ghost->attachContext(ctx);
+								if (auto sp = src->getParent())
+									ghost->setStyleParent(sp);
+								else
+									ghost->setStyleParent(src);
 								ctx->dragGhost_ = ghost;
 								ctx->activeDrag.ghost = ghost;
 							}
@@ -1112,6 +1116,7 @@ namespace ZenitUI
 		if (dragGhost_)
 		{
 			auto g = std::move(dragGhost_);
+			g->setStyleParent(nullptr);
 			g->detachContext();
 		}
 		activeDrag = ActiveDrag{};
