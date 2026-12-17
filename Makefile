@@ -215,7 +215,9 @@ docs: docgen
 	    echo "[docs] Embedded WebAssembly demos -> $(BUILD_DIR)/docs/html/demos/"; \
 	fi
 
-docs-web: web-examples docs
+docs-web:
+	@$(MAKE) web-examples
+	@$(MAKE) docs
 
 docs-serve:
 	@echo "Serving $(BUILD_DIR)/docs/html on http://127.0.0.1:$(WEB_PORT)/"
