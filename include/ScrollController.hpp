@@ -59,6 +59,9 @@ namespace ZenitUI
         bool scrolling{false};
         bool overflowInitialized{false};
 
+        static constexpr const char *PART_TRACK = "scrollbar-track";
+        static constexpr const char *PART_THUMB = "scrollbar-thumb";
+
         /**
          * \brief `true` if a full re-arrange is needed before applying an offset delta.
          */
@@ -91,7 +94,7 @@ namespace ZenitUI
         /**
          * \brief Draw the vertical and/or horizontal scrollbars.
          */
-        void drawScrollbar(const Layout &node, float parentOpacity) const;
+        void drawScrollbar(Layout &node, float parentOpacity) const;
 
         /**
          * \brief Compute the vertical scrollbar thumb rectangle in screen space.

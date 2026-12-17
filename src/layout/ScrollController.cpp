@@ -223,7 +223,44 @@ namespace ZenitUI
      scrolling = node.hasPointerCapture() || std::abs(state.velocity.x) > ScrollState::VELOCITY_MIN || std::abs(state.velocity.y) > ScrollState::VELOCITY_MIN;
     }
 
-    void ScrollController::drawScrollbar(const Layout &node, float parentOpacity) const
+    namespace
+    {
+        bool isLightBackdrop(const Layout &node)
+        {
+            const Layout *cur = &node;
+            std::shared_ptr<Layout> guard;
+            while (cur)
+            {
+                const Color &bg = cur->getStyle().background;
+                if (bg.a > 20)
+                {
+                    const float lum = 0.2126f * bg.r + 0.7152f * bg.g + 0.0722f * bg.b;
+                    return lum > 140.0f;
+                }
+                guard = cur->getStyleParent();
+                cur = guard.get();
+            }
+            return false;
+        }
+
+        Color adjustThumbStateColor(const Color &base, bool lightBg, bool hovered, bool dragging)
+        {
+            if (!hovered && !dragging)
+                return base;
+            const float amount = dragging ? 0.24f : 0.12f;
+            const float target = lightBg ? 0.0f : 255.0f;
+            auto blend = [&](uint8_t c) -> uint8_t {
+                float v = static_cast<float>(c) + (target - static_cast<float>(c)) * amount;
+                return static_cast<uint8_t>(std::clamp(v, 0.0f, 255.0f));
+            };
+            const uint8_t alpha = dragging
+                                      ? static_cast<uint8_t>(std::min(255, static_cast<int>(base.a) + 45))
+                                      : static_cast<uint8_t>(std::min(255, static_cast<int>(base.a) + 25));
+            return Color{blend(base.r), blend(base.g), blend(base.b), alpha};
+        }
+    } // namespace
+
+    void ScrollController::drawScrollbar(Layout &node, float parentOpacity) const
     {
         const auto &st = node.style_.currentStyle;
         const Rect &rect = node.rect;
@@ -244,6 +281,51 @@ namespace ZenitUI
 
         const float MARGIN = 4.0f;
         const float TRACK_W = 6.0f;
+        const Vec2 vp = node.viewportSize();
+
+        const Style trackStyle = node.partStyle(PART_TRACK);
+        const Style thumbStyle = node.partStyle(PART_THUMB);
+        const bool lightBg = isLightBackdrop(node);
+
+        const Color trackColor = trackStyle.background.is_set
+                                     ? trackStyle.background.value
+                                     : (lightBg ? Color{0, 0, 0, 26} : Color{255, 255, 255, 22});
+
+        const float trackRadius = trackStyle.radius.is_set
+                                      ? std::clamp(trackStyle.radius.value.resolveH(TRACK_W, TRACK_W, vp), 0.0f, TRACK_W * 0.5f)
+                                      : (TRACK_W * 0.5f);
+        const float thumbRadius = thumbStyle.radius.is_set
+                                      ? std::clamp(thumbStyle.radius.value.resolveH(TRACK_W, TRACK_W, vp), 0.0f, TRACK_W * 0.5f)
+                                      : (TRACK_W * 0.5f);
+
+        auto resolveThumbColor = [&](const Rect &thumbRect, int axis) -> Color {
+            const bool dragging = node.hasPointerCapture() && (dragAxis == axis);
+            const bool hovered = !dragging && thumbRect.contains(ctx->pointer.pos);
+
+            if (thumbStyle.background.is_set)
+            {
+                if ((dragging || hovered) && thumbStyle.color.is_set)
+                    return thumbStyle.color.value;
+                return adjustThumbStateColor(thumbStyle.background.value, lightBg, hovered, dragging);
+            }
+
+            if (lightBg)
+            {
+                if (dragging)
+                    return Color{0, 0, 0, 165};
+                if (hovered)
+                    return Color{0, 0, 0, 125};
+                return Color{0, 0, 0, 88};
+            }
+            else
+            {
+                if (dragging)
+                    return Color{255, 255, 255, 190};
+                if (hovered)
+                    return Color{255, 255, 255, 140};
+                return Color{255, 255, 255, 95};
+            }
+        };
 
         r->pushClip(rect);
 
@@ -257,13 +339,11 @@ namespace ZenitUI
                 rect.y + MARGIN,
                 TRACK_W,
                 rect.height - MARGIN * 2 - reservedH};
-            r->fillRoundedRect(track, TRACK_W * 0.5f, Color{40, 40, 40, 180}.withAlpha(op));
+            r->fillRoundedRect(track, trackRadius, trackColor.withAlpha(op));
 
             Rect thumb = verticalThumb(node);
-            Color thumbColor = node.hasPointerCapture()
-                                   ? Color{180, 180, 180, 255}
-                                   : Color{130, 130, 130, 220};
-            r->fillRoundedRect(thumb, TRACK_W * 0.5f, thumbColor.withAlpha(op));
+            Color thumbColor = resolveThumbColor(thumb, 1);
+            r->fillRoundedRect(thumb, thumbRadius, thumbColor.withAlpha(op));
         }
 
         if (wantH)
@@ -273,13 +353,11 @@ namespace ZenitUI
                 rect.y + rect.height - TRACK_W - MARGIN,
                 rect.width - MARGIN * 2 - reservedV,
                 TRACK_W};
-            r->fillRoundedRect(track, TRACK_W * 0.5f, Color{40, 40, 40, 180}.withAlpha(op));
+            r->fillRoundedRect(track, trackRadius, trackColor.withAlpha(op));
 
             Rect thumb = horizontalThumb(node);
-            Color thumbColor = node.hasPointerCapture()
-                                   ? Color{180, 180, 180, 255}
-                                   : Color{130, 130, 130, 220};
-            r->fillRoundedRect(thumb, TRACK_W * 0.5f, thumbColor.withAlpha(op));
+            Color thumbColor = resolveThumbColor(thumb, 2);
+            r->fillRoundedRect(thumb, thumbRadius, thumbColor.withAlpha(op));
         }
 
         r->popClip();
