@@ -627,8 +627,18 @@ namespace ZenitUI::UI
                                            : std::string{};
         const std::string &renderStr = composing ? displayStr : text;
 
-        const Vec2 pos = {rect.x + pl - scrollX, rect.y + pt + (innerH - fs) * 0.5f - fs * 0.1f};
+        // <-- Calcolo layout e metriche prima di pos
         auto lo = ctx->textEngine.layoutCached(renderStr, spec);
+        const float mAsc = (lo->metrics.ascent > 0.0f) ? lo->metrics.ascent : fs * 0.80f;
+        const float mDesc = (lo->metrics.descent > 0.0f) ? lo->metrics.descent : fs * 0.20f;
+        const float lineH = !lo->lines.empty()
+                                ? lo->lines[0].height
+                                : (lo->metrics.lineHeight > 0.0f ? lo->metrics.lineHeight : fs);
+        const float baseOff = !lo->lines.empty()
+                                  ? lo->lines[0].baselineOffset
+                                  : ((lineH - (mAsc + mDesc)) * 0.5f + mAsc);
+
+        const Vec2 pos = {rect.x + pl - scrollX, rect.y + pt + (innerH - lineH) * 0.5f};
 
         const float boxW = std::max(innerW, lo->size.x);
         const float lineOffX = (!lo->lines.empty() && lo->lines[0].isRtl)
@@ -642,7 +652,7 @@ namespace ZenitUI::UI
             Style selStyle = partStyle(PART_SELECTION);
             Color selColor = selStyle.background.is_set ? selStyle.background.value : Color{50, 130, 220, 128};
             for (const auto &sr : TextEngine::selectionRects(*lo, s1, s2, Align::Start, boxW))
-                r->fillRect({pos.x + sr.x, pos.y, sr.width, fs * 1.2f}, selColor.withAlpha(op));
+                r->fillRect({pos.x + sr.x, pos.y, sr.width, lineH}, selColor.withAlpha(op));
         }
 
         const Color textColor = config.enabled ? style.color : Color{120, 120, 125, 255};
@@ -674,7 +684,7 @@ namespace ZenitUI::UI
                 phOpts.ellipsisText = "...";
                 auto phLo = ctx->textEngine.layoutCached(placeholder, spec, phOpts);
                 ctx->textEngine.draw(*r, *phLo,
-                                     {pos.x, pos.y, innerW, fs},
+                                     {pos.x, pos.y, innerW, lineH},
                                      phColor.withAlpha(op),
                                      spec, Align::Start, placeholder);
             }
@@ -682,7 +692,7 @@ namespace ZenitUI::UI
         else if (!renderStr.empty())
         {
             ctx->textEngine.draw(*r, *lo,
-                                 {pos.x, pos.y, std::max(innerW, lo->size.x), fs},
+                                 {pos.x, pos.y, std::max(innerW, lo->size.x), lineH},
                                  textColor.withAlpha(op),
                                  spec, Align::Start, renderStr);
 
@@ -690,7 +700,7 @@ namespace ZenitUI::UI
             {
                 const size_t compStart = static_cast<size_t>(cursorPos);
                 const size_t compEnd = compStart + compositionText_.size();
-                const float ulY = pos.y + fs + 1.0f;
+                const float ulY = pos.y + baseOff + 1.5f;
                 for (const auto &sr : TextEngine::selectionRects(*lo, compStart, compEnd, Align::Start, boxW))
                     r->fillRect({pos.x + sr.x, ulY, sr.width, 1.5f}, textColor.withAlpha(op * 0.85f));
 
@@ -728,7 +738,12 @@ namespace ZenitUI::UI
                              (!lo->lines.empty()
                                   ? TextEngine::caretXOnLine(lo->lines[0], caretByte)
                                   : 0.0f);
-            r->fillRect({cx, pos.y, cursorW, fs}, cursorColor.withAlpha(op));
+
+            const float caretAsc = std::min(mAsc, fs * 0.80f);
+            const float caretDesc = std::min(mDesc, fs * 0.22f);
+            const float caretY = pos.y + baseOff - caretAsc;
+            const float caretH = std::max(1.0f, caretAsc + caretDesc);
+            r->fillRect({cx, caretY, cursorW, caretH}, cursorColor.withAlpha(op));
         }
 
         r->popClip();
