@@ -1589,12 +1589,12 @@ namespace ZenitUI
 		}
 		case SelectorCombinator::Descendant:
 		{
-			auto p = node->getParent();
+			auto p = node->getStyleParent();
 			while (p)
 			{
 				if (matchSelectorChainAt(chain, idx - 1, p.get()))
 					return true;
-				p = p->getParent();
+				p = p->getStyleParent();
 			}
 			return false;
 		}
