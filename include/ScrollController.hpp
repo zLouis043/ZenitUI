@@ -52,6 +52,8 @@ namespace ZenitUI
         ScrollState state;
         Vec2 contentSize{0, 0};
         Vec2 appliedOffset{0, 0};
+        Vec2 activeGutter{0, 0};
+        Vec2 measuredGutter{0, 0};
         int dragAxis{0}; // 0 = none, 1 = vertical, 2 = horizontal
         Overflow lastOverflowX{Overflow::Visible};
         Overflow lastOverflowY{Overflow::Visible};
@@ -61,6 +63,9 @@ namespace ZenitUI
 
         static constexpr const char *PART_TRACK = "scrollbar-track";
         static constexpr const char *PART_THUMB = "scrollbar-thumb";
+        static constexpr float TRACK_THICKNESS = 6.0f;
+        static constexpr float TRACK_MARGIN = 4.0f;
+        static constexpr float BAR_GUTTER = TRACK_THICKNESS + TRACK_MARGIN;
 
         /**
          * \brief `true` if a full re-arrange is needed before applying an offset delta.
@@ -108,6 +113,12 @@ namespace ZenitUI
          * \brief Detect `overflow` style changes and reset scroll state if any.
          */
         void resetIfOverflowChanged(const Layout &node);
+
+        /** \brief Space reserved on right (x) and bottom (y) for currently visible scrollbars. */
+        Vec2 reservedGutter(const ComputedStyle &style, LayoutType effType) const;
+
+        /** \brief Sync `activeGutter` after `updateMaxScroll`; marks layout dirty if visibility changed. */
+        bool syncGutter(Layout &node);
 
     private:
         /** \brief `true` if the overflow mode accepts pointer/wheel input. */
