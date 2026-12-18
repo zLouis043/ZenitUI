@@ -4,17 +4,21 @@
 namespace ZenitUI
 {
 
-	void Layout::update(float dt, bool ancestorBlocked, bool ancestorScrolling)
+	void Layout::update(float dt, bool ancestorBlocked, bool ancestorScrolling, bool forceStyleSnap)
 	{
 		auto selfGuard = weak_from_this().lock();
 
 		if (!config.visible)
 		{
+			internal_.wasHidden = 1;
 			cullRemovedChildren();
 			internal_.subtreeDirty = 0;
 			internal_.layoutDirty = 0;
 			return;
 		}
+
+		const bool snapNow = forceStyleSnap || (internal_.wasHidden != 0);
+		internal_.wasHidden = 0;
 
 		bool wasPending = internal_.pendingTransition;
 		ComputedStyle styleBefore = style_.currentStyle;
@@ -42,7 +46,7 @@ namespace ZenitUI
 		UIState nextState = input_.computeNextState(*this);
 		bool stateChanged = (style_.currentState != nextState);
 
-		if (viewportChanged)
+		if (viewportChanged || (snapNow && (wasPending || stateChanged)))
 		{
 			style_.currentState = nextState;
 			style_.resolvePendingTransition(*this, true);
@@ -80,7 +84,7 @@ namespace ZenitUI
 			for (auto &child : childrenSnapshot)
 			{
 				if (child && child->getParent().get() == this && !child->internal_.wantsRemoval)
-					child->update(dt, blockSubtree, scrolling);
+					child->update(dt, blockSubtree, scrolling, snapNow);
 			}
 		}
 

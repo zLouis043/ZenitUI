@@ -115,6 +115,7 @@ namespace ZenitUI
 		uint32_t pressedInChain : 1;		 ///< Reserved press-chain tracking flag.
 		uint32_t hadRemovedChildren : 1;	 ///< At least one child was removed since last measure.
 		uint32_t layoutDirty : 1;			 ///< Structural layout change forces re-measure.
+		uint32_t wasHidden : 1;              ///< Skipped by `!config.visible` on previous update; snap styles on re-show.
 	};
 
 	/**
@@ -167,6 +168,7 @@ namespace ZenitUI
 			config.visible = 1;
 			internal_.subtreeDirty = 1;
 			internal_.pendingTransition = 1;
+			internal_.wasHidden = 0;
 		}
 
 		/**
@@ -830,7 +832,7 @@ namespace ZenitUI
 		 * After the recursion, the node fires its own input callbacks, its
 		 * own `onUpdate`, and culling of any child that set `wantsRemoval`.
 		 */
-		virtual void update(float dt, bool ancestorBlocked = false, bool scrolling = false);
+		void update(float dt, bool ancestorBlocked = false, bool ancestorScrolling = false, bool forceStyleSnap = false);
 
 		/**
 		 * \brief Draw the node and its children.
