@@ -41,9 +41,9 @@ namespace ZenitUI
         float dragStartMouseX{0.0f};
         float dragStartOffsetX{0.0f};
 
-        static constexpr float WHEEL_IMPULSE = 400.0f;
-        static constexpr float DECAY = 0.90f;
-        static constexpr float VELOCITY_MIN = 5.0f;
+        static constexpr float WHEEL_IMPULSE = 560.0f;
+        static constexpr float DECAY = 0.85f;
+        static constexpr float VELOCITY_MIN = 25.0f;
 
         /** \brief Clamp `offset` to `[0, maxScroll]` on both axes. */
         void clamp()
@@ -75,9 +75,10 @@ namespace ZenitUI
                 offset.x += velocity.x * dt;
                 velocity.x *= std::pow(DECAY, dt * 60.0f);
             }
-            else
+            else if (velocity.x != 0.0f)
             {
                 velocity.x = 0.0f;
+                offset.x = std::round(offset.x);
             }
 
             if (std::abs(velocity.y) > VELOCITY_MIN)
@@ -85,9 +86,10 @@ namespace ZenitUI
                 offset.y += velocity.y * dt;
                 velocity.y *= std::pow(DECAY, dt * 60.0f);
             }
-            else
+            else if (velocity.y != 0.0f)
             {
                 velocity.y = 0.0f;
+                offset.y = std::round(offset.y);
             }
 
             clamp();

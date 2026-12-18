@@ -960,19 +960,20 @@ namespace ZenitUI
 
 		if (isScrollContainer() && getEffectiveLayoutType() != LayoutType::Stack)
 		{
-			if (scroll_.needsFullArrange(*this, rectChanged))
+			const bool full = scroll_.needsFullArrange(*this, rectChanged);
+			if (full)
 			{
 				Rect arrangeSpace = scroll_.computeArrangeSpace(*this, space);
 				arrangeInto(arrangeSpace);
 				scroll_.arrangeInitialized = true;
 				scroll_.appliedOffset = {0.0f, 0.0f};
-				scroll_.applyOffsetDelta(*this);
 				scroll_.updateMaxScroll(*this, space);
+				scroll_.applyOffsetDelta(*this);
 			}
 			else
 			{
-				scroll_.applyOffsetDelta(*this);
 				scroll_.updateMaxScroll(*this, space);
+				scroll_.applyOffsetDelta(*this);
 
 				auto syncNestedScrolls = [](auto &self, Layout &node) -> void
 				{

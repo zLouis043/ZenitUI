@@ -66,13 +66,14 @@ namespace ZenitUI
 
     bool ScrollController::applyOffsetDelta(Layout &node)
     {
-        float dx = appliedOffset.x - state.offset.x;
-        float dy = appliedOffset.y - state.offset.y;
+        const Vec2 target{std::round(state.offset.x), std::round(state.offset.y)};
+        float dx = appliedOffset.x - target.x;
+        float dy = appliedOffset.y - target.y;
         if (dx == 0.0f && dy == 0.0f)
             return false;
 
         node.translateSubtree(dx, dy);
-        appliedOffset = state.offset;
+        appliedOffset = target;
         return true;
     }
 
