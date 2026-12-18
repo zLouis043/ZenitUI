@@ -1294,3 +1294,42 @@ TEST(Interaction_scroll, dynamic_gutter_reserves_space_only_when_scrollbar_visib
     CHECK_NEAR(scroller->getMaxScrollY(), 0.0f, 0.5f);
     CHECK_NEAR(first->getRect().width, 200.0f, 0.5f);
 }
+
+TEST(Interaction_style, snapStyleTransitions_skips_animation_for_theme_switch)
+{
+    Env env;
+    env.ctx.theme.clear();
+    ZMarkup::loadStyleString(R"(
+        .root { --bg: #000000; }
+        .root.theme-light { --bg: #ffffff; }
+        .btn {
+            background: var(--bg);
+            transition: background 1.0s linear;
+        }
+        .btn:hover { background: #888888; }
+    )", env.ctx.theme);
+
+    auto root = std::make_shared<Layout>(LayoutType::Stack);
+    root->cls("root")->size(Px(200), Px(100));
+
+    auto btn = std::make_shared<Layout>(LayoutType::Stack);
+    btn->cls("btn")->size(Px(100), Px(40));
+    btn->setInteractive(true);
+    root->addChild(btn);
+
+    env.platform.moveMouse({500, 500});
+    env.frame(root);
+    CHECK((btn->getStyle().background == Color{0x00, 0x00, 0x00, 0xFF}));
+
+    // Theme switch with snapStyleTransitions() -> snaps in a single frame.
+    root->addClass("theme-light");
+    root->snapStyleTransitions();
+    env.frame(root);
+    CHECK((btn->getStyle().background == Color{0xFF, 0xFF, 0xFF, 0xFF}));
+
+    // Subsequent normal hover interaction still transitions smoothly.
+    env.platform.moveMouse({50, 20});
+    env.frame(root);
+    CHECK(btn->getStyle().background.r < 0xFF);
+    CHECK(btn->getStyle().background.r > 0x90);
+}

@@ -115,7 +115,8 @@ namespace ZenitUI
 		uint32_t pressedInChain : 1;		 ///< Reserved press-chain tracking flag.
 		uint32_t hadRemovedChildren : 1;	 ///< At least one child was removed since last measure.
 		uint32_t layoutDirty : 1;			 ///< Structural layout change forces re-measure.
-		uint32_t wasHidden : 1;              ///< Skipped by `!config.visible` on previous update; snap styles on re-show.
+		uint32_t wasHidden : 1;				 ///< Skipped by `!config.visible` on previous update; snap styles on re-show.
+		uint32_t snapNextStyle : 1;			 ///< One-shot: snap pending style transitions on next update.
 	};
 
 	/**
@@ -169,6 +170,7 @@ namespace ZenitUI
 			internal_.subtreeDirty = 1;
 			internal_.pendingTransition = 1;
 			internal_.wasHidden = 0;
+			internal_.snapNextStyle = 0;
 		}
 
 		/**
@@ -257,6 +259,21 @@ namespace ZenitUI
 
 		const std::string &getStyleTag() const { return styleTag; }
 		const std::vector<std::string> &getStyleClasses() const { return styleClasses; }
+
+		/**
+		 * \brief Resolve pending style transitions immediately (no animation) for this
+		 *        node and its descendants on the next update pass.
+		 *
+		 * Useful for bulk theme switches where hover/state transitions should remain
+		 * animated during normal interaction, but theme color changes should snap.
+		 */
+		void snapStyleTransitions()
+		{
+			internal_.snapNextStyle = 1;
+			for (auto &c : children)
+				if (c)
+					c->snapStyleTransitions();
+		}
 
 		/** \brief Convenience: set explicit `width` and `height`. */
 		void setSize(Value w, Value h)
