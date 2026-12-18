@@ -11,14 +11,16 @@ namespace ZenitUI
 		if (!config.visible)
 		{
 			internal_.wasHidden = 1;
+			internal_.snapNextStyle = 0;
 			cullRemovedChildren();
 			internal_.subtreeDirty = 0;
 			internal_.layoutDirty = 0;
 			return;
 		}
 
-		const bool snapNow = forceStyleSnap || (internal_.wasHidden != 0);
+		const bool snapNow = forceStyleSnap || (internal_.wasHidden != 0) || (internal_.snapNextStyle != 0);
 		internal_.wasHidden = 0;
+		internal_.snapNextStyle = 0;
 
 		bool wasPending = internal_.pendingTransition;
 		ComputedStyle styleBefore = style_.currentStyle;
@@ -46,7 +48,8 @@ namespace ZenitUI
 		UIState nextState = input_.computeNextState(*this);
 		bool stateChanged = (style_.currentState != nextState);
 
-		if (viewportChanged || (snapNow && (wasPending || stateChanged)))
+		const bool needsSnap = snapNow && (wasPending || internal_.pendingTransition || stateChanged);
+		if (viewportChanged || needsSnap)
 		{
 			style_.currentState = nextState;
 			style_.resolvePendingTransition(*this, true);
