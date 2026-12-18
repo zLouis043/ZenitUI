@@ -834,7 +834,20 @@ namespace ZenitUI::UI
                                                  : compositionText_.size()))
                                          : static_cast<size_t>(cursorPos);
             const Rect cr = TextEngine::caretRect(*textLayout_, caretByte, cursorW, Align::Start, innerW);
-            r->fillRect({rect.x + pl + cr.x, rect.y + pt + cr.y - scrollY, cr.width, fs},
+            const float mAsc = (textLayout_->metrics.ascent > 0.0f) ? textLayout_->metrics.ascent : fs * 0.80f;
+            const float mDesc = (textLayout_->metrics.descent > 0.0f) ? textLayout_->metrics.descent : fs * 0.20f;
+            const float lineH = (textLayout_->metrics.lineHeight > 0.0f) ? textLayout_->metrics.lineHeight : fs * 1.4f;
+            float baseOff = (lineH - (mAsc + mDesc)) * 0.5f + mAsc;
+            if (!textLayout_->lines.empty())
+            {
+                const size_t lnIdx = TextEngine::lineIndexForByte(*textLayout_, caretByte);
+                baseOff = textLayout_->lines[lnIdx].baselineOffset;
+            }
+            const float caretAsc = std::min(mAsc, fs * 0.80f);
+            const float caretDesc = std::min(mDesc, fs * 0.22f);
+            const float caretY = rect.y + pt + cr.y + baseOff - caretAsc - scrollY;
+            const float caretH = std::max(1.0f, caretAsc + caretDesc);
+            r->fillRect({rect.x + pl + cr.x, caretY, cr.width, caretH},
                         cursorColor.withAlpha(op));
         }
 
