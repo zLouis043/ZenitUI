@@ -1232,3 +1232,65 @@ TEST(Modal_backdrop, click_outside_closes_when_enabled)
     env.click(root, {10.0f, 10.0f});
     CHECK(!modal->isOpen());
 }
+
+TEST(Interaction_scroll, dynamic_gutter_reserves_space_only_when_scrollbar_visible)
+{
+    Env env;
+    env.ctx.theme.clear();
+    ZMarkup::loadStyleString(R"(
+        .scroller {
+            overflow-x: hidden;
+            overflow-y: auto;
+            width: 200px;
+            height: 100px;
+        }
+        .item {
+            width: 100%;
+            height: 40px;
+        }
+    )", env.ctx.theme);
+
+    auto root = std::make_shared<Layout>(LayoutType::Vertical);
+    root->size(Percent(100), Percent(100));
+
+    auto scroller = std::make_shared<Layout>(LayoutType::Vertical);
+    scroller->cls("scroller");
+    root->addChild(scroller);
+
+    auto first = std::make_shared<Layout>(LayoutType::Stack);
+    first->cls("item");
+    scroller->addChild(first);
+
+    env.frame(root);
+    env.frame(root);
+
+    // No overflow -> no scrollbar gutter reserved.
+    CHECK_NEAR(scroller->getMaxScrollY(), 0.0f, 0.5f);
+    CHECK_NEAR(first->getRect().width, 200.0f, 0.5f);
+
+    // Add items to trigger vertical scrollbar -> reserves BAR_GUTTER on the right.
+    std::vector<std::shared_ptr<Layout>> extra;
+    for (int i = 0; i < 4; ++i)
+    {
+        auto item = std::make_shared<Layout>(LayoutType::Stack);
+        item->cls("item");
+        scroller->addChild(item);
+        extra.push_back(item);
+    }
+
+    env.frame(root);
+    env.frame(root);
+
+    CHECK(scroller->getMaxScrollY() > 0.0f);
+    CHECK_NEAR(first->getRect().width, 200.0f - ScrollController::BAR_GUTTER, 0.5f);
+
+    // Remove extra items -> scrollbar disappears and full width is restored.
+    for (auto &item : extra)
+        item->removeFromParent();
+
+    env.frame(root);
+    env.frame(root);
+
+    CHECK_NEAR(scroller->getMaxScrollY(), 0.0f, 0.5f);
+    CHECK_NEAR(first->getRect().width, 200.0f, 0.5f);
+}
