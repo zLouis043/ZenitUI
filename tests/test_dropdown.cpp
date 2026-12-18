@@ -333,3 +333,72 @@ TEST(Dropdown_edge, empty_options_keyboard_navigation_no_crash)
     env.frame(root);
     CHECK(dd->getSelected() == -1);
 }
+
+TEST(Dropdown_ellipsis, long_option_truncates_and_shows_tooltip_on_hover)
+{
+    Env env;
+    const std::string longOpt = "Arcanus l'Eterno, Incarnazione del Caos Primordiale";
+    auto s = makeDropdown(env, {"Breve", longOpt}, 1);
+
+    env.frame(s.root);
+    env.frame(s.root);
+
+    bool triggerEllipsized = false;
+    for (const auto &t : env.renderer.drawnTexts)
+    {
+        if (t.size() >= 3 && t.substr(t.size() - 3) == "...")
+        {
+            triggerEllipsized = true;
+            break;
+        }
+    }
+    CHECK(triggerEllipsized);
+
+    auto trigger = s.dd->children[0];
+    const Rect tr = trigger->getRect();
+    env.platform.moveMouse({tr.x + tr.width * 0.5f, tr.y + tr.height * 0.5f});
+    for (int i = 0; i < 40; ++i)
+        env.frame(s.root);
+
+    std::shared_ptr<UI::Tooltip> triggerTip;
+    for (const auto &c : trigger->children)
+    {
+        if (auto lbl = std::dynamic_pointer_cast<UI::Text>(c))
+        {
+            for (const auto &gc : lbl->children)
+                if (auto tip = std::dynamic_pointer_cast<UI::Tooltip>(gc))
+                    triggerTip = tip;
+        }
+    }
+    CHECK(triggerTip != nullptr);
+    if (triggerTip)
+        CHECK(triggerTip->getStyle().opacity > 0.5f);
+
+    s.dd->setOpen(true);
+    env.frame(s.root);
+    env.frame(s.root);
+
+    auto listContainer = s.dd->children[1];
+    auto longItem = listContainer->children[1];
+    const Rect ir = longItem->getRect();
+    CHECK(ir.width <= tr.width + 1.0f);
+
+    env.platform.moveMouse({ir.x + ir.width * 0.5f, ir.y + ir.height * 0.5f});
+    for (int i = 0; i < 40; ++i)
+        env.frame(s.root);
+
+    std::shared_ptr<UI::Tooltip> itemTip;
+    for (const auto &gc : longItem->children)
+        if (auto tip = std::dynamic_pointer_cast<UI::Tooltip>(gc))
+            itemTip = tip;
+
+    CHECK(itemTip != nullptr);
+    if (itemTip)
+        CHECK(itemTip->getStyle().opacity > 0.5f);
+
+    s.dd->setOpen(false);
+    for (int i = 0; i < 20; ++i)
+        env.frame(s.root);
+    if (itemTip)
+        CHECK(itemTip->getStyle().opacity < 0.05f);
+}

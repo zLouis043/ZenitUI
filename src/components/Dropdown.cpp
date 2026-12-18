@@ -271,6 +271,19 @@ namespace ZenitUI::UI
         btnDef.borderColor = Color{70, 70, 80, 255};
         btnDef.borderWidth = Px(1.0f);
         btnDef.alignItems = Align::Center;
+        btnDef.overflowX = Overflow::Hidden;
+
+        for (const auto &c : button->children)
+        {
+            if (auto lbl = std::dynamic_pointer_cast<Text>(c))
+            {
+                auto &lblDef = lbl->getInlineDefaults();
+                lblDef.maxWidth = Percent(100.0f);
+                lblDef.whiteSpace = WhiteSpace::Nowrap;
+                lblDef.textOverflow = TextOverflow::Ellipsis;
+                break;
+            }
+        }
         addChild(button);
 
         listContainer = std::make_shared<ScrollView>();
@@ -355,8 +368,13 @@ namespace ZenitUI::UI
             int idx = (int)i;
             auto item = Label(options[i]);
             item->cls("dropdown-item");
-            item->getInlineDefaults().padding = Spacing(Px(8.0f), Px(12.0f));
-            item->getInlineDefaults().verticalAlign = Align::Center;
+            auto &itemDef = item->getInlineDefaults();
+            itemDef.width = Percent(100.0f);
+            itemDef.minWidth = Px(0.0f);
+            itemDef.padding = Spacing(Px(8.0f), Px(12.0f));
+            itemDef.verticalAlign = Align::Center;
+            itemDef.whiteSpace = WhiteSpace::Nowrap;
+            itemDef.textOverflow = TextOverflow::Ellipsis;
             item->setInteractive(true);
             item->setFocusable(false);
 
