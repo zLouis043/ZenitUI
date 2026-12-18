@@ -1187,3 +1187,48 @@ TEST(Cursor, zstyle_cursor_overrides_default_and_inherits)
     env.frame(root);
     CHECK(env.platform.currentCursor == CursorShape::Default);
 }
+
+TEST(Modal_backdrop, click_outside_closes_when_enabled)
+{
+    Env env;
+    auto root = std::make_shared<Layout>(LayoutType::Stack);
+    root->size(Px(600), Px(400));
+
+    auto modal = UI::Modal::create();
+    modal->size(Percent(100), Percent(100));
+    auto card = UI::VStack();
+    card->size(Px(200), Px(150));
+    modal->contentTarget()->addChild(card);
+    modal->contentTarget()->getInlineBase().width = Percent(100);
+    modal->contentTarget()->getInlineBase().height = Percent(100);
+    modal->contentTarget()->getInlineBase().alignItems = Align::Center;
+    modal->contentTarget()->getInlineBase().justify = Justify::Center;
+    root->addChild(modal);
+
+    modal->show();
+    for (int i = 0; i < 30; ++i)
+        env.frame(root);
+    CHECK(modal->isOpen());
+
+    // 1. Click inside card -> stays open
+    const Rect cr = card->getRect();
+    env.click(root, {cr.x + cr.width * 0.5f, cr.y + cr.height * 0.5f});
+    CHECK(modal->isOpen());
+
+    // 2. Press inside card, release outside -> stays open
+    env.platform.pressLeft({cr.x + 10.0f, cr.y + 10.0f});
+    env.frame(root);
+    env.platform.releaseLeft({10.0f, 10.0f});
+    env.frame(root);
+    CHECK(modal->isOpen());
+
+    // 3. Disabled flag -> click outside stays open
+    modal->closeOnBackdropClick = false;
+    env.click(root, {10.0f, 10.0f});
+    CHECK(modal->isOpen());
+
+    // 4. Enabled flag -> click outside closes
+    modal->closeOnBackdropClick = true;
+    env.click(root, {10.0f, 10.0f});
+    CHECK(!modal->isOpen());
+}

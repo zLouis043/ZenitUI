@@ -58,6 +58,7 @@ namespace ZenitUI::UI
         Layout *contentTarget() override;
 
         bool closeOnEscape{true}; ///< Close when Escape is pressed while open.
+        bool closeOnBackdropClick{true}; ///< Close when clicking the backdrop outside content children.
 
         /** \brief Fired after `show()`. */
         std::function<void()> onShow;
@@ -72,6 +73,8 @@ namespace ZenitUI::UI
 
     private:
         bool isOpen_{false};
+        bool backdropPressArmed_{false};
+        bool ignoreCurrentPress_{false};
         std::weak_ptr<Layout> prevFocus_;
     };
     /** @} */
