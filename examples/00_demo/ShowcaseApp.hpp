@@ -611,8 +611,8 @@ namespace Showcase
                     Button@jump-end "Bottom"
                 }
 
-                HStack.row-wrap justify="space-between" {
-                    Text.muted@exp-range wrap "Visible: --"
+                HStack.exp-toolbar {
+                    Text.muted.exp-range-lbl@exp-range "Visible: --"
                     Stack.nineslice-box@nineslice-badge {
                         Text "Nine-Slice Badge (npatches_y.png)"
                     }
