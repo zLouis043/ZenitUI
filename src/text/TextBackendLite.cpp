@@ -233,19 +233,18 @@ namespace ZenitUI::detail
     bool TextBackend::rasterizeGlyph(uint32_t fontId,
                                      uint32_t glyphId,
                                      uint16_t pixelSize,
-                                     uint8_t hOversample,
+                                     uint8_t subpixelPhase,
                                      RasterizedGlyph &out) const
     {
         auto *rec = impl_->findFont(fontId);
         if (!rec)
             return false;
 
-        const uint8_t hOver = std::max<uint8_t>(1u, hOversample);
-        const float scaleY = stbtt_ScaleForMappingEmToPixels(&rec->info, static_cast<float>(pixelSize));
-        const float scaleX = scaleY * static_cast<float>(hOver);
+        const float scale = stbtt_ScaleForMappingEmToPixels(&rec->info, static_cast<float>(pixelSize));
+        const float shiftX = static_cast<float>(subpixelPhase & 3u) * 0.25f;
 
         int ix0 = 0, iy0 = 0, ix1 = 0, iy1 = 0;
-        stbtt_GetGlyphBitmapBox(&rec->info, static_cast<int>(glyphId), scaleX, scaleY, &ix0, &iy0, &ix1, &iy1);
+        stbtt_GetGlyphBitmapBoxSubpixel(&rec->info, static_cast<int>(glyphId), scale, scale, shiftX, 0.0f, &ix0, &iy0, &ix1, &iy1);
 
         const int bw = std::max(0, ix1 - ix0);
         const int bh = std::max(0, iy1 - iy0);
@@ -262,14 +261,16 @@ namespace ZenitUI::detail
         }
 
         impl_->bitmapScratch.assign(static_cast<size_t>(bw) * static_cast<size_t>(bh), 0u);
-        stbtt_MakeGlyphBitmap(&rec->info,
-                              impl_->bitmapScratch.data(),
-                              bw,
-                              bh,
-                              bw,
-                              scaleX,
-                              scaleY,
-                              static_cast<int>(glyphId));
+        stbtt_MakeGlyphBitmapSubpixel(&rec->info,
+                                      impl_->bitmapScratch.data(),
+                                      bw,
+                                      bh,
+                                      bw,
+                                      scale,
+                                      scale,
+                                      shiftX,
+                                      0.0f,
+                                      static_cast<int>(glyphId));
         out.pixels = impl_->bitmapScratch.data();
         return true;
     }

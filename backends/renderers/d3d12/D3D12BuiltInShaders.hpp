@@ -158,20 +158,37 @@ float4 main(UberVaryings_0 input_0) : SV_TARGET
     {
         return texColor_0 * input_0.v_Color_0;
     }
+    float cov_0;
+    if(mode_0 > 6.5f)
+    {
+        float cov_1 = texColor_0.w;
+        if(cov_1 <= 0.0f)
+        {
+            discard;
+        }
+        if(cov_1 < 1.0f)
+        {
+            cov_0 = lerp(1.0f - pow(1.0f - cov_1, 0.60606062412261963f), pow(cov_1, 0.60606062412261963f), dot(input_0.v_Color_0.xyz, float3(0.2125999927520752f, 0.71520000696182251f, 0.07220000028610229f)));
+        }
+        else
+        {
+            cov_0 = cov_1;
+        }
+        return float4(input_0.v_Color_0.xyz, input_0.v_Color_0.w * cov_0);
+    }
     if(mode_0 > 5.5f)
     {
         return input_0.v_Color_0;
     }
     if(mode_0 < 1.5f)
     {
-        float cov_0 = clamp(0.5f - sdRoundedBox_0(input_0.v_UV_0, input_0.v_RectParams_0.xy, input_0.v_RectParams_0.z) / _S9, 0.0f, 1.0f);
-        if(cov_0 <= 0.0f)
+        float cov_2 = clamp(0.5f - sdRoundedBox_0(input_0.v_UV_0, input_0.v_RectParams_0.xy, input_0.v_RectParams_0.z) / _S9, 0.0f, 1.0f);
+        if(cov_2 <= 0.0f)
         {
             discard;
         }
-        return float4(input_0.v_Color_0.xyz, input_0.v_Color_0.w * cov_0);
+        return float4(input_0.v_Color_0.xyz, input_0.v_Color_0.w * cov_2);
     }
-    float cov_1;
     if(mode_0 < 2.5f)
     {
         float2 halfSize_2 = input_0.v_RectParams_0.xy;
@@ -180,35 +197,35 @@ float4 main(UberVaryings_0 input_0) : SV_TARGET
         float covOuter_0 = clamp(0.5f - sdRoundedBox_0(input_0.v_UV_0, halfSize_2, rOuter_0) / _S9, 0.0f, 1.0f);
         if(thickness_0 < (min(halfSize_2.x, halfSize_2.y)))
         {
-            cov_1 = clamp(covOuter_0 - clamp(0.5f - sdRoundedBox_0(input_0.v_UV_0, max(halfSize_2 - float2(thickness_0, thickness_0), float2(0.0f, 0.0f)), max(rOuter_0 - thickness_0, 0.0f)) / _S9, 0.0f, 1.0f), 0.0f, 1.0f);
+            cov_0 = clamp(covOuter_0 - clamp(0.5f - sdRoundedBox_0(input_0.v_UV_0, max(halfSize_2 - float2(thickness_0, thickness_0), float2(0.0f, 0.0f)), max(rOuter_0 - thickness_0, 0.0f)) / _S9, 0.0f, 1.0f), 0.0f, 1.0f);
         }
         else
         {
-            cov_1 = covOuter_0;
+            cov_0 = covOuter_0;
         }
-        if(cov_1 <= 0.0f)
+        if(cov_0 <= 0.0f)
         {
             discard;
         }
-        return float4(input_0.v_Color_0.xyz, input_0.v_Color_0.w * cov_1);
+        return float4(input_0.v_Color_0.xyz, input_0.v_Color_0.w * cov_0);
     }
     if(mode_0 < 3.5f)
     {
-        float cov_2 = clamp(0.5f - (length(input_0.v_UV_0) - input_0.v_RectParams_0.x) / _S9, 0.0f, 1.0f);
-        if(cov_2 <= 0.0f)
-        {
-            discard;
-        }
-        return float4(input_0.v_Color_0.xyz, input_0.v_Color_0.w * cov_2);
-    }
-    if(mode_0 < 4.5f)
-    {
-        float cov_3 = roundedBoxShadow_0(input_0.v_UV_0, input_0.v_RectParams_0.xy, input_0.v_RectParams_0.z, input_0.v_RectParams_0.w, _S9);
+        float cov_3 = clamp(0.5f - (length(input_0.v_UV_0) - input_0.v_RectParams_0.x) / _S9, 0.0f, 1.0f);
         if(cov_3 <= 0.0f)
         {
             discard;
         }
         return float4(input_0.v_Color_0.xyz, input_0.v_Color_0.w * cov_3);
+    }
+    if(mode_0 < 4.5f)
+    {
+        float cov_4 = roundedBoxShadow_0(input_0.v_UV_0, input_0.v_RectParams_0.xy, input_0.v_RectParams_0.z, input_0.v_RectParams_0.w, _S9);
+        if(cov_4 <= 0.0f)
+        {
+            discard;
+        }
+        return float4(input_0.v_Color_0.xyz, input_0.v_Color_0.w * cov_4);
     }
     float2 halfSize_3 = input_0.v_RectParams_0.xy;
     float2 qo_0 = abs(input_0.v_UV_0) - halfSize_3;
@@ -231,17 +248,17 @@ float4 main(UberVaryings_0 input_0) : SV_TARGET
     if(_S12)
     {
         float2 qi_0 = abs(input_0.v_UV_0 - 0.5f * float2(inMinX_0 + inMaxX_0, inMinY_0 + inMaxY_0)) - 0.5f * float2(inMaxX_0 - inMinX_0, inMaxY_0 - inMinY_0);
-        cov_1 = clamp(covOuter_1 - clamp(0.5f - max(qi_0.x, qi_0.y) / _S9, 0.0f, 1.0f), 0.0f, 1.0f);
+        cov_0 = clamp(covOuter_1 - clamp(0.5f - max(qi_0.x, qi_0.y) / _S9, 0.0f, 1.0f), 0.0f, 1.0f);
     }
     else
     {
-        cov_1 = covOuter_1;
+        cov_0 = covOuter_1;
     }
-    if(cov_1 <= 0.0f)
+    if(cov_0 <= 0.0f)
     {
         discard;
     }
-    return float4(input_0.v_Color_0.xyz, input_0.v_Color_0.w * cov_1);
+    return float4(input_0.v_Color_0.xyz, input_0.v_Color_0.w * cov_0);
 }
 
 )HLSL";

@@ -398,20 +398,28 @@ namespace ZenitUI::detail
     bool TextBackend::rasterizeGlyph(uint32_t fontId,
                                      uint32_t glyphId,
                                      uint16_t pixelSize,
-                                     uint8_t hOversample,
+                                     uint8_t subpixelPhase,
                                      RasterizedGlyph &out) const
     {
         auto *rec = impl_->findFont(fontId);
         if (!rec || !rec->ftFace)
             return false;
 
-        const uint8_t hOver = std::max<uint8_t>(1u, hOversample);
         FT_Set_Pixel_Sizes(rec->ftFace,
-                           static_cast<FT_UInt>(pixelSize) * hOver,
+                           static_cast<FT_UInt>(pixelSize),
                            static_cast<FT_UInt>(pixelSize));
 
+        const FT_Pos shiftX = static_cast<FT_Pos>(subpixelPhase & 3u) * 16; // 0, 0.25, 0.50, 0.75 px in 26.6
+        FT_Vector delta{shiftX, 0};
+        FT_Set_Transform(rec->ftFace, nullptr, (shiftX != 0) ? &delta : nullptr);
+
         const FT_Int32 loadFlags = FT_LOAD_RENDER | FT_LOAD_TARGET_LIGHT;
-        if (FT_Load_Glyph(rec->ftFace, glyphId, loadFlags) != 0)
+        const FT_Error err = FT_Load_Glyph(rec->ftFace, glyphId, loadFlags);
+
+        if (shiftX != 0)
+            FT_Set_Transform(rec->ftFace, nullptr, nullptr);
+
+        if (err != 0)
             return false;
 
         FT_GlyphSlot slot = rec->ftFace->glyph;
