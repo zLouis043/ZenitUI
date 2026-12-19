@@ -153,6 +153,25 @@ void main()
         o_Color = texColor_0 * v_Color;
         return;
     }
+    float cov_0;
+    if(mode_0 > 6.5)
+    {
+        float cov_1 = texColor_0.w;
+        if(cov_1 <= 0.0)
+        {
+            discard;
+        }
+        if(cov_1 < 1.0)
+        {
+            cov_0 = mix(1.0 - pow(1.0 - cov_1, 0.60606062412261963), pow(cov_1, 0.60606062412261963), dot(v_Color.xyz, vec3(0.2125999927520752, 0.71520000696182251, 0.07220000028610229)));
+        }
+        else
+        {
+            cov_0 = cov_1;
+        }
+        o_Color = vec4(v_Color.xyz, v_Color.w * cov_0);
+        return;
+    }
     if(mode_0 > 5.5)
     {
         o_Color = v_Color;
@@ -160,15 +179,14 @@ void main()
     }
     if(mode_0 < 1.5)
     {
-        float cov_0 = clamp(0.5 - sdRoundedBox_0(v_UV, v_RectParams.xy, v_RectParams.z) / _S9, 0.0, 1.0);
-        if(cov_0 <= 0.0)
+        float cov_2 = clamp(0.5 - sdRoundedBox_0(v_UV, v_RectParams.xy, v_RectParams.z) / _S9, 0.0, 1.0);
+        if(cov_2 <= 0.0)
         {
             discard;
         }
-        o_Color = vec4(v_Color.xyz, v_Color.w * cov_0);
+        o_Color = vec4(v_Color.xyz, v_Color.w * cov_2);
         return;
     }
-    float cov_1;
     if(mode_0 < 2.5)
     {
         vec2 halfSize_2 = v_RectParams.xy;
@@ -177,37 +195,37 @@ void main()
         float covOuter_0 = clamp(0.5 - sdRoundedBox_0(v_UV, halfSize_2, rOuter_0) / _S9, 0.0, 1.0);
         if(thickness_0 < (min(halfSize_2.x, halfSize_2.y)))
         {
-            cov_1 = clamp(covOuter_0 - clamp(0.5 - sdRoundedBox_0(v_UV, max(halfSize_2 - vec2(thickness_0, thickness_0), vec2(0.0, 0.0)), max(rOuter_0 - thickness_0, 0.0)) / _S9, 0.0, 1.0), 0.0, 1.0);
+            cov_0 = clamp(covOuter_0 - clamp(0.5 - sdRoundedBox_0(v_UV, max(halfSize_2 - vec2(thickness_0, thickness_0), vec2(0.0, 0.0)), max(rOuter_0 - thickness_0, 0.0)) / _S9, 0.0, 1.0), 0.0, 1.0);
         }
         else
         {
-            cov_1 = covOuter_0;
+            cov_0 = covOuter_0;
         }
-        if(cov_1 <= 0.0)
+        if(cov_0 <= 0.0)
         {
             discard;
         }
-        o_Color = vec4(v_Color.xyz, v_Color.w * cov_1);
+        o_Color = vec4(v_Color.xyz, v_Color.w * cov_0);
         return;
     }
     if(mode_0 < 3.5)
     {
-        float cov_2 = clamp(0.5 - (length(v_UV) - v_RectParams.x) / _S9, 0.0, 1.0);
-        if(cov_2 <= 0.0)
-        {
-            discard;
-        }
-        o_Color = vec4(v_Color.xyz, v_Color.w * cov_2);
-        return;
-    }
-    if(mode_0 < 4.5)
-    {
-        float cov_3 = roundedBoxShadow_0(v_UV, v_RectParams.xy, v_RectParams.z, v_RectParams.w, _S9);
+        float cov_3 = clamp(0.5 - (length(v_UV) - v_RectParams.x) / _S9, 0.0, 1.0);
         if(cov_3 <= 0.0)
         {
             discard;
         }
         o_Color = vec4(v_Color.xyz, v_Color.w * cov_3);
+        return;
+    }
+    if(mode_0 < 4.5)
+    {
+        float cov_4 = roundedBoxShadow_0(v_UV, v_RectParams.xy, v_RectParams.z, v_RectParams.w, _S9);
+        if(cov_4 <= 0.0)
+        {
+            discard;
+        }
+        o_Color = vec4(v_Color.xyz, v_Color.w * cov_4);
         return;
     }
     vec2 halfSize_3 = v_RectParams.xy;
@@ -231,17 +249,17 @@ void main()
     if(_S12)
     {
         vec2 qi_0 = abs(v_UV - 0.5 * vec2(inMinX_0 + inMaxX_0, inMinY_0 + inMaxY_0)) - 0.5 * vec2(inMaxX_0 - inMinX_0, inMaxY_0 - inMinY_0);
-        cov_1 = clamp(covOuter_1 - clamp(0.5 - max(qi_0.x, qi_0.y) / _S9, 0.0, 1.0), 0.0, 1.0);
+        cov_0 = clamp(covOuter_1 - clamp(0.5 - max(qi_0.x, qi_0.y) / _S9, 0.0, 1.0), 0.0, 1.0);
     }
     else
     {
-        cov_1 = covOuter_1;
+        cov_0 = covOuter_1;
     }
-    if(cov_1 <= 0.0)
+    if(cov_0 <= 0.0)
     {
         discard;
     }
-    o_Color = vec4(v_Color.xyz, v_Color.w * cov_1);
+    o_Color = vec4(v_Color.xyz, v_Color.w * cov_0);
     return;
 }
 

@@ -21,13 +21,14 @@ namespace ZenitUI
 
 	enum class UberMode : uint8_t
 	{
-		Textured      = 0, ///< Sample `u_Texture` at `uvOrLocal` and multiply by `color`.
-		RoundedFill   = 1, ///< Analytical SDF rounded rect fill (`rectParams = hw, hh, r, 0`).
+		Textured = 0,	   ///< Sample `u_Texture` at `uvOrLocal` and multiply by `color`.
+		RoundedFill = 1,   ///< Analytical SDF rounded rect fill (`rectParams = hw, hh, r, 0`).
 		RoundedStroke = 2, ///< Inward CSS border-box rounded stroke (`rectParams = hw, hh, r, thickness`).
-		CircleFill    = 3, ///< Analytical SDF circle fill (`rectParams.x = radius`).
-		BoxShadow     = 4, ///< Analytical Gaussian rounded box shadow (`rectParams = hw, hh, r, sigma`).
+		CircleFill = 3,	   ///< Analytical SDF circle fill (`rectParams.x = radius`).
+		BoxShadow = 4,	   ///< Analytical Gaussian rounded box shadow (`rectParams = hw, hh, r, sigma`).
 		PerSideBorder = 5, ///< Sharp per-edge border (`rectParams = hw, hh, top, right`; `extra = mode, bot, left, 0`).
-		Solid         = 6, ///< Untextured solid geometry (zero texture dependency).
+		Solid = 6,		   ///< Untextured solid geometry (zero texture dependency).
+		TextGlyph = 7,	   ///< Gamma-compensated alpha-mask glyph atlas draw.
 	};
 
 	struct UberVertex
