@@ -108,9 +108,12 @@ namespace ZenitUI
 
 		void pushTransform(const Transform2D &t);
 		void popTransform();
+		bool hasActiveTransform() const noexcept { return !transformStack_.empty(); }
+		Rect transformRectToPass(const Rect &r) const;
 		void pushClip(Rect r);
 		void popClip();
 		Rect getClipRect() const;
+		Rect currentPassClip() const;
 		void pushEffect(EffectHandle e);
 		void popEffect();
 		void setBlendMode(BlendMode mode);

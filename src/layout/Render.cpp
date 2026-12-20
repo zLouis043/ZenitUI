@@ -358,30 +358,52 @@ namespace ZenitUI
 		if (!renderer)
 			return;
 
+		ComputedStyle cssOverlayStorage;
+		const ComputedStyle *renderStylePtr = &style_.currentStyle;
+		if (anim_.hasCss())
+		{
+			cssOverlayStorage = style_.currentStyle;
+			anim_.overlayCssComputed(cssOverlayStorage, theme());
+			renderStylePtr = &cssOverlayStorage;
+		}
+
 		if (rect.width > 0.0f && rect.height > 0.0f)
 		{
-			Rect clip = ctx->getCullingClip();
-			float m = 40.0f;
-			if (rect.x > clip.x + clip.width + m ||
-				rect.x + rect.width < clip.x - m ||
-				rect.y > clip.y + clip.height + m ||
-				rect.y + rect.height < clip.y - m)
+			Rect cullRect = rect;
+
+			const Transform2D ownTr = currentTransform(*renderStylePtr);
+			const bool ownIdentity =
+				ownTr.translate.x == 0.0f && ownTr.translate.y == 0.0f &&
+				ownTr.rotationDeg == 0.0f && ownTr.scale == 1.0f;
+			if (!ownIdentity)
+			{
+				const Vec2 p0 = applyTransform(ownTr, {rect.x, rect.y});
+				const Vec2 p1 = applyTransform(ownTr, {rect.x + rect.width, rect.y});
+				const Vec2 p2 = applyTransform(ownTr, {rect.x, rect.y + rect.height});
+				const Vec2 p3 = applyTransform(ownTr, {rect.x + rect.width, rect.y + rect.height});
+				const float minX = std::min({p0.x, p1.x, p2.x, p3.x});
+				const float maxX = std::max({p0.x, p1.x, p2.x, p3.x});
+				const float minY = std::min({p0.y, p1.y, p2.y, p3.y});
+				const float maxY = std::max({p0.y, p1.y, p2.y, p3.y});
+				cullRect = {minX, minY, maxX - minX, maxY - minY};
+			}
+
+			if (renderer->hasActiveTransform())
+				cullRect = renderer->transformRectToPass(cullRect);
+
+			const Rect clip = renderer->currentPassClip();
+			const float m = 40.0f * (renderer->inTarget() ? ctx->effectivePixelScale() : 1.0f);
+			if (cullRect.x > clip.x + clip.width + m ||
+				cullRect.x + cullRect.width < clip.x - m ||
+				cullRect.y > clip.y + clip.height + m ||
+				cullRect.y + cullRect.height < clip.y - m)
 			{
 				maybeEvictStaleLayerCache();
 				return;
 			}
 		}
 
-		if (!anim_.hasCss())
-		{
-			drawWithStyle(style_.currentStyle, parentOpacity);
-		}
-		else
-		{
-			ComputedStyle renderStyle = style_.currentStyle;
-			anim_.overlayCssComputed(renderStyle, theme());
-			drawWithStyle(renderStyle, parentOpacity);
-		}
+		drawWithStyle(*renderStylePtr, parentOpacity);
 
 		if (!hasParent() && ctx->dragGhost_.get() != this)
 		{
@@ -493,7 +515,7 @@ namespace ZenitUI
 			transformedRect.width + pad * 2.0f,
 			transformedRect.height + pad * 2.0f};
 
-		Rect clip = ctxUI->getCullingClip();
+		Rect clip = renderer->hasActiveTransform() ? expandedRect : ctxUI->getCullingClip();
 
 		const float layerScale = (ctxUI->dpiScale > 1.01f) ? ctxUI->dpiScale : 1.0f;
 		const float invScale = 1.0f / layerScale;
