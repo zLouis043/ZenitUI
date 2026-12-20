@@ -1253,22 +1253,26 @@ namespace ZenitUI
 		/** \brief Re-resolve `currentEffect_` from the style's `effect` field if changed. */
 		void resolveEffectIfNeeded(const ComputedStyle &style);
 
+		/** \brief Cull in transformed pass space and dispatch using an already-resolved style. */
+		void drawResolved(const ComputedStyle &renderStyle, float parentOpacity);
+
 		/** \brief Top-level draw: chooses layer vs inline based on filters. */
-		void drawWithStyle(const ComputedStyle &renderStyle, float parentOpacity);
+		void drawWithStyle(const ComputedStyle &renderStyle,
+						   const Transform2D &tr,
+						   bool identity,
+						   const Rect &localBounds,
+						   float globalOp,
+						   float parentOpacity);
 
 		/** \brief Draw without an off-screen layer (no filters or unsupported). */
-		void drawInline(const ComputedStyle &renderStyle, float globalOp);
+		void drawInline(const ComputedStyle &renderStyle, Transform2D tr, bool identity, float globalOp);
 
-		/**
-		 * \brief Draw into an off-screen target, then apply filters and composite.
-		 *
-		 * Layer size is the axis-aligned bounding box of the transformed rect,
-		 * clipped to the current clip rect. Targets are cached and reused
-		 * across frames; they are resized (destroyed + recreated) only when
-		 * the size changes. Layer dimensions above 4096 fall back to inline
-		 * drawing to avoid GPU limits.
-		 */
-		void drawLayer(const ComputedStyle &renderStyle, float globalOp);
+		/** \brief Draw into an off-screen target, then apply filters and composite. */
+		void drawLayer(const ComputedStyle &renderStyle,
+					   const Transform2D &currTr,
+					   bool ownIdentity,
+					   const Rect &transformedRect,
+					   float globalOp);
 
 		/** \brief Draw children in stacking order (negative Z, normal, positive Z). */
 		void drawChildren(float globalOp);

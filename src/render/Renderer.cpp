@@ -793,17 +793,6 @@ namespace ZenitUI
 		return transformClipToScreen(r);
 	}
 
-	Rect Renderer::currentPassClip() const
-	{
-		if (clipActive_)
-			return currentClip_;
-		if (hasActivePass())
-			return {0.0f, 0.0f, passStack_.back().projectionW, passStack_.back().projectionH};
-		return {0.0f, 0.0f,
-				static_cast<float>(fbWidth_) / dpiScale_,
-				static_cast<float>(fbHeight_) / dpiScale_};
-	}
-
 	void Renderer::pushEffect(EffectHandle e)
 	{
 		if (observer_)
@@ -839,6 +828,8 @@ namespace ZenitUI
 		targetTextures_.erase(t.id);
 		backend_.destroyTarget(t);
 	}
+
+	
 
 	void Renderer::pushTarget(TargetHandle t)
 	{
@@ -959,12 +950,6 @@ namespace ZenitUI
 		cmd.drawCount = 0;
 		frame_.passes.push_back(cmd);
 	}
-
-	bool Renderer::inTarget() const
-	{
-		return passStack_.size() > 1;
-	}
-
 	// ---- Shader Effects & Uniforms ----
 
 	EffectHandle Renderer::createEffect(std::string_view fsSource,

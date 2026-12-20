@@ -113,7 +113,16 @@ namespace ZenitUI
 		void pushClip(Rect r);
 		void popClip();
 		Rect getClipRect() const;
-		Rect currentPassClip() const;
+		Rect currentPassClip() const noexcept
+		{
+			if (clipActive_)
+				return currentClip_;
+			if (!passStack_.empty())
+				return {0.0f, 0.0f, passStack_.back().projectionW, passStack_.back().projectionH};
+			return {0.0f, 0.0f,
+					static_cast<float>(fbWidth_) / dpiScale_,
+					static_cast<float>(fbHeight_) / dpiScale_};
+		}
 		void pushEffect(EffectHandle e);
 		void popEffect();
 		void setBlendMode(BlendMode mode);
@@ -127,7 +136,7 @@ namespace ZenitUI
 		void drawTarget(TargetHandle t, Rect dst, Color tint);
 		void drawTarget(TargetHandle t, Rect src, Rect dst, Color tint);
 		void clearTarget(TargetHandle t, Color c);
-		bool inTarget() const;
+		bool inTarget() const noexcept { return passStack_.size() > 1; }
 
 		// ---- Shader Effects & Uniforms ----
 
