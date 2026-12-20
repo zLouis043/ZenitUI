@@ -1033,23 +1033,20 @@ namespace ZenitUI
 			return;
 
 		const Vec2 vp = viewportSize();
+		const float pxScale = ctx->effectivePixelScale();
+		const Rect drawRect = snapRectToPixels(rect, pxScale);
 
-		float maxRadius = std::min(rect.width, rect.height) * 0.5f;
+		float maxRadius = std::min(drawRect.width, drawRect.height) * 0.5f;
 		float rPx = std::clamp(style.radius.resolveH(maxRadius * 2.0f, maxRadius * 2.0f, vp), 0.0f, maxRadius);
 
 		if (style.boxShadow.enabled && style.boxShadow.color.a > 0)
 		{
-			const float sx = style.boxShadow.x.resolveSelfH(rect.width, rect.height, vp);
-			const float sy = style.boxShadow.y.resolveSelfV(rect.width, rect.height, vp);
-			const float blur = style.boxShadow.blur.resolveSelfH(rect.width, rect.height, vp);
-			r->drawBoxShadow(rect, rPx, {sx, sy}, blur,
+			const float sx = style.boxShadow.x.resolveSelfH(drawRect.width, drawRect.height, vp);
+			const float sy = style.boxShadow.y.resolveSelfV(drawRect.width, drawRect.height, vp);
+			const float blur = style.boxShadow.blur.resolveSelfH(drawRect.width, drawRect.height, vp);
+			r->drawBoxShadow(drawRect, rPx, {sx, sy}, blur,
 							 style.boxShadow.color.withAlpha(op));
 		}
-
-		const float dpiScale = (context() && context()->dpiScale > 0.01f)
-								   ? context()->dpiScale
-								   : 1.0f;
-		const Rect drawRect = snapRectToPixels(rect, dpiScale);
 
 		Color bg = style.background.withAlpha(op);
 		if (bg.a > 0)
@@ -1079,11 +1076,11 @@ namespace ZenitUI
 		Color bc = style.borderColor.withAlpha(op);
 		const auto &bws = style.borderWidth;
 		float bwRef = maxRadius * 2.0f;
-		auto snapBorder = [dpiScale](float bw) -> float
+		auto snapBorder = [pxScale](float bw) -> float
 		{
 			if (bw <= 0.0f)
 				return 0.0f;
-			return std::max(1.0f / dpiScale, snapToPhysicalPixel(bw, dpiScale));
+			return std::max(1.0f / pxScale, snapToPhysicalPixel(bw, pxScale));
 		};
 		float bwl = snapBorder(bws.left.resolveH(bwRef, bwRef, vp));
 		float bwr = snapBorder(bws.right.resolveH(bwRef, bwRef, vp));

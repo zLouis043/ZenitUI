@@ -74,7 +74,11 @@ namespace ZenitUI
 
     bool ScrollController::applyOffsetDelta(Layout &node)
     {
-        const Vec2 target{std::round(state.offset.x), std::round(state.offset.y)};
+        const auto *ctx = node.context();
+        const float dpiScale = (ctx && ctx->dpiScale > 0.01f) ? ctx->dpiScale : 1.0f;
+        const Vec2 target{
+            snapToPhysicalPixel(state.offset.x, dpiScale),
+            snapToPhysicalPixel(state.offset.y, dpiScale)};
         float dx = appliedOffset.x - target.x;
         float dy = appliedOffset.y - target.y;
         if (dx == 0.0f && dy == 0.0f)
@@ -218,16 +222,16 @@ namespace ZenitUI
             }
         }
 
-       state.tickInertia(ctx->dt);
+        state.tickInertia(ctx->dt);
 
-     if ((state.offset.x <= 0.0f && state.velocity.x < 0.0f) ||
-         (state.offset.x >= state.maxScroll.x && state.velocity.x > 0.0f))
-         state.velocity.x = 0.0f;
-     if ((state.offset.y <= 0.0f && state.velocity.y < 0.0f) ||
-         (state.offset.y >= state.maxScroll.y && state.velocity.y > 0.0f))
-         state.velocity.y = 0.0f;
+        if ((state.offset.x <= 0.0f && state.velocity.x < 0.0f) ||
+            (state.offset.x >= state.maxScroll.x && state.velocity.x > 0.0f))
+            state.velocity.x = 0.0f;
+        if ((state.offset.y <= 0.0f && state.velocity.y < 0.0f) ||
+            (state.offset.y >= state.maxScroll.y && state.velocity.y > 0.0f))
+            state.velocity.y = 0.0f;
 
-     scrolling = node.hasPointerCapture() || std::abs(state.velocity.x) > ScrollState::VELOCITY_MIN || std::abs(state.velocity.y) > ScrollState::VELOCITY_MIN;
+        scrolling = node.hasPointerCapture() || std::abs(state.velocity.x) > ScrollState::VELOCITY_MIN || std::abs(state.velocity.y) > ScrollState::VELOCITY_MIN;
     }
 
     namespace
@@ -256,7 +260,8 @@ namespace ZenitUI
                 return base;
             const float amount = dragging ? 0.24f : 0.12f;
             const float target = lightBg ? 0.0f : 255.0f;
-            auto blend = [&](uint8_t c) -> uint8_t {
+            auto blend = [&](uint8_t c) -> uint8_t
+            {
                 float v = static_cast<float>(c) + (target - static_cast<float>(c)) * amount;
                 return static_cast<uint8_t>(std::clamp(v, 0.0f, 255.0f));
             };
@@ -303,7 +308,8 @@ namespace ZenitUI
                                       ? std::clamp(thumbStyle.radius.value.resolveH(TRACK_THICKNESS, TRACK_THICKNESS, vp), 0.0f, TRACK_THICKNESS * 0.5f)
                                       : (TRACK_THICKNESS * 0.5f);
 
-        auto resolveThumbColor = [&](const Rect &thumbRect, int axis) -> Color {
+        auto resolveThumbColor = [&](const Rect &thumbRect, int axis) -> Color
+        {
             const bool dragging = node.hasPointerCapture() && (dragAxis == axis);
             const bool hovered = !dragging && thumbRect.contains(ctx->pointer.pos);
 
@@ -332,6 +338,8 @@ namespace ZenitUI
             }
         };
 
+        const float pxScale = ctx->effectivePixelScale();
+
         r->pushClip(rect);
 
         const float reservedV = wantV ? (TRACK_THICKNESS + TRACK_MARGIN) : 0.0f;
@@ -344,11 +352,11 @@ namespace ZenitUI
                 rect.y + TRACK_MARGIN,
                 TRACK_THICKNESS,
                 rect.height - TRACK_MARGIN * 2 - reservedH};
-            r->fillRoundedRect(track, trackRadius, trackColor.withAlpha(op));
+            r->fillRoundedRect(snapRectToPixels(track, pxScale), trackRadius, trackColor.withAlpha(op));
 
             Rect thumb = verticalThumb(node);
             Color thumbColor = resolveThumbColor(thumb, 1);
-            r->fillRoundedRect(thumb, thumbRadius, thumbColor.withAlpha(op));
+            r->fillRoundedRect(snapRectToPixels(thumb, pxScale), thumbRadius, thumbColor.withAlpha(op));
         }
 
         if (wantH)
@@ -358,11 +366,11 @@ namespace ZenitUI
                 rect.y + rect.height - TRACK_THICKNESS - TRACK_MARGIN,
                 rect.width - TRACK_MARGIN * 2 - reservedV,
                 TRACK_THICKNESS};
-            r->fillRoundedRect(track, trackRadius, trackColor.withAlpha(op));
+            r->fillRoundedRect(snapRectToPixels(track, pxScale), trackRadius, trackColor.withAlpha(op));
 
             Rect thumb = horizontalThumb(node);
             Color thumbColor = resolveThumbColor(thumb, 2);
-            r->fillRoundedRect(thumb, thumbRadius, thumbColor.withAlpha(op));
+            r->fillRoundedRect(snapRectToPixels(thumb, pxScale), thumbRadius, thumbColor.withAlpha(op));
         }
 
         r->popClip();
