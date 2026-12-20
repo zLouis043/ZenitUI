@@ -38,11 +38,21 @@ namespace ZenitUI::UI
         if (op <= 0.001f)
             return;
 
-        const float snapX = std::floor(rect.x);
-        const float snapY = std::floor(rect.y);
-        const int tw = std::max(1, static_cast<int>(std::ceil(rect.x + rect.width) - snapX));
-        const int th = std::max(1, static_cast<int>(std::ceil(rect.y + rect.height) - snapY));
-        const Rect snapRect{snapX, snapY, static_cast<float>(tw), static_cast<float>(th)};
+        const float layerScale = (ctx->dpiScale > 1.01f) ? ctx->dpiScale : 1.0f;
+        const float invScale = 1.0f / layerScale;
+
+        const float leftPx = std::floor(rect.x * layerScale);
+        const float topPx = std::floor(rect.y * layerScale);
+        const float rightPx = std::ceil((rect.x + rect.width) * layerScale);
+        const float bottomPx = std::ceil((rect.y + rect.height) * layerScale);
+
+        const int tw = std::max(1, static_cast<int>(rightPx - leftPx));
+        const int th = std::max(1, static_cast<int>(bottomPx - topPx));
+        const Rect snapRect{
+            leftPx * invScale,
+            topPx * invScale,
+            static_cast<float>(tw) * invScale,
+            static_cast<float>(th) * invScale};
 
         if (!target.valid() || target.width != tw || target.height != th)
         {
@@ -57,9 +67,18 @@ namespace ZenitUI::UI
 
         Transform2D offsetTr;
         offsetTr.pivot = {0.0f, 0.0f};
-        offsetTr.translate = {-snapX, -snapY};
+        offsetTr.translate = {-snapRect.x, -snapRect.y};
 
-        ctx->pushLayerTarget(target);
+        const bool hasLayerScale = (layerScale != 1.0f);
+
+        ctx->pushLayerTarget(target, layerScale);
+        if (hasLayerScale)
+        {
+            Transform2D scaleTr;
+            scaleTr.pivot = {0.0f, 0.0f};
+            scaleTr.scale = layerScale;
+            r->pushTransform(scaleTr);
+        }
         r->pushTransform(offsetTr);
 
         renderChrome(1.0f, style_.currentStyle);
@@ -69,6 +88,8 @@ namespace ZenitUI::UI
                 c->draw(1.0f);
 
         r->popTransform();
+        if (hasLayerScale)
+            r->popTransform();
         ctx->popLayerTarget();
 
         Transform2D tr;
@@ -78,6 +99,14 @@ namespace ZenitUI::UI
             style_.currentStyle.translateY.resolveSelfV(rect.width, rect.height, vp)};
         tr.rotationDeg = style_.currentStyle.rotation;
         tr.scale = style_.currentStyle.scale;
+
+        if (tr.scale == 1.0f && tr.rotationDeg == 0.0f &&
+            (tr.translate.x != 0.0f || tr.translate.y != 0.0f))
+        {
+            const float pxScale = ctx->effectivePixelScale();
+            tr.translate.x = snapToPhysicalPixel(tr.translate.x, pxScale);
+            tr.translate.y = snapToPhysicalPixel(tr.translate.y, pxScale);
+        }
 
         const bool identity =
             tr.translate.x == 0.0f && tr.translate.y == 0.0f &&

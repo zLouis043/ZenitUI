@@ -412,6 +412,13 @@ namespace ZenitUI
 			return;
 
 		Transform2D tr = currentTransform(renderStyle);
+		if (tr.scale == 1.0f && tr.rotationDeg == 0.0f &&
+			(tr.translate.x != 0.0f || tr.translate.y != 0.0f))
+		{
+			const float pxScale = ctx->effectivePixelScale();
+			tr.translate.x = snapToPhysicalPixel(tr.translate.x, pxScale);
+			tr.translate.y = snapToPhysicalPixel(tr.translate.y, pxScale);
+		}
 		const bool identity =
 			tr.translate.x == 0.0f && tr.translate.y == 0.0f &&
 			tr.rotationDeg == 0.0f && tr.scale == 1.0f;
@@ -690,6 +697,12 @@ namespace ZenitUI
 		offsetTr.translate = {-region.x, -region.y};
 
 		Transform2D tr = currentTransform(renderStyle);
+		if (tr.scale == 1.0f && tr.rotationDeg == 0.0f &&
+			(tr.translate.x != 0.0f || tr.translate.y != 0.0f))
+		{
+			tr.translate.x = snapToPhysicalPixel(tr.translate.x, layerScale);
+			tr.translate.y = snapToPhysicalPixel(tr.translate.y, layerScale);
+		}
 		const bool identity =
 			tr.translate.x == 0.0f && tr.translate.y == 0.0f &&
 			tr.rotationDeg == 0.0f && tr.scale == 1.0f;
@@ -884,7 +897,7 @@ namespace ZenitUI
 			cache.dirty = false;
 
 			blitCachedLayer(renderer, cache.target, cache.srcRect, region,
-                layerScale, globalOp, cache.premultiplied);
+							layerScale, globalOp, cache.premultiplied);
 			return;
 		}
 
