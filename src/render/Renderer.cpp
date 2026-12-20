@@ -788,6 +788,22 @@ namespace ZenitUI
 		return clipActive_ ? currentClip_ : fbBounds;
 	}
 
+	Rect Renderer::transformRectToPass(const Rect &r) const
+	{
+		return transformClipToScreen(r);
+	}
+
+	Rect Renderer::currentPassClip() const
+	{
+		if (clipActive_)
+			return currentClip_;
+		if (hasActivePass())
+			return {0.0f, 0.0f, passStack_.back().projectionW, passStack_.back().projectionH};
+		return {0.0f, 0.0f,
+				static_cast<float>(fbWidth_) / dpiScale_,
+				static_cast<float>(fbHeight_) / dpiScale_};
+	}
+
 	void Renderer::pushEffect(EffectHandle e)
 	{
 		if (observer_)
