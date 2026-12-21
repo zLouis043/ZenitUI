@@ -387,7 +387,7 @@ namespace ZenitUI
 		std::vector<Rect> cullingClipStack;
 		std::vector<float> targetScaleStack_;
 
-		/** \brief Active screen-space clip rect used by `Layout::draw()` for off-screen culling. */
+		/** \brief Active screen-space clip rect used by `Layout::drawLayer()` for off-screen layer sizing. */
 		Rect getCullingClip() const
 		{
 			if (!cullingClipStack.empty())
@@ -419,6 +419,17 @@ namespace ZenitUI
 			if (!targetScaleStack_.empty())
 				targetScaleStack_.pop_back();
 			textEngine.setTargetDpiScale(targetScaleStack_.empty() ? 1.0f : targetScaleStack_.back());
+		}
+
+		/** \brief Effective physical-pixel scale for the current draw target (layer scale inside targets, dpiScale on main framebuffer). */
+		float effectivePixelScale() const noexcept
+		{
+			if (renderer && renderer->inTarget())
+			{
+				const float s = targetScaleStack_.empty() ? 1.0f : targetScaleStack_.back();
+				return (s > 0.01f) ? s : 1.0f;
+			}
+			return (dpiScale > 0.01f) ? dpiScale : 1.0f;
 		}
 
 		/**

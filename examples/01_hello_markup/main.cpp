@@ -1,16 +1,16 @@
 /**
  * \file main.cpp
- * \brief Example 01 — Minimal declarative ZenitUI 1.0 application (ZMarkup, ZStyle, `@ref`, unified asset API).
+ * \brief Example 01 — Minimal declarative ZenitUI application (ZMarkup, ZStyle, `@ref`, unified asset API).
  *
  * \par What this example demonstrates
- * The smallest idiomatic ZenitUI 1.0 setup: hosting a backend-agnostic app via
+ * The smallest idiomatic explicit-context setup: hosting a backend-agnostic app via
  * `IBackend` + `UIContext`, loading fonts through the unified `UIContext` asset
  * API, styling a card with ZStyle, and wiring C++ logic to ZMarkup nodes using
  * `@ref` handles instead of `#id` CSS selectors.
  *
  * \par How it works
- * 1. `ZenitExample::runApp()` initializes the active `IBackend` (Raylib, SDL3,
- *    or any registered backend) and binds it to an isolated `UIContext`.
+ * 1. `ZenitExample::runApp()` initializes the active `IBackend` (GLFW, SDL3,
+ *    Raylib, or any registered host) and binds it to an isolated `UIContext`.
  * 2. `loadDefaultFonts()` registers the Inter family via `ctx.loadFont()` and
  *    assigns the fallback with `ctx.setDefaultFont()`.
  * 3. `ZMarkup::loadStyleString()` parses the stylesheet into `ctx.theme`, and

@@ -1,5 +1,5 @@
 /**
- * \mainpage ZenitUI 1.0 — Guide & API Reference
+ * \mainpage ZenitUI — Guide & API Reference
  *
  * **ZenitUI** is a retained-mode C++20 UI framework with a Flexbox & 2D Grid
  * layout engine, a CSS-like styling language (**ZStyle**), a declarative UI DSL
@@ -120,8 +120,8 @@
  * `TextInput`, `TextArea`, `Slider`, `Dropdown`, `VirtualList`, `Table`,
  * `TabView`, `SplitPane`, `TreeView`, `MenuBar`, `Canvas`, `ImageContainer`, …)
  * and optional pseudo-element parts (`::box`, `::mark`, `::track`, `::fill`,
- * `::knob`, `::cursor`, `::selection`, `::placeholder`, `::splitter`, …) that
- * can be themed from `.zstyle` without subclassing.
+ * `::knob`, `::cursor`, `::selection`, `::placeholder`, `::splitter`, `::scrollbar-track`,
+ * `::scrollbar-thumb`, …) that can be themed from `.zstyle` without subclassing.
  *
  * **Live examples:** \ref 04_widget_forms/main.cpp "04_widget_forms" ·
  * \ref 08_virtual_list/main.cpp "08_virtual_list" ·

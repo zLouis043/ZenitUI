@@ -46,12 +46,12 @@ namespace ZenitUI
             uint32_t fontId{0};
             uint32_t glyphId{0};
             uint16_t pixelSize{0};
-            uint8_t hOversample{1};
+            uint8_t subpixelPhase{0};
 
             bool operator==(const GlyphKey &o) const noexcept
             {
                 return fontId == o.fontId && glyphId == o.glyphId &&
-                       pixelSize == o.pixelSize && hOversample == o.hOversample;
+                       pixelSize == o.pixelSize && subpixelPhase == o.subpixelPhase;
             }
         };
 
@@ -62,7 +62,7 @@ namespace ZenitUI
                 uint64_t h = (static_cast<uint64_t>(k.fontId) << 32) ^
                              (static_cast<uint64_t>(k.glyphId) << 16) ^
                              (static_cast<uint64_t>(k.pixelSize) << 2) ^
-                             static_cast<uint64_t>(k.hOversample);
+                             static_cast<uint64_t>(k.subpixelPhase);
                 h ^= h >> 33;
                 h *= 0xff51afd7ed558ccdULL;
                 h ^= h >> 33;
@@ -798,21 +798,20 @@ namespace ZenitUI
             if (auto it = glyphCache.find(key); it != glyphCache.end())
                 return &it->second;
 
-            const uint8_t hOver = std::max<uint8_t>(1u, key.hOversample);
+            const uint8_t phase = key.subpixelPhase & 3u;
             detail::RasterizedGlyph rg{};
-            if (!backend.rasterizeGlyph(key.fontId, key.glyphId, key.pixelSize, hOver, rg))
+            if (!backend.rasterizeGlyph(key.fontId, key.glyphId, key.pixelSize, phase, rg))
                 return nullptr;
 
             const int bw = rg.width;
             const int bh = rg.height;
-            const int hPad = (hOver > 1) ? 1 : 0;
-            const float invHOver = 1.0f / static_cast<float>(hOver);
 
+            constexpr int kQuadPad = 1; // <= kGlyphPadding: prevents hard quad-edge clipping under scale/rotation.
             AtlasGlyph entry{};
-            entry.bearingX = static_cast<float>(rg.bitmapLeft - hPad) * invHOver;
-            entry.bearingY = static_cast<float>(rg.bitmapTop);
-            entry.width = static_cast<float>(bw + hPad * 2) * invHOver;
-            entry.height = static_cast<float>(bh);
+            entry.bearingX = static_cast<float>(rg.bitmapLeft - kQuadPad);
+            entry.bearingY = static_cast<float>(rg.bitmapTop + kQuadPad);
+            entry.width = static_cast<float>(bw + kQuadPad * 2);
+            entry.height = static_cast<float>(bh + kQuadPad * 2);
 
             if (bw == 0 || bh == 0 || !rg.pixels)
             {
@@ -856,10 +855,10 @@ namespace ZenitUI
             const float invW = 1.0f / static_cast<float>(page->width);
             const float invH = 1.0f / static_cast<float>(page->height);
             entry.pageIndex = pageIdx;
-            entry.u0 = static_cast<float>(dstX - hPad) * invW;
-            entry.v0 = static_cast<float>(dstY) * invH;
-            entry.u1 = static_cast<float>(dstX + bw + hPad) * invW;
-            entry.v1 = static_cast<float>(dstY + bh) * invH;
+            entry.u0 = static_cast<float>(dstX - kQuadPad) * invW;
+            entry.v0 = static_cast<float>(dstY - kQuadPad) * invH;
+            entry.u1 = static_cast<float>(dstX + bw + kQuadPad) * invW;
+            entry.v1 = static_cast<float>(dstY + bh + kQuadPad) * invH;
             entry.hasBitmap = true;
 
             auto [it, _] = glyphCache.emplace(key, entry);
@@ -1415,7 +1414,7 @@ namespace ZenitUI
         const uint16_t physPx = static_cast<uint16_t>(
             std::clamp(std::lround(std::max(1.0f, spec.fontSize) * effectiveDpi), 1L, 512L));
 
-        const uint8_t hOversample = (effectiveDpi < 1.5f && physPx <= 48) ? uint8_t{2} : uint8_t{1};
+        const bool useSubpixel = (physPx <= 48 && effectiveDpi < 2.0f);
 
         for (auto &b : impl_->drawBatches)
         {
@@ -1441,8 +1440,23 @@ namespace ZenitUI
                 if (sg.fontId == 0)
                     continue;
 
+                const float exactPhysX = (lineX + sg.x + sg.xOffset) * effectiveDpi;
+                int intPhysX = 0;
+                uint8_t phase = 0;
+                if (useSubpixel)
+                {
+                    const int q = static_cast<int>(std::floor(exactPhysX * 4.0f + 0.5f));
+                    const int p = ((q % 4) + 4) % 4;
+                    intPhysX = (q - p) / 4;
+                    phase = static_cast<uint8_t>(p);
+                }
+                else
+                {
+                    intPhysX = static_cast<int>(std::lround(exactPhysX));
+                }
+
                 const AtlasGlyph *ag = impl_->ensureGlyph(
-                    renderer, GlyphKey{sg.fontId, sg.glyphId, physPx, hOversample});
+                    renderer, GlyphKey{sg.fontId, sg.glyphId, physPx, phase});
                 if (!ag || !ag->hasBitmap)
                     continue;
 
@@ -1451,9 +1465,7 @@ namespace ZenitUI
 
                 auto &batch = impl_->drawBatches[ag->pageIndex];
 
-                const float gx = (hOversample > 1)
-                                     ? (lineX + sg.x + sg.xOffset + ag->bearingX * invDpi)
-                                     : (std::round((lineX + sg.x + sg.xOffset) * effectiveDpi) * invDpi + ag->bearingX * invDpi);
+                const float gx = (static_cast<float>(intPhysX) + ag->bearingX) * invDpi;
                 const float gy = baselineY - std::round(sg.yOffset * effectiveDpi) * invDpi - ag->bearingY * invDpi;
                 const float gw = ag->width * invDpi;
                 const float gh = ag->height * invDpi;
@@ -1481,7 +1493,7 @@ namespace ZenitUI
         {
             const auto &batch = impl_->drawBatches[pi];
             if (!batch.indices.empty())
-                renderer.drawGeometry(batch.vertices, batch.indices, impl_->atlasPages[pi].texture);
+                renderer.drawTextGeometry(batch.vertices, batch.indices, impl_->atlasPages[pi].texture);
         }
     }
 

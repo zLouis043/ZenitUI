@@ -411,3 +411,103 @@ TEST(Scroll_thumb, click_on_track_jumps_to_position)
     env.platform.releaseLeft({193.0f, 80.0f});
     env.frame(s.root);
 }
+
+namespace
+{
+    struct InspectableScrollView : UI::ScrollView
+    {
+        using UI::ScrollView::ScrollView;
+        using Layout::partStyle;
+    };
+} // namespace
+
+TEST(Scroll_style, scrollbar_parts_resolve_custom_properties)
+{
+    Env env;
+    env.ctx.theme.clear();
+    ZMarkup::loadStyleString(R"(
+        :root { --sb-track: #112233; --sb-thumb: #445566; }
+        #root.light { --sb-track: #e0d8c8; --sb-thumb: #8a7b63; }
+        ScrollView::scrollbar-track { background: var(--sb-track); }
+        ScrollView::scrollbar-thumb { background: var(--sb-thumb); }
+    )", env.ctx.theme);
+
+    auto root = std::make_shared<Layout>(LayoutType::Vertical);
+    root->setId("root");
+    root->size(Percent(100), Percent(100));
+
+    auto sv = std::make_shared<InspectableScrollView>();
+    sv->size(Px(200.0f), Px(100.0f));
+    root->addChild(sv);
+
+    env.frame(root);
+
+    Style trackDark = sv->partStyle(ScrollController::PART_TRACK);
+    Style thumbDark = sv->partStyle(ScrollController::PART_THUMB);
+    CHECK(trackDark.background.is_set);
+    CHECK(thumbDark.background.is_set);
+    CHECK(trackDark.background.value.r == 0x11);
+    CHECK(thumbDark.background.value.r == 0x44);
+
+    root->addClass("light");
+    env.frame(root);
+
+    Style trackLight = sv->partStyle(ScrollController::PART_TRACK);
+    Style thumbLight = sv->partStyle(ScrollController::PART_THUMB);
+    CHECK(trackLight.background.is_set);
+    CHECK(thumbLight.background.is_set);
+    CHECK(trackLight.background.value.r == 0xe0);
+    CHECK(thumbLight.background.value.r == 0x8a);
+}
+
+TEST(Drag_ghost, inherits_root_theme_custom_properties)
+{
+    Env env;
+    env.ctx.theme.clear();
+    ZMarkup::loadStyleString(R"(
+        :root { --card-bg: #161923; }
+        #root.theme-light { --card-bg: #fbf8f1; }
+        .drag-ghost { background: var(--card-bg); width: 120px; height: 40px; }
+    )", env.ctx.theme);
+
+    auto root = std::make_shared<Layout>(LayoutType::Vertical);
+    root->setId("root");
+    root->addClass("theme-light");
+    root->size(Percent(100), Percent(100));
+
+    auto item = std::make_shared<Layout>(LayoutType::Stack);
+    item->size(Px(160.0f), Px(40.0f));
+    item->setInteractive(true);
+    item->setDraggable(true);
+    item->drag().onGhostFactory = [](const DragPayload &) {
+        auto g = std::make_shared<Layout>(LayoutType::Stack);
+        g->addClass("drag-ghost");
+        return g;
+    };
+    root->addChild(item);
+
+    env.frame(root);
+
+    Rect r = item->getRect();
+    const Vec2 startPos{r.x + 20.0f, r.y + 20.0f};
+    const Vec2 dragPos{r.x + 60.0f, r.y + 20.0f};
+
+    env.platform.pressLeft(startPos);
+    env.frame(root);
+
+    env.platform.holdLeft(dragPos);
+    env.frame(root);
+
+    auto ghost = env.ctx.dragGhost();
+    CHECK(ghost != nullptr);
+    if (ghost)
+    {
+        const Color &bg = ghost->getStyle().background;
+        CHECK(bg.r == 0xfb);
+        CHECK(bg.g == 0xf8);
+        CHECK(bg.b == 0xf1);
+    }
+
+    env.platform.releaseLeft(dragPos);
+    env.frame(root);
+}

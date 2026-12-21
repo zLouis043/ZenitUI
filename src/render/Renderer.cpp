@@ -362,7 +362,8 @@ namespace ZenitUI
 
 	void Renderer::emitGeometry(std::span<const Vertex2D> vertices,
 								std::span<const uint32_t> indices,
-								TextureHandle tex)
+								TextureHandle tex,
+								bool isTextGlyph)
 	{
 		if (!hasActivePass() || vertices.empty() || indices.size() < 3)
 			return;
@@ -370,7 +371,12 @@ namespace ZenitUI
 		const size_t totalIndices = indices.size() - (indices.size() % 3);
 		const bool hasEffect = !effectStack_.empty();
 		const bool isSolidNoTex = !tex.valid() && !hasEffect && caps_.supportsGpuSdf;
-		const float modeF = static_cast<float>(isSolidNoTex ? UberMode::Solid : UberMode::Textured);
+		const UberMode mode = isSolidNoTex
+								  ? UberMode::Solid
+								  : ((isTextGlyph && tex.valid() && !hasEffect && caps_.supportsGpuSdf)
+										 ? UberMode::TextGlyph
+										 : UberMode::Textured);
+		const float modeF = static_cast<float>(mode);
 
 		ensureDrawBatch(tex, /*requiresTexture=*/!isSolidNoTex);
 
@@ -464,6 +470,15 @@ namespace ZenitUI
 		if (observer_)
 			observer_->onDrawGeometry(vertices.size(), indices.size(), tex);
 		emitGeometry(vertices, indices, tex);
+	}
+
+	void Renderer::drawTextGeometry(std::span<const Vertex2D> vertices,
+									std::span<const uint32_t> indices,
+									TextureHandle atlasTex)
+	{
+		if (observer_)
+			observer_->onDrawGeometry(vertices.size(), indices.size(), atlasTex);
+		emitGeometry(vertices, indices, atlasTex, /*isTextGlyph=*/true);
 	}
 
 	void Renderer::fillRect(Rect r, Color c)
@@ -773,6 +788,11 @@ namespace ZenitUI
 		return clipActive_ ? currentClip_ : fbBounds;
 	}
 
+	Rect Renderer::transformRectToPass(const Rect &r) const
+	{
+		return transformClipToScreen(r);
+	}
+
 	void Renderer::pushEffect(EffectHandle e)
 	{
 		if (observer_)
@@ -808,6 +828,8 @@ namespace ZenitUI
 		targetTextures_.erase(t.id);
 		backend_.destroyTarget(t);
 	}
+
+	
 
 	void Renderer::pushTarget(TargetHandle t)
 	{
@@ -928,12 +950,6 @@ namespace ZenitUI
 		cmd.drawCount = 0;
 		frame_.passes.push_back(cmd);
 	}
-
-	bool Renderer::inTarget() const
-	{
-		return passStack_.size() > 1;
-	}
-
 	// ---- Shader Effects & Uniforms ----
 
 	EffectHandle Renderer::createEffect(std::string_view fsSource,

@@ -93,7 +93,7 @@ namespace ZenitUI::detail
         bool rasterizeGlyph(uint32_t fontId,
                             uint32_t glyphId,
                             uint16_t pixelSize,
-                            uint8_t hOversample,
+                            uint8_t subpixelPhase,
                             RasterizedGlyph &out) const;
 
     private:

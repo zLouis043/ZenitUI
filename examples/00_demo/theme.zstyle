@@ -467,6 +467,25 @@ Dropdown {
 }
 
 /* ---- Explorer (VirtualView + Nine-Slice) ------------------------------ */
+
+.exp-toolbar {
+    width: 100%;
+    align-items: center;
+    justify: space-between;
+    gap: 12px;
+}
+.exp-range-lbl {
+    grow: 1;
+    shrink: 1;
+    flex-basis: 0px;
+    min-width: 0;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+.nineslice-box {
+    shrink: 0;
+}
+
 .virtual-host {
     width: 100%;
     grow: 1;

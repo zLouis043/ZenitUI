@@ -144,22 +144,40 @@ fn uber_fs( _S11 : pixelInput_0, @builtin(position) pos_2 : vec4<f32>) -> pixelO
         var _S13 : pixelOutput_0 = pixelOutput_0( texColor_0 * _S11.v_Color_1 );
         return _S13;
     }
-    if(mode_0 > 5.5f)
+    var cov_0 : f32;
+    if(mode_0 > 6.5f)
     {
-        var _S14 : pixelOutput_0 = pixelOutput_0( _S11.v_Color_1 );
-        return _S14;
-    }
-    if(mode_0 < 1.5f)
-    {
-        var cov_0 : f32 = clamp(0.5f - sdRoundedBox_0(_S11.v_UV_1, _S11.v_RectParams_1.xy, _S11.v_RectParams_1.z) / _S12, 0.0f, 1.0f);
-        if(cov_0 <= 0.0f)
+        var cov_1 : f32 = texColor_0.w;
+        if(cov_1 <= 0.0f)
         {
             discard;
         }
-        var _S15 : pixelOutput_0 = pixelOutput_0( vec4<f32>(_S11.v_Color_1.xyz, _S11.v_Color_1.w * cov_0) );
+        if(cov_1 < 1.0f)
+        {
+            cov_0 = mix(1.0f - pow(1.0f - cov_1, 0.60606062412261963f), pow(cov_1, 0.60606062412261963f), dot(_S11.v_Color_1.xyz, vec3<f32>(0.2125999927520752f, 0.71520000696182251f, 0.07220000028610229f)));
+        }
+        else
+        {
+            cov_0 = cov_1;
+        }
+        var _S14 : pixelOutput_0 = pixelOutput_0( vec4<f32>(_S11.v_Color_1.xyz, _S11.v_Color_1.w * cov_0) );
+        return _S14;
+    }
+    if(mode_0 > 5.5f)
+    {
+        var _S15 : pixelOutput_0 = pixelOutput_0( _S11.v_Color_1 );
         return _S15;
     }
-    var cov_1 : f32;
+    if(mode_0 < 1.5f)
+    {
+        var cov_2 : f32 = clamp(0.5f - sdRoundedBox_0(_S11.v_UV_1, _S11.v_RectParams_1.xy, _S11.v_RectParams_1.z) / _S12, 0.0f, 1.0f);
+        if(cov_2 <= 0.0f)
+        {
+            discard;
+        }
+        var _S16 : pixelOutput_0 = pixelOutput_0( vec4<f32>(_S11.v_Color_1.xyz, _S11.v_Color_1.w * cov_2) );
+        return _S16;
+    }
     if(mode_0 < 2.5f)
     {
         var halfSize_2 : vec2<f32> = _S11.v_RectParams_1.xy;
@@ -168,32 +186,22 @@ fn uber_fs( _S11 : pixelInput_0, @builtin(position) pos_2 : vec4<f32>) -> pixelO
         var covOuter_0 : f32 = clamp(0.5f - sdRoundedBox_0(_S11.v_UV_1, halfSize_2, rOuter_0) / _S12, 0.0f, 1.0f);
         if(thickness_0 < (min(halfSize_2.x, halfSize_2.y)))
         {
-            cov_1 = clamp(covOuter_0 - clamp(0.5f - sdRoundedBox_0(_S11.v_UV_1, max(halfSize_2 - vec2<f32>(thickness_0, thickness_0), vec2<f32>(0.0f, 0.0f)), max(rOuter_0 - thickness_0, 0.0f)) / _S12, 0.0f, 1.0f), 0.0f, 1.0f);
+            cov_0 = clamp(covOuter_0 - clamp(0.5f - sdRoundedBox_0(_S11.v_UV_1, max(halfSize_2 - vec2<f32>(thickness_0, thickness_0), vec2<f32>(0.0f, 0.0f)), max(rOuter_0 - thickness_0, 0.0f)) / _S12, 0.0f, 1.0f), 0.0f, 1.0f);
         }
         else
         {
-            cov_1 = covOuter_0;
+            cov_0 = covOuter_0;
         }
-        if(cov_1 <= 0.0f)
+        if(cov_0 <= 0.0f)
         {
             discard;
         }
-        var _S16 : pixelOutput_0 = pixelOutput_0( vec4<f32>(_S11.v_Color_1.xyz, _S11.v_Color_1.w * cov_1) );
-        return _S16;
+        var _S17 : pixelOutput_0 = pixelOutput_0( vec4<f32>(_S11.v_Color_1.xyz, _S11.v_Color_1.w * cov_0) );
+        return _S17;
     }
     if(mode_0 < 3.5f)
     {
-        var cov_2 : f32 = clamp(0.5f - (length(_S11.v_UV_1) - _S11.v_RectParams_1.x) / _S12, 0.0f, 1.0f);
-        if(cov_2 <= 0.0f)
-        {
-            discard;
-        }
-        var _S17 : pixelOutput_0 = pixelOutput_0( vec4<f32>(_S11.v_Color_1.xyz, _S11.v_Color_1.w * cov_2) );
-        return _S17;
-    }
-    if(mode_0 < 4.5f)
-    {
-        var cov_3 : f32 = roundedBoxShadow_0(_S11.v_UV_1, _S11.v_RectParams_1.xy, _S11.v_RectParams_1.z, _S11.v_RectParams_1.w, _S12);
+        var cov_3 : f32 = clamp(0.5f - (length(_S11.v_UV_1) - _S11.v_RectParams_1.x) / _S12, 0.0f, 1.0f);
         if(cov_3 <= 0.0f)
         {
             discard;
@@ -201,40 +209,50 @@ fn uber_fs( _S11 : pixelInput_0, @builtin(position) pos_2 : vec4<f32>) -> pixelO
         var _S18 : pixelOutput_0 = pixelOutput_0( vec4<f32>(_S11.v_Color_1.xyz, _S11.v_Color_1.w * cov_3) );
         return _S18;
     }
+    if(mode_0 < 4.5f)
+    {
+        var cov_4 : f32 = roundedBoxShadow_0(_S11.v_UV_1, _S11.v_RectParams_1.xy, _S11.v_RectParams_1.z, _S11.v_RectParams_1.w, _S12);
+        if(cov_4 <= 0.0f)
+        {
+            discard;
+        }
+        var _S19 : pixelOutput_0 = pixelOutput_0( vec4<f32>(_S11.v_Color_1.xyz, _S11.v_Color_1.w * cov_4) );
+        return _S19;
+    }
     var halfSize_3 : vec2<f32> = _S11.v_RectParams_1.xy;
     var qo_0 : vec2<f32> = abs(_S11.v_UV_1) - halfSize_3;
     var covOuter_1 : f32 = clamp(0.5f - max(qo_0.x, qo_0.y) / _S12, 0.0f, 1.0f);
-    var _S19 : f32 = halfSize_3.x;
-    var inMinX_0 : f32 = - _S19 + _S11.v_ExtraParams_1.z;
-    var inMaxX_0 : f32 = _S19 - _S11.v_RectParams_1.w;
-    var _S20 : f32 = halfSize_3.y;
-    var inMinY_0 : f32 = - _S20 + _S11.v_RectParams_1.z;
-    var inMaxY_0 : f32 = _S20 - _S11.v_ExtraParams_1.y;
-    var _S21 : bool;
+    var _S20 : f32 = halfSize_3.x;
+    var inMinX_0 : f32 = - _S20 + _S11.v_ExtraParams_1.z;
+    var inMaxX_0 : f32 = _S20 - _S11.v_RectParams_1.w;
+    var _S21 : f32 = halfSize_3.y;
+    var inMinY_0 : f32 = - _S21 + _S11.v_RectParams_1.z;
+    var inMaxY_0 : f32 = _S21 - _S11.v_ExtraParams_1.y;
+    var _S22 : bool;
     if(inMaxX_0 > inMinX_0)
     {
-        _S21 = inMaxY_0 > inMinY_0;
+        _S22 = inMaxY_0 > inMinY_0;
     }
     else
     {
-        _S21 = false;
+        _S22 = false;
     }
-    if(_S21)
+    if(_S22)
     {
-        var _S22 : vec2<f32> = vec2<f32>(0.5f);
-        var qi_0 : vec2<f32> = abs(_S11.v_UV_1 - _S22 * vec2<f32>(inMinX_0 + inMaxX_0, inMinY_0 + inMaxY_0)) - _S22 * vec2<f32>(inMaxX_0 - inMinX_0, inMaxY_0 - inMinY_0);
-        cov_1 = clamp(covOuter_1 - clamp(0.5f - max(qi_0.x, qi_0.y) / _S12, 0.0f, 1.0f), 0.0f, 1.0f);
+        var _S23 : vec2<f32> = vec2<f32>(0.5f);
+        var qi_0 : vec2<f32> = abs(_S11.v_UV_1 - _S23 * vec2<f32>(inMinX_0 + inMaxX_0, inMinY_0 + inMaxY_0)) - _S23 * vec2<f32>(inMaxX_0 - inMinX_0, inMaxY_0 - inMinY_0);
+        cov_0 = clamp(covOuter_1 - clamp(0.5f - max(qi_0.x, qi_0.y) / _S12, 0.0f, 1.0f), 0.0f, 1.0f);
     }
     else
     {
-        cov_1 = covOuter_1;
+        cov_0 = covOuter_1;
     }
-    if(cov_1 <= 0.0f)
+    if(cov_0 <= 0.0f)
     {
         discard;
     }
-    var _S23 : pixelOutput_0 = pixelOutput_0( vec4<f32>(_S11.v_Color_1.xyz, _S11.v_Color_1.w * cov_1) );
-    return _S23;
+    var _S24 : pixelOutput_0 = pixelOutput_0( vec4<f32>(_S11.v_Color_1.xyz, _S11.v_Color_1.w * cov_0) );
+    return _S24;
 }
 
 struct EffectVaryings_0
@@ -252,12 +270,12 @@ struct vertexInput_1
 };
 
 @vertex
-fn canonical_effect_vs( _S24 : vertexInput_1) -> EffectVaryings_0
+fn canonical_effect_vs( _S25 : vertexInput_1) -> EffectVaryings_0
 {
     var o_1 : EffectVaryings_0;
-    o_1.pos_3 = zenitProject_0(_S24.a_Pos_1);
-    o_1.v_UV_2 = _S24.a_UVOrLocal_1;
-    o_1.v_Color_2 = _S24.a_Color_1;
+    o_1.pos_3 = zenitProject_0(_S25.a_Pos_1);
+    o_1.v_UV_2 = _S25.a_UVOrLocal_1;
+    o_1.v_Color_2 = _S25.a_Color_1;
     return o_1;
 }
 

@@ -1187,3 +1187,149 @@ TEST(Cursor, zstyle_cursor_overrides_default_and_inherits)
     env.frame(root);
     CHECK(env.platform.currentCursor == CursorShape::Default);
 }
+
+TEST(Modal_backdrop, click_outside_closes_when_enabled)
+{
+    Env env;
+    auto root = std::make_shared<Layout>(LayoutType::Stack);
+    root->size(Px(600), Px(400));
+
+    auto modal = UI::Modal::create();
+    modal->size(Percent(100), Percent(100));
+    auto card = UI::VStack();
+    card->size(Px(200), Px(150));
+    modal->contentTarget()->addChild(card);
+    modal->contentTarget()->getInlineBase().width = Percent(100);
+    modal->contentTarget()->getInlineBase().height = Percent(100);
+    modal->contentTarget()->getInlineBase().alignItems = Align::Center;
+    modal->contentTarget()->getInlineBase().justify = Justify::Center;
+    root->addChild(modal);
+
+    modal->show();
+    for (int i = 0; i < 30; ++i)
+        env.frame(root);
+    CHECK(modal->isOpen());
+
+    // 1. Click inside card -> stays open
+    const Rect cr = card->getRect();
+    env.click(root, {cr.x + cr.width * 0.5f, cr.y + cr.height * 0.5f});
+    CHECK(modal->isOpen());
+
+    // 2. Press inside card, release outside -> stays open
+    env.platform.pressLeft({cr.x + 10.0f, cr.y + 10.0f});
+    env.frame(root);
+    env.platform.releaseLeft({10.0f, 10.0f});
+    env.frame(root);
+    CHECK(modal->isOpen());
+
+    // 3. Disabled flag -> click outside stays open
+    modal->closeOnBackdropClick = false;
+    env.click(root, {10.0f, 10.0f});
+    CHECK(modal->isOpen());
+
+    // 4. Enabled flag -> click outside closes
+    modal->closeOnBackdropClick = true;
+    env.click(root, {10.0f, 10.0f});
+    CHECK(!modal->isOpen());
+}
+
+TEST(Interaction_scroll, dynamic_gutter_reserves_space_only_when_scrollbar_visible)
+{
+    Env env;
+    env.ctx.theme.clear();
+    ZMarkup::loadStyleString(R"(
+        .scroller {
+            overflow-x: hidden;
+            overflow-y: auto;
+            width: 200px;
+            height: 100px;
+        }
+        .item {
+            width: 100%;
+            height: 40px;
+        }
+    )", env.ctx.theme);
+
+    auto root = std::make_shared<Layout>(LayoutType::Vertical);
+    root->size(Percent(100), Percent(100));
+
+    auto scroller = std::make_shared<Layout>(LayoutType::Vertical);
+    scroller->cls("scroller");
+    root->addChild(scroller);
+
+    auto first = std::make_shared<Layout>(LayoutType::Stack);
+    first->cls("item");
+    scroller->addChild(first);
+
+    env.frame(root);
+    env.frame(root);
+
+    // No overflow -> no scrollbar gutter reserved.
+    CHECK_NEAR(scroller->getMaxScrollY(), 0.0f, 0.5f);
+    CHECK_NEAR(first->getRect().width, 200.0f, 0.5f);
+
+    // Add items to trigger vertical scrollbar -> reserves BAR_GUTTER on the right.
+    std::vector<std::shared_ptr<Layout>> extra;
+    for (int i = 0; i < 4; ++i)
+    {
+        auto item = std::make_shared<Layout>(LayoutType::Stack);
+        item->cls("item");
+        scroller->addChild(item);
+        extra.push_back(item);
+    }
+
+    env.frame(root);
+    env.frame(root);
+
+    CHECK(scroller->getMaxScrollY() > 0.0f);
+    CHECK_NEAR(first->getRect().width, 200.0f - ScrollController::BAR_GUTTER, 0.5f);
+
+    // Remove extra items -> scrollbar disappears and full width is restored.
+    for (auto &item : extra)
+        item->removeFromParent();
+
+    env.frame(root);
+    env.frame(root);
+
+    CHECK_NEAR(scroller->getMaxScrollY(), 0.0f, 0.5f);
+    CHECK_NEAR(first->getRect().width, 200.0f, 0.5f);
+}
+
+TEST(Interaction_style, snapStyleTransitions_skips_animation_for_theme_switch)
+{
+    Env env;
+    env.ctx.theme.clear();
+    ZMarkup::loadStyleString(R"(
+        .root { --bg: #000000; }
+        .root.theme-light { --bg: #ffffff; }
+        .btn {
+            background: var(--bg);
+            transition: background 1.0s linear;
+        }
+        .btn:hover { background: #888888; }
+    )", env.ctx.theme);
+
+    auto root = std::make_shared<Layout>(LayoutType::Stack);
+    root->cls("root")->size(Px(200), Px(100));
+
+    auto btn = std::make_shared<Layout>(LayoutType::Stack);
+    btn->cls("btn")->size(Px(100), Px(40));
+    btn->setInteractive(true);
+    root->addChild(btn);
+
+    env.platform.moveMouse({500, 500});
+    env.frame(root);
+    CHECK((btn->getStyle().background == Color{0x00, 0x00, 0x00, 0xFF}));
+
+    // Theme switch with snapStyleTransitions() -> snaps in a single frame.
+    root->addClass("theme-light");
+    root->snapStyleTransitions();
+    env.frame(root);
+    CHECK((btn->getStyle().background == Color{0xFF, 0xFF, 0xFF, 0xFF}));
+
+    // Subsequent normal hover interaction still transitions smoothly.
+    env.platform.moveMouse({50, 20});
+    env.frame(root);
+    CHECK(btn->getStyle().background.r < 0xFF);
+    CHECK(btn->getStyle().background.r > 0x90);
+}

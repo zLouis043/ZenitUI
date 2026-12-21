@@ -115,6 +115,8 @@ namespace ZenitUI
 		uint32_t pressedInChain : 1;		 ///< Reserved press-chain tracking flag.
 		uint32_t hadRemovedChildren : 1;	 ///< At least one child was removed since last measure.
 		uint32_t layoutDirty : 1;			 ///< Structural layout change forces re-measure.
+		uint32_t wasHidden : 1;				 ///< Skipped by `!config.visible` on previous update; snap styles on re-show.
+		uint32_t snapNextStyle : 1;			 ///< One-shot: snap pending style transitions on next update.
 	};
 
 	/**
@@ -167,6 +169,8 @@ namespace ZenitUI
 			config.visible = 1;
 			internal_.subtreeDirty = 1;
 			internal_.pendingTransition = 1;
+			internal_.wasHidden = 0;
+			internal_.snapNextStyle = 0;
 		}
 
 		/**
@@ -255,6 +259,21 @@ namespace ZenitUI
 
 		const std::string &getStyleTag() const { return styleTag; }
 		const std::vector<std::string> &getStyleClasses() const { return styleClasses; }
+
+		/**
+		 * \brief Resolve pending style transitions immediately (no animation) for this
+		 *        node and its descendants on the next update pass.
+		 *
+		 * Useful for bulk theme switches where hover/state transitions should remain
+		 * animated during normal interaction, but theme color changes should snap.
+		 */
+		void snapStyleTransitions()
+		{
+			internal_.snapNextStyle = 1;
+			for (auto &c : children)
+				if (c)
+					c->snapStyleTransitions();
+		}
 
 		/** \brief Convenience: set explicit `width` and `height`. */
 		void setSize(Value w, Value h)
@@ -391,6 +410,14 @@ namespace ZenitUI
 
 		std::shared_ptr<Layout> getParent() const { return parent.lock(); }
 		bool hasParent() const { return !parent.expired(); }
+
+		std::shared_ptr<Layout> getStyleParent() const
+		{
+			if (auto p = parent.lock())
+				return p;
+			return styleParent_.lock();
+		}
+		void setStyleParent(const std::shared_ptr<Layout> &p) { styleParent_ = p; }
 
 		/**
 		 * \brief `true` if this node is an ancestor of \p other.
@@ -822,7 +849,7 @@ namespace ZenitUI
 		 * After the recursion, the node fires its own input callbacks, its
 		 * own `onUpdate`, and culling of any child that set `wantsRemoval`.
 		 */
-		virtual void update(float dt, bool ancestorBlocked = false, bool scrolling = false);
+		void update(float dt, bool ancestorBlocked = false, bool ancestorScrolling = false, bool forceStyleSnap = false);
 
 		/**
 		 * \brief Draw the node and its children.
@@ -889,7 +916,7 @@ namespace ZenitUI
 		Rect getRect() const { return rect; }
 		Vec2 getMeasuredSize() const { return measuredSize; }
 		const ComputedStyle &getStyle() const { return style_.currentStyle; }
-		/** \brief Return the stylesheet theme of the active `UIContext`. */
+		/** \brief Return all stylesheet rules matching this node. */
 		std::vector<const ThemeRule *> getMatchingRules() const;
 
 		/** \brief Return the `UIContext` this node is attached to, or `nullptr` if unmounted. */
@@ -1040,6 +1067,7 @@ namespace ZenitUI
 		AnimationPlayer anim_;
 
 		std::weak_ptr<Layout> parent;
+		std::weak_ptr<Layout> styleParent_;
 
 		/**
 		 * \brief Mark this node and every descendant as needing style re-resolution.
@@ -1180,6 +1208,7 @@ namespace ZenitUI
 		 *  - `arrangeVerticalFlow` for `Vertical`
 		 *  - `arrangeHorizontalFlow` (or `arrangeWrapFlow` if `wrap`) for `Horizontal`
 		 *  - `arrangeStackFlow` for `Stack`
+		 *  - `arrangeGridFlow` for `Grid`
 		 */
 		void arrangeInto(Rect space);
 
@@ -1225,22 +1254,26 @@ namespace ZenitUI
 		/** \brief Re-resolve `currentEffect_` from the style's `effect` field if changed. */
 		void resolveEffectIfNeeded(const ComputedStyle &style);
 
+		/** \brief Cull in transformed pass space and dispatch using an already-resolved style. */
+		void drawResolved(const ComputedStyle &renderStyle, float parentOpacity);
+
 		/** \brief Top-level draw: chooses layer vs inline based on filters. */
-		void drawWithStyle(const ComputedStyle &renderStyle, float parentOpacity);
+		void drawWithStyle(const ComputedStyle &renderStyle,
+						   const Transform2D &tr,
+						   bool identity,
+						   const Rect &localBounds,
+						   float globalOp,
+						   float parentOpacity);
 
 		/** \brief Draw without an off-screen layer (no filters or unsupported). */
-		void drawInline(const ComputedStyle &renderStyle, float globalOp);
+		void drawInline(const ComputedStyle &renderStyle, Transform2D tr, bool identity, float globalOp);
 
-		/**
-		 * \brief Draw into an off-screen target, then apply filters and composite.
-		 *
-		 * Layer size is the axis-aligned bounding box of the transformed rect,
-		 * clipped to the current clip rect. Targets are cached and reused
-		 * across frames; they are resized (destroyed + recreated) only when
-		 * the size changes. Layer dimensions above 4096 fall back to inline
-		 * drawing to avoid GPU limits.
-		 */
-		void drawLayer(const ComputedStyle &renderStyle, float globalOp);
+		/** \brief Draw into an off-screen target, then apply filters and composite. */
+		void drawLayer(const ComputedStyle &renderStyle,
+					   const Transform2D &currTr,
+					   bool ownIdentity,
+					   const Rect &transformedRect,
+					   float globalOp);
 
 		/** \brief Draw children in stacking order (negative Z, normal, positive Z). */
 		void drawChildren(float globalOp);
@@ -1580,12 +1613,12 @@ namespace ZenitUI
 		}
 		case SelectorCombinator::Descendant:
 		{
-			auto p = node->getParent();
+			auto p = node->getStyleParent();
 			while (p)
 			{
 				if (matchSelectorChainAt(chain, idx - 1, p.get()))
 					return true;
-				p = p->getParent();
+				p = p->getStyleParent();
 			}
 			return false;
 		}

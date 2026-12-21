@@ -599,10 +599,11 @@ namespace ZenitUI
 			availW = std::min(availW, calcStyle.maxWidth.resolveH(parent_w, parent_h, vp));
 		if (!calcStyle.maxHeight.isAuto())
 			availH = std::min(availH, calcStyle.maxHeight.resolveV(parent_w, parent_h, vp));
-		float innerW = std::max(0.0f, availW - pl - pr - bwl - bwr);
-		float innerH = std::max(0.0f, availH - pt - pb - bwt - bwb);
-
 		const LayoutType effType = getEffectiveLayoutType();
+		const Vec2 gutter = scroll_.reservedGutter(calcStyle, effType);
+		float innerW = std::max(0.0f, availW - pl - pr - bwl - bwr - gutter.x);
+		float innerH = std::max(0.0f, availH - pt - pb - bwt - bwb - gutter.y);
+
 		if ((effType == LayoutType::Vertical || effType == LayoutType::Grid) &&
 			(calcStyle.overflowY == Overflow::Scroll || calcStyle.overflowY == Overflow::Auto))
 			innerH = 1e9f;
@@ -923,13 +924,14 @@ namespace ZenitUI
 		}
 
 		scroll_.contentSize = contentSize;
+		scroll_.measuredGutter = gutter;
 
 		float finalW = effectiveAutoW
-						   ? (forcedW ? std::min(availW, contentSize.x + pl + pr + bwl + bwr)
-									  : (contentSize.x + pl + pr + bwl + bwr))
+						   ? (forcedW ? std::min(availW, contentSize.x + pl + pr + bwl + bwr + gutter.x)
+									  : (contentSize.x + pl + pr + bwl + bwr + gutter.x))
 						   : availW;
 		float finalH = calcStyle.height.isAuto()
-						   ? (contentSize.y + pt + pb + bwt + bwb)
+						   ? (contentSize.y + pt + pb + bwt + bwb + gutter.y)
 						   : availH;
 
 		float minW = (calcStyle.minWidth.isAuto() ||
@@ -960,35 +962,55 @@ namespace ZenitUI
 
 		if (isScrollContainer() && getEffectiveLayoutType() != LayoutType::Stack)
 		{
-			if (scroll_.needsFullArrange(*this, rectChanged))
+			const bool full = scroll_.needsFullArrange(*this, rectChanged);
+			if (full)
 			{
 				Rect arrangeSpace = scroll_.computeArrangeSpace(*this, space);
 				arrangeInto(arrangeSpace);
 				scroll_.arrangeInitialized = true;
 				scroll_.appliedOffset = {0.0f, 0.0f};
-				scroll_.applyOffsetDelta(*this);
 				scroll_.updateMaxScroll(*this, space);
+				for (int pass = 0; pass < 2 && scroll_.syncGutter(*this); ++pass)
+				{
+					arrangeSpace = scroll_.computeArrangeSpace(*this, space);
+					arrangeInto(arrangeSpace);
+					scroll_.updateMaxScroll(*this, space);
+				}
+				scroll_.applyOffsetDelta(*this);
 			}
 			else
 			{
-				scroll_.applyOffsetDelta(*this);
 				scroll_.updateMaxScroll(*this, space);
-
-				auto syncNestedScrolls = [](auto &self, Layout &node) -> void
+				bool gutterChanged = false;
+				for (int pass = 0; pass < 2 && scroll_.syncGutter(*this); ++pass)
 				{
-					for (auto &c : node.children)
+					gutterChanged = true;
+					Rect arrangeSpace = scroll_.computeArrangeSpace(*this, space);
+					arrangeInto(arrangeSpace);
+					scroll_.appliedOffset = {0.0f, 0.0f};
+					scroll_.updateMaxScroll(*this, space);
+				}
+				scroll_.applyOffsetDelta(*this);
+
+				if (!gutterChanged)
+				{
+
+					auto syncNestedScrolls = [](auto &self, Layout &node) -> void
 					{
-						if (!c || c->isPortal())
-							continue;
-						if (c->isScrollContainer() && c->getEffectiveLayoutType() != LayoutType::Stack)
+						for (auto &c : node.children)
 						{
-							c->arrange(c->rect);
-							continue;
+							if (!c || c->isPortal())
+								continue;
+							if (c->isScrollContainer() && c->getEffectiveLayoutType() != LayoutType::Stack)
+							{
+								c->arrange(c->rect);
+								continue;
+							}
+							self(self, *c);
 						}
-						self(self, *c);
-					}
-				};
-				syncNestedScrolls(syncNestedScrolls, *this);
+					};
+					syncNestedScrolls(syncNestedScrolls, *this);
+				}
 			}
 		}
 		else
@@ -1025,11 +1047,14 @@ namespace ZenitUI
 		float bwt = bws.top.resolveV(space.width, space.height, vp);
 		float bwb = bws.bottom.resolveV(space.width, space.height, vp);
 
+		const LayoutType effType = getEffectiveLayoutType();
+		const Vec2 gutter = scroll_.reservedGutter(style_.currentStyle, effType);
+
 		Rect inner = {
 			space.x + pl + bwl,
 			space.y + pt + bwt,
-			std::max(0.0f, space.width - pl - pr - bwl - bwr),
-			std::max(0.0f, space.height - pt - pb - bwt - bwb)};
+			std::max(0.0f, space.width - pl - pr - bwl - bwr - gutter.x),
+			std::max(0.0f, space.height - pt - pb - bwt - bwb - gutter.y)};
 
 		float gapX = style_.currentStyle.columnGap.isAuto()
 						 ? style_.currentStyle.gap.resolveH(inner.width, inner.height, vp)
@@ -1040,7 +1065,6 @@ namespace ZenitUI
 
 		arrangeAbsoluteAndPortals(inner);
 
-		const LayoutType effType = getEffectiveLayoutType();
 		if (effType == LayoutType::Grid)
 			arrangeGridFlow(inner, gapX, gapY);
 		else if (effType == LayoutType::Vertical)

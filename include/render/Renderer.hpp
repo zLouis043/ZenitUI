@@ -85,6 +85,9 @@ namespace ZenitUI
 		void drawGeometry(std::span<const Vertex2D> vertices,
 						  std::span<const uint32_t> indices,
 						  TextureHandle tex = {});
+		void drawTextGeometry(std::span<const Vertex2D> vertices,
+                                      std::span<const uint32_t> indices,
+                                      TextureHandle atlasTex);
 		void fillRect(Rect r, Color c);
 		void fillRoundedRect(Rect r, float radiusPx, Color c);
 		void fillCircle(Vec2 center, float radius, Color c);
@@ -105,9 +108,21 @@ namespace ZenitUI
 
 		void pushTransform(const Transform2D &t);
 		void popTransform();
+		bool hasActiveTransform() const noexcept { return !transformStack_.empty(); }
+		Rect transformRectToPass(const Rect &r) const;
 		void pushClip(Rect r);
 		void popClip();
 		Rect getClipRect() const;
+		Rect currentPassClip() const noexcept
+		{
+			if (clipActive_)
+				return currentClip_;
+			if (!passStack_.empty())
+				return {0.0f, 0.0f, passStack_.back().projectionW, passStack_.back().projectionH};
+			return {0.0f, 0.0f,
+					static_cast<float>(fbWidth_) / dpiScale_,
+					static_cast<float>(fbHeight_) / dpiScale_};
+		}
 		void pushEffect(EffectHandle e);
 		void popEffect();
 		void setBlendMode(BlendMode mode);
@@ -121,7 +136,7 @@ namespace ZenitUI
 		void drawTarget(TargetHandle t, Rect dst, Color tint);
 		void drawTarget(TargetHandle t, Rect src, Rect dst, Color tint);
 		void clearTarget(TargetHandle t, Color c);
-		bool inTarget() const;
+		bool inTarget() const noexcept { return passStack_.size() > 1; }
 
 		// ---- Shader Effects & Uniforms ----
 
@@ -197,8 +212,9 @@ namespace ZenitUI
 		Rect transformClipToScreen(const Rect &local) const;
 		Rect computePhysicalScissor(const Rect &clip, const OpenPass &pass) const;
 		void emitGeometry(std::span<const Vertex2D> vertices,
-						  std::span<const uint32_t> indices,
-						  TextureHandle tex);
+                                  std::span<const uint32_t> indices,
+                                  TextureHandle tex,
+                                  bool isTextGlyph = false);
 		void pushQuadIndices(uint32_t base);
 		void pushSdfQuad(Rect logicalRect, float pad, Color c, Vec4 rectParams, Vec4 extraParams);
 		void pushTexturedQuad(Rect dst, float u0, float v0, float u1, float v1, Color c, TextureHandle tex);

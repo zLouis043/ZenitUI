@@ -14,7 +14,13 @@ namespace ZenitUI
         return false;
     }
 
-    static Vec2 totalScrollContentSize(const Layout &node, Rect space, Vec2 contentSize)
+    static Vec2 effectiveScrollGutter(const ScrollController &sc)
+    {
+        return {std::min(sc.measuredGutter.x, sc.activeGutter.x),
+                std::min(sc.measuredGutter.y, sc.activeGutter.y)};
+    }
+
+    static Vec2 totalScrollContentSize(const Layout &node, Rect space, Vec2 contentSize, Vec2 gutter)
     {
         const auto &st = node.getStyle();
         const Vec2 vp = node.viewportSize();
@@ -28,8 +34,8 @@ namespace ZenitUI
         float bwt = st.borderWidth.top.resolveV(space.width, space.height, vp);
         float bwb = st.borderWidth.bottom.resolveV(space.width, space.height, vp);
 
-        return {contentSize.x + pl + pr + bwl + bwr,
-                contentSize.y + pt + pb + bwt + bwb};
+        return {contentSize.x + pl + pr + bwl + bwr + gutter.x,
+                contentSize.y + pt + pb + bwt + bwb + gutter.y};
     }
 
     bool ScrollController::acceptsAnyInput(const ComputedStyle &style) const
@@ -41,6 +47,8 @@ namespace ZenitUI
     {
         state.reset();
         appliedOffset = {0.0f, 0.0f};
+        activeGutter = {0.0f, 0.0f};
+        measuredGutter = {0.0f, 0.0f};
         arrangeInitialized = false;
         scrolling = false;
         dragAxis = 0;
@@ -54,7 +62,7 @@ namespace ZenitUI
     Rect ScrollController::computeArrangeSpace(const Layout &node, Rect space) const
     {
         const auto &st = node.getStyle();
-        const Vec2 total = totalScrollContentSize(node, space, contentSize);
+        const Vec2 total = totalScrollContentSize(node, space, contentSize, effectiveScrollGutter(*this));
 
         Rect arranged = space;
         if (st.overflowY == Overflow::Scroll || st.overflowY == Overflow::Auto)
@@ -66,19 +74,24 @@ namespace ZenitUI
 
     bool ScrollController::applyOffsetDelta(Layout &node)
     {
-        float dx = appliedOffset.x - state.offset.x;
-        float dy = appliedOffset.y - state.offset.y;
+        const auto *ctx = node.context();
+        const float dpiScale = (ctx && ctx->dpiScale > 0.01f) ? ctx->dpiScale : 1.0f;
+        const Vec2 target{
+            snapToPhysicalPixel(state.offset.x, dpiScale),
+            snapToPhysicalPixel(state.offset.y, dpiScale)};
+        float dx = appliedOffset.x - target.x;
+        float dy = appliedOffset.y - target.y;
         if (dx == 0.0f && dy == 0.0f)
             return false;
 
         node.translateSubtree(dx, dy);
-        appliedOffset = state.offset;
+        appliedOffset = target;
         return true;
     }
 
     void ScrollController::updateMaxScroll(const Layout &node, Rect space)
     {
-        const Vec2 total = totalScrollContentSize(node, space, contentSize);
+        const Vec2 total = totalScrollContentSize(node, space, contentSize, effectiveScrollGutter(*this));
         const float rawX = total.x - node.rect.width;
         const float rawY = total.y - node.rect.height;
         state.maxScroll.x = (rawX > 0.5f) ? rawX : 0.0f;
@@ -113,19 +126,17 @@ namespace ZenitUI
             {
                 bool handled = false;
 
-                const float MARGIN = 4.0f;
-                const float TRACK_W = 6.0f;
-                const float reservedH = canScrollX ? (TRACK_W + MARGIN) : 0.0f;
-                const float reservedV = canScrollY ? (TRACK_W + MARGIN) : 0.0f;
+                const float reservedH = canScrollX ? (TRACK_THICKNESS + TRACK_MARGIN) : 0.0f;
+                const float reservedV = canScrollY ? (TRACK_THICKNESS + TRACK_MARGIN) : 0.0f;
 
                 if (canScrollY)
                 {
                     Rect thumb = verticalThumb(node);
                     Rect track = {
-                        rect.x + rect.width - TRACK_W - MARGIN,
-                        rect.y + MARGIN,
-                        TRACK_W,
-                        rect.height - MARGIN * 2.0f - reservedH};
+                        rect.x + rect.width - TRACK_THICKNESS - TRACK_MARGIN,
+                        rect.y + TRACK_MARGIN,
+                        TRACK_THICKNESS,
+                        rect.height - TRACK_MARGIN * 2.0f - reservedH};
 
                     if (thumb.contains(pointer.pos))
                     {
@@ -148,10 +159,10 @@ namespace ZenitUI
                 {
                     Rect thumb = horizontalThumb(node);
                     Rect track = {
-                        rect.x + MARGIN,
-                        rect.y + rect.height - TRACK_W - MARGIN,
-                        rect.width - MARGIN * 2.0f - reservedV,
-                        TRACK_W};
+                        rect.x + TRACK_MARGIN,
+                        rect.y + rect.height - TRACK_THICKNESS - TRACK_MARGIN,
+                        rect.width - TRACK_MARGIN * 2.0f - reservedV,
+                        TRACK_THICKNESS};
 
                     if (thumb.contains(pointer.pos))
                     {
@@ -211,19 +222,57 @@ namespace ZenitUI
             }
         }
 
-       state.tickInertia(ctx->dt);
+        state.tickInertia(ctx->dt);
 
-     if ((state.offset.x <= 0.0f && state.velocity.x < 0.0f) ||
-         (state.offset.x >= state.maxScroll.x && state.velocity.x > 0.0f))
-         state.velocity.x = 0.0f;
-     if ((state.offset.y <= 0.0f && state.velocity.y < 0.0f) ||
-         (state.offset.y >= state.maxScroll.y && state.velocity.y > 0.0f))
-         state.velocity.y = 0.0f;
+        if ((state.offset.x <= 0.0f && state.velocity.x < 0.0f) ||
+            (state.offset.x >= state.maxScroll.x && state.velocity.x > 0.0f))
+            state.velocity.x = 0.0f;
+        if ((state.offset.y <= 0.0f && state.velocity.y < 0.0f) ||
+            (state.offset.y >= state.maxScroll.y && state.velocity.y > 0.0f))
+            state.velocity.y = 0.0f;
 
-     scrolling = node.hasPointerCapture() || std::abs(state.velocity.x) > ScrollState::VELOCITY_MIN || std::abs(state.velocity.y) > ScrollState::VELOCITY_MIN;
+        scrolling = node.hasPointerCapture() || std::abs(state.velocity.x) > ScrollState::VELOCITY_MIN || std::abs(state.velocity.y) > ScrollState::VELOCITY_MIN;
     }
 
-    void ScrollController::drawScrollbar(const Layout &node, float parentOpacity) const
+    namespace
+    {
+        bool isLightBackdrop(const Layout &node)
+        {
+            const Layout *cur = &node;
+            std::shared_ptr<Layout> guard;
+            while (cur)
+            {
+                const Color &bg = cur->getStyle().background;
+                if (bg.a > 20)
+                {
+                    const float lum = 0.2126f * bg.r + 0.7152f * bg.g + 0.0722f * bg.b;
+                    return lum > 140.0f;
+                }
+                guard = cur->getStyleParent();
+                cur = guard.get();
+            }
+            return false;
+        }
+
+        Color adjustThumbStateColor(const Color &base, bool lightBg, bool hovered, bool dragging)
+        {
+            if (!hovered && !dragging)
+                return base;
+            const float amount = dragging ? 0.24f : 0.12f;
+            const float target = lightBg ? 0.0f : 255.0f;
+            auto blend = [&](uint8_t c) -> uint8_t
+            {
+                float v = static_cast<float>(c) + (target - static_cast<float>(c)) * amount;
+                return static_cast<uint8_t>(std::clamp(v, 0.0f, 255.0f));
+            };
+            const uint8_t alpha = dragging
+                                      ? static_cast<uint8_t>(std::min(255, static_cast<int>(base.a) + 45))
+                                      : static_cast<uint8_t>(std::min(255, static_cast<int>(base.a) + 25));
+            return Color{blend(base.r), blend(base.g), blend(base.b), alpha};
+        }
+    } // namespace
+
+    void ScrollController::drawScrollbar(Layout &node, float parentOpacity) const
     {
         const auto &st = node.style_.currentStyle;
         const Rect &rect = node.rect;
@@ -242,44 +291,86 @@ namespace ZenitUI
         if (op <= 0.001f)
             return;
 
-        const float MARGIN = 4.0f;
-        const float TRACK_W = 6.0f;
+        const Vec2 vp = node.viewportSize();
+
+        const Style trackStyle = node.partStyle(PART_TRACK);
+        const Style thumbStyle = node.partStyle(PART_THUMB);
+        const bool lightBg = isLightBackdrop(node);
+
+        const Color trackColor = trackStyle.background.is_set
+                                     ? trackStyle.background.value
+                                     : (lightBg ? Color{0, 0, 0, 26} : Color{255, 255, 255, 22});
+
+        const float trackRadius = trackStyle.radius.is_set
+                                      ? std::clamp(trackStyle.radius.value.resolveH(TRACK_THICKNESS, TRACK_THICKNESS, vp), 0.0f, TRACK_THICKNESS * 0.5f)
+                                      : (TRACK_THICKNESS * 0.5f);
+        const float thumbRadius = thumbStyle.radius.is_set
+                                      ? std::clamp(thumbStyle.radius.value.resolveH(TRACK_THICKNESS, TRACK_THICKNESS, vp), 0.0f, TRACK_THICKNESS * 0.5f)
+                                      : (TRACK_THICKNESS * 0.5f);
+
+        auto resolveThumbColor = [&](const Rect &thumbRect, int axis) -> Color
+        {
+            const bool dragging = node.hasPointerCapture() && (dragAxis == axis);
+            const bool hovered = !dragging && thumbRect.contains(ctx->pointer.pos);
+
+            if (thumbStyle.background.is_set)
+            {
+                if ((dragging || hovered) && thumbStyle.color.is_set)
+                    return thumbStyle.color.value;
+                return adjustThumbStateColor(thumbStyle.background.value, lightBg, hovered, dragging);
+            }
+
+            if (lightBg)
+            {
+                if (dragging)
+                    return Color{0, 0, 0, 165};
+                if (hovered)
+                    return Color{0, 0, 0, 125};
+                return Color{0, 0, 0, 88};
+            }
+            else
+            {
+                if (dragging)
+                    return Color{255, 255, 255, 190};
+                if (hovered)
+                    return Color{255, 255, 255, 140};
+                return Color{255, 255, 255, 95};
+            }
+        };
+
+        const float pxScale = ctx->effectivePixelScale();
 
         r->pushClip(rect);
 
-        const float reservedV = wantV ? (TRACK_W + MARGIN) : 0.0f;
-        const float reservedH = wantH ? (TRACK_W + MARGIN) : 0.0f;
+        const float reservedV = wantV ? (TRACK_THICKNESS + TRACK_MARGIN) : 0.0f;
+        const float reservedH = wantH ? (TRACK_THICKNESS + TRACK_MARGIN) : 0.0f;
 
         if (wantV)
         {
             Rect track = {
-                rect.x + rect.width - TRACK_W - MARGIN,
-                rect.y + MARGIN,
-                TRACK_W,
-                rect.height - MARGIN * 2 - reservedH};
-            r->fillRoundedRect(track, TRACK_W * 0.5f, Color{40, 40, 40, 180}.withAlpha(op));
+                rect.x + rect.width - TRACK_THICKNESS - TRACK_MARGIN,
+                rect.y + TRACK_MARGIN,
+                TRACK_THICKNESS,
+                rect.height - TRACK_MARGIN * 2 - reservedH};
+            r->fillRoundedRect(snapRectToPixels(track, pxScale), trackRadius, trackColor.withAlpha(op));
 
             Rect thumb = verticalThumb(node);
-            Color thumbColor = node.hasPointerCapture()
-                                   ? Color{180, 180, 180, 255}
-                                   : Color{130, 130, 130, 220};
-            r->fillRoundedRect(thumb, TRACK_W * 0.5f, thumbColor.withAlpha(op));
+            Color thumbColor = resolveThumbColor(thumb, 1);
+            r->fillRoundedRect(snapRectToPixels(thumb, pxScale), thumbRadius, thumbColor.withAlpha(op));
         }
 
         if (wantH)
         {
             Rect track = {
-                rect.x + MARGIN,
-                rect.y + rect.height - TRACK_W - MARGIN,
-                rect.width - MARGIN * 2 - reservedV,
-                TRACK_W};
-            r->fillRoundedRect(track, TRACK_W * 0.5f, Color{40, 40, 40, 180}.withAlpha(op));
+                rect.x + TRACK_MARGIN,
+                rect.y + rect.height - TRACK_THICKNESS - TRACK_MARGIN,
+                rect.width - TRACK_MARGIN * 2 - reservedV,
+                TRACK_THICKNESS};
+            r->fillRoundedRect(snapRectToPixels(track, pxScale), trackRadius, trackColor.withAlpha(op));
 
             Rect thumb = horizontalThumb(node);
-            Color thumbColor = node.hasPointerCapture()
-                                   ? Color{180, 180, 180, 255}
-                                   : Color{130, 130, 130, 220};
-            r->fillRoundedRect(thumb, TRACK_W * 0.5f, thumbColor.withAlpha(op));
+            Color thumbColor = resolveThumbColor(thumb, 2);
+            r->fillRoundedRect(snapRectToPixels(thumb, pxScale), thumbRadius, thumbColor.withAlpha(op));
         }
 
         r->popClip();
@@ -290,23 +381,20 @@ namespace ZenitUI
         const auto &st = node.style_.currentStyle;
         const Rect &rect = node.rect;
 
-        const float TRACK_W = 6.0f;
-        const float MARGIN = 4.0f;
-
         const bool wantH = isBarVisible(st.overflowX, state.maxScroll.x);
-        const float reservedH = wantH ? (TRACK_W + MARGIN) : 0.0f;
+        const float reservedH = wantH ? (TRACK_THICKNESS + TRACK_MARGIN) : 0.0f;
 
-        float trackH = std::max(0.0f, rect.height - MARGIN * 2.0f - reservedH);
-        float contentH = totalScrollContentSize(node, rect, contentSize).y;
+        float trackH = std::max(0.0f, rect.height - TRACK_MARGIN * 2.0f - reservedH);
+        float contentH = totalScrollContentSize(node, rect, contentSize, effectiveScrollGutter(*this)).y;
         float viewportRatio = (contentH > 0.0f) ? (rect.height / contentH) : 1.0f;
         float thumbH = std::min(trackH, std::max(30.0f, trackH * viewportRatio));
         float scrollRatio = (state.maxScroll.y > 0.0f)
                                 ? (state.offset.y / state.maxScroll.y)
                                 : 0.0f;
         float available = std::max(0.0f, trackH - thumbH);
-        float thumbY = rect.y + MARGIN + std::clamp(scrollRatio * available, 0.0f, available);
+        float thumbY = rect.y + TRACK_MARGIN + std::clamp(scrollRatio * available, 0.0f, available);
 
-        return {rect.x + rect.width - TRACK_W - MARGIN, thumbY, TRACK_W, thumbH};
+        return {rect.x + rect.width - TRACK_THICKNESS - TRACK_MARGIN, thumbY, TRACK_THICKNESS, thumbH};
     }
 
     Rect ScrollController::horizontalThumb(const Layout &node) const
@@ -314,23 +402,20 @@ namespace ZenitUI
         const auto &st = node.style_.currentStyle;
         const Rect &rect = node.rect;
 
-        const float TRACK_H = 6.0f;
-        const float MARGIN = 4.0f;
-
         const bool wantV = isBarVisible(st.overflowY, state.maxScroll.y);
-        const float reservedV = wantV ? (TRACK_H + MARGIN) : 0.0f;
+        const float reservedV = wantV ? (TRACK_THICKNESS + TRACK_MARGIN) : 0.0f;
 
-        float trackW = std::max(0.0f, rect.width - MARGIN * 2.0f - reservedV);
-        float contentW = totalScrollContentSize(node, rect, contentSize).x;
+        float trackW = std::max(0.0f, rect.width - TRACK_MARGIN * 2.0f - reservedV);
+        float contentW = totalScrollContentSize(node, rect, contentSize, effectiveScrollGutter(*this)).x;
         float viewportRatio = (contentW > 0.0f) ? (rect.width / contentW) : 1.0f;
         float thumbW = std::min(trackW, std::max(30.0f, trackW * viewportRatio));
         float scrollRatio = (state.maxScroll.x > 0.0f)
                                 ? (state.offset.x / state.maxScroll.x)
                                 : 0.0f;
         float available = std::max(0.0f, trackW - thumbW);
-        float thumbX = rect.x + MARGIN + std::clamp(scrollRatio * available, 0.0f, available);
+        float thumbX = rect.x + TRACK_MARGIN + std::clamp(scrollRatio * available, 0.0f, available);
 
-        return {thumbX, rect.y + rect.height - TRACK_H - MARGIN, thumbW, TRACK_H};
+        return {thumbX, rect.y + rect.height - TRACK_THICKNESS - TRACK_MARGIN, thumbW, TRACK_THICKNESS};
     }
 
     void ScrollController::resetIfOverflowChanged(const Layout &node)
@@ -351,6 +436,29 @@ namespace ZenitUI
             lastOverflowY = cur.overflowY;
             reset();
         }
+    }
+
+    Vec2 ScrollController::reservedGutter(const ComputedStyle &style, LayoutType effType) const
+    {
+        if (effType == LayoutType::Stack)
+            return {0.0f, 0.0f};
+        return {
+            isBarVisible(style.overflowY, state.maxScroll.y) ? BAR_GUTTER : 0.0f,
+            isBarVisible(style.overflowX, state.maxScroll.x) ? BAR_GUTTER : 0.0f};
+    }
+
+    bool ScrollController::syncGutter(Layout &node)
+    {
+        const Vec2 next = reservedGutter(node.style_.currentStyle, node.getEffectiveLayoutType());
+        if (next.x == activeGutter.x && next.y == activeGutter.y)
+            return false;
+
+        activeGutter = next;
+        node.internal_.layoutDirty = 1;
+        node.internal_.subtreeDirty = 1;
+        for (auto p = node.getParent(); p; p = p->getParent())
+            p->internal_.subtreeDirty = 1;
+        return true;
     }
 
 } // namespace ZenitUI

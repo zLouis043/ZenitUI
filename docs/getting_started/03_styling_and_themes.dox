@@ -88,6 +88,7 @@
  * | `Slider` / `ProgressBar` | `::track`, `::fill`, `::knob` |
  * | `TextInput` / `TextArea` | `::placeholder`, `::cursor`, `::selection` |
  * | `SplitPane` | `::splitter` |
+ * | `ScrollView` *(any scrollable)* | `::scrollbar-track`, `::scrollbar-thumb` |
  *
  * Combine state pseudo-classes **before** the `::part` name (e.g.
  * `Checkbox:checked::box`), and attach `transition-time` directly to parts to

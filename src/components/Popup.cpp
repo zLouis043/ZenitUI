@@ -174,6 +174,14 @@ namespace ZenitUI::UI
             }
         }
 
+        if (!skipOutsideClick && closeOnScrollOutside &&
+            ctx->pointer.wheelY != 0.0f &&
+            !rect.contains(ctx->pointer.pos))
+        {
+            closeInternal(false);
+            return;
+        }
+
         if (closeOnEscape && consumeEscapeKey(*ctx))
         {
             closeInternal(true);

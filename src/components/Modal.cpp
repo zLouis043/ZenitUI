@@ -21,6 +21,22 @@ namespace ZenitUI::UI
             keys.erase(it);
             return true;
         }
+
+        bool isInsideContentChild(const Layout *content, const Layout *topmost, Vec2 pos)
+        {
+            if (!content)
+                return false;
+            for (const auto &c : content->children)
+            {
+                if (!c || !c->isVisible())
+                    continue;
+                if (c->getRect().contains(pos))
+                    return true;
+                if (topmost && (topmost == c.get() || c->isAncestorOf(topmost)))
+                    return true;
+            }
+            return false;
+        }
     } // namespace
 
     Modal::Modal() : TLayout<Modal>(LayoutType::Stack)
@@ -29,9 +45,10 @@ namespace ZenitUI::UI
 
     void Modal::show()
     {
+        auto *ctx = context();
         if (!isOpen_)
         {
-            if (auto *ctx = context())
+            if (ctx)
             {
                 auto cur = ctx->focusedNode.lock();
                 if (cur && !focusBelongsToSubtree(*this, cur.get()))
@@ -50,12 +67,24 @@ namespace ZenitUI::UI
             content->playAnimation("Intro", false);
         if (onShow)
             onShow();
+        backdropPressArmed_ = false;
+        if (ctx)
+        {
+            const auto &left = ctx->pointer[MouseButton::Left];
+            ignoreCurrentPress_ = left.pressed || left.down;
+        }
+        else
+        {
+            ignoreCurrentPress_ = false;
+        }
     }
 
     void Modal::hide()
     {
         const bool wasOpen = isOpen_;
         isOpen_ = false;
+        backdropPressArmed_ = false;
+        ignoreCurrentPress_ = false;
 
         if (wasOpen)
         {
@@ -123,12 +152,50 @@ namespace ZenitUI::UI
 
     void Modal::onUpdate(float /*dt*/)
     {
-        if (!isOpen_ || !closeOnEscape)
+        if (!isOpen_)
             return;
         auto *ctx = context();
         if (!ctx)
             return;
-        if (consumeEscapeKey(*ctx))
+
+        if (closeOnEscape && consumeEscapeKey(*ctx))
+        {
             hide();
+            return;
+        }
+
+        if (!closeOnBackdropClick)
+        {
+            backdropPressArmed_ = false;
+            return;
+        }
+
+        const auto &left = ctx->pointer[MouseButton::Left];
+        if (ignoreCurrentPress_)
+        {
+            if (!left.down && !left.pressed)
+                ignoreCurrentPress_ = false;
+            return;
+        }
+
+        const bool hitBackdrop =
+            (ctx->topmostConsumer == this || ctx->topmostConsumer == content.get()) &&
+            !isInsideContentChild(content.get(), ctx->topmostConsumer, ctx->pointer.pos);
+
+        if (left.pressed)
+        {
+            backdropPressArmed_ = hitBackdrop;
+        }
+        else if (left.released)
+        {
+            const bool shouldClose = backdropPressArmed_ && hitBackdrop && !ctx->isDragging();
+            backdropPressArmed_ = false;
+            if (shouldClose)
+                hide();
+        }
+        else if (!left.down)
+        {
+            backdropPressArmed_ = false;
+        }
     }
 } // namespace ZenitUI::UI

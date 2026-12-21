@@ -303,7 +303,12 @@ namespace ZenitUI
 		hashPod(h, visibleChildren);
 	}
 
-	void Layout::drawWithStyle(const ComputedStyle &renderStyle, float parentOpacity)
+	void Layout::drawWithStyle(const ComputedStyle &renderStyle,
+							   const Transform2D &tr,
+							   bool identity,
+							   const Rect &localBounds,
+							   float globalOp,
+							   float parentOpacity)
 	{
 		auto *ctx = context();
 		auto *renderer = ctx ? ctx->renderer : nullptr;
@@ -311,13 +316,6 @@ namespace ZenitUI
 			return;
 
 		resolveEffectIfNeeded(renderStyle);
-
-		float globalOp = renderStyle.opacity * parentOpacity;
-		if (globalOp <= 0.001f)
-		{
-			maybeEvictStaleLayerCache();
-			return;
-		}
 
 		const bool isLayer =
 			!renderStyle.filters.empty() &&
@@ -327,16 +325,67 @@ namespace ZenitUI
 
 		if (isLayer)
 		{
-			drawLayer(renderStyle, globalOp);
+			drawLayer(renderStyle, tr, identity, localBounds, globalOp);
 		}
 		else
 		{
 			if (renderStyle.filters.empty())
 				releaseLayerCache();
-			drawInline(renderStyle, globalOp);
+			drawInline(renderStyle, tr, identity, globalOp);
 		}
 
 		scroll_.drawScrollbar(*this, parentOpacity);
+	}
+
+	void Layout::drawResolved(const ComputedStyle &renderStyle, float parentOpacity)
+	{
+		const float globalOp = renderStyle.opacity * parentOpacity;
+		if (globalOp <= 0.001f)
+		{
+			maybeEvictStaleLayerCache();
+			return;
+		}
+
+		auto *ctx = context();
+		auto *renderer = ctx->renderer;
+
+		const Transform2D ownTr = currentTransform(renderStyle);
+		const bool ownIdentity =
+			ownTr.translate.x == 0.0f && ownTr.translate.y == 0.0f &&
+			ownTr.rotationDeg == 0.0f && ownTr.scale == 1.0f;
+
+		Rect localBounds = rect;
+		if (rect.width > 0.0f && rect.height > 0.0f)
+		{
+			if (!ownIdentity)
+			{
+				const Vec2 p0 = applyTransform(ownTr, {rect.x, rect.y});
+				const Vec2 p1 = applyTransform(ownTr, {rect.x + rect.width, rect.y});
+				const Vec2 p2 = applyTransform(ownTr, {rect.x, rect.y + rect.height});
+				const Vec2 p3 = applyTransform(ownTr, {rect.x + rect.width, rect.y + rect.height});
+				const float minX = std::min({p0.x, p1.x, p2.x, p3.x});
+				const float maxX = std::max({p0.x, p1.x, p2.x, p3.x});
+				const float minY = std::min({p0.y, p1.y, p2.y, p3.y});
+				const float maxY = std::max({p0.y, p1.y, p2.y, p3.y});
+				localBounds = {minX, minY, maxX - minX, maxY - minY};
+			}
+
+			const Rect cullRect = renderer->hasActiveTransform()
+									  ? renderer->transformRectToPass(localBounds)
+									  : localBounds;
+			const Rect clip = renderer->currentPassClip();
+			const float m = renderer->inTarget() ? (40.0f * ctx->effectivePixelScale()) : 40.0f;
+			if (cullRect.x > clip.x + clip.width + m ||
+				cullRect.x + cullRect.width < clip.x - m ||
+				cullRect.y > clip.y + clip.height + m ||
+				cullRect.y + cullRect.height < clip.y - m)
+			{
+				maybeEvictStaleLayerCache();
+				return;
+			}
+		}
+
+		drawWithStyle(renderStyle, ownTr, ownIdentity, localBounds, globalOp, parentOpacity);
 	}
 
 	void Layout::draw(float parentOpacity)
@@ -354,33 +403,18 @@ namespace ZenitUI
 			return;
 		}
 
-		auto renderer = ctx->renderer;
-		if (!renderer)
+		if (!ctx->renderer)
 			return;
-
-		if (rect.width > 0.0f && rect.height > 0.0f)
-		{
-			Rect clip = ctx->getCullingClip();
-			float m = 40.0f;
-			if (rect.x > clip.x + clip.width + m ||
-				rect.x + rect.width < clip.x - m ||
-				rect.y > clip.y + clip.height + m ||
-				rect.y + rect.height < clip.y - m)
-			{
-				maybeEvictStaleLayerCache();
-				return;
-			}
-		}
 
 		if (!anim_.hasCss())
 		{
-			drawWithStyle(style_.currentStyle, parentOpacity);
+			drawResolved(style_.currentStyle, parentOpacity);
 		}
 		else
 		{
 			ComputedStyle renderStyle = style_.currentStyle;
 			anim_.overlayCssComputed(renderStyle, theme());
-			drawWithStyle(renderStyle, parentOpacity);
+			drawResolved(renderStyle, parentOpacity);
 		}
 
 		if (!hasParent() && ctx->dragGhost_.get() != this)
@@ -404,17 +438,21 @@ namespace ZenitUI
 		}
 	}
 
-	void Layout::drawInline(const ComputedStyle &renderStyle, float globalOp)
+	void Layout::drawInline(const ComputedStyle &renderStyle, Transform2D tr, bool identity, float globalOp)
 	{
 		auto *ctx = context();
 		auto *renderer = ctx ? ctx->renderer : nullptr;
 		if (!renderer)
 			return;
 
-		Transform2D tr = currentTransform(renderStyle);
-		const bool identity =
-			tr.translate.x == 0.0f && tr.translate.y == 0.0f &&
-			tr.rotationDeg == 0.0f && tr.scale == 1.0f;
+		if (!identity && tr.scale == 1.0f && tr.rotationDeg == 0.0f &&
+			(tr.translate.x != 0.0f || tr.translate.y != 0.0f))
+		{
+			const float pxScale = ctx->effectivePixelScale();
+			tr.translate.x = snapToPhysicalPixel(tr.translate.x, pxScale);
+			tr.translate.y = snapToPhysicalPixel(tr.translate.y, pxScale);
+			identity = (tr.translate.x == 0.0f && tr.translate.y == 0.0f);
+		}
 
 		if (!identity)
 		{
@@ -458,26 +496,16 @@ namespace ZenitUI
 			renderer->popTransform();
 	}
 
-	void Layout::drawLayer(const ComputedStyle &renderStyle, float globalOp)
+	void Layout::drawLayer(const ComputedStyle &renderStyle,
+						   const Transform2D &currTr,
+						   bool ownIdentity,
+						   const Rect &transformedRect,
+						   float globalOp)
 	{
 		auto *ctxUI = context();
 		if (!ctxUI || !ctxUI->renderer)
 			return;
 		auto *renderer = ctxUI->renderer;
-
-		Transform2D currTr = currentTransform(renderStyle);
-
-		Vec2 p0 = applyTransform(currTr, {rect.x, rect.y});
-		Vec2 p1 = applyTransform(currTr, {rect.x + rect.width, rect.y});
-		Vec2 p2 = applyTransform(currTr, {rect.x, rect.y + rect.height});
-		Vec2 p3 = applyTransform(currTr, {rect.x + rect.width, rect.y + rect.height});
-
-		float minX = std::min({p0.x, p1.x, p2.x, p3.x});
-		float maxX = std::max({p0.x, p1.x, p2.x, p3.x});
-		float minY = std::min({p0.y, p1.y, p2.y, p3.y});
-		float maxY = std::max({p0.y, p1.y, p2.y, p3.y});
-
-		Rect transformedRect = {minX, minY, maxX - minX, maxY - minY};
 
 		const float pad = computeFilterMargin(ctxUI->filters, renderStyle.filters);
 		Rect expandedRect{
@@ -486,7 +514,7 @@ namespace ZenitUI
 			transformedRect.width + pad * 2.0f,
 			transformedRect.height + pad * 2.0f};
 
-		Rect clip = ctxUI->getCullingClip();
+		Rect clip = renderer->hasActiveTransform() ? expandedRect : ctxUI->getCullingClip();
 
 		const float layerScale = (ctxUI->dpiScale > 1.01f) ? ctxUI->dpiScale : 1.0f;
 		const float invScale = 1.0f / layerScale;
@@ -515,7 +543,7 @@ namespace ZenitUI
 		if (tw > MAX_TARGET_DIM || th > MAX_TARGET_DIM)
 		{
 			releaseLayerCache();
-			drawInline(renderStyle, globalOp);
+			drawInline(renderStyle, currTr, ownIdentity, globalOp);
 			return;
 		}
 
@@ -689,10 +717,15 @@ namespace ZenitUI
 		offsetTr.pivot = {0.0f, 0.0f};
 		offsetTr.translate = {-region.x, -region.y};
 
-		Transform2D tr = currentTransform(renderStyle);
-		const bool identity =
-			tr.translate.x == 0.0f && tr.translate.y == 0.0f &&
-			tr.rotationDeg == 0.0f && tr.scale == 1.0f;
+		Transform2D tr = currTr;
+		bool identity = ownIdentity;
+		if (!identity && tr.scale == 1.0f && tr.rotationDeg == 0.0f &&
+			(tr.translate.x != 0.0f || tr.translate.y != 0.0f))
+		{
+			tr.translate.x = snapToPhysicalPixel(tr.translate.x, layerScale);
+			tr.translate.y = snapToPhysicalPixel(tr.translate.y, layerScale);
+			identity = (tr.translate.x == 0.0f && tr.translate.y == 0.0f);
+		}
 		const bool hasLayerScale = (layerScale != 1.0f);
 
 		if (hasLayerScale)
@@ -884,7 +917,7 @@ namespace ZenitUI
 			cache.dirty = false;
 
 			blitCachedLayer(renderer, cache.target, cache.srcRect, region,
-                layerScale, globalOp, cache.premultiplied);
+							layerScale, globalOp, cache.premultiplied);
 			return;
 		}
 

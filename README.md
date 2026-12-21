@@ -5,7 +5,7 @@
 > full Unicode/Bidi text shaping, and pluggable rendering/platform backends.
 
 [![C++20](https://img.shields.io/badge/C%2B%2B-20-blue.svg)](https://en.cppreference.com/w/cpp/20)
-[![Release](https://img.shields.io/badge/release-1.0.2-blue.svg)](#status)
+[![Release](https://img.shields.io/badge/release-1.1.0-blue.svg)](#status)
 [![Docs](https://img.shields.io/badge/docs-online-blue.svg)](https://zlouis043.github.io/ZenitUI/)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
 
@@ -104,7 +104,7 @@ set(ZENITUI_BUILD_APP ON CACHE BOOL "" FORCE)
 FetchContent_Declare(
     zenitui
     GIT_REPOSITORY [https://github.com/zLouis043/ZenitUI.git](https://github.com/zLouis043/ZenitUI.git)
-    GIT_TAG v1.0.2
+    GIT_TAG v1.1.0
     GIT_SHALLOW TRUE
 )
 FetchContent_MakeAvailable(zenitui)
@@ -382,7 +382,7 @@ inspector.detach();
 
 ## Status
 
-ZenitUI **1.0.2** is ready for production use. The core API — `ZenitUI::App`, `Layout` / `TLayout`, built-in widgets, 2D `Grid`, `Table`, ZStyle, ZMarkup, `Bindable<T>`, `VirtualList`, Drag & Drop, i18n/RTL/Bidi, animations, filters, `Inspector`, and the `IBackend` / `IPlatform` / `IGpuBackend` (+ `Renderer`) / `IAssetProvider` architecture — is stable and verified across GCC, Clang, Apple Clang, MinGW-w64, MSVC, and Emscripten WebGL 2 by the headless test suite and cross-backend example builds.
+ZenitUI **1.1.0** is ready for production use. The core API — `ZenitUI::App`, `Layout` / `TLayout`, built-in widgets, 2D `Grid`, `Table`, ZStyle, ZMarkup, `Bindable<T>`, `VirtualList`, Drag & Drop, i18n/RTL/Bidi, animations, filters, `Inspector`, and the `IBackend` / `IPlatform` / `IGpuBackend` (+ `Renderer`) / `IAssetProvider` architecture — is stable and verified across GCC, Clang, Apple Clang, MinGW-w64, MSVC, and Emscripten WebGL 2 by the headless test suite and cross-backend example builds.
 
 > **Accessibility note:** Keyboard navigation (`Tab` focus scopes, `Enter`, `Escape`, arrow navigation) and OS IME composition are built in, but native OS screen-reader integration (UI Automation, NSAccessibility, AT-SPI) is not yet implemented and is planned for a post-1.0 release.
 

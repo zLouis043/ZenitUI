@@ -51,7 +51,7 @@
  * `loadStyleString` / `loadStyleFile` return `false` if any error was
  * reported (errors only — warnings do not fail the load).
  *
- * Implementation lives in `src/StyleParser.cpp` (compiled into `libZenitUI`).
+ * Implementation lives in `src/parsing/StyleParser.cpp` (compiled into `libZenitUI`).
  */
 
 #include "Common.hpp"

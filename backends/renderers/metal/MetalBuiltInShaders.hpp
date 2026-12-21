@@ -123,22 +123,40 @@ struct pixelInput_0
         pixelOutput_0 _S13 = { _S11 * _S10.v_Color_0 };
         return _S13;
     }
-    if(mode_0 > 5.5f)
+    float cov_0;
+    if(mode_0 > 6.5f)
     {
-        pixelOutput_0 _S14 = { _S10.v_Color_0 };
-        return _S14;
-    }
-    if(mode_0 < 1.5f)
-    {
-        float cov_0 = clamp(0.5f - sdRoundedBox_0(_S10.v_UV_0, _S10.v_RectParams_0.xy, _S10.v_RectParams_0.z) / _S12, 0.0f, 1.0f);
-        if(cov_0 <= 0.0f)
+        float cov_1 = _S11.w;
+        if(cov_1 <= 0.0f)
         {
             discard_fragment();
         }
-        pixelOutput_0 _S15 = { float4(_S10.v_Color_0.xyz, _S10.v_Color_0.w * cov_0) };
+        if(cov_1 < 1.0f)
+        {
+            cov_0 = mix(1.0f - pow(1.0f - cov_1, 0.60606062412261963f), pow(cov_1, 0.60606062412261963f), dot(_S10.v_Color_0.xyz, float3(0.2125999927520752f, 0.71520000696182251f, 0.07220000028610229f)));
+        }
+        else
+        {
+            cov_0 = cov_1;
+        }
+        pixelOutput_0 _S14 = { float4(_S10.v_Color_0.xyz, _S10.v_Color_0.w * cov_0) };
+        return _S14;
+    }
+    if(mode_0 > 5.5f)
+    {
+        pixelOutput_0 _S15 = { _S10.v_Color_0 };
         return _S15;
     }
-    float cov_1;
+    if(mode_0 < 1.5f)
+    {
+        float cov_2 = clamp(0.5f - sdRoundedBox_0(_S10.v_UV_0, _S10.v_RectParams_0.xy, _S10.v_RectParams_0.z) / _S12, 0.0f, 1.0f);
+        if(cov_2 <= 0.0f)
+        {
+            discard_fragment();
+        }
+        pixelOutput_0 _S16 = { float4(_S10.v_Color_0.xyz, _S10.v_Color_0.w * cov_2) };
+        return _S16;
+    }
     if(mode_0 < 2.5f)
     {
         float2 halfSize_2 = _S10.v_RectParams_0.xy;
@@ -147,32 +165,22 @@ struct pixelInput_0
         float covOuter_0 = clamp(0.5f - sdRoundedBox_0(_S10.v_UV_0, halfSize_2, rOuter_0) / _S12, 0.0f, 1.0f);
         if(thickness_0 < (min(halfSize_2.x, halfSize_2.y)))
         {
-            cov_1 = clamp(covOuter_0 - clamp(0.5f - sdRoundedBox_0(_S10.v_UV_0, max(halfSize_2 - float2(thickness_0, thickness_0), float2(0.0f, 0.0f)), max(rOuter_0 - thickness_0, 0.0f)) / _S12, 0.0f, 1.0f), 0.0f, 1.0f);
+            cov_0 = clamp(covOuter_0 - clamp(0.5f - sdRoundedBox_0(_S10.v_UV_0, max(halfSize_2 - float2(thickness_0, thickness_0), float2(0.0f, 0.0f)), max(rOuter_0 - thickness_0, 0.0f)) / _S12, 0.0f, 1.0f), 0.0f, 1.0f);
         }
         else
         {
-            cov_1 = covOuter_0;
+            cov_0 = covOuter_0;
         }
-        if(cov_1 <= 0.0f)
+        if(cov_0 <= 0.0f)
         {
             discard_fragment();
         }
-        pixelOutput_0 _S16 = { float4(_S10.v_Color_0.xyz, _S10.v_Color_0.w * cov_1) };
-        return _S16;
+        pixelOutput_0 _S17 = { float4(_S10.v_Color_0.xyz, _S10.v_Color_0.w * cov_0) };
+        return _S17;
     }
     if(mode_0 < 3.5f)
     {
-        float cov_2 = clamp(0.5f - (length(_S10.v_UV_0) - _S10.v_RectParams_0.x) / _S12, 0.0f, 1.0f);
-        if(cov_2 <= 0.0f)
-        {
-            discard_fragment();
-        }
-        pixelOutput_0 _S17 = { float4(_S10.v_Color_0.xyz, _S10.v_Color_0.w * cov_2) };
-        return _S17;
-    }
-    if(mode_0 < 4.5f)
-    {
-        float cov_3 = roundedBoxShadow_0(_S10.v_UV_0, _S10.v_RectParams_0.xy, _S10.v_RectParams_0.z, _S10.v_RectParams_0.w, _S12);
+        float cov_3 = clamp(0.5f - (length(_S10.v_UV_0) - _S10.v_RectParams_0.x) / _S12, 0.0f, 1.0f);
         if(cov_3 <= 0.0f)
         {
             discard_fragment();
@@ -180,40 +188,50 @@ struct pixelInput_0
         pixelOutput_0 _S18 = { float4(_S10.v_Color_0.xyz, _S10.v_Color_0.w * cov_3) };
         return _S18;
     }
+    if(mode_0 < 4.5f)
+    {
+        float cov_4 = roundedBoxShadow_0(_S10.v_UV_0, _S10.v_RectParams_0.xy, _S10.v_RectParams_0.z, _S10.v_RectParams_0.w, _S12);
+        if(cov_4 <= 0.0f)
+        {
+            discard_fragment();
+        }
+        pixelOutput_0 _S19 = { float4(_S10.v_Color_0.xyz, _S10.v_Color_0.w * cov_4) };
+        return _S19;
+    }
     float2 halfSize_3 = _S10.v_RectParams_0.xy;
     float2 qo_0 = abs(_S10.v_UV_0) - halfSize_3;
     float covOuter_1 = clamp(0.5f - max(qo_0.x, qo_0.y) / _S12, 0.0f, 1.0f);
-    float _S19 = halfSize_3.x;
-    float inMinX_0 = - _S19 + _S10.v_ExtraParams_0.z;
-    float inMaxX_0 = _S19 - _S10.v_RectParams_0.w;
-    float _S20 = halfSize_3.y;
-    float inMinY_0 = - _S20 + _S10.v_RectParams_0.z;
-    float inMaxY_0 = _S20 - _S10.v_ExtraParams_0.y;
-    bool _S21;
+    float _S20 = halfSize_3.x;
+    float inMinX_0 = - _S20 + _S10.v_ExtraParams_0.z;
+    float inMaxX_0 = _S20 - _S10.v_RectParams_0.w;
+    float _S21 = halfSize_3.y;
+    float inMinY_0 = - _S21 + _S10.v_RectParams_0.z;
+    float inMaxY_0 = _S21 - _S10.v_ExtraParams_0.y;
+    bool _S22;
     if(inMaxX_0 > inMinX_0)
     {
-        _S21 = inMaxY_0 > inMinY_0;
+        _S22 = inMaxY_0 > inMinY_0;
     }
     else
     {
-        _S21 = false;
+        _S22 = false;
     }
-    if(_S21)
+    if(_S22)
     {
-        float2 _S22 = float2(0.5f) ;
-        float2 qi_0 = abs(_S10.v_UV_0 - _S22 * float2(inMinX_0 + inMaxX_0, inMinY_0 + inMaxY_0)) - _S22 * float2(inMaxX_0 - inMinX_0, inMaxY_0 - inMinY_0);
-        cov_1 = clamp(covOuter_1 - clamp(0.5f - max(qi_0.x, qi_0.y) / _S12, 0.0f, 1.0f), 0.0f, 1.0f);
+        float2 _S23 = float2(0.5f) ;
+        float2 qi_0 = abs(_S10.v_UV_0 - _S23 * float2(inMinX_0 + inMaxX_0, inMinY_0 + inMaxY_0)) - _S23 * float2(inMaxX_0 - inMinX_0, inMaxY_0 - inMinY_0);
+        cov_0 = clamp(covOuter_1 - clamp(0.5f - max(qi_0.x, qi_0.y) / _S12, 0.0f, 1.0f), 0.0f, 1.0f);
     }
     else
     {
-        cov_1 = covOuter_1;
+        cov_0 = covOuter_1;
     }
-    if(cov_1 <= 0.0f)
+    if(cov_0 <= 0.0f)
     {
         discard_fragment();
     }
-    pixelOutput_0 _S23 = { float4(_S10.v_Color_0.xyz, _S10.v_Color_0.w * cov_1) };
-    return _S23;
+    pixelOutput_0 _S24 = { float4(_S10.v_Color_0.xyz, _S10.v_Color_0.w * cov_0) };
+    return _S24;
 }
 
 struct uber_vs_Result_0
@@ -243,26 +261,26 @@ struct UberVaryings_0
     float4 v_ExtraParams_2;
 };
 
-[[vertex]] uber_vs_Result_0 uber_vs(vertexInput_0 _S24 [[stage_in]], SLANG_ParameterGroup_FrameConstants_natural_0 constant* FrameConstants [[buffer(1)]], texture2d<float, access::sample> u_Texture [[texture(0)]], sampler u_Sampler [[sampler(0)]])
+[[vertex]] uber_vs_Result_0 uber_vs(vertexInput_0 _S25 [[stage_in]], SLANG_ParameterGroup_FrameConstants_natural_0 constant* FrameConstants [[buffer(1)]], texture2d<float, access::sample> u_Texture [[texture(0)]], sampler u_Sampler [[sampler(0)]])
 {
     thread KernelContext_0 kernelContext_3;
     (&kernelContext_3)->FrameConstants = FrameConstants;
     (&kernelContext_3)->u_Texture = u_Texture;
     (&kernelContext_3)->u_Sampler = u_Sampler;
     thread UberVaryings_0 o_0;
-    float4 _S25 = zenitProject_0(_S24.a_Pos_0, &kernelContext_3);
-    (&o_0)->pos_3 = _S25;
-    (&o_0)->v_UV_2 = _S24.a_UVOrLocal_0;
-    (&o_0)->v_Color_2 = _S24.a_Color_0;
-    (&o_0)->v_RectParams_2 = _S24.a_RectParams_0;
-    (&o_0)->v_ExtraParams_2 = _S24.a_ExtraParams_0;
-    thread uber_vs_Result_0 _S26;
-    (&_S26)->pos_2 = o_0.pos_3;
-    (&_S26)->v_UV_1 = o_0.v_UV_2;
-    (&_S26)->v_Color_1 = o_0.v_Color_2;
-    (&_S26)->v_RectParams_1 = o_0.v_RectParams_2;
-    (&_S26)->v_ExtraParams_1 = o_0.v_ExtraParams_2;
-    return _S26;
+    float4 _S26 = zenitProject_0(_S25.a_Pos_0, &kernelContext_3);
+    (&o_0)->pos_3 = _S26;
+    (&o_0)->v_UV_2 = _S25.a_UVOrLocal_0;
+    (&o_0)->v_Color_2 = _S25.a_Color_0;
+    (&o_0)->v_RectParams_2 = _S25.a_RectParams_0;
+    (&o_0)->v_ExtraParams_2 = _S25.a_ExtraParams_0;
+    thread uber_vs_Result_0 _S27;
+    (&_S27)->pos_2 = o_0.pos_3;
+    (&_S27)->v_UV_1 = o_0.v_UV_2;
+    (&_S27)->v_Color_1 = o_0.v_Color_2;
+    (&_S27)->v_RectParams_1 = o_0.v_RectParams_2;
+    (&_S27)->v_ExtraParams_1 = o_0.v_ExtraParams_2;
+    return _S27;
 }
 
 struct canonical_effect_vs_Result_0
@@ -286,22 +304,22 @@ struct EffectVaryings_0
     float4 v_Color_4;
 };
 
-[[vertex]] canonical_effect_vs_Result_0 canonical_effect_vs(vertexInput_1 _S27 [[stage_in]], SLANG_ParameterGroup_FrameConstants_natural_0 constant* FrameConstants [[buffer(1)]], texture2d<float, access::sample> u_Texture [[texture(0)]], sampler u_Sampler [[sampler(0)]])
+[[vertex]] canonical_effect_vs_Result_0 canonical_effect_vs(vertexInput_1 _S28 [[stage_in]], SLANG_ParameterGroup_FrameConstants_natural_0 constant* FrameConstants [[buffer(1)]], texture2d<float, access::sample> u_Texture [[texture(0)]], sampler u_Sampler [[sampler(0)]])
 {
     thread KernelContext_0 kernelContext_4;
     (&kernelContext_4)->FrameConstants = FrameConstants;
     (&kernelContext_4)->u_Texture = u_Texture;
     (&kernelContext_4)->u_Sampler = u_Sampler;
     thread EffectVaryings_0 o_1;
-    float4 _S28 = zenitProject_0(_S27.a_Pos_1, &kernelContext_4);
-    (&o_1)->pos_5 = _S28;
-    (&o_1)->v_UV_4 = _S27.a_UVOrLocal_1;
-    (&o_1)->v_Color_4 = _S27.a_Color_1;
-    thread canonical_effect_vs_Result_0 _S29;
-    (&_S29)->pos_4 = o_1.pos_5;
-    (&_S29)->v_UV_3 = o_1.v_UV_4;
-    (&_S29)->v_Color_3 = o_1.v_Color_4;
-    return _S29;
+    float4 _S29 = zenitProject_0(_S28.a_Pos_1, &kernelContext_4);
+    (&o_1)->pos_5 = _S29;
+    (&o_1)->v_UV_4 = _S28.a_UVOrLocal_1;
+    (&o_1)->v_Color_4 = _S28.a_Color_1;
+    thread canonical_effect_vs_Result_0 _S30;
+    (&_S30)->pos_4 = o_1.pos_5;
+    (&_S30)->v_UV_3 = o_1.v_UV_4;
+    (&_S30)->v_Color_3 = o_1.v_Color_4;
+    return _S30;
 }
 
 )MSL";

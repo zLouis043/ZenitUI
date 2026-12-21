@@ -253,11 +253,33 @@ jobs:
           git tag -f dev "${GITHUB_SHA}"
           git push -f origin refs/tags/dev
 
+      - name: Extract changelog section
+        id: notes
+        if: needs.check.outputs.prerelease != 'true'
+        shell: bash
+        env:
+          TAG: ${{ needs.check.outputs.tag }}
+        run: |
+          set -euo pipefail
+          VER="${TAG#v}"
+          awk -v ver="${VER}" '
+            { sub(/\r$/, "") }
+            index($0, "## [" ver "]") == 1 { in_sec=1; next }
+            in_sec && /^## \[/ { exit }
+            in_sec { print }
+          ' CHANGELOG.md > release-notes.md
+
+          if grep -q '[^[:space:]]' release-notes.md; then
+            printf '\n---\n' >> release-notes.md
+            echo "path=release-notes.md" >> "$GITHUB_OUTPUT"
+          fi
+
       - name: Create or update GitHub Release
         uses: softprops/action-gh-release@v2
         with:
           tag_name: ${{ needs.check.outputs.tag }}
           name: ${{ needs.check.outputs.release_name }}
+          body_path: ${{ steps.notes.outputs.path }}
           prerelease: ${{ needs.check.outputs.prerelease == 'true' }}
           make_latest: ${{ needs.check.outputs.prerelease != 'true' }}
           generate_release_notes: ${{ needs.check.outputs.prerelease != 'true' }}

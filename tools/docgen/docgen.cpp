@@ -102,7 +102,7 @@ namespace
     // Turns C++ default expressions from BUBBLE_STYLE_PROPS into user-facing ZStyle defaults.
     std::string formatDefaultExpr(std::string_view expr)
     {
-        if (expr == "Value::autoSize()" || expr == "ZIndex::Auto()")
+        if (expr == "Value::autoSize()" || expr == "ZIndex::Auto()" || expr == "GridPlacement{}")
             return "auto";
         if (expr == "Spacing()")
             return "0px";
@@ -114,7 +114,8 @@ namespace
             return "black";
         if (expr == "FontStack{}")
             return "default";
-        if (expr == "TextureRef{}" || expr == "BoxShadow{}" || expr == "\"\"" || expr == "{}")
+        if (expr == "TextureRef{}" || expr == "BoxShadow{}" || expr == "\"\"" || expr == "{}" ||
+            expr == "SharedVector<GridTrack>{}" || expr == "SharedVector<FilterRef>{}")
             return "none";
 
         if (expr.starts_with("Value(") && expr.ends_with(")"))
