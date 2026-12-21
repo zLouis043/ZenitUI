@@ -1037,22 +1037,22 @@ namespace ZenitUI
 		const Rect drawRect = snapRectToPixels(rect, pxScale);
 
 		float maxRadius = std::min(drawRect.width, drawRect.height) * 0.5f;
-		float rPx = std::clamp(style.radius.resolveH(maxRadius * 2.0f, maxRadius * 2.0f, vp), 0.0f, maxRadius);
+		const CornerRadii radii = style.radius.resolve(drawRect.width, drawRect.height, vp);
 
 		if (style.boxShadow.enabled && style.boxShadow.color.a > 0)
 		{
 			const float sx = style.boxShadow.x.resolveSelfH(drawRect.width, drawRect.height, vp);
 			const float sy = style.boxShadow.y.resolveSelfV(drawRect.width, drawRect.height, vp);
 			const float blur = style.boxShadow.blur.resolveSelfH(drawRect.width, drawRect.height, vp);
-			r->drawBoxShadow(drawRect, rPx, {sx, sy}, blur,
+			r->drawBoxShadow(drawRect, radii, {sx, sy}, blur,
 							 style.boxShadow.color.withAlpha(op));
 		}
 
 		Color bg = style.background.withAlpha(op);
 		if (bg.a > 0)
 		{
-			if (rPx > 0.0f && maxRadius > 0.0f)
-				r->fillRoundedRect(drawRect, rPx, bg);
+			if (!radii.empty() && maxRadius > 0.0f)
+				r->fillRoundedRect(drawRect, radii, bg);
 			else
 				r->fillRect(drawRect, bg);
 		}
@@ -1092,8 +1092,8 @@ namespace ZenitUI
 
 		if (bc.a > 0 && anyBorder)
 		{
-			if (uniform && rPx > 0.0f && maxRadius > 0.0f)
-				r->strokeRoundedRect(drawRect, rPx, bwl, bc);
+			if (uniform && !radii.empty() && maxRadius > 0.0f)
+				r->strokeRoundedRect(drawRect, radii, bwl, bc);
 			else if (uniform)
 				r->strokeRect(drawRect, bwl, bc);
 			else

@@ -86,7 +86,7 @@ namespace ZenitUI::Geometry2D
 	};
 
 	/** \brief Build the inward-extruded rounded ring for `Renderer::strokeRoundedRect`. */
-	inline RoundedBorderRing buildRoundedBorderRing(Rect r, float radiusPx, float thickness)
+	inline RoundedBorderRing buildRoundedBorderRing(Rect r, CornerRadii radii, float thickness)
 	{
 		RoundedBorderRing ring;
 		if (thickness <= 0.0f || r.width <= 0.0f || r.height <= 0.0f)
@@ -104,8 +104,14 @@ namespace ZenitUI::Geometry2D
 			return ring;
 		}
 
-		const float outerR = std::clamp(radiusPx, 0.0f, maxR);
-		const float innerR = std::max(0.0f, outerR - t);
+		const CornerRadii cr = radii.clamped(r.width, r.height);
+		// Clockwise starting at Top-Right to match kStartAngles
+		const float outerR[4] = {cr.topRight, cr.bottomRight, cr.bottomLeft, cr.topLeft};
+		const float innerR[4] = {
+			std::max(0.0f, outerR[0] - t),
+			std::max(0.0f, outerR[1] - t),
+			std::max(0.0f, outerR[2] - t),
+			std::max(0.0f, outerR[3] - t)};
 
 		constexpr int segs = kRoundedCornerSegments;
 		constexpr float kHalfPi = 1.5707963267948966f;
@@ -113,16 +119,16 @@ namespace ZenitUI::Geometry2D
 		constexpr float kStartAngles[4] = {-kHalfPi, 0.0f, kHalfPi, 2.0f * kHalfPi};
 
 		const Vec2 outerCenters[4] = {
-			{r.x + r.width - outerR, r.y + outerR},
-			{r.x + r.width - outerR, r.y + r.height - outerR},
-			{r.x + outerR,           r.y + r.height - outerR},
-			{r.x + outerR,           r.y + outerR}};
+			{r.x + r.width - outerR[0], r.y + outerR[0]},
+			{r.x + r.width - outerR[1], r.y + r.height - outerR[1]},
+			{r.x + outerR[2],           r.y + r.height - outerR[2]},
+			{r.x + outerR[3],           r.y + outerR[3]}};
 
 		const Vec2 innerCenters[4] = {
-			{r.x + r.width - t - innerR, r.y + t + innerR},
-			{r.x + r.width - t - innerR, r.y + r.height - t - innerR},
-			{r.x + t + innerR,           r.y + r.height - t - innerR},
-			{r.x + t + innerR,           r.y + t + innerR}};
+			{r.x + r.width - t - innerR[0], r.y + t + innerR[0]},
+			{r.x + r.width - t - innerR[1], r.y + r.height - t - innerR[1]},
+			{r.x + t + innerR[2],           r.y + r.height - t - innerR[2]},
+			{r.x + t + innerR[3],           r.y + t + innerR[3]}};
 
 		int idx = 0;
 		for (int corner = 0; corner < 4; ++corner)
@@ -132,10 +138,10 @@ namespace ZenitUI::Geometry2D
 				const float a = kStartAngles[corner] + kStep * static_cast<float>(s);
 				const float ca = std::cos(a);
 				const float sa = std::sin(a);
-				ring.outer[idx] = {outerCenters[corner].x + ca * outerR,
-								   outerCenters[corner].y + sa * outerR};
-				ring.inner[idx] = {innerCenters[corner].x + ca * innerR,
-								   innerCenters[corner].y + sa * innerR};
+				ring.outer[idx] = {outerCenters[corner].x + ca * outerR[corner],
+								   outerCenters[corner].y + sa * outerR[corner]};
+				ring.inner[idx] = {innerCenters[corner].x + ca * innerR[corner],
+								   innerCenters[corner].y + sa * innerR[corner]};
 				++idx;
 			}
 		}
@@ -319,18 +325,18 @@ namespace ZenitUI::Geometry2D
 		return m;
 	}
 
-	/** \brief Build a filled rounded rectangle (fast-paths to a 4-vertex quad when `radiusPx <= 0.01`). */
-	inline RoundedFillMesh buildRoundedRectFill(Rect r, float radiusPx, Color c)
+	/** \brief Build a filled rounded rectangle (fast-paths to a 4-vertex quad when all corner radii `<= 0.01`). */
+	inline RoundedFillMesh buildRoundedRectFill(Rect r, CornerRadii radii, Color c)
 	{
 		RoundedFillMesh m;
 		if (c.a == 0 || r.width <= 0.0f || r.height <= 0.0f)
 			return m;
 
 		constexpr Vec2 uv{0.5f, 0.5f};
-		const float maxR = std::min(r.width, r.height) * 0.5f;
-		const float rad = std::clamp(radiusPx, 0.0f, maxR);
+		const CornerRadii cr = radii.clamped(r.width, r.height);
 
-		if (rad <= 0.01f)
+		if (cr.topLeft <= 0.01f && cr.topRight <= 0.01f &&
+			cr.bottomRight <= 0.01f && cr.bottomLeft <= 0.01f)
 		{
 			m.pushVertex({r.x, r.y}, uv, c);
 			m.pushVertex({r.x + r.width, r.y}, uv, c);
@@ -347,20 +353,21 @@ namespace ZenitUI::Geometry2D
 		constexpr float kHalfPi = 1.5707963267948966f;
 		constexpr float kStep = kHalfPi / static_cast<float>(segs);
 		constexpr float kStartAngles[4] = {-kHalfPi, 0.0f, kHalfPi, 2.0f * kHalfPi};
+		const float rad[4] = {cr.topRight, cr.bottomRight, cr.bottomLeft, cr.topLeft};
 
 		const Vec2 centers[4] = {
-			{r.x + r.width - rad, r.y + rad},
-			{r.x + r.width - rad, r.y + r.height - rad},
-			{r.x + rad,           r.y + r.height - rad},
-			{r.x + rad,           r.y + rad}};
+			{r.x + r.width - rad[0], r.y + rad[0]},
+			{r.x + r.width - rad[1], r.y + r.height - rad[1]},
+			{r.x + rad[2],           r.y + r.height - rad[2]},
+			{r.x + rad[3],           r.y + rad[3]}};
 
 		for (int corner = 0; corner < 4; ++corner)
 		{
 			for (int s = 0; s <= segs; ++s)
 			{
 				const float a = kStartAngles[corner] + kStep * static_cast<float>(s);
-				m.pushVertex({centers[corner].x + std::cos(a) * rad,
-							  centers[corner].y + std::sin(a) * rad},
+				m.pushVertex({centers[corner].x + std::cos(a) * rad[corner],
+							  centers[corner].y + std::sin(a) * rad[corner]},
 							 uv, c);
 			}
 		}
@@ -376,19 +383,19 @@ namespace ZenitUI::Geometry2D
 	}
 
 	/** \brief Build a CSS border-box rounded stroke mesh strictly inside `r`. */
-	inline RoundedStrokeMesh buildRoundedRectStroke(Rect r, float radiusPx, float thickness, Color c)
+	inline RoundedStrokeMesh buildRoundedRectStroke(Rect r, CornerRadii radii, float thickness, Color c)
 	{
 		RoundedStrokeMesh m;
 		if (c.a == 0)
 			return m;
 
-		const auto ring = buildRoundedBorderRing(r, radiusPx, thickness);
+		const auto ring = buildRoundedBorderRing(r, radii, thickness);
 		if (ring.empty)
 			return m;
 
 		if (ring.isSolidFill)
 		{
-			const auto fill = buildRoundedRectFill(r, radiusPx, c);
+			const auto fill = buildRoundedRectFill(r, radii, c);
 			std::copy_n(fill.vertices.begin(), fill.vertexCount, m.vertices.begin());
 			std::copy_n(fill.indices.begin(), fill.indexCount, m.indices.begin());
 			m.vertexCount = fill.vertexCount;

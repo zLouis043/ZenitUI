@@ -401,11 +401,11 @@ namespace ZenitUI::UI
             barColor = spStyle.background.value;
 
         const float minDim = std::min(splitterRect_.width, splitterRect_.height);
-        const float radius = spStyle.radius.is_set
-                                 ? std::clamp(spStyle.radius.value.resolveH(minDim, minDim, vp), 0.0f, minDim * 0.5f)
-                                 : 0.0f;
+        const CornerRadii radius = spStyle.radius.is_set
+                                       ? spStyle.radius.value.resolve(minDim, minDim, vp)
+                                       : CornerRadii();
 
-        if (radius > 0.0f)
+        if (!radius.empty())
             r->fillRoundedRect(splitterRect_, radius, barColor.withAlpha(op));
         else
             r->fillRect(splitterRect_, barColor.withAlpha(op));

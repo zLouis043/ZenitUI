@@ -507,28 +507,28 @@ namespace ZenitUI
 		}
 	}
 
-	void Renderer::fillRoundedRect(Rect r, float radiusPx, Color c)
+	void Renderer::fillRoundedRect(Rect r, CornerRadii radii, Color c)
 	{
 		if (r.width <= 0.0f || r.height <= 0.0f || c.a == 0)
 			return;
-		if (radiusPx <= 0.0f)
+		const CornerRadii cr = radii.clamped(r.width, r.height);
+		if (cr.empty())
 		{
 			fillRect(r, c);
 			return;
 		}
 		if (!canUseGpuSdf())
 		{
-			const auto m = Geometry2D::buildRoundedRectFill(r, radiusPx, c);
+			const auto m = Geometry2D::buildRoundedRectFill(r, cr, c);
 			if (!m.empty())
 				emitGeometry(m.vertexSpan(), m.indexSpan(), {});
 			return;
 		}
 		const float hw = r.width * 0.5f;
 		const float hh = r.height * 0.5f;
-		const float clampedR = std::clamp(radiusPx, 0.0f, std::min(hw, hh));
 		pushSdfQuad(r, 1.0f, c,
-					{hw, hh, clampedR, 0.0f},
-					{static_cast<float>(UberMode::RoundedFill), 0.0f, 0.0f, 0.0f});
+					{hw, hh, cr.topLeft, 0.0f},
+					{static_cast<float>(UberMode::RoundedFill), cr.topRight, cr.bottomRight, cr.bottomLeft});
 	}
 
 	void Renderer::fillCircle(Vec2 center, float radius, Color c)
@@ -562,28 +562,28 @@ namespace ZenitUI
 		fillBorder(r, EdgeInsets{thickness, thickness, thickness, thickness}, c);
 	}
 
-	void Renderer::strokeRoundedRect(Rect r, float radiusPx, float thickness, Color c)
+	void Renderer::strokeRoundedRect(Rect r, CornerRadii radii, float thickness, Color c)
 	{
 		if (thickness <= 0.0f || r.width <= 0.0f || r.height <= 0.0f || c.a == 0)
 			return;
-		if (radiusPx <= 0.0f)
+		const CornerRadii cr = radii.clamped(r.width, r.height);
+		if (cr.empty())
 		{
 			strokeRect(r, thickness, c);
 			return;
 		}
 		if (!canUseGpuSdf())
 		{
-			const auto m = Geometry2D::buildRoundedRectStroke(r, radiusPx, thickness, c);
+			const auto m = Geometry2D::buildRoundedRectStroke(r, cr, thickness, c);
 			if (!m.empty())
 				emitGeometry(m.vertexSpan(), m.indexSpan(), {});
 			return;
 		}
 		const float hw = r.width * 0.5f;
 		const float hh = r.height * 0.5f;
-		const float clampedR = std::clamp(radiusPx, 0.0f, std::min(hw, hh));
 		pushSdfQuad(r, 1.0f, c,
-					{hw, hh, clampedR, thickness},
-					{static_cast<float>(UberMode::RoundedStroke), 0.0f, 0.0f, 0.0f});
+					{hw, hh, cr.topLeft, thickness},
+					{static_cast<float>(UberMode::RoundedStroke), cr.topRight, cr.bottomRight, cr.bottomLeft});
 	}
 
 	void Renderer::fillBorder(Rect r, EdgeInsets sides, Color c)
@@ -606,10 +606,11 @@ namespace ZenitUI
 					 std::max(0.0f, sides.bottom), std::max(0.0f, sides.left), 0.0f});
 	}
 
-	void Renderer::drawBoxShadow(Rect r, float radiusPx, Vec2 offset, float blurPx, Color c)
+	void Renderer::drawBoxShadow(Rect r, CornerRadii radii, Vec2 offset, float blurPx, Color c)
 	{
 		if (r.width <= 0.0f || r.height <= 0.0f || c.a == 0)
 			return;
+		const CornerRadii cr = radii.clamped(r.width, r.height);
 		if (!canUseGpuSdf())
 		{
 			const float blur = std::max(0.0f, blurPx);
@@ -637,8 +638,15 @@ namespace ZenitUI
 					r.y + offset.y - expand,
 					r.width + expand * 2.0f,
 					r.height + expand * 2.0f};
-				if (radiusPx > 0.0f || expand > 0.0f)
-					fillRoundedRect(sr, radiusPx + expand, lc);
+				if (!cr.empty() || expand > 0.0f)
+				{
+					const CornerRadii expanded{
+						cr.topLeft + expand,
+						cr.topRight + expand,
+						cr.bottomRight + expand,
+						cr.bottomLeft + expand};
+					fillRoundedRect(sr, expanded, lc);
+				}
 				else
 					fillRect(sr, lc);
 			}
@@ -646,13 +654,12 @@ namespace ZenitUI
 		}
 		const float hw = r.width * 0.5f;
 		const float hh = r.height * 0.5f;
-		const float clampedR = std::clamp(radiusPx, 0.0f, std::min(hw, hh));
 		const float sigma = std::max(0.0f, blurPx) * 0.5f;
 		const float pad = (sigma >= 0.25f) ? (std::ceil(3.0f * sigma) + 1.0f) : 1.0f;
 		const Rect shifted{r.x + offset.x, r.y + offset.y, r.width, r.height};
 		pushSdfQuad(shifted, pad, c,
-					{hw, hh, clampedR, sigma},
-					{static_cast<float>(UberMode::BoxShadow), 0.0f, 0.0f, 0.0f});
+					{hw, hh, cr.topLeft, sigma},
+					{static_cast<float>(UberMode::BoxShadow), cr.topRight, cr.bottomRight, cr.bottomLeft});
 	}
 
 	// ---- Textures ----

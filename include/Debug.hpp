@@ -154,6 +154,14 @@ namespace ZenitUI::Debug
         return "[" + valueToString(s.top) + " " + valueToString(s.right) + " " + valueToString(s.bottom) + " " + valueToString(s.left) + "]";
     }
 
+    inline std::string toString(const CornerRadius &r)
+    {
+        if (r.isUniform())
+            return valueToString(r.topLeft);
+        return "[" + valueToString(r.topLeft) + " " + valueToString(r.topRight) + " " +
+               valueToString(r.bottomRight) + " " + valueToString(r.bottomLeft) + "]";
+    }
+
     inline std::string toString(const FontStack &stack)
     {
         if (stack.empty())
@@ -469,7 +477,7 @@ namespace ZenitUI::Debug
         os << " fs=" << valueToString(cs.fontSize);
         os << " padding=" << toString(cs.padding);
         os << " margin=" << toString(cs.margin);
-        os << " radius=" << valueToString(cs.radius);
+        os << " radius=" << toString(cs.radius);
         if (cs.borderWidth != Spacing())
         {
             os << " borderW=" << toString(cs.borderWidth);

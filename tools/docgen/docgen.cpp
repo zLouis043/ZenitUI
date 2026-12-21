@@ -104,7 +104,7 @@ namespace
     {
         if (expr == "Value::autoSize()" || expr == "ZIndex::Auto()" || expr == "GridPlacement{}")
             return "auto";
-        if (expr == "Spacing()")
+        if (expr == "Spacing()" || expr == "CornerRadius()")
             return "0px";
         if (expr == "Colors::Blank")
             return "transparent";

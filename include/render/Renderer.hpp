@@ -89,12 +89,12 @@ namespace ZenitUI
                                       std::span<const uint32_t> indices,
                                       TextureHandle atlasTex);
 		void fillRect(Rect r, Color c);
-		void fillRoundedRect(Rect r, float radiusPx, Color c);
+		void fillRoundedRect(Rect r, CornerRadii radii, Color c);
 		void fillCircle(Vec2 center, float radius, Color c);
 		void strokeRect(Rect r, float thickness, Color c);
-		void strokeRoundedRect(Rect r, float radiusPx, float thickness, Color c);
+		void strokeRoundedRect(Rect r, CornerRadii radii, float thickness, Color c);
 		void fillBorder(Rect r, EdgeInsets sides, Color c);
-		void drawBoxShadow(Rect r, float radiusPx, Vec2 offset, float blurPx, Color c);
+		void drawBoxShadow(Rect r, CornerRadii radii, Vec2 offset, float blurPx, Color c);
 
 		// ---- Textures & Nine-Slice ----
 

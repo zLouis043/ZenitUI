@@ -172,3 +172,57 @@ TEST(Widget_classes, addClass_triggers_style_recompute)
     for (int i = 0; i < 15; ++i) env.frame(root);
     CHECK(node->getStyle().background == (Color{0x00, 0xff, 0x00, 0xff}));
 }
+
+TEST(Widget_classes, per_corner_radius_shorthand_and_longhands)
+{
+    Env env;
+    env.ctx.theme.clear();
+    ZMarkup::loadStyleString(R"(
+        .shorthand { radius: 12px 8px 4px 0px; }
+        .alias { border-radius: 10px 2px; }
+        .longhand {
+            border-radius: 8px;
+            border-top-right-radius: 0px;
+            border-bottom-left-radius: 16px;
+        }
+    )", env.ctx.theme);
+
+    auto a = std::make_shared<Layout>(LayoutType::Stack);
+    a->size(Px(100), Px(100));
+    a->addClass("shorthand");
+
+    auto b = std::make_shared<Layout>(LayoutType::Stack);
+    b->size(Px(100), Px(100));
+    b->addClass("alias");
+
+    auto c = std::make_shared<Layout>(LayoutType::Stack);
+    c->size(Px(100), Px(100));
+    c->addClass("longhand");
+
+    auto root = std::make_shared<Layout>(LayoutType::Stack);
+    root->size(Percent(100), Percent(100));
+    root->addChild(a);
+    root->addChild(b);
+    root->addChild(c);
+
+    for (int i = 0; i < 15; ++i) env.frame(root);
+
+    const Vec2 vp{800.0f, 600.0f};
+    const CornerRadii ra = a->getStyle().radius.resolve(100.0f, 100.0f, vp);
+    CHECK_NEAR(ra.topLeft, 12.0f, 1e-4f);
+    CHECK_NEAR(ra.topRight, 8.0f, 1e-4f);
+    CHECK_NEAR(ra.bottomRight, 4.0f, 1e-4f);
+    CHECK_NEAR(ra.bottomLeft, 0.0f, 1e-4f);
+
+    const CornerRadii rb = b->getStyle().radius.resolve(100.0f, 100.0f, vp);
+    CHECK_NEAR(rb.topLeft, 10.0f, 1e-4f);
+    CHECK_NEAR(rb.topRight, 2.0f, 1e-4f);
+    CHECK_NEAR(rb.bottomRight, 10.0f, 1e-4f);
+    CHECK_NEAR(rb.bottomLeft, 2.0f, 1e-4f);
+
+    const CornerRadii rc = c->getStyle().radius.resolve(100.0f, 100.0f, vp);
+    CHECK_NEAR(rc.topLeft, 8.0f, 1e-4f);
+    CHECK_NEAR(rc.topRight, 0.0f, 1e-4f);
+    CHECK_NEAR(rc.bottomRight, 8.0f, 1e-4f);
+    CHECK_NEAR(rc.bottomLeft, 16.0f, 1e-4f);
+}

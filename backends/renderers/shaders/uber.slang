@@ -105,8 +105,11 @@ struct EffectVaryings
     [[vk::location(1)]] float4 v_Color : ZENIT_SEM(1, COLOR0);
 };
 
-static float sdRoundedBox(float2 p, float2 b, float r)
+static float sdRoundedBox4(float2 p, float2 b, float4 radii)
 {
+    // radii = (topLeft, topRight, bottomRight, bottomLeft) in Y-down local space
+    float2 rPair = (p.x > 0.0) ? radii.yz : radii.xw;
+    float r = (p.y > 0.0) ? rPair.y : rPair.x;
     float2 q = abs(p) - b + float2(r, r);
     return min(max(q.x, q.y), 0.0) + length(max(q, float2(0.0, 0.0))) - r;
 }
@@ -120,23 +123,30 @@ static float4 erfApprox(float4 xIn)
     return s - s / (x * x);
 }
 
-static float roundedBoxShadowX(float x, float y, float sigma, float corner, float2 halfSize)
+static float roundedBoxShadowX(float x, float y, float sigma, float4 radii, float2 halfSize)
 {
-    float delta = min(halfSize.y - corner - abs(y), 0.0);
-    float curved = halfSize.x - corner + sqrt(max(0.0, corner * corner - delta * delta));
-    float2 integral = 0.5 + 0.5 * erfApprox(float4(x + curved, x - curved, 0.0, 0.0) * (0.70710678 / sigma)).xy;
+    // y is box-local Y-down: y <= 0 uses (TL, TR), y > 0 uses (BL, BR)
+    float2 c = (y > 0.0) ? radii.wz : radii.xy;
+    float ay = abs(y);
+    float deltaL = min(halfSize.y - c.x - ay, 0.0);
+    float deltaR = min(halfSize.y - c.y - ay, 0.0);
+    float curvedL = halfSize.x - c.x + sqrt(max(0.0, c.x * c.x - deltaL * deltaL));
+    float curvedR = halfSize.x - c.y + sqrt(max(0.0, c.y * c.y - deltaR * deltaR));
+    float2 integral = 0.5 + 0.5 * erfApprox(float4(x + curvedL, x - curvedR, 0.0, 0.0) * (0.70710678 / sigma)).xy;
     return integral.x - integral.y;
 }
 
-static float roundedBoxShadow(float2 p, float2 halfSize, float radius, float sigma, float pxWidth)
+static float roundedBoxShadow(float2 p, float2 halfSize, float4 radii, float sigma, float pxWidth)
 {
+    float maxR = min(halfSize.x, halfSize.y);
+    float4 clamped = min(radii, float4(maxR, maxR, maxR, maxR));
+
     if (sigma < 0.25)
     {
-        float d = sdRoundedBox(p, halfSize, radius);
+        float d = sdRoundedBox4(p, halfSize, clamped);
         return clamp(0.5 - d / pxWidth, 0.0, 1.0);
     }
 
-    float corner = min(radius, min(halfSize.x, halfSize.y));
     float low = p.y - halfSize.y;
     float high = p.y + halfSize.y;
     float start = clamp(-3.0 * sigma, low, high);
@@ -151,7 +161,7 @@ static float roundedBoxShadow(float2 p, float2 halfSize, float radius, float sig
     ZENIT_UNROLL
     for (int i = 0; i < 4; ++i)
     {
-        value += roundedBoxShadowX(p.x, p.y - y, sigma, corner, halfSize)
+        value += roundedBoxShadowX(p.x, p.y - y, sigma, clamped, halfSize)
                * exp(-(y * y) * invTwoSigmaSq) * norm;
         y += stepY;
     }
@@ -207,7 +217,8 @@ float4 ZENIT_UBER_FS_ENTRY(UberVaryings input) : SV_Target
     }
     if (mode < 1.5)
     {
-        float d = sdRoundedBox(input.v_UV, input.v_RectParams.xy, input.v_RectParams.z);
+        float4 radii = float4(input.v_RectParams.z, input.v_ExtraParams.yzw);
+        float d = sdRoundedBox4(input.v_UV, input.v_RectParams.xy, radii);
         float cov = clamp(0.5 - d / pxWidth, 0.0, 1.0);
         if (cov <= 0.0)
             discard;
@@ -216,17 +227,17 @@ float4 ZENIT_UBER_FS_ENTRY(UberVaryings input) : SV_Target
     if (mode < 2.5)
     {
         float2 halfSize = input.v_RectParams.xy;
-        float rOuter = input.v_RectParams.z;
+        float4 rOuter = float4(input.v_RectParams.z, input.v_ExtraParams.yzw);
         float thickness = input.v_RectParams.w;
 
-        float dOuter = sdRoundedBox(input.v_UV, halfSize, rOuter);
+        float dOuter = sdRoundedBox4(input.v_UV, halfSize, rOuter);
         float covOuter = clamp(0.5 - dOuter / pxWidth, 0.0, 1.0);
         float cov = covOuter;
         if (thickness < min(halfSize.x, halfSize.y))
         {
             float2 halfInner = max(halfSize - float2(thickness, thickness), float2(0.0, 0.0));
-            float rInner = max(rOuter - thickness, 0.0);
-            float dInner = sdRoundedBox(input.v_UV, halfInner, rInner);
+            float4 rInner = max(rOuter - float4(thickness, thickness, thickness, thickness), float4(0.0, 0.0, 0.0, 0.0));
+            float dInner = sdRoundedBox4(input.v_UV, halfInner, rInner);
             float covInner = clamp(0.5 - dInner / pxWidth, 0.0, 1.0);
             cov = clamp(covOuter - covInner, 0.0, 1.0);
         }
@@ -244,7 +255,8 @@ float4 ZENIT_UBER_FS_ENTRY(UberVaryings input) : SV_Target
     }
     if (mode < 4.5)
     {
-        float cov = roundedBoxShadow(input.v_UV, input.v_RectParams.xy, input.v_RectParams.z, input.v_RectParams.w, pxWidth);
+        float4 radii = float4(input.v_RectParams.z, input.v_ExtraParams.yzw);
+        float cov = roundedBoxShadow(input.v_UV, input.v_RectParams.xy, radii, input.v_RectParams.w, pxWidth);
         if (cov <= 0.0)
             discard;
         return float4(input.v_Color.rgb, input.v_Color.a * cov);

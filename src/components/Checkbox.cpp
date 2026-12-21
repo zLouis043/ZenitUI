@@ -77,9 +77,9 @@ namespace ZenitUI::UI
             box = boxStyle.background.value;
 
         float maxR = std::min(innerW, innerH) * 0.5f;
-        float rPx = boxStyle.radius.is_set
-                        ? std::clamp(boxStyle.radius.value.resolveH(maxR * 2.0f, maxR * 2.0f, vp), 0.0f, maxR)
-                        : std::clamp(style.radius.resolveH(maxR * 2.0f, maxR * 2.0f, vp), 0.0f, maxR);
+        const CornerRadii rPx = boxStyle.radius.is_set
+                                    ? boxStyle.radius.value.resolve(maxR * 2.0f, maxR * 2.0f, vp)
+                                    : style.radius.resolve(maxR * 2.0f, maxR * 2.0f, vp);
 
         r->fillRoundedRect(innerRect, rPx, box.withAlpha(op));
 

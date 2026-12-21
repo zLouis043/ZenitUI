@@ -249,7 +249,11 @@ namespace ZenitUI
 
 		const float maxRadius = std::min(w, hPx) * 0.5f;
 		const float refDim = maxRadius * 2.0f;
-		hashFloat(h, st.radius.resolveH(refDim, refDim, vp));
+		const CornerRadii radii = st.radius.resolve(refDim, refDim, vp);
+		hashFloat(h, radii.topLeft);
+		hashFloat(h, radii.topRight);
+		hashFloat(h, radii.bottomRight);
+		hashFloat(h, radii.bottomLeft);
 		hashFloat(h, st.borderWidth.left.resolveH(refDim, refDim, vp));
 		hashFloat(h, st.borderWidth.right.resolveH(refDim, refDim, vp));
 		hashFloat(h, st.borderWidth.top.resolveH(refDim, refDim, vp));

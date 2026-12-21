@@ -255,3 +255,84 @@ TEST(PixelSnapping, subpixel_centered_rect_snaps_edges_cleanly)
     CHECK_NEAR(hidpi.x, 10.5f, 1e-6f);
     CHECK_NEAR(hidpi.y, 16.5f, 1e-6f);
 }
+
+TEST(Renderer, packs_per_corner_radii_in_uber_vertex_without_growing_layout)
+{
+    MockGpuBackend gpu;
+    Renderer r(gpu);
+    r.setFramebufferSize(800, 600);
+    r.setDpiScale(1.0f);
+
+    const CornerRadii cr{12.0f, 8.0f, 4.0f, 0.0f};
+    r.beginFrame();
+    r.fillRoundedRect({10, 10, 100, 60}, cr, Colors::White);
+    r.strokeRoundedRect({10, 10, 100, 60}, cr, 2.0f, Colors::Black);
+    r.drawBoxShadow({10, 10, 100, 60}, cr, {0, 4}, 10.0f, Color{0, 0, 0, 128});
+    r.endFrame();
+
+    CHECK(gpu.lastSubmitted.vertices.size() == 12);
+
+    // Quad 0: RoundedFill -> rectParams = {hw, hh, rTL, 0}, extraParams = {mode, rTR, rBR, rBL}
+    const UberVertex &vFill = gpu.lastSubmitted.vertices[0];
+    CHECK_NEAR(vFill.rectParams.x, 50.0f, 1e-4f);
+    CHECK_NEAR(vFill.rectParams.y, 30.0f, 1e-4f);
+    CHECK_NEAR(vFill.rectParams.z, 12.0f, 1e-4f);
+    CHECK_NEAR(vFill.extraParams.x, static_cast<float>(UberMode::RoundedFill), 1e-4f);
+    CHECK_NEAR(vFill.extraParams.y, 8.0f, 1e-4f);
+    CHECK_NEAR(vFill.extraParams.z, 4.0f, 1e-4f);
+    CHECK_NEAR(vFill.extraParams.w, 0.0f, 1e-4f);
+
+    // Quad 1: RoundedStroke -> rectParams.w = thickness
+    const UberVertex &vStroke = gpu.lastSubmitted.vertices[4];
+    CHECK_NEAR(vStroke.rectParams.z, 12.0f, 1e-4f);
+    CHECK_NEAR(vStroke.rectParams.w, 2.0f, 1e-4f);
+    CHECK_NEAR(vStroke.extraParams.x, static_cast<float>(UberMode::RoundedStroke), 1e-4f);
+    CHECK_NEAR(vStroke.extraParams.y, 8.0f, 1e-4f);
+    CHECK_NEAR(vStroke.extraParams.z, 4.0f, 1e-4f);
+    CHECK_NEAR(vStroke.extraParams.w, 0.0f, 1e-4f);
+
+    // Quad 2: BoxShadow -> rectParams.w = sigma (blurPx * 0.5)
+    const UberVertex &vShadow = gpu.lastSubmitted.vertices[8];
+    CHECK_NEAR(vShadow.rectParams.z, 12.0f, 1e-4f);
+    CHECK_NEAR(vShadow.rectParams.w, 5.0f, 1e-4f);
+    CHECK_NEAR(vShadow.extraParams.x, static_cast<float>(UberMode::BoxShadow), 1e-4f);
+    CHECK_NEAR(vShadow.extraParams.y, 8.0f, 1e-4f);
+    CHECK_NEAR(vShadow.extraParams.z, 4.0f, 1e-4f);
+    CHECK_NEAR(vShadow.extraParams.w, 0.0f, 1e-4f);
+}
+
+TEST(Renderer, cpu_fallback_builds_asymmetric_corner_geometry)
+{
+    MockGpuBackend gpu;
+    gpu.caps.supportsGpuSdf = false;
+    Renderer r(gpu);
+    r.setFramebufferSize(800, 600);
+    r.setDpiScale(1.0f);
+
+    // Only top-left rounded (16px); other three corners sharp (0px)
+    const CornerRadii cr{16.0f, 0.0f, 0.0f, 0.0f};
+    r.beginFrame();
+    r.fillRoundedRect({0, 0, 100, 60}, cr, Colors::White);
+    r.endFrame();
+
+    CHECK(gpu.lastSubmitted.vertices.size() > 4);
+    bool hasSharpTopRight = false;
+    bool hasSharpTopLeft = false;
+    for (const auto &v : gpu.lastSubmitted.vertices)
+    {
+        if (std::abs(v.pos.x - 100.0f) < 1e-3f && std::abs(v.pos.y - 0.0f) < 1e-3f)
+            hasSharpTopRight = true;
+        if (std::abs(v.pos.x - 0.0f) < 1e-3f && std::abs(v.pos.y - 0.0f) < 1e-3f)
+            hasSharpTopLeft = true;
+    }
+    CHECK(hasSharpTopRight);
+    CHECK(!hasSharpTopLeft);
+
+    // Stroke + shadow CPU fallback also succeed with asymmetric radii
+    r.beginFrame();
+    r.strokeRoundedRect({0, 0, 100, 60}, CornerRadii(16.0f, 8.0f, 0.0f, 4.0f), 2.0f, Colors::Black);
+    r.drawBoxShadow({0, 0, 100, 60}, CornerRadii(16.0f, 8.0f, 0.0f, 4.0f), {0, 2}, 4.0f, Color{0, 0, 0, 100});
+    r.endFrame();
+    CHECK(!gpu.lastSubmitted.vertices.empty());
+    CHECK(!gpu.lastSubmitted.indices.empty());
+}

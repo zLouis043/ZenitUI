@@ -73,8 +73,26 @@ vec4 zenitSampleTex_0(vec2 uv_0)
     return (texture((u_Texture), (uv_0)));
 }
 
-float sdRoundedBox_0(vec2 p_0, vec2 b_0, float r_0)
+float sdRoundedBox4_0(vec2 p_0, vec2 b_0, vec4 radii_0)
 {
+    vec2 rPair_0;
+    if((p_0.x) > 0.0)
+    {
+        rPair_0 = radii_0.yz;
+    }
+    else
+    {
+        rPair_0 = radii_0.xw;
+    }
+    float r_0;
+    if((p_0.y) > 0.0)
+    {
+        r_0 = rPair_0.y;
+    }
+    else
+    {
+        r_0 = rPair_0.x;
+    }
     vec2 q_0 = abs(p_0) - b_0 + vec2(r_0, r_0);
     return min(max(q_0.x, q_0.y), 0.0) + length(max(q_0, vec2(0.0, 0.0))) - r_0;
 }
@@ -88,32 +106,47 @@ vec4 erfApprox_0(vec4 xIn_0)
     return _S1 - _S1 / (x_1 * x_1);
 }
 
-float roundedBoxShadowX_0(float x_2, float y_0, float sigma_0, float corner_0, vec2 halfSize_0)
+float roundedBoxShadowX_0(float x_2, float y_0, float sigma_0, vec4 radii_1, vec2 halfSize_0)
 {
-    float _S2 = min(halfSize_0.y - corner_0 - abs(y_0), 0.0);
-    float curved_0 = halfSize_0.x - corner_0 + sqrt(max(0.0, corner_0 * corner_0 - _S2 * _S2));
-    vec2 integral_0 = 0.5 + 0.5 * erfApprox_0(vec4(x_2 + curved_0, x_2 - curved_0, 0.0, 0.0) * (0.70710676908493042 / sigma_0)).xy;
+    vec2 c_0;
+    if(y_0 > 0.0)
+    {
+        c_0 = radii_1.wz;
+    }
+    else
+    {
+        c_0 = radii_1.xy;
+    }
+    float ay_0 = abs(y_0);
+    float _S2 = halfSize_0.y;
+    float _S3 = c_0.x;
+    float _S4 = min(_S2 - _S3 - ay_0, 0.0);
+    float _S5 = c_0.y;
+    float _S6 = min(_S2 - _S5 - ay_0, 0.0);
+    float _S7 = halfSize_0.x;
+    vec2 integral_0 = 0.5 + 0.5 * erfApprox_0(vec4(x_2 + (_S7 - _S3 + sqrt(max(0.0, _S3 * _S3 - _S4 * _S4))), x_2 - (_S7 - _S5 + sqrt(max(0.0, _S5 * _S5 - _S6 * _S6))), 0.0, 0.0) * (0.70710676908493042 / sigma_0)).xy;
     return integral_0.x - integral_0.y;
 }
 
-float roundedBoxShadow_0(vec2 p_1, vec2 halfSize_1, float radius_0, float sigma_1, float pxWidth_0)
+float roundedBoxShadow_0(vec2 p_1, vec2 halfSize_1, vec4 radii_2, float sigma_1, float pxWidth_0)
 {
+    float _S8 = halfSize_1.y;
+    float _S9 = min(halfSize_1.x, _S8);
+    vec4 clamped_0 = min(radii_2, vec4(_S9, _S9, _S9, _S9));
     if(sigma_1 < 0.25)
     {
-        return clamp(0.5 - sdRoundedBox_0(p_1, halfSize_1, radius_0) / pxWidth_0, 0.0, 1.0);
+        return clamp(0.5 - sdRoundedBox4_0(p_1, halfSize_1, clamped_0) / pxWidth_0, 0.0, 1.0);
     }
-    float _S3 = halfSize_1.y;
-    float _S4 = min(radius_0, min(halfSize_1.x, _S3));
-    float _S5 = p_1.y;
-    float low_0 = _S5 - _S3;
-    float high_0 = _S5 + _S3;
+    float _S10 = p_1.y;
+    float low_0 = _S10 - _S8;
+    float high_0 = _S10 + _S8;
     float start_0 = clamp(-3.0 * sigma_1, low_0, high_0);
     float stepY_0 = (clamp(3.0 * sigma_1, low_0, high_0) - start_0) * 0.25;
-    float _S6 = start_0 + stepY_0 * 0.5;
-    float _S7 = 1.0 / (2.0 * sigma_1 * sigma_1);
-    float _S8 = stepY_0 / (2.50662827491760254 * sigma_1);
+    float _S11 = start_0 + stepY_0 * 0.5;
+    float _S12 = 1.0 / (2.0 * sigma_1 * sigma_1);
+    float _S13 = stepY_0 / (2.50662827491760254 * sigma_1);
     int i_0 = 0;
-    float y_1 = _S6;
+    float y_1 = _S11;
     float value_0 = 0.0;
     for(;;)
     {
@@ -124,7 +157,7 @@ float roundedBoxShadow_0(vec2 p_1, vec2 halfSize_1, float radius_0, float sigma_
         {
             break;
         }
-        float value_1 = value_0 + roundedBoxShadowX_0(p_1.x, _S5 - y_1, sigma_1, _S4, halfSize_1) * exp(- (y_1 * y_1) * _S7) * _S8;
+        float value_1 = value_0 + roundedBoxShadowX_0(p_1.x, _S10 - y_1, sigma_1, clamped_0, halfSize_1) * exp(- (y_1 * y_1) * _S12) * _S13;
         float y_2 = y_1 + stepY_0;
         i_0 = i_0 + 1;
         y_1 = y_2;
@@ -146,7 +179,7 @@ in vec4 v_ExtraParams;
 void main()
 {
     vec4 texColor_0 = zenitSampleTex_0(v_UV);
-    float _S9 = max(0.5 * (length(dFdx(v_UV)) + length(dFdy(v_UV))), 0.00009999999747379);
+    float _S14 = max(0.5 * (length(dFdx(v_UV)) + length(dFdy(v_UV))), 0.00009999999747379);
     float mode_0 = v_ExtraParams.x;
     if(mode_0 < 0.5)
     {
@@ -179,7 +212,7 @@ void main()
     }
     if(mode_0 < 1.5)
     {
-        float cov_2 = clamp(0.5 - sdRoundedBox_0(v_UV, v_RectParams.xy, v_RectParams.z) / _S9, 0.0, 1.0);
+        float cov_2 = clamp(0.5 - sdRoundedBox4_0(v_UV, v_RectParams.xy, vec4(v_RectParams.z, v_ExtraParams.yzw)) / _S14, 0.0, 1.0);
         if(cov_2 <= 0.0)
         {
             discard;
@@ -190,12 +223,12 @@ void main()
     if(mode_0 < 2.5)
     {
         vec2 halfSize_2 = v_RectParams.xy;
-        float rOuter_0 = v_RectParams.z;
+        vec4 rOuter_0 = vec4(v_RectParams.z, v_ExtraParams.yzw);
         float thickness_0 = v_RectParams.w;
-        float covOuter_0 = clamp(0.5 - sdRoundedBox_0(v_UV, halfSize_2, rOuter_0) / _S9, 0.0, 1.0);
+        float covOuter_0 = clamp(0.5 - sdRoundedBox4_0(v_UV, halfSize_2, rOuter_0) / _S14, 0.0, 1.0);
         if(thickness_0 < (min(halfSize_2.x, halfSize_2.y)))
         {
-            cov_0 = clamp(covOuter_0 - clamp(0.5 - sdRoundedBox_0(v_UV, max(halfSize_2 - vec2(thickness_0, thickness_0), vec2(0.0, 0.0)), max(rOuter_0 - thickness_0, 0.0)) / _S9, 0.0, 1.0), 0.0, 1.0);
+            cov_0 = clamp(covOuter_0 - clamp(0.5 - sdRoundedBox4_0(v_UV, max(halfSize_2 - vec2(thickness_0, thickness_0), vec2(0.0, 0.0)), max(rOuter_0 - vec4(thickness_0, thickness_0, thickness_0, thickness_0), vec4(0.0, 0.0, 0.0, 0.0))) / _S14, 0.0, 1.0), 0.0, 1.0);
         }
         else
         {
@@ -210,7 +243,7 @@ void main()
     }
     if(mode_0 < 3.5)
     {
-        float cov_3 = clamp(0.5 - (length(v_UV) - v_RectParams.x) / _S9, 0.0, 1.0);
+        float cov_3 = clamp(0.5 - (length(v_UV) - v_RectParams.x) / _S14, 0.0, 1.0);
         if(cov_3 <= 0.0)
         {
             discard;
@@ -220,7 +253,7 @@ void main()
     }
     if(mode_0 < 4.5)
     {
-        float cov_4 = roundedBoxShadow_0(v_UV, v_RectParams.xy, v_RectParams.z, v_RectParams.w, _S9);
+        float cov_4 = roundedBoxShadow_0(v_UV, v_RectParams.xy, vec4(v_RectParams.z, v_ExtraParams.yzw), v_RectParams.w, _S14);
         if(cov_4 <= 0.0)
         {
             discard;
@@ -230,26 +263,26 @@ void main()
     }
     vec2 halfSize_3 = v_RectParams.xy;
     vec2 qo_0 = abs(v_UV) - halfSize_3;
-    float covOuter_1 = clamp(0.5 - max(qo_0.x, qo_0.y) / _S9, 0.0, 1.0);
-    float _S10 = halfSize_3.x;
-    float inMinX_0 = - _S10 + v_ExtraParams.z;
-    float inMaxX_0 = _S10 - v_RectParams.w;
-    float _S11 = halfSize_3.y;
-    float inMinY_0 = - _S11 + v_RectParams.z;
-    float inMaxY_0 = _S11 - v_ExtraParams.y;
-    bool _S12;
+    float covOuter_1 = clamp(0.5 - max(qo_0.x, qo_0.y) / _S14, 0.0, 1.0);
+    float _S15 = halfSize_3.x;
+    float inMinX_0 = - _S15 + v_ExtraParams.z;
+    float inMaxX_0 = _S15 - v_RectParams.w;
+    float _S16 = halfSize_3.y;
+    float inMinY_0 = - _S16 + v_RectParams.z;
+    float inMaxY_0 = _S16 - v_ExtraParams.y;
+    bool _S17;
     if(inMaxX_0 > inMinX_0)
     {
-        _S12 = inMaxY_0 > inMinY_0;
+        _S17 = inMaxY_0 > inMinY_0;
     }
     else
     {
-        _S12 = false;
+        _S17 = false;
     }
-    if(_S12)
+    if(_S17)
     {
         vec2 qi_0 = abs(v_UV - 0.5 * vec2(inMinX_0 + inMaxX_0, inMinY_0 + inMaxY_0)) - 0.5 * vec2(inMaxX_0 - inMinX_0, inMaxY_0 - inMinY_0);
-        cov_0 = clamp(covOuter_1 - clamp(0.5 - max(qi_0.x, qi_0.y) / _S9, 0.0, 1.0), 0.0, 1.0);
+        cov_0 = clamp(covOuter_1 - clamp(0.5 - max(qi_0.x, qi_0.y) / _S14, 0.0, 1.0), 0.0, 1.0);
     }
     else
     {

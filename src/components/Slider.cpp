@@ -129,9 +129,9 @@ namespace ZenitUI::UI
         Color trackColor = config.enabled ? Colors::DarkGray : Color{55, 55, 60, 255};
         if (trackStyle.background.is_set)
             trackColor = trackStyle.background.value;
-        float trackRadius = trackStyle.radius.is_set
-                                ? trackStyle.radius.value.resolveH(th * 0.5f, th * 0.5f, vp)
-                                : 4.0f;
+        const CornerRadii trackRadius = trackStyle.radius.is_set
+                                            ? trackStyle.radius.value.resolve(trackRect.width, trackRect.height, vp)
+                                            : CornerRadii(4.0f);
         r->fillRoundedRect(trackRect, trackRadius, trackColor.withAlpha(op));
 
         Color fillColor = config.enabled ? style.color : Color{100, 100, 105, 255};
@@ -148,7 +148,7 @@ namespace ZenitUI::UI
         else if (knobStyle.color.is_set)
             knobColor = knobStyle.color.value;
         float knobR = knobStyle.radius.is_set
-                          ? knobStyle.radius.value.resolveH(innerH * 0.5f, innerH * 0.5f, vp)
+                          ? knobStyle.radius.value.topLeft.resolveH(innerH * 0.5f, innerH * 0.5f, vp)
                           : innerH * 0.5f;
         r->fillCircle({innerX + innerW * value, innerY + innerH * 0.5f},
                       knobR, knobColor.withAlpha(op));
