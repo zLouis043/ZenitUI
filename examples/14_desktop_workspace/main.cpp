@@ -4,7 +4,7 @@
  *        TreeView, FlatTreeModel + VirtualView, structured ContextMenu, and ImageContainer.
  *
  * \par What this example demonstrates
- * A realistic IDE/editor-style desktop shell combining all Tranche 2 widgets
+ * A realistic IDE/editor-style desktop shell combining ZenitUI's desktop widgets
  * in a single interactive layout: top `MenuBar` with checkable items and nested
  * submenus, nested horizontal/vertical `SplitPane`s, a scrollable `TreeView`
  * with lazy-loaded branches (`expandable="true"`) and a right-click structured

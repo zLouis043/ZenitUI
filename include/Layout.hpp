@@ -916,7 +916,7 @@ namespace ZenitUI
 		Rect getRect() const { return rect; }
 		Vec2 getMeasuredSize() const { return measuredSize; }
 		const ComputedStyle &getStyle() const { return style_.currentStyle; }
-		/** \brief Return the stylesheet theme of the active `UIContext`. */
+		/** \brief Return all stylesheet rules matching this node. */
 		std::vector<const ThemeRule *> getMatchingRules() const;
 
 		/** \brief Return the `UIContext` this node is attached to, or `nullptr` if unmounted. */
@@ -1208,6 +1208,7 @@ namespace ZenitUI
 		 *  - `arrangeVerticalFlow` for `Vertical`
 		 *  - `arrangeHorizontalFlow` (or `arrangeWrapFlow` if `wrap`) for `Horizontal`
 		 *  - `arrangeStackFlow` for `Stack`
+		 *  - `arrangeGridFlow` for `Grid`
 		 */
 		void arrangeInto(Rect space);
 

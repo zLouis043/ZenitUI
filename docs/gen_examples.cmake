@@ -192,10 +192,19 @@ foreach(entry IN LISTS entries)
 
     if(_m_desc)
         string(STRIP "${CMAKE_MATCH_2}" desc)
+    else()
+        string(REGEX MATCH "(^|\n)[ \t]*\\*[ \t]*\\\\brief[ \t]+([^\n]+)" _m_brief "${head}")
+        if(_m_brief)
+            string(STRIP "${CMAKE_MATCH_2}" desc)
+        endif()
     endif()
 
     if(desc STREQUAL "")
         set(desc "Example from `examples/${entry}/`.")
+    else()
+        string(REGEX REPLACE "`([^`]*)`" "<tt>\\1</tt>" desc "${desc}")
+        string(REPLACE "#" "\\#" desc "${desc}")
+        string(REPLACE "@" "&#64;" desc "${desc}")
     endif()
 
     string(REGEX MATCH "(^|\n)[ \t]*//[ \t]*@group[ \t]+([^\n]+)" _m_grp "${head}")
@@ -206,14 +215,6 @@ foreach(entry IN LISTS entries)
 
         foreach(g IN LISTS grp_list)
             list(APPEND group_names "${g}")
-
-            if(desc STREQUAL "")
-                set(desc "Example from `examples/${entry}/`.")
-            else()
-                string(REPLACE "@" "&#64;" desc "${desc}")
-                string(REPLACE "#" "\\#" desc "${desc}")
-            endif()
-
             string(APPEND group_items_${g} " * - \\ref ${entry}/main.cpp \"${entry}\" — ${desc}\n")
         endforeach()
     endif()
@@ -240,6 +241,7 @@ foreach(entry IN LISTS entries)
     endforeach()
 
     string(APPEND out "/** \\example ${entry}/main.cpp\n")
+    string(APPEND out " * \\details\n")
     string(APPEND out " * ${desc}\n")
 
     if(EXISTS "${WEB_DEMOS_DIR}/${entry}/index.html")

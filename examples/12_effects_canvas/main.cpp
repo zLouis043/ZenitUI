@@ -17,7 +17,7 @@
  *    `npatches_y.png` is loaded via `ctx.loadTexture("panel9", ...)`.
  * 2. A custom single-pass `"sepia"` filter (`FilterDef`) is registered on
  *    `ctx.filters` mapping CSS `filter: sepia(0.85)` to the `amount` uniform
- *    in `assets/shaders/sepia.fs`.
+ *    in the loaded `"sepia"` shader asset.
  * 3. A custom `WaveformWidget` subclass overrides `renderContent()` to draw an
  *    animated bar visualizer via `Renderer::fillRoundedRect()` and
  *    `fillCircle()`, and lives inside a `UI::CanvasLayout` whose `effect:`

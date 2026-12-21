@@ -387,7 +387,7 @@ namespace ZenitUI
 		std::vector<Rect> cullingClipStack;
 		std::vector<float> targetScaleStack_;
 
-		/** \brief Active screen-space clip rect used by `Layout::draw()` for off-screen culling. */
+		/** \brief Active screen-space clip rect used by `Layout::drawLayer()` for off-screen layer sizing. */
 		Rect getCullingClip() const
 		{
 			if (!cullingClipStack.empty())

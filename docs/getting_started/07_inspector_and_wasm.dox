@@ -45,7 +45,14 @@
  *
  * `App::run()` automatically switches to `emscripten_set_main_loop_arg` under
  * Emscripten, and `ZenitUI::App` propagates the WebGL 2 linker flags and
- * embedded font automatically.
+ * embedded font automatically. Add one block to `CMakeLists.txt` so Emscripten
+ * emits a ready-to-open `.html` shell:
+ *
+ * \code{.cmake}
+ * if(EMSCRIPTEN)
+ *     set_target_properties(zenit_tasks PROPERTIES SUFFIX ".html")
+ * endif()
+ * \endcode
  *
  * With the Emscripten SDK (`emsdk`) activated in your shell, run:
  *

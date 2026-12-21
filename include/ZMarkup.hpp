@@ -4,7 +4,7 @@
  * \file ZMarkup.hpp
  * \brief Declarative UI markup: parser, registry, prefab system, UINode, and WeakUINode.
  *
- * Non-template implementation lives in `src/zMarkup.cpp` (compiled into `libZenitUI`).
+ * Non-template implementation lives in `src/parsing/zMarkup.cpp` (compiled into `libZenitUI`).
  * This header retains type definitions, declarations, and template methods only.
  */
 

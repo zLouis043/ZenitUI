@@ -8,10 +8,6 @@
  * including the specific header you need in library code (faster compile
  * times, fewer transitive dependencies); use this umbrella in applications
  * and examples.
- *
- * \note `ZenitUIComponents.hpp` is included twice below — harmless because
- *       it is guarded by `#pragma once`, but worth cleaning up. The duplicate
- *       is a known wart of the current include list.
  */
 
 #include "Common.hpp"

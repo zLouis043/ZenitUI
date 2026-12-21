@@ -58,7 +58,7 @@
  * Fetch a typed widget handle via `ui.ref<UI::TextInput>("newTask")`. Binding
  * `onSubmit` lets `Enter` and the `+ Add` button share the same handler:
  *
- * \code{.cpp}
+* \code{.cpp}
  * auto addTask = [state, uiWeak, syncView]() {
  *     auto locked = uiWeak.lock();
  *     if (!locked) return;
@@ -69,16 +69,6 @@
  *
  *     state->tasks.push_back(input->getText());
  *     input->clear();
- *     ui.onClickRef("themeBtn", [state, uiWeak, &app]() {
- *         state->lightTheme = !state->lightTheme;
- *         app.setClearColor(state->lightTheme ? Color{241, 245, 249, 255}
- *                                             : Color{13, 17, 23, 255});
- *         if (auto locked = uiWeak.lock()) {
- *             locked->toggleClassRef("page", "light", state->lightTheme);
- *             locked->setButtonTextRef("themeBtn", state->lightTheme ? "Dark Theme" : "Light Theme");
- *         }
- *     });
- *
  *     syncView();
  * };
  *

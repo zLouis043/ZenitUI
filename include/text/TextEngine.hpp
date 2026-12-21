@@ -7,8 +7,8 @@
  *        rendering.
  *
  * Designed to live as a value member inside `UIContext` (zero global state).
- * FreeType and HarfBuzz headers are strictly private to `src/TextEngine.cpp`
- * via PIMPL.
+ * Text backend headers (FreeType, HarfBuzz, SheenBidi, stb_truetype) are
+ * strictly private to `src/text/` via PIMPL.
  */
 
 #include "Common.hpp"
@@ -266,7 +266,7 @@ namespace ZenitUI
         // ---- Batched Rendering ----
 
         /**
-         * \brief Rasterize any missing glyphs into the atlas and emit batched `drawGeometry` calls.
+         * \brief Rasterize any missing glyphs into the atlas and emit batched `drawTextGeometry` calls.
          * \param renderer     Destination renderer.
          * \param layout       Previously computed `TextLayout`.
          * \param bounds       Logical bounding box for alignment (x, y, width, height).

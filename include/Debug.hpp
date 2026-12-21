@@ -14,7 +14,7 @@
  * // In a key handler:
  * ZenitUI::Debug::dumpTree(root);
  * ZenitUI::Debug::dumpStyle(*someNode);
- * ZenitUI::Debug::dumpTheme();
+ * ZenitUI::Debug::dumpTheme(ctx.theme);
  * \endcode
  *
  * Output goes to a `std::ostream` (default `std::cerr`), so it can be
@@ -639,7 +639,7 @@ namespace ZenitUI::Debug
     }
 
     /**
-     * \brief Dump the global theme: rule count, keyframe list, and every rule
+     * \brief Dump a theme: rule count, keyframe list, and every rule
      *        with its specificity and style.
      */
     inline void dumpTheme(const Theme &theme, std::ostream &os = std::cerr)
