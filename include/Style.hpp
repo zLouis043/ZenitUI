@@ -500,6 +500,51 @@ namespace ZenitUI
         bool operator!=(const Spacing &o) const { return !(*this == o); }
     };
 
+    /**
+     * \brief Four-corner `Value` tuple used for `radius` (`border-radius`).
+     *
+     * Follows the CSS `border-radius` shorthand convention:
+     *  - `1` value sets all corners;
+     *  - `2` values set `(top-left & bottom-right, top-right & bottom-left)`;
+     *  - `3` values set `(top-left, top-right & bottom-left, bottom-right)`;
+     *  - `4` values set `(top-left, top-right, bottom-right, bottom-left)`.
+     */
+    struct CornerRadius
+    {
+        Value topLeft{0.0f}, topRight{0.0f}, bottomRight{0.0f}, bottomLeft{0.0f};
+
+        CornerRadius() = default;
+        CornerRadius(float all) : topLeft(all), topRight(all), bottomRight(all), bottomLeft(all) {}
+        CornerRadius(Value all) : topLeft(all), topRight(all), bottomRight(all), bottomLeft(all) {}
+        CornerRadius(Value tlBr, Value trBl) : topLeft(tlBr), topRight(trBl), bottomRight(tlBr), bottomLeft(trBl) {}
+        CornerRadius(Value tl, Value trBl, Value br) : topLeft(tl), topRight(trBl), bottomRight(br), bottomLeft(trBl) {}
+        CornerRadius(Value tl, Value tr, Value br, Value bl)
+            : topLeft(tl), topRight(tr), bottomRight(br), bottomLeft(bl) {}
+
+        bool isUniform() const
+        {
+            return topLeft == topRight && topRight == bottomRight && bottomRight == bottomLeft;
+        }
+
+        CornerRadii resolve(float w, float h, Vec2 vp) const
+        {
+            const float ref = std::min(w, h);
+            CornerRadii r{
+                topLeft.resolveH(ref, ref, vp),
+                topRight.resolveH(ref, ref, vp),
+                bottomRight.resolveH(ref, ref, vp),
+                bottomLeft.resolveH(ref, ref, vp)};
+            return r.clamped(w, h);
+        }
+
+        bool operator==(const CornerRadius &o) const
+        {
+            return topLeft == o.topLeft && topRight == o.topRight &&
+                   bottomRight == o.bottomRight && bottomLeft == o.bottomLeft;
+        }
+        bool operator!=(const CornerRadius &o) const { return !(*this == o); }
+    };
+
     /** \brief `std::ostream` operator for `FontStack`, used by debug output. */
     inline std::ostream &operator<<(std::ostream &os, const FontStack &stack)
     {
@@ -813,7 +858,7 @@ namespace ZenitUI
     X(Value, gap, Value(0.0f))                                                 \
     X(Value, columnGap, Value::autoSize())                                     \
     X(Value, rowGap, Value::autoSize())                                        \
-    X(Value, radius, Value(0.0f))                                              \
+    X(CornerRadius, radius, CornerRadius())                                    \
     X(Value, translateX, Value(0.0f))                                          \
     X(Value, translateY, Value(0.0f))                                          \
     X(Value, fontSize, Value(20.0f))                                           \
@@ -1179,6 +1224,12 @@ namespace ZenitUI
                        lerpProp(a.bottom, b.bottom, t), lerpProp(a.left, b.left, t));
     }
 
+    inline CornerRadius lerpProp(const CornerRadius &a, const CornerRadius &b, float t)
+    {
+        return CornerRadius(lerpProp(a.topLeft, b.topLeft, t), lerpProp(a.topRight, b.topRight, t),
+                            lerpProp(a.bottomRight, b.bottomRight, t), lerpProp(a.bottomLeft, b.bottomLeft, t));
+    }
+
     template <typename E, typename = std::enable_if_t<std::is_enum_v<E>>>
     inline E lerpProp(E a, E b, float t) { return t > 0.0f ? b : a; }
 
@@ -1373,7 +1424,7 @@ namespace ZenitUI
         return false;
     }
 
-    using PropValue = std::variant<bool, float, Value, Color, Spacing, Align, Justify,
+    using PropValue = std::variant<bool, float, Value, Color, Spacing, CornerRadius, Align, Justify,
                             TransitionFunction, Overflow, Position, ZIndex,
                             std::string, FontStack, TextureRef,
                             SharedVector<FilterRef>, BoxShadow,

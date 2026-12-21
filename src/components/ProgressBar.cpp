@@ -61,9 +61,9 @@ namespace ZenitUI::UI
         if (trackStyle.background.is_set)
             trackColor = trackStyle.background.value;
 
-        float rPx = trackStyle.radius.is_set
-                        ? std::clamp(trackStyle.radius.value.resolveH(maxR * 2.0f, maxR * 2.0f, vp), 0.0f, maxR)
-                        : std::clamp(style.radius.resolveH(maxR * 2.0f, maxR * 2.0f, vp), 0.0f, maxR);
+        const CornerRadii rPx = trackStyle.radius.is_set
+                                    ? trackStyle.radius.value.resolve(maxR * 2.0f, maxR * 2.0f, vp)
+                                    : style.radius.resolve(maxR * 2.0f, maxR * 2.0f, vp);
 
         r->fillRoundedRect(innerRect, rPx, trackColor.withAlpha(op));
 

@@ -79,8 +79,26 @@ float4 zenitSampleTex_0(float2 uv_0)
     return u_Texture.Sample(u_Sampler, uv_0);
 }
 
-float sdRoundedBox_0(float2 p_0, float2 b_0, float r_0)
+float sdRoundedBox4_0(float2 p_0, float2 b_0, float4 radii_0)
 {
+    float2 rPair_0;
+    if((p_0.x) > 0.0f)
+    {
+        rPair_0 = radii_0.yz;
+    }
+    else
+    {
+        rPair_0 = radii_0.xw;
+    }
+    float r_0;
+    if((p_0.y) > 0.0f)
+    {
+        r_0 = rPair_0.y;
+    }
+    else
+    {
+        r_0 = rPair_0.x;
+    }
     float2 q_0 = abs(p_0) - b_0 + float2(r_0, r_0);
     return min(max(q_0.x, q_0.y), 0.0f) + length(max(q_0, float2(0.0f, 0.0f))) - r_0;
 }
@@ -94,32 +112,47 @@ float4 erfApprox_0(float4 xIn_0)
     return _S1 - _S1 / (x_1 * x_1);
 }
 
-float roundedBoxShadowX_0(float x_2, float y_0, float sigma_0, float corner_0, float2 halfSize_0)
+float roundedBoxShadowX_0(float x_2, float y_0, float sigma_0, float4 radii_1, float2 halfSize_0)
 {
-    float _S2 = min(halfSize_0.y - corner_0 - abs(y_0), 0.0f);
-    float curved_0 = halfSize_0.x - corner_0 + sqrt(max(0.0f, corner_0 * corner_0 - _S2 * _S2));
-    float2 integral_0 = 0.5f + 0.5f * erfApprox_0(float4(x_2 + curved_0, x_2 - curved_0, 0.0f, 0.0f) * (0.70710676908493042f / sigma_0)).xy;
+    float2 c_0;
+    if(y_0 > 0.0f)
+    {
+        c_0 = radii_1.wz;
+    }
+    else
+    {
+        c_0 = radii_1.xy;
+    }
+    float ay_0 = abs(y_0);
+    float _S2 = halfSize_0.y;
+    float _S3 = c_0.x;
+    float _S4 = min(_S2 - _S3 - ay_0, 0.0f);
+    float _S5 = c_0.y;
+    float _S6 = min(_S2 - _S5 - ay_0, 0.0f);
+    float _S7 = halfSize_0.x;
+    float2 integral_0 = 0.5f + 0.5f * erfApprox_0(float4(x_2 + (_S7 - _S3 + sqrt(max(0.0f, _S3 * _S3 - _S4 * _S4))), x_2 - (_S7 - _S5 + sqrt(max(0.0f, _S5 * _S5 - _S6 * _S6))), 0.0f, 0.0f) * (0.70710676908493042f / sigma_0)).xy;
     return integral_0.x - integral_0.y;
 }
 
-float roundedBoxShadow_0(float2 p_1, float2 halfSize_1, float radius_0, float sigma_1, float pxWidth_0)
+float roundedBoxShadow_0(float2 p_1, float2 halfSize_1, float4 radii_2, float sigma_1, float pxWidth_0)
 {
+    float _S8 = halfSize_1.y;
+    float _S9 = min(halfSize_1.x, _S8);
+    float4 clamped_0 = min(radii_2, float4(_S9, _S9, _S9, _S9));
     if(sigma_1 < 0.25f)
     {
-        return clamp(0.5f - sdRoundedBox_0(p_1, halfSize_1, radius_0) / pxWidth_0, 0.0f, 1.0f);
+        return clamp(0.5f - sdRoundedBox4_0(p_1, halfSize_1, clamped_0) / pxWidth_0, 0.0f, 1.0f);
     }
-    float _S3 = halfSize_1.y;
-    float _S4 = min(radius_0, min(halfSize_1.x, _S3));
-    float _S5 = p_1.y;
-    float low_0 = _S5 - _S3;
-    float high_0 = _S5 + _S3;
+    float _S10 = p_1.y;
+    float low_0 = _S10 - _S8;
+    float high_0 = _S10 + _S8;
     float start_0 = clamp(-3.0f * sigma_1, low_0, high_0);
     float stepY_0 = (clamp(3.0f * sigma_1, low_0, high_0) - start_0) * 0.25f;
-    float _S6 = start_0 + stepY_0 * 0.5f;
-    float _S7 = 1.0f / (2.0f * sigma_1 * sigma_1);
-    float _S8 = stepY_0 / (2.50662827491760254f * sigma_1);
+    float _S11 = start_0 + stepY_0 * 0.5f;
+    float _S12 = 1.0f / (2.0f * sigma_1 * sigma_1);
+    float _S13 = stepY_0 / (2.50662827491760254f * sigma_1);
     int i_0 = int(0);
-    float y_1 = _S6;
+    float y_1 = _S11;
     float value_0 = 0.0f;
     [unroll]
     for(;;)
@@ -131,7 +164,7 @@ float roundedBoxShadow_0(float2 p_1, float2 halfSize_1, float radius_0, float si
         {
             break;
         }
-        float value_1 = value_0 + roundedBoxShadowX_0(p_1.x, _S5 - y_1, sigma_1, _S4, halfSize_1) * exp(- (y_1 * y_1) * _S7) * _S8;
+        float value_1 = value_0 + roundedBoxShadowX_0(p_1.x, _S10 - y_1, sigma_1, clamped_0, halfSize_1) * exp(- (y_1 * y_1) * _S12) * _S13;
         float y_2 = y_1 + stepY_0;
         i_0 = i_0 + int(1);
         y_1 = y_2;
@@ -152,7 +185,7 @@ struct UberVaryings_0
 float4 main(UberVaryings_0 input_0) : SV_TARGET
 {
     float4 texColor_0 = zenitSampleTex_0(input_0.v_UV_0);
-    float _S9 = max(0.5f * (length(ddx(input_0.v_UV_0)) + length(ddy(input_0.v_UV_0))), 0.00009999999747379f);
+    float _S14 = max(0.5f * (length(ddx(input_0.v_UV_0)) + length(ddy(input_0.v_UV_0))), 0.00009999999747379f);
     float mode_0 = input_0.v_ExtraParams_0.x;
     if(mode_0 < 0.5f)
     {
@@ -182,7 +215,7 @@ float4 main(UberVaryings_0 input_0) : SV_TARGET
     }
     if(mode_0 < 1.5f)
     {
-        float cov_2 = clamp(0.5f - sdRoundedBox_0(input_0.v_UV_0, input_0.v_RectParams_0.xy, input_0.v_RectParams_0.z) / _S9, 0.0f, 1.0f);
+        float cov_2 = clamp(0.5f - sdRoundedBox4_0(input_0.v_UV_0, input_0.v_RectParams_0.xy, float4(input_0.v_RectParams_0.z, input_0.v_ExtraParams_0.yzw)) / _S14, 0.0f, 1.0f);
         if(cov_2 <= 0.0f)
         {
             discard;
@@ -192,12 +225,12 @@ float4 main(UberVaryings_0 input_0) : SV_TARGET
     if(mode_0 < 2.5f)
     {
         float2 halfSize_2 = input_0.v_RectParams_0.xy;
-        float rOuter_0 = input_0.v_RectParams_0.z;
+        float4 rOuter_0 = float4(input_0.v_RectParams_0.z, input_0.v_ExtraParams_0.yzw);
         float thickness_0 = input_0.v_RectParams_0.w;
-        float covOuter_0 = clamp(0.5f - sdRoundedBox_0(input_0.v_UV_0, halfSize_2, rOuter_0) / _S9, 0.0f, 1.0f);
+        float covOuter_0 = clamp(0.5f - sdRoundedBox4_0(input_0.v_UV_0, halfSize_2, rOuter_0) / _S14, 0.0f, 1.0f);
         if(thickness_0 < (min(halfSize_2.x, halfSize_2.y)))
         {
-            cov_0 = clamp(covOuter_0 - clamp(0.5f - sdRoundedBox_0(input_0.v_UV_0, max(halfSize_2 - float2(thickness_0, thickness_0), float2(0.0f, 0.0f)), max(rOuter_0 - thickness_0, 0.0f)) / _S9, 0.0f, 1.0f), 0.0f, 1.0f);
+            cov_0 = clamp(covOuter_0 - clamp(0.5f - sdRoundedBox4_0(input_0.v_UV_0, max(halfSize_2 - float2(thickness_0, thickness_0), float2(0.0f, 0.0f)), max(rOuter_0 - float4(thickness_0, thickness_0, thickness_0, thickness_0), float4(0.0f, 0.0f, 0.0f, 0.0f))) / _S14, 0.0f, 1.0f), 0.0f, 1.0f);
         }
         else
         {
@@ -211,7 +244,7 @@ float4 main(UberVaryings_0 input_0) : SV_TARGET
     }
     if(mode_0 < 3.5f)
     {
-        float cov_3 = clamp(0.5f - (length(input_0.v_UV_0) - input_0.v_RectParams_0.x) / _S9, 0.0f, 1.0f);
+        float cov_3 = clamp(0.5f - (length(input_0.v_UV_0) - input_0.v_RectParams_0.x) / _S14, 0.0f, 1.0f);
         if(cov_3 <= 0.0f)
         {
             discard;
@@ -220,7 +253,7 @@ float4 main(UberVaryings_0 input_0) : SV_TARGET
     }
     if(mode_0 < 4.5f)
     {
-        float cov_4 = roundedBoxShadow_0(input_0.v_UV_0, input_0.v_RectParams_0.xy, input_0.v_RectParams_0.z, input_0.v_RectParams_0.w, _S9);
+        float cov_4 = roundedBoxShadow_0(input_0.v_UV_0, input_0.v_RectParams_0.xy, float4(input_0.v_RectParams_0.z, input_0.v_ExtraParams_0.yzw), input_0.v_RectParams_0.w, _S14);
         if(cov_4 <= 0.0f)
         {
             discard;
@@ -229,26 +262,26 @@ float4 main(UberVaryings_0 input_0) : SV_TARGET
     }
     float2 halfSize_3 = input_0.v_RectParams_0.xy;
     float2 qo_0 = abs(input_0.v_UV_0) - halfSize_3;
-    float covOuter_1 = clamp(0.5f - max(qo_0.x, qo_0.y) / _S9, 0.0f, 1.0f);
-    float _S10 = halfSize_3.x;
-    float inMinX_0 = - _S10 + input_0.v_ExtraParams_0.z;
-    float inMaxX_0 = _S10 - input_0.v_RectParams_0.w;
-    float _S11 = halfSize_3.y;
-    float inMinY_0 = - _S11 + input_0.v_RectParams_0.z;
-    float inMaxY_0 = _S11 - input_0.v_ExtraParams_0.y;
-    bool _S12;
+    float covOuter_1 = clamp(0.5f - max(qo_0.x, qo_0.y) / _S14, 0.0f, 1.0f);
+    float _S15 = halfSize_3.x;
+    float inMinX_0 = - _S15 + input_0.v_ExtraParams_0.z;
+    float inMaxX_0 = _S15 - input_0.v_RectParams_0.w;
+    float _S16 = halfSize_3.y;
+    float inMinY_0 = - _S16 + input_0.v_RectParams_0.z;
+    float inMaxY_0 = _S16 - input_0.v_ExtraParams_0.y;
+    bool _S17;
     if(inMaxX_0 > inMinX_0)
     {
-        _S12 = inMaxY_0 > inMinY_0;
+        _S17 = inMaxY_0 > inMinY_0;
     }
     else
     {
-        _S12 = false;
+        _S17 = false;
     }
-    if(_S12)
+    if(_S17)
     {
         float2 qi_0 = abs(input_0.v_UV_0 - 0.5f * float2(inMinX_0 + inMaxX_0, inMinY_0 + inMaxY_0)) - 0.5f * float2(inMaxX_0 - inMinX_0, inMaxY_0 - inMinY_0);
-        cov_0 = clamp(covOuter_1 - clamp(0.5f - max(qi_0.x, qi_0.y) / _S9, 0.0f, 1.0f), 0.0f, 1.0f);
+        cov_0 = clamp(covOuter_1 - clamp(0.5f - max(qi_0.x, qi_0.y) / _S14, 0.0f, 1.0f), 0.0f, 1.0f);
     }
     else
     {

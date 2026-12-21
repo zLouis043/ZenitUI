@@ -287,3 +287,57 @@ TEST(ValueParsers, spacing_shorthand_with_calc_parentheses)
     CHECK_NEAR(sp->top.resolveV(0, 0, {100, 100}), 12.0f, 1e-4f);
     CHECK_NEAR(sp->right.resolveH(0, 0, {100, 100}), 8.0f, 1e-4f);
 }
+
+TEST(ValueParsers, corner_radius_shorthand_1_to_4_values)
+{
+    const Vec2 vp{1280.0f, 720.0f};
+
+    auto r1 = parseCornerRadiusToken("8px");
+    CHECK(r1.has_value());
+    CHECK(r1->isUniform());
+    CHECK_NEAR(r1->topLeft.resolveH(0, 0, vp), 8.0f, 1e-4f);
+    CHECK_NEAR(r1->bottomLeft.resolveH(0, 0, vp), 8.0f, 1e-4f);
+
+    auto r2 = parseCornerRadiusToken("10px 4px");
+    CHECK(r2.has_value());
+    CHECK_NEAR(r2->topLeft.resolveH(0, 0, vp), 10.0f, 1e-4f);
+    CHECK_NEAR(r2->topRight.resolveH(0, 0, vp), 4.0f, 1e-4f);
+    CHECK_NEAR(r2->bottomRight.resolveH(0, 0, vp), 10.0f, 1e-4f);
+    CHECK_NEAR(r2->bottomLeft.resolveH(0, 0, vp), 4.0f, 1e-4f);
+
+    auto r3 = parseCornerRadiusToken("12px 6px 2px");
+    CHECK(r3.has_value());
+    CHECK_NEAR(r3->topLeft.resolveH(0, 0, vp), 12.0f, 1e-4f);
+    CHECK_NEAR(r3->topRight.resolveH(0, 0, vp), 6.0f, 1e-4f);
+    CHECK_NEAR(r3->bottomRight.resolveH(0, 0, vp), 2.0f, 1e-4f);
+    CHECK_NEAR(r3->bottomLeft.resolveH(0, 0, vp), 6.0f, 1e-4f);
+
+    auto r4 = parseCornerRadiusToken("calc(6px + 2px) 4px 0px 10px");
+    CHECK(r4.has_value());
+    CHECK_NEAR(r4->topLeft.resolveH(0, 0, vp), 8.0f, 1e-4f);
+    CHECK_NEAR(r4->topRight.resolveH(0, 0, vp), 4.0f, 1e-4f);
+    CHECK_NEAR(r4->bottomRight.resolveH(0, 0, vp), 0.0f, 1e-4f);
+    CHECK_NEAR(r4->bottomLeft.resolveH(0, 0, vp), 10.0f, 1e-4f);
+
+    CHECK(!parseCornerRadiusToken("").has_value());
+    CHECK(!parseCornerRadiusToken("1px 2px 3px 4px 5px").has_value());
+}
+
+TEST(ValueParsers, corner_radius_resolve_clamp_and_lerp)
+{
+    const Vec2 vp{1280.0f, 720.0f};
+    CornerRadius cr(Px(100.0f), Px(10.0f), Px(0.0f), Px(25.0f));
+    CornerRadii resolved = cr.resolve(80.0f, 40.0f, vp); // maxR = 20
+    CHECK_NEAR(resolved.topLeft, 20.0f, 1e-4f);
+    CHECK_NEAR(resolved.topRight, 10.0f, 1e-4f);
+    CHECK_NEAR(resolved.bottomRight, 0.0f, 1e-4f);
+    CHECK_NEAR(resolved.bottomLeft, 20.0f, 1e-4f);
+
+    CornerRadius a(Px(0.0f), Px(10.0f), Px(20.0f), Px(30.0f));
+    CornerRadius b(Px(20.0f), Px(30.0f), Px(40.0f), Px(10.0f));
+    CornerRadius mid = lerpProp(a, b, 0.5f);
+    CHECK_NEAR(mid.topLeft.resolveH(0, 0, vp), 10.0f, 1e-4f);
+    CHECK_NEAR(mid.topRight.resolveH(0, 0, vp), 20.0f, 1e-4f);
+    CHECK_NEAR(mid.bottomRight.resolveH(0, 0, vp), 30.0f, 1e-4f);
+    CHECK_NEAR(mid.bottomLeft.resolveH(0, 0, vp), 20.0f, 1e-4f);
+}

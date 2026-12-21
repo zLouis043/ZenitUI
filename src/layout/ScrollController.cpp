@@ -301,12 +301,12 @@ namespace ZenitUI
                                      ? trackStyle.background.value
                                      : (lightBg ? Color{0, 0, 0, 26} : Color{255, 255, 255, 22});
 
-        const float trackRadius = trackStyle.radius.is_set
-                                      ? std::clamp(trackStyle.radius.value.resolveH(TRACK_THICKNESS, TRACK_THICKNESS, vp), 0.0f, TRACK_THICKNESS * 0.5f)
-                                      : (TRACK_THICKNESS * 0.5f);
-        const float thumbRadius = thumbStyle.radius.is_set
-                                      ? std::clamp(thumbStyle.radius.value.resolveH(TRACK_THICKNESS, TRACK_THICKNESS, vp), 0.0f, TRACK_THICKNESS * 0.5f)
-                                      : (TRACK_THICKNESS * 0.5f);
+        const CornerRadii trackRadius = trackStyle.radius.is_set
+                                            ? trackStyle.radius.value.resolve(TRACK_THICKNESS, TRACK_THICKNESS, vp)
+                                            : CornerRadii(TRACK_THICKNESS * 0.5f);
+        const CornerRadii thumbRadius = thumbStyle.radius.is_set
+                                            ? thumbStyle.radius.value.resolve(TRACK_THICKNESS, TRACK_THICKNESS, vp)
+                                            : CornerRadii(TRACK_THICKNESS * 0.5f);
 
         auto resolveThumbColor = [&](const Rect &thumbRect, int axis) -> Color
         {

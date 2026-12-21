@@ -611,6 +611,50 @@ if (func == "calc")
         return std::nullopt;
     }
 
+    /**
+     * \brief Parse a 1-4 value `radius` / `border-radius` shorthand in CSS corner order
+     *        (`TL`, `TL+BR TR+BL`, `TL TR+BL BR`, or `TL TR BR BL`).
+     * \return `nullopt` if any value fails to parse.
+     */
+    inline std::optional<CornerRadius> parseCornerRadiusToken(std::string_view s)
+    {
+        std::vector<Value> vals;
+        size_t i = 0;
+        while (i < s.size())
+        {
+            while (i < s.size() && std::isspace((unsigned char)s[i]))
+                ++i;
+            size_t start = i;
+            int depth = 0;
+            while (i < s.size())
+            {
+                char c = s[i];
+                if (c == '(')
+                    ++depth;
+                else if (c == ')' && depth > 0)
+                    --depth;
+                else if (depth == 0 && std::isspace((unsigned char)c))
+                    break;
+                ++i;
+            }
+            if (start == i)
+                break;
+            auto v = parseValueToken(s.substr(start, i - start));
+            if (!v)
+                return std::nullopt;
+            vals.push_back(*v);
+        }
+        if (vals.size() == 1)
+            return CornerRadius(vals[0]);
+        if (vals.size() == 2)
+            return CornerRadius(vals[0], vals[1]);
+        if (vals.size() == 3)
+            return CornerRadius(vals[0], vals[1], vals[2]);
+        if (vals.size() == 4)
+            return CornerRadius(vals[0], vals[1], vals[2], vals[3]);
+        return std::nullopt;
+    }
+
     inline std::optional<Align> parseAlignToken(std::string_view s)
     {
         if (s == "auto")

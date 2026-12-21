@@ -453,6 +453,10 @@ namespace ZenitUI
         std::string formatStyleField(const Value &v) { return formatValue(v); }
         std::string formatStyleField(const Color &c) { return formatColorHex(c); }
         std::string formatStyleField(const Spacing &s) { return formatSpacing(s); }
+        std::string formatStyleField(const CornerRadius &r)
+        {
+            return formatSpacing(Spacing(r.topLeft, r.topRight, r.bottomRight, r.bottomLeft));
+        }
         std::string formatStyleField(const std::string &s) { return s.empty() ? "none" : s; }
         std::string formatStyleField(const ZIndex &z) { return z.isAuto ? "auto" : std::to_string(z.value); }
 

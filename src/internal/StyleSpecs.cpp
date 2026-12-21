@@ -309,6 +309,29 @@ namespace ZenitUI
             return ParseResult::Invalid;
         }
 
+        ParseResult applyCornerRadiusProp(Style &st, std::string_view raw, const ParseCtx &)
+        {
+            if (auto r = parseCornerRadiusToken(trimView(raw)))
+            {
+                st.radius = *r;
+                return ParseResult::Ok;
+            }
+            return ParseResult::Invalid;
+        }
+
+        template <Value CornerRadius::*Corner>
+        ParseResult applyCornerRadiusSideProp(Style &st, std::string_view raw, const ParseCtx &)
+        {
+            if (auto v = parseValueToken(trimView(raw)))
+            {
+                CornerRadius cr = st.radius.get_or(CornerRadius());
+                cr.*Corner = *v;
+                st.radius = cr;
+                return ParseResult::Ok;
+            }
+            return ParseResult::Invalid;
+        }
+
         // ---- Dedicated parsers for shorthands and composite values ----
 
         ParseResult applyFlex(Style &st, std::string_view raw, const ParseCtx &)
@@ -1146,7 +1169,12 @@ namespace ZenitUI
             t.push_back(S("border-bottom", "Border", VAL, "2px", {"borderWidth"}, "Alias of `border-bottom-width`.", &applyBorderSideProp<&Spacing::bottom>));
             t.push_back(S("border-left-width", "Border", VAL, "3px", {"borderWidth"}, "Left border thickness.", &applyBorderSideProp<&Spacing::left>));
             t.push_back(S("border-left", "Border", VAL, "3px", {"borderWidth"}, "Alias of `border-left-width`.", &applyBorderSideProp<&Spacing::left>));
-            t.push_back(P("radius", "Border", VAL, "8px", "Corner radius (ZStyle name for `border-radius`).", &applyValueProp<&Style::radius>));
+            t.push_back(P("radius", "Border", SPACING, "8px 8px 0px 0px", "Corner radius, 1 to 4 values in CSS order (top-left, top-right, bottom-right, bottom-left).", &applyCornerRadiusProp));
+            t.push_back(S("border-radius", "Border", SPACING, "8px 8px 0px 0px", {"radius"}, "Alias of `radius`.", &applyCornerRadiusProp));
+            t.push_back(S("border-top-left-radius", "Border", VAL, "8px", {"radius"}, "Top-left corner radius.", &applyCornerRadiusSideProp<&CornerRadius::topLeft>));
+            t.push_back(S("border-top-right-radius", "Border", VAL, "8px", {"radius"}, "Top-right corner radius.", &applyCornerRadiusSideProp<&CornerRadius::topRight>));
+            t.push_back(S("border-bottom-right-radius", "Border", VAL, "8px", {"radius"}, "Bottom-right corner radius.", &applyCornerRadiusSideProp<&CornerRadius::bottomRight>));
+            t.push_back(S("border-bottom-left-radius", "Border", VAL, "8px", {"radius"}, "Bottom-left corner radius.", &applyCornerRadiusSideProp<&CornerRadius::bottomLeft>));
 
             // ---- Text ----
             t.push_back(P("font", "Text", "<family>[-<variant>] [, <fallback>...]", "inter-bold",

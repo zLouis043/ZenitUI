@@ -73,6 +73,46 @@ namespace ZenitUI
         bool operator!=(const EdgeInsets &o) const { return !(*this == o); }
     };
 
+    /** \brief Four-corner pixel radii in CSS order (`topLeft`, `topRight`, `bottomRight`, `bottomLeft`). */
+    struct CornerRadii
+    {
+        float topLeft{0.0f}, topRight{0.0f}, bottomRight{0.0f}, bottomLeft{0.0f};
+
+        CornerRadii() = default;
+        CornerRadii(float all) : topLeft(all), topRight(all), bottomRight(all), bottomLeft(all) {}
+        CornerRadii(float tl, float tr, float br, float bl)
+            : topLeft(tl), topRight(tr), bottomRight(br), bottomLeft(bl) {}
+
+        bool empty() const
+        {
+            return topLeft <= 0.0f && topRight <= 0.0f && bottomRight <= 0.0f && bottomLeft <= 0.0f;
+        }
+        bool isUniform() const
+        {
+            return topLeft == topRight && topRight == bottomRight && bottomRight == bottomLeft;
+        }
+
+        /** \brief Clamp each corner radius to `[0, min(w, h) * 0.5]` so arcs stay continuous in both GPU SDF and CPU paths. */
+        CornerRadii clamped(float w, float h) const
+        {
+            const float maxR = std::min(w, h) * 0.5f;
+            if (maxR <= 0.0f)
+                return {};
+            return {
+                std::clamp(topLeft, 0.0f, maxR),
+                std::clamp(topRight, 0.0f, maxR),
+                std::clamp(bottomRight, 0.0f, maxR),
+                std::clamp(bottomLeft, 0.0f, maxR)};
+        }
+
+        bool operator==(const CornerRadii &o) const
+        {
+            return topLeft == o.topLeft && topRight == o.topRight &&
+                   bottomRight == o.bottomRight && bottomLeft == o.bottomLeft;
+        }
+        bool operator!=(const CornerRadii &o) const { return !(*this == o); }
+    };
+
     /** \brief 8-bit-per-channel RGBA color, non-premultiplied. */
     struct Color
     {
