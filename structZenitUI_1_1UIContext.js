@@ -9,6 +9,7 @@ var structZenitUI_1_1UIContext =
     [ "detachAllRoots", "structZenitUI_1_1UIContext.html#a89695a2fabc5b4cccdb883a604405800", null ],
     [ "detachBackend", "structZenitUI_1_1UIContext.html#a06a3a3e21c6249d6fd298c9a84b1dd81", null ],
     [ "dragGhost", "structZenitUI_1_1UIContext.html#a0f89fcabb28c3d6ccfbd98bb5faa5dee", null ],
+    [ "effectivePixelScale", "structZenitUI_1_1UIContext.html#ada05f56e391886e6ed5b01608462d55e", null ],
     [ "endFrame", "structZenitUI_1_1UIContext.html#a6c789023ad9f0c5e9960e3d62050beec", null ],
     [ "getCullingClip", "structZenitUI_1_1UIContext.html#a510ee97a57a08b49054a057e7124b523", null ],
     [ "getEffect", "structZenitUI_1_1UIContext.html#abe048ae2777827fb25cfaa1a2882aaaa", null ],

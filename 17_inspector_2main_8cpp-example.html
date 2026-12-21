@@ -30,7 +30,7 @@
  <tbody>
  <tr id="projectrow">
   <td id="projectalign">
-   <div id="projectname">ZenitUI<span id="projectnumber">&#160;1.0.2</span>
+   <div id="projectname">ZenitUI<span id="projectnumber">&#160;1.1.0</span>
    </div>
    <div id="projectbrief">Retained-mode C++20 UI framework</div>
   </td>
@@ -96,8 +96,160 @@ $(function(){initNavTree('17_inspector_2main_8cpp-example.html','',''); });
   <div class="headertitle"><div class="title">17_inspector/main.cpp</div></div>
 </div><!--header-->
 <div class="contents">
-<p>Example from <span class="tt">examples/17_inspector/</span>.</p>
-<p>Example from <span class="tt">examples/17_inspector/</span>.</p>
+<p>Example 17 — Runtime Visual Debugger (<span class="tt"><a class="el" href="classZenitUI_1_1Inspector.html" title="Self-contained runtime DevTools overlay for inspecting any UIContext.">ZenitUI::Inspector</a></span> / DevTools).  
+<div class="zenit-demo-card" data-demo-url="demos/17_inspector/index.html">
+  <style>
+    .zenit-demo-card {
+      margin: 1rem 0 1.5rem;
+      border: 1px solid var(--separator-color, #2d3343);
+      border-radius: var(--border-radius-medium, 8px);
+      overflow: hidden;
+      background: var(--page-background-color, #11131a);
+    }
+    .zenit-demo-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      padding: 0.5rem 0.85rem;
+      border-bottom: 1px solid var(--separator-color, #2d3343);
+      background: var(--code-background, #181b24);
+      font-size: 0.85rem;
+    }
+    .zenit-demo-title {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-weight: 600;
+    }
+    .zenit-demo-badge {
+      font-size: 0.72rem;
+      font-weight: 600;
+      padding: 0.12rem 0.45rem;
+      border-radius: 999px;
+      background: var(--primary-color, #3b82f6);
+      color: #ffffff;
+    }
+    .zenit-demo-actions {
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+    }
+    .zenit-demo-btn {
+      cursor: pointer;
+      border: 1px solid var(--separator-color, #333b4f);
+      background: transparent;
+      color: inherit;
+      padding: 0.25rem 0.65rem;
+      border-radius: 6px;
+      font-size: 0.8rem;
+      text-decoration: none;
+      line-height: 1.4;
+    }
+    .zenit-demo-btn:hover {
+      border-color: var(--primary-color, #3b82f6);
+    }
+    .zenit-demo-btn-primary {
+      background: var(--primary-color, #3b82f6);
+      border-color: var(--primary-color, #3b82f6);
+      color: #ffffff;
+      font-weight: 600;
+      padding: 0.55rem 1.2rem;
+      font-size: 0.92rem;
+    }
+    .zenit-demo-stage {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 10;
+      min-height: 460px;
+      max-height: 760px;
+      background: #0f1117;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 0.65rem;
+      color: #c9d1e0;
+      text-align: center;
+      padding: 1rem;
+      box-sizing: border-box;
+    }
+    .zenit-demo-stage iframe {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      border: 0;
+      display: block;
+    }
+    .zenit-demo-hint {
+      font-size: 0.8rem;
+      opacity: 0.72;
+      max-width: 420px;
+    }
+    .zenit-demo-hidden { display: none !important; }
+  </style>
+  <div class="zenit-demo-bar">
+    <div class="zenit-demo-title">
+      <span class="zenit-demo-badge">WebGL 2</span>
+      <span>Live Demo &mdash; 17_inspector</span>
+    </div>
+    <div class="zenit-demo-actions">
+      <button type="button" class="zenit-demo-btn zenit-demo-reload zenit-demo-hidden">Reload</button>
+      <button type="button" class="zenit-demo-btn zenit-demo-stop zenit-demo-hidden">Stop</button>
+      <a class="zenit-demo-btn" href="demos/17_inspector/index.html" target="_blank" rel="noopener">Fullscreen &#8599;</a>
+    </div>
+  </div>
+  <div class="zenit-demo-stage">
+    <button type="button" class="zenit-demo-btn zenit-demo-btn-primary zenit-demo-launch">&#9654; Launch Live Demo</button>
+    <div class="zenit-demo-hint">Runs the real C++ example compiled to WebAssembly + WebGL 2. Loaded on demand.</div>
+  </div>
+  <script>
+    (function () {
+      var card = document.currentScript.parentElement;
+      var url = card.getAttribute('data-demo-url');
+      var stage = card.querySelector('.zenit-demo-stage');
+      var launchBtn = card.querySelector('.zenit-demo-launch');
+      var hint = card.querySelector('.zenit-demo-hint');
+      var reloadBtn = card.querySelector('.zenit-demo-reload');
+      var stopBtn = card.querySelector('.zenit-demo-stop');
+      var iframe = null;
+
+      function mount() {
+        if (window.location.protocol === 'file:') {
+          hint.textContent = 'WebAssembly demos require HTTP(S). Serve the docs locally with: make docs-serve';
+          return;
+        }
+        if (iframe) iframe.remove();
+        iframe = document.createElement('iframe');
+        iframe.src = url;
+        iframe.allowFullscreen = true;
+        iframe.title = '17_inspector live demo';
+        launchBtn.classList.add('zenit-demo-hidden');
+        hint.classList.add('zenit-demo-hidden');
+        reloadBtn.classList.remove('zenit-demo-hidden');
+        stopBtn.classList.remove('zenit-demo-hidden');
+        stage.appendChild(iframe);
+        iframe.addEventListener('load', function () {
+          try { iframe.contentWindow.focus(); } catch (e) {}
+        });
+      }
+
+      function unmount() {
+        if (iframe) { iframe.remove(); iframe = null; }
+        launchBtn.classList.remove('zenit-demo-hidden');
+        hint.classList.remove('zenit-demo-hidden');
+        reloadBtn.classList.add('zenit-demo-hidden');
+        stopBtn.classList.add('zenit-demo-hidden');
+      }
+
+      launchBtn.addEventListener('click', mount);
+      reloadBtn.addEventListener('click', mount);
+      stopBtn.addEventListener('click', unmount);
+    })();
+  </script>
+</div>
+</p>
 <div class="fragment"><div class="line"></div>
 <div class="line"> </div>
 <div class="line"><span class="preprocessor">#include &quot;ExampleHost.hpp&quot;</span></div>
@@ -411,7 +563,7 @@ $(function(){initNavTree('17_inspector_2main_8cpp-example.html','',''); });
 <div class="ttc" id="aclassZenitUI_1_1Inspector_html_ab477a280b7aa965a78db7fc99047e506"><div class="ttname"><a href="classZenitUI_1_1Inspector.html#ab477a280b7aa965a78db7fc99047e506">ZenitUI::Inspector::diagnosticSink</a></div><div class="ttdeci">DiagnosticSink &amp; diagnosticSink()</div><div class="ttdoc">Return the Inspector&#39;s live DiagnosticSink backing the Diag tab.</div></div>
 <div class="ttc" id="aclassZenitUI_1_1Inspector_html_ac10a82110422453c5a1f57c8b8599416"><div class="ttname"><a href="classZenitUI_1_1Inspector.html#ac10a82110422453c5a1f57c8b8599416">ZenitUI::Inspector::addDiagnostic</a></div><div class="ttdeci">void addDiagnostic(ZStyleDiagnostic diag)</div><div class="ttdoc">Append a single diagnostic record to the Diag tab log.</div></div>
 <div class="ttc" id="aclassZenitUI_1_1Inspector_html_adf4038f868fdcc5f82af5690feb54889"><div class="ttname"><a href="classZenitUI_1_1Inspector.html#adf4038f868fdcc5f82af5690feb54889">ZenitUI::Inspector::update</a></div><div class="ttdeci">void update(float dt)</div><div class="ttdoc">Advance the Inspector by dt seconds and record a frame-time sample.</div></div>
-<div class="ttc" id="aclassZenitUI_1_1TLayout_html_ab3bf0250bf5a974c4ba752ad95bc7ba0"><div class="ttname"><a href="classZenitUI_1_1TLayout.html#ab3bf0250bf5a974c4ba752ad95bc7ba0">ZenitUI::TLayout&lt; Text &gt;::create</a></div><div class="ttdeci">static std::shared_ptr&lt; Text &gt; create(Args &amp;&amp;...args)</div><div class="ttdef"><b>Definition</b> Layout.hpp:1410</div></div>
+<div class="ttc" id="aclassZenitUI_1_1TLayout_html_ab3bf0250bf5a974c4ba752ad95bc7ba0"><div class="ttname"><a href="classZenitUI_1_1TLayout.html#ab3bf0250bf5a974c4ba752ad95bc7ba0">ZenitUI::TLayout&lt; Text &gt;::create</a></div><div class="ttdeci">static std::shared_ptr&lt; Text &gt; create(Args &amp;&amp;...args)</div><div class="ttdef"><b>Definition</b> Layout.hpp:1443</div></div>
 <div class="ttc" id="aclassZenitUI_1_1Theme_html"><div class="ttname"><a href="classZenitUI_1_1Theme.html">ZenitUI::Theme</a></div><div class="ttdoc">Per-context stylesheet: rules, keyframes, and root style.</div><div class="ttdef"><b>Definition</b> Theme.hpp:164</div></div>
 <div class="ttc" id="aclassZenitUI_1_1UI_1_1ProgressBar_html"><div class="ttname"><a href="classZenitUI_1_1UI_1_1ProgressBar.html">ZenitUI::UI::ProgressBar</a></div><div class="ttdoc">A value-in-[0, 1] progress indicator.</div><div class="ttdef"><b>Definition</b> ProgressBar.hpp:29</div></div>
 <div class="ttc" id="aclassZenitUI_1_1UI_1_1ScrollView_html"><div class="ttname"><a href="classZenitUI_1_1UI_1_1ScrollView.html">ZenitUI::UI::ScrollView</a></div><div class="ttdoc">A Layout with overflow: scroll on both axes by default.</div><div class="ttdef"><b>Definition</b> ScrollView.hpp:36</div></div>

@@ -30,7 +30,7 @@
  <tbody>
  <tr id="projectrow">
   <td id="projectalign">
-   <div id="projectname">ZenitUI<span id="projectnumber">&#160;1.0.2</span>
+   <div id="projectname">ZenitUI<span id="projectnumber">&#160;1.1.0</span>
    </div>
    <div id="projectbrief">Retained-mode C++20 UI framework</div>
   </td>
@@ -145,6 +145,8 @@ void&#160;</td><td class="memItemRight" valign="bottom"><b>setRef</b> (const std
 const std::string &amp;&#160;</td><td class="memItemRight" valign="bottom"><b>getStyleTag</b> () const</td></tr>
 <tr class="memitem:aef9811d8471c71d9b2f568e48be6e8f1" id="r_aef9811d8471c71d9b2f568e48be6e8f1"><td class="memItemLeft" align="right" valign="top"><a id="aef9811d8471c71d9b2f568e48be6e8f1" name="aef9811d8471c71d9b2f568e48be6e8f1"></a>
 const std::vector&lt; std::string &gt; &amp;&#160;</td><td class="memItemRight" valign="bottom"><b>getStyleClasses</b> () const</td></tr>
+<tr class="memitem:a87cfd541518374d99f6d09d89a5dde5b" id="r_a87cfd541518374d99f6d09d89a5dde5b"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a87cfd541518374d99f6d09d89a5dde5b">snapStyleTransitions</a> ()</td></tr>
+<tr class="memdesc:a87cfd541518374d99f6d09d89a5dde5b"><td class="mdescLeft">&#160;</td><td class="mdescRight">Resolve pending style transitions immediately (no animation) for this node and its descendants on the next update pass.  <br /></td></tr>
 <tr class="memitem:ac9c3528f729e8967ad4f02edd49a010b" id="r_ac9c3528f729e8967ad4f02edd49a010b"><td class="memItemLeft" align="right" valign="top"><a id="ac9c3528f729e8967ad4f02edd49a010b" name="ac9c3528f729e8967ad4f02edd49a010b"></a>
 void&#160;</td><td class="memItemRight" valign="bottom"><b>setSize</b> (<a class="el" href="structZenitUI_1_1Value.html">Value</a> w, <a class="el" href="structZenitUI_1_1Value.html">Value</a> h)</td></tr>
 <tr class="memdesc:ac9c3528f729e8967ad4f02edd49a010b"><td class="mdescLeft">&#160;</td><td class="mdescRight">Convenience: set explicit <span class="tt">width</span> and <span class="tt">height</span>. <br /></td></tr>
@@ -181,6 +183,10 @@ void&#160;</td><td class="memItemRight" valign="bottom"><b>insertChildBefore</b>
 std::shared_ptr&lt; <a class="el" href="#a2ffb4c7702a0b391634b8fea3bfead1e">Layout</a> &gt;&#160;</td><td class="memItemRight" valign="bottom"><b>getParent</b> () const</td></tr>
 <tr class="memitem:ac1864a027a5c70b738e2fb0451ad82f6" id="r_ac1864a027a5c70b738e2fb0451ad82f6"><td class="memItemLeft" align="right" valign="top"><a id="ac1864a027a5c70b738e2fb0451ad82f6" name="ac1864a027a5c70b738e2fb0451ad82f6"></a>
 bool&#160;</td><td class="memItemRight" valign="bottom"><b>hasParent</b> () const</td></tr>
+<tr class="memitem:ab6576d95d64ed3d4bc2c34aa67d41cf5" id="r_ab6576d95d64ed3d4bc2c34aa67d41cf5"><td class="memItemLeft" align="right" valign="top"><a id="ab6576d95d64ed3d4bc2c34aa67d41cf5" name="ab6576d95d64ed3d4bc2c34aa67d41cf5"></a>
+std::shared_ptr&lt; <a class="el" href="#a2ffb4c7702a0b391634b8fea3bfead1e">Layout</a> &gt;&#160;</td><td class="memItemRight" valign="bottom"><b>getStyleParent</b> () const</td></tr>
+<tr class="memitem:a8408632cfa15ef1426054c6e899c4691" id="r_a8408632cfa15ef1426054c6e899c4691"><td class="memItemLeft" align="right" valign="top"><a id="a8408632cfa15ef1426054c6e899c4691" name="a8408632cfa15ef1426054c6e899c4691"></a>
+void&#160;</td><td class="memItemRight" valign="bottom"><b>setStyleParent</b> (const std::shared_ptr&lt; <a class="el" href="#a2ffb4c7702a0b391634b8fea3bfead1e">Layout</a> &gt; &amp;p)</td></tr>
 <tr class="memitem:a2c47c8b11bc551d0e2dde3d6cc97bb68" id="r_a2c47c8b11bc551d0e2dde3d6cc97bb68"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a2c47c8b11bc551d0e2dde3d6cc97bb68">isAncestorOf</a> (const <a class="el" href="#a2ffb4c7702a0b391634b8fea3bfead1e">Layout</a> *other) const</td></tr>
 <tr class="memdesc:a2c47c8b11bc551d0e2dde3d6cc97bb68"><td class="mdescLeft">&#160;</td><td class="mdescRight"><span class="tt">true</span> if this node is an ancestor of <code class="param">other</code>.  <br /></td></tr>
 <tr class="memitem:a7e996a0106f326c1394e4725b457d4cd" id="r_a7e996a0106f326c1394e4725b457d4cd"><td class="memItemLeft" align="right" valign="top"><a id="a7e996a0106f326c1394e4725b457d4cd" name="a7e996a0106f326c1394e4725b457d4cd"></a>
@@ -329,8 +335,8 @@ void&#160;</td><td class="memItemRight" valign="bottom"><b>stopCssAnimation</b> 
 <tr class="memdesc:ae0d08a4a3bf9d9110d1c08684a8f4c0e"><td class="mdescLeft">&#160;</td><td class="mdescRight">Compute the intrinsic size given available space.  <br /></td></tr>
 <tr class="memitem:ac88ab6799cd704ea27a86a2e05b62155" id="r_ac88ab6799cd704ea27a86a2e05b62155"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ac88ab6799cd704ea27a86a2e05b62155">arrange</a> (<a class="el" href="structZenitUI_1_1Rect.html">Rect</a> space)</td></tr>
 <tr class="memdesc:ac88ab6799cd704ea27a86a2e05b62155"><td class="mdescLeft">&#160;</td><td class="mdescRight">Assign a screen rect to this node and lay out its children.  <br /></td></tr>
-<tr class="memitem:a07a63785ef109234f1db33077f91e305" id="r_a07a63785ef109234f1db33077f91e305"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a07a63785ef109234f1db33077f91e305">update</a> (float dt, bool ancestorBlocked=false, bool scrolling=false)</td></tr>
-<tr class="memdesc:a07a63785ef109234f1db33077f91e305"><td class="mdescLeft">&#160;</td><td class="mdescRight">Per-frame update: input, style, animation, then recurse into children.  <br /></td></tr>
+<tr class="memitem:a73937edac1d2da7f8e4528e5962e7881" id="r_a73937edac1d2da7f8e4528e5962e7881"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a73937edac1d2da7f8e4528e5962e7881">update</a> (float dt, bool ancestorBlocked=false, bool ancestorScrolling=false, bool forceStyleSnap=false)</td></tr>
+<tr class="memdesc:a73937edac1d2da7f8e4528e5962e7881"><td class="mdescLeft">&#160;</td><td class="mdescRight">Per-frame update: input, style, animation, then recurse into children.  <br /></td></tr>
 <tr class="memitem:a88571f053d662594f49e1a3d8014dec2" id="r_a88571f053d662594f49e1a3d8014dec2"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a88571f053d662594f49e1a3d8014dec2">draw</a> (float parentOpacity=1.0f)</td></tr>
 <tr class="memdesc:a88571f053d662594f49e1a3d8014dec2"><td class="mdescLeft">&#160;</td><td class="mdescRight">Draw the node and its children.  <br /></td></tr>
 <tr class="memitem:a9acdbf51a8b976f4f46ff9b9d6ad709f" id="r_a9acdbf51a8b976f4f46ff9b9d6ad709f"><td class="memItemLeft" align="right" valign="top"><a class="el" href="#a2ffb4c7702a0b391634b8fea3bfead1e">Layout</a> *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a9acdbf51a8b976f4f46ff9b9d6ad709f">hitTest</a> (<a class="el" href="structZenitUI_1_1Vec2.html">Vec2</a> p, bool ancestorBlocked=false, const <a class="el" href="structZenitUI_1_1Rect.html">Rect</a> *clipLocal=nullptr)</td></tr>
@@ -353,7 +359,7 @@ void&#160;</td><td class="memItemRight" valign="bottom"><b>renderFrame</b> ()</t
 const <a class="el" href="structZenitUI_1_1ComputedStyle.html">ComputedStyle</a> &amp;&#160;</td><td class="memItemRight" valign="bottom"><b>getStyle</b> () const</td></tr>
 <tr class="memitem:a52a4e1236549ca43876a75c61f6c041e" id="r_a52a4e1236549ca43876a75c61f6c041e"><td class="memItemLeft" align="right" valign="top"><a id="a52a4e1236549ca43876a75c61f6c041e" name="a52a4e1236549ca43876a75c61f6c041e"></a>
 std::vector&lt; const <a class="el" href="structZenitUI_1_1ThemeRule.html">ThemeRule</a> * &gt;&#160;</td><td class="memItemRight" valign="bottom"><b>getMatchingRules</b> () const</td></tr>
-<tr class="memdesc:a52a4e1236549ca43876a75c61f6c041e"><td class="mdescLeft">&#160;</td><td class="mdescRight">Return the stylesheet theme of the active <span class="tt"><a class="el" href="structZenitUI_1_1UIContext.html" title="Per-instance UI context: backends, theme, text engine, frame state, and routing.">UIContext</a></span>. <br /></td></tr>
+<tr class="memdesc:a52a4e1236549ca43876a75c61f6c041e"><td class="mdescLeft">&#160;</td><td class="mdescRight">Return all stylesheet rules matching this node. <br /></td></tr>
 <tr class="memitem:a2286b575ab1db585426d0a661ef9c1fa" id="r_a2286b575ab1db585426d0a661ef9c1fa"><td class="memItemLeft" align="right" valign="top"><a id="a2286b575ab1db585426d0a661ef9c1fa" name="a2286b575ab1db585426d0a661ef9c1fa"></a>
 <a class="el" href="structZenitUI_1_1UIContext.html">UIContext</a> *&#160;</td><td class="memItemRight" valign="bottom"><b>contextPtr</b> () const</td></tr>
 <tr class="memdesc:a2286b575ab1db585426d0a661ef9c1fa"><td class="mdescLeft">&#160;</td><td class="mdescRight">Return the <span class="tt"><a class="el" href="structZenitUI_1_1UIContext.html" title="Per-instance UI context: backends, theme, text engine, frame state, and routing.">UIContext</a></span> this node is attached to, or <span class="tt">nullptr</span> if unmounted. <br /></td></tr>
@@ -436,7 +442,7 @@ void&#160;</td><td class="memItemRight" valign="bottom"><b>invalidateChildrenFor
 <tr class="memitem:a37b10893c349caf045cfc6f6c79bf559" id="r_a37b10893c349caf045cfc6f6c79bf559"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a37b10893c349caf045cfc6f6c79bf559">onLayout</a> ()</td></tr>
 <tr class="memdesc:a37b10893c349caf045cfc6f6c79bf559"><td class="mdescLeft">&#160;</td><td class="mdescRight">Called after <span class="tt"><a class="el" href="#ac88ab6799cd704ea27a86a2e05b62155" title="Assign a screen rect to this node and lay out its children.">arrange</a></span> assigns the node's rect.  <br /></td></tr>
 <tr class="memitem:abf2e395c9c951d1c5343ddd082da23f3" id="r_abf2e395c9c951d1c5343ddd082da23f3"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#abf2e395c9c951d1c5343ddd082da23f3">onUpdate</a> (float)</td></tr>
-<tr class="memdesc:abf2e395c9c951d1c5343ddd082da23f3"><td class="mdescLeft">&#160;</td><td class="mdescRight">Called every frame from <span class="tt"><a class="el" href="#a07a63785ef109234f1db33077f91e305" title="Per-frame update: input, style, animation, then recurse into children.">update</a></span>, after input dispatch.  <br /></td></tr>
+<tr class="memdesc:abf2e395c9c951d1c5343ddd082da23f3"><td class="mdescLeft">&#160;</td><td class="mdescRight">Called every frame from <span class="tt"><a class="el" href="#a73937edac1d2da7f8e4528e5962e7881" title="Per-frame update: input, style, animation, then recurse into children.">update</a></span>, after input dispatch.  <br /></td></tr>
 <tr class="memitem:a38ab4c6131814fc85495a00241641d9f" id="r_a38ab4c6131814fc85495a00241641d9f"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a38ab4c6131814fc85495a00241641d9f">onEnabledChanged</a> (bool)</td></tr>
 <tr class="memdesc:a38ab4c6131814fc85495a00241641d9f"><td class="mdescLeft">&#160;</td><td class="mdescRight">Called from <span class="tt"><a class="el" href="#ab4c284e13f7a59d99dbcabf616b51960" title="Enable or disable the node.">setEnabled</a></span> after the state change.  <br /></td></tr>
 <tr class="memitem:a199e50d9d372cfb8428434849b2403be" id="r_a199e50d9d372cfb8428434849b2403be"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a199e50d9d372cfb8428434849b2403be">onCheckedChanged</a> (bool)</td></tr>
@@ -499,7 +505,7 @@ struct&#160;</td><td class="memItemRight" valign="bottom"><b>ScrollController</b
   </tr>
 </table>
 </div><div class="memdoc">
-<p>Defaults: <span class="tt">interactive = 1</span>, <span class="tt">enabled = 1</span>, <span class="tt">subtreeDirty = 1</span>, <span class="tt">pendingTransition = 1</span>. <a class="el" href="structZenitUI_1_1Style.html" title="Sparse style: every property is Opt&lt;T&gt;, unset by default.">Style</a> is lazily initialized on first <span class="tt"><a class="el" href="#a07a63785ef109234f1db33077f91e305" title="Per-frame update: input, style, animation, then recurse into children.">update</a></span> / <span class="tt"><a class="el" href="#ae0d08a4a3bf9d9110d1c08684a8f4c0e" title="Compute the intrinsic size given available space.">measure</a></span>. </p>
+<p>Defaults: <span class="tt">interactive = 1</span>, <span class="tt">enabled = 1</span>, <span class="tt">subtreeDirty = 1</span>, <span class="tt">pendingTransition = 1</span>. <a class="el" href="structZenitUI_1_1Style.html" title="Sparse style: every property is Opt&lt;T&gt;, unset by default.">Style</a> is lazily initialized on first <span class="tt"><a class="el" href="#a73937edac1d2da7f8e4528e5962e7881" title="Per-frame update: input, style, animation, then recurse into children.">update</a></span> / <span class="tt"><a class="el" href="#ae0d08a4a3bf9d9110d1c08684a8f4c0e" title="Compute the intrinsic size given available space.">measure</a></span>. </p>
 
 </div>
 </div>
@@ -684,7 +690,8 @@ struct&#160;</td><td class="memItemRight" valign="bottom"><b>ScrollController</b
 <p>Computes padding / border, then calls <span class="tt">arrangeAbsoluteAndPortals</span> for out-of-flow children and then one of:</p><ul>
 <li><span class="tt">arrangeVerticalFlow</span> for <span class="tt">Vertical</span></li>
 <li><span class="tt">arrangeHorizontalFlow</span> (or <span class="tt">arrangeWrapFlow</span> if <span class="tt">wrap</span>) for <span class="tt">Horizontal</span></li>
-<li><span class="tt">arrangeStackFlow</span> for <span class="tt">Stack</span> </li>
+<li><span class="tt">arrangeStackFlow</span> for <span class="tt">Stack</span></li>
+<li><span class="tt">arrangeGridFlow</span> for <span class="tt">Grid</span> </li>
 </ul>
 
 </div>
@@ -1740,7 +1747,7 @@ template&lt;typename T = Layout&gt; </div>
         </tr>
       </table>
 </div><div class="memdoc">
-<p>Disabling a node releases focus and pointer capture, fires <span class="tt">onEnabledChanged(false)</span>, and forces <span class="tt"><a class="el" href="group__grp__core.html#ggacb7b732cdbb119e2e85a6d39dad99c23ab9f5c797ebbf55adccdd8539a65a0241" title="The node is logically disabled (config.enabled == 0).">UIState::Disabled</a></span>. Input to the subtree is suppressed by <span class="tt"><a class="el" href="#a07a63785ef109234f1db33077f91e305" title="Per-frame update: input, style, animation, then recurse into children.">Layout::update</a></span> via the <span class="tt">ancestorBlocked</span> chain. </p>
+<p>Disabling a node releases focus and pointer capture, fires <span class="tt">onEnabledChanged(false)</span>, and forces <span class="tt"><a class="el" href="group__grp__core.html#ggacb7b732cdbb119e2e85a6d39dad99c23ab9f5c797ebbf55adccdd8539a65a0241" title="The node is logically disabled (config.enabled == 0).">UIState::Disabled</a></span>. Input to the subtree is suppressed by <span class="tt"><a class="el" href="#a73937edac1d2da7f8e4528e5962e7881" title="Per-frame update: input, style, animation, then recurse into children.">Layout::update</a></span> via the <span class="tt">ancestorBlocked</span> chain. </p>
 
 </div>
 </div>
@@ -1832,6 +1839,32 @@ template&lt;typename T = Layout&gt; </div>
 
 </div>
 </div>
+<a id="a87cfd541518374d99f6d09d89a5dde5b" name="a87cfd541518374d99f6d09d89a5dde5b"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a87cfd541518374d99f6d09d89a5dde5b">&#9670;&#160;</a></span>snapStyleTransitions()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">void ZenitUI::Layout::snapStyleTransitions </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+<p>Useful for bulk theme switches where hover/state transitions should remain animated during normal interaction, but theme color changes should snap. </p>
+
+</div>
+</div>
 <a id="a7e36c2d73ad2298c4cf330a86715c2e7" name="a7e36c2d73ad2298c4cf330a86715c2e7"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a7e36c2d73ad2298c4cf330a86715c2e7">&#9670;&#160;</a></span>translateSubtree()</h2>
 
@@ -1864,17 +1897,14 @@ template&lt;typename T = Layout&gt; </div>
 
 </div>
 </div>
-<a id="a07a63785ef109234f1db33077f91e305" name="a07a63785ef109234f1db33077f91e305"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a07a63785ef109234f1db33077f91e305">&#9670;&#160;</a></span>update()</h2>
+<a id="a73937edac1d2da7f8e4528e5962e7881" name="a73937edac1d2da7f8e4528e5962e7881"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a73937edac1d2da7f8e4528e5962e7881">&#9670;&#160;</a></span>update()</h2>
 
 <div class="memitem">
 <div class="memproto">
-<table class="mlabels">
-  <tr>
-  <td class="mlabels-left">
       <table class="memname">
         <tr>
-          <td class="memname">virtual void ZenitUI::Layout::update </td>
+          <td class="memname">void ZenitUI::Layout::update </td>
           <td>(</td>
           <td class="paramtype">float</td>          <td class="paramname"><span class="paramname"><em>dt</em></span>, </td>
         </tr>
@@ -1886,14 +1916,14 @@ template&lt;typename T = Layout&gt; </div>
         <tr>
           <td class="paramkey"></td>
           <td></td>
-          <td class="paramtype">bool</td>          <td class="paramname"><span class="paramname"><em>scrolling</em></span><span class="paramdefsep"> = </span><span class="paramdefval">false</span>&#160;)</td>
+          <td class="paramtype">bool</td>          <td class="paramname"><span class="paramname"><em>ancestorScrolling</em></span><span class="paramdefsep"> = </span><span class="paramdefval">false</span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">bool</td>          <td class="paramname"><span class="paramname"><em>forceStyleSnap</em></span><span class="paramdefsep"> = </span><span class="paramdefval">false</span>&#160;)</td>
         </tr>
       </table>
-  </td>
-  <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel virtual">virtual</span></span>  </td>
-  </tr>
-</table>
 </div><div class="memdoc">
 <p>This is where the frame begins for a subtree. The recursion passes down two propagated flags:</p>
 <ul>

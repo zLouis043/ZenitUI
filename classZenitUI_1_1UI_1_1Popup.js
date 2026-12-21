@@ -10,6 +10,7 @@ var classZenitUI_1_1UI_1_1Popup =
     [ "setContent", "classZenitUI_1_1UI_1_1Popup.html#a1534982406f877da3f6be892f63f0def", null ],
     [ "closeOnClickOutside", "classZenitUI_1_1UI_1_1Popup.html#af69a3cf2c0a12fdfdd47b209d2ec671b", null ],
     [ "closeOnEscape", "classZenitUI_1_1UI_1_1Popup.html#ae4d7ecba6378560808fe611ec5ee519a", null ],
+    [ "closeOnScrollOutside", "classZenitUI_1_1UI_1_1Popup.html#a44e28c2c9615533ccc28ae5406180361", null ],
     [ "offsetBelow", "classZenitUI_1_1UI_1_1Popup.html#a98164c274a260c9746efde8d12322634", null ],
     [ "onClose", "classZenitUI_1_1UI_1_1Popup.html#aa6738619d8a2d244070e04a0333f3b35", null ],
     [ "onOpen", "classZenitUI_1_1UI_1_1Popup.html#a620e48fdf10883061e2bfce65a5343bf", null ]

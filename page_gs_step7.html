@@ -30,7 +30,7 @@
  <tbody>
  <tr id="projectrow">
   <td id="projectalign">
-   <div id="projectname">ZenitUI<span id="projectnumber">&#160;1.0.2</span>
+   <div id="projectname">ZenitUI<span id="projectnumber">&#160;1.1.0</span>
    </div>
    <div id="projectbrief">Retained-mode C++20 UI framework</div>
   </td>
@@ -130,8 +130,11 @@ $(function(){initNavTree('page_gs_step7.html','',''); });
 <hr  />
 <h3 class="doxsection"><a class="anchor" id="autotoc_md49"></a>
 2. Compile to WebAssembly (Zero C++ Changes)</h3>
-<p><span class="tt">App::run()</span> automatically switches to <span class="tt">emscripten_set_main_loop_arg</span> under Emscripten, and <span class="tt"><a class="el" href="classZenitUI_1_1App.html" title="Self-contained application host for standalone ZenitUI apps.">ZenitUI::App</a></span> propagates the WebGL 2 linker flags and embedded font automatically.</p>
-<p>With the Emscripten SDK (<span class="tt">emsdk</span>) activated in your shell, run:</p>
+<p><span class="tt">App::run()</span> automatically switches to <span class="tt">emscripten_set_main_loop_arg</span> under Emscripten, and <span class="tt"><a class="el" href="classZenitUI_1_1App.html" title="Self-contained application host for standalone ZenitUI apps.">ZenitUI::App</a></span> propagates the WebGL 2 linker flags and embedded font automatically. Add one block to <span class="tt">CMakeLists.txt</span> so Emscripten emits a ready-to-open <span class="tt">.html</span> shell:</p>
+<div class="fragment"><div class="line">if(EMSCRIPTEN)</div>
+<div class="line">    set_target_properties(zenit_tasks PROPERTIES SUFFIX &quot;.html&quot;)</div>
+<div class="line">endif()</div>
+</div><!-- fragment --><p>With the Emscripten SDK (<span class="tt">emsdk</span>) activated in your shell, run:</p>
 <div class="fragment"><div class="line">emcmake cmake -S . -B build-web -G Ninja -DCMAKE_BUILD_TYPE=Release</div>
 <div class="line">cmake --build build-web --parallel</div>
 <div class="line">python3 -m http.server 8080 -d build-web</div>

@@ -1,6 +1,4 @@
 var searchData=
 [
-  ['x_0',['x',['../structZenitUI_1_1ShapedGlyph.html#a7a6cd30dff30455e6000157841337db6',1,'ZenitUI::ShapedGlyph']]],
-  ['xadvance_1',['xAdvance',['../structZenitUI_1_1ShapedGlyph.html#a63c9f5612c386a0d6c0afcdb34f4f255',1,'ZenitUI::ShapedGlyph']]],
-  ['xoffset_2',['xOffset',['../structZenitUI_1_1ShapedGlyph.html#aa6d4493d3f7bc3c81d58f88a88cd9315',1,'ZenitUI::ShapedGlyph']]]
+  ['yoffset_0',['yOffset',['../structZenitUI_1_1ShapedGlyph.html#aeefc5e30312f9fb3fb76bfe320ad6a8f',1,'ZenitUI::ShapedGlyph::yOffset'],['../structZenitUI_1_1TextLine.html#a5aefa6e246417ce2a648ec88437f7425',1,'ZenitUI::TextLine::yOffset']]]
 ];

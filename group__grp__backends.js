@@ -314,7 +314,8 @@ var group__grp__backends =
       [ "ZenitUI::UberMode::CircleFill", "group__grp__backends.html#gga89ec3ed6bef4cf8c19c8a29fda6a4907a0ebf940bd918913248fa2f002c96f9be", null ],
       [ "ZenitUI::UberMode::BoxShadow", "group__grp__backends.html#gga89ec3ed6bef4cf8c19c8a29fda6a4907a2c57f274b4d50e752f6e35a54b32ce52", null ],
       [ "ZenitUI::UberMode::PerSideBorder", "group__grp__backends.html#gga89ec3ed6bef4cf8c19c8a29fda6a4907a70007e24724da34da2951736e7fec5c6", null ],
-      [ "ZenitUI::UberMode::Solid", "group__grp__backends.html#gga89ec3ed6bef4cf8c19c8a29fda6a4907ae41480b6bbfbf7407974a88d3d34f4fa", null ]
+      [ "ZenitUI::UberMode::Solid", "group__grp__backends.html#gga89ec3ed6bef4cf8c19c8a29fda6a4907ae41480b6bbfbf7407974a88d3d34f4fa", null ],
+      [ "ZenitUI::UberMode::TextGlyph", "group__grp__backends.html#gga89ec3ed6bef4cf8c19c8a29fda6a4907ae282968a9a3e340c8a73af9f0dc24ce7", null ]
     ] ],
     [ "ZenitUI::Geometry2D::buildBorder", "group__grp__backends.html#ga42d55468109f420713eaebb1333a86a1", null ],
     [ "ZenitUI::Geometry2D::buildCircle", "group__grp__backends.html#ga835d0156271063944332f198dbaf6f28", null ],

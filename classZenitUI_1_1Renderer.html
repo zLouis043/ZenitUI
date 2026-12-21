@@ -30,7 +30,7 @@
  <tbody>
  <tr id="projectrow">
   <td id="projectalign">
-   <div id="projectname">ZenitUI<span id="projectnumber">&#160;1.0.2</span>
+   <div id="projectname">ZenitUI<span id="projectnumber">&#160;1.1.0</span>
    </div>
    <div id="projectbrief">Retained-mode C++20 UI framework</div>
   </td>
@@ -145,6 +145,8 @@ void&#160;</td><td class="memItemRight" valign="bottom"><b>setGeometryMode</b> (
 <a class="el" href="group__grp__core.html#ga0d8a6b67f826836db3c3c2e11b22f70c">GeometryMode</a>&#160;</td><td class="memItemRight" valign="bottom"><b>geometryMode</b> () const</td></tr>
 <tr class="memitem:ae0e40a505d2d4ba90dcf9651e0536dec" id="r_ae0e40a505d2d4ba90dcf9651e0536dec"><td class="memItemLeft" align="right" valign="top"><a id="ae0e40a505d2d4ba90dcf9651e0536dec" name="ae0e40a505d2d4ba90dcf9651e0536dec"></a>
 void&#160;</td><td class="memItemRight" valign="bottom"><b>drawGeometry</b> (std::span&lt; const <a class="el" href="structZenitUI_1_1Vertex2D.html">Vertex2D</a> &gt; vertices, std::span&lt; const uint32_t &gt; indices, <a class="el" href="structZenitUI_1_1TextureHandle.html">TextureHandle</a> tex={})</td></tr>
+<tr class="memitem:a61426c389e785b7ccc772617968706f1" id="r_a61426c389e785b7ccc772617968706f1"><td class="memItemLeft" align="right" valign="top"><a id="a61426c389e785b7ccc772617968706f1" name="a61426c389e785b7ccc772617968706f1"></a>
+void&#160;</td><td class="memItemRight" valign="bottom"><b>drawTextGeometry</b> (std::span&lt; const <a class="el" href="structZenitUI_1_1Vertex2D.html">Vertex2D</a> &gt; vertices, std::span&lt; const uint32_t &gt; indices, <a class="el" href="structZenitUI_1_1TextureHandle.html">TextureHandle</a> atlasTex)</td></tr>
 <tr class="memitem:a5010fce855ecc85961a6d09dbf17144f" id="r_a5010fce855ecc85961a6d09dbf17144f"><td class="memItemLeft" align="right" valign="top"><a id="a5010fce855ecc85961a6d09dbf17144f" name="a5010fce855ecc85961a6d09dbf17144f"></a>
 void&#160;</td><td class="memItemRight" valign="bottom"><b>fillRect</b> (<a class="el" href="structZenitUI_1_1Rect.html">Rect</a> r, <a class="el" href="structZenitUI_1_1Color.html">Color</a> c)</td></tr>
 <tr class="memitem:af818d95669ee54d4329b15255fcb50fc" id="r_af818d95669ee54d4329b15255fcb50fc"><td class="memItemLeft" align="right" valign="top"><a id="af818d95669ee54d4329b15255fcb50fc" name="af818d95669ee54d4329b15255fcb50fc"></a>
@@ -173,12 +175,18 @@ void&#160;</td><td class="memItemRight" valign="bottom"><b>drawNineSlice</b> (<a
 void&#160;</td><td class="memItemRight" valign="bottom"><b>pushTransform</b> (const <a class="el" href="structZenitUI_1_1Transform2D.html">Transform2D</a> &amp;t)</td></tr>
 <tr class="memitem:ac6975c33b7e0bffda9b5732da2bd942e" id="r_ac6975c33b7e0bffda9b5732da2bd942e"><td class="memItemLeft" align="right" valign="top"><a id="ac6975c33b7e0bffda9b5732da2bd942e" name="ac6975c33b7e0bffda9b5732da2bd942e"></a>
 void&#160;</td><td class="memItemRight" valign="bottom"><b>popTransform</b> ()</td></tr>
+<tr class="memitem:a0dbc74683df5321d5f79208c59d10a1b" id="r_a0dbc74683df5321d5f79208c59d10a1b"><td class="memItemLeft" align="right" valign="top"><a id="a0dbc74683df5321d5f79208c59d10a1b" name="a0dbc74683df5321d5f79208c59d10a1b"></a>
+bool&#160;</td><td class="memItemRight" valign="bottom"><b>hasActiveTransform</b> () const noexcept</td></tr>
+<tr class="memitem:a2062ee12653612b264ec5ae6d22c883e" id="r_a2062ee12653612b264ec5ae6d22c883e"><td class="memItemLeft" align="right" valign="top"><a id="a2062ee12653612b264ec5ae6d22c883e" name="a2062ee12653612b264ec5ae6d22c883e"></a>
+<a class="el" href="structZenitUI_1_1Rect.html">Rect</a>&#160;</td><td class="memItemRight" valign="bottom"><b>transformRectToPass</b> (const <a class="el" href="structZenitUI_1_1Rect.html">Rect</a> &amp;r) const</td></tr>
 <tr class="memitem:a4bb1c8d1c2c2963e1fdbd736b5f2d7bc" id="r_a4bb1c8d1c2c2963e1fdbd736b5f2d7bc"><td class="memItemLeft" align="right" valign="top"><a id="a4bb1c8d1c2c2963e1fdbd736b5f2d7bc" name="a4bb1c8d1c2c2963e1fdbd736b5f2d7bc"></a>
 void&#160;</td><td class="memItemRight" valign="bottom"><b>pushClip</b> (<a class="el" href="structZenitUI_1_1Rect.html">Rect</a> r)</td></tr>
 <tr class="memitem:a6b75d98102050d24586738cca4ee3481" id="r_a6b75d98102050d24586738cca4ee3481"><td class="memItemLeft" align="right" valign="top"><a id="a6b75d98102050d24586738cca4ee3481" name="a6b75d98102050d24586738cca4ee3481"></a>
 void&#160;</td><td class="memItemRight" valign="bottom"><b>popClip</b> ()</td></tr>
 <tr class="memitem:ab05c613887d09914332aa2207104ab2e" id="r_ab05c613887d09914332aa2207104ab2e"><td class="memItemLeft" align="right" valign="top"><a id="ab05c613887d09914332aa2207104ab2e" name="ab05c613887d09914332aa2207104ab2e"></a>
 <a class="el" href="structZenitUI_1_1Rect.html">Rect</a>&#160;</td><td class="memItemRight" valign="bottom"><b>getClipRect</b> () const</td></tr>
+<tr class="memitem:aa13db5fa41b411caeedba261f2598511" id="r_aa13db5fa41b411caeedba261f2598511"><td class="memItemLeft" align="right" valign="top"><a id="aa13db5fa41b411caeedba261f2598511" name="aa13db5fa41b411caeedba261f2598511"></a>
+<a class="el" href="structZenitUI_1_1Rect.html">Rect</a>&#160;</td><td class="memItemRight" valign="bottom"><b>currentPassClip</b> () const noexcept</td></tr>
 <tr class="memitem:a60d2469ab356df06fb32455fa4c643b9" id="r_a60d2469ab356df06fb32455fa4c643b9"><td class="memItemLeft" align="right" valign="top"><a id="a60d2469ab356df06fb32455fa4c643b9" name="a60d2469ab356df06fb32455fa4c643b9"></a>
 void&#160;</td><td class="memItemRight" valign="bottom"><b>pushEffect</b> (<a class="el" href="structZenitUI_1_1EffectHandle.html">EffectHandle</a> e)</td></tr>
 <tr class="memitem:affdce225a1e868ff2e6294c2bbaeb8dd" id="r_affdce225a1e868ff2e6294c2bbaeb8dd"><td class="memItemLeft" align="right" valign="top"><a id="affdce225a1e868ff2e6294c2bbaeb8dd" name="affdce225a1e868ff2e6294c2bbaeb8dd"></a>
@@ -199,8 +207,8 @@ void&#160;</td><td class="memItemRight" valign="bottom"><b>drawTarget</b> (<a cl
 void&#160;</td><td class="memItemRight" valign="bottom"><b>drawTarget</b> (<a class="el" href="structZenitUI_1_1TargetHandle.html">TargetHandle</a> t, <a class="el" href="structZenitUI_1_1Rect.html">Rect</a> src, <a class="el" href="structZenitUI_1_1Rect.html">Rect</a> dst, <a class="el" href="structZenitUI_1_1Color.html">Color</a> tint)</td></tr>
 <tr class="memitem:a7a175e5de3b8bd995b80504b31ebbfe4" id="r_a7a175e5de3b8bd995b80504b31ebbfe4"><td class="memItemLeft" align="right" valign="top"><a id="a7a175e5de3b8bd995b80504b31ebbfe4" name="a7a175e5de3b8bd995b80504b31ebbfe4"></a>
 void&#160;</td><td class="memItemRight" valign="bottom"><b>clearTarget</b> (<a class="el" href="structZenitUI_1_1TargetHandle.html">TargetHandle</a> t, <a class="el" href="structZenitUI_1_1Color.html">Color</a> c)</td></tr>
-<tr class="memitem:a3dc42a079b058ab757f1d8c710772a85" id="r_a3dc42a079b058ab757f1d8c710772a85"><td class="memItemLeft" align="right" valign="top"><a id="a3dc42a079b058ab757f1d8c710772a85" name="a3dc42a079b058ab757f1d8c710772a85"></a>
-bool&#160;</td><td class="memItemRight" valign="bottom"><b>inTarget</b> () const</td></tr>
+<tr class="memitem:a52d395e7b65ff73f678a0d98383b6769" id="r_a52d395e7b65ff73f678a0d98383b6769"><td class="memItemLeft" align="right" valign="top"><a id="a52d395e7b65ff73f678a0d98383b6769" name="a52d395e7b65ff73f678a0d98383b6769"></a>
+bool&#160;</td><td class="memItemRight" valign="bottom"><b>inTarget</b> () const noexcept</td></tr>
 <tr class="memitem:a9a8f5b80408fc34dd4c01a3f1c9d9e2f" id="r_a9a8f5b80408fc34dd4c01a3f1c9d9e2f"><td class="memItemLeft" align="right" valign="top"><a id="a9a8f5b80408fc34dd4c01a3f1c9d9e2f" name="a9a8f5b80408fc34dd4c01a3f1c9d9e2f"></a>
 <a class="el" href="structZenitUI_1_1EffectHandle.html">EffectHandle</a>&#160;</td><td class="memItemRight" valign="bottom"><b>createEffect</b> (std::string_view fsSource, std::string_view vsSource={})</td></tr>
 <tr class="memitem:a06b98248054d9586a297f2734859f3fd" id="r_a06b98248054d9586a297f2734859f3fd"><td class="memItemLeft" align="right" valign="top"><a id="a06b98248054d9586a297f2734859f3fd" name="a06b98248054d9586a297f2734859f3fd"></a>

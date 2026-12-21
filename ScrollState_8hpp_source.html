@@ -30,7 +30,7 @@
  <tbody>
  <tr id="projectrow">
   <td id="projectalign">
-   <div id="projectname">ZenitUI<span id="projectnumber">&#160;1.0.2</span>
+   <div id="projectname">ZenitUI<span id="projectnumber">&#160;1.1.0</span>
    </div>
    <div id="projectbrief">Retained-mode C++20 UI framework</div>
   </td>
@@ -117,9 +117,9 @@ $(function(){initNavTree('ScrollState_8hpp_source.html','',''); });
 <div class="line"><a id="l00041" name="l00041"></a><span class="lineno">   41</span>        <span class="keywordtype">float</span> dragStartMouseX{0.0f};</div>
 <div class="line"><a id="l00042" name="l00042"></a><span class="lineno">   42</span>        <span class="keywordtype">float</span> dragStartOffsetX{0.0f};</div>
 <div class="line"><a id="l00043" name="l00043"></a><span class="lineno">   43</span> </div>
-<div class="line"><a id="l00044" name="l00044"></a><span class="lineno">   44</span>        <span class="keyword">static</span> <span class="keyword">constexpr</span> <span class="keywordtype">float</span> WHEEL_IMPULSE = 400.0f;</div>
-<div class="line"><a id="l00045" name="l00045"></a><span class="lineno">   45</span>        <span class="keyword">static</span> <span class="keyword">constexpr</span> <span class="keywordtype">float</span> DECAY = 0.90f;</div>
-<div class="line"><a id="l00046" name="l00046"></a><span class="lineno">   46</span>        <span class="keyword">static</span> <span class="keyword">constexpr</span> <span class="keywordtype">float</span> VELOCITY_MIN = 5.0f;</div>
+<div class="line"><a id="l00044" name="l00044"></a><span class="lineno">   44</span>        <span class="keyword">static</span> <span class="keyword">constexpr</span> <span class="keywordtype">float</span> WHEEL_IMPULSE = 560.0f;</div>
+<div class="line"><a id="l00045" name="l00045"></a><span class="lineno">   45</span>        <span class="keyword">static</span> <span class="keyword">constexpr</span> <span class="keywordtype">float</span> DECAY = 0.85f;</div>
+<div class="line"><a id="l00046" name="l00046"></a><span class="lineno">   46</span>        <span class="keyword">static</span> <span class="keyword">constexpr</span> <span class="keywordtype">float</span> VELOCITY_MIN = 25.0f;</div>
 <div class="line"><a id="l00047" name="l00047"></a><span class="lineno">   47</span></div>
 <div class="foldopen" id="foldopen00049" data-start="{" data-end="}">
 <div class="line"><a id="l00049" name="l00049"></a><span class="lineno"><a class="line" href="structZenitUI_1_1ScrollState.html#a1281f47b1bf41ea735f8f888799c2fde">   49</a></span>        <span class="keywordtype">void</span> <a class="code hl_function" href="structZenitUI_1_1ScrollState.html#a1281f47b1bf41ea735f8f888799c2fde">clamp</a>()</div>
@@ -146,28 +146,30 @@ $(function(){initNavTree('ScrollState_8hpp_source.html','',''); });
 <div class="line"><a id="l00075" name="l00075"></a><span class="lineno">   75</span>                offset.x += velocity.x * dt;</div>
 <div class="line"><a id="l00076" name="l00076"></a><span class="lineno">   76</span>                velocity.x *= std::pow(DECAY, dt * 60.0f);</div>
 <div class="line"><a id="l00077" name="l00077"></a><span class="lineno">   77</span>            }</div>
-<div class="line"><a id="l00078" name="l00078"></a><span class="lineno">   78</span>            <span class="keywordflow">else</span></div>
+<div class="line"><a id="l00078" name="l00078"></a><span class="lineno">   78</span>            <span class="keywordflow">else</span> <span class="keywordflow">if</span> (velocity.x != 0.0f)</div>
 <div class="line"><a id="l00079" name="l00079"></a><span class="lineno">   79</span>            {</div>
 <div class="line"><a id="l00080" name="l00080"></a><span class="lineno">   80</span>                velocity.x = 0.0f;</div>
-<div class="line"><a id="l00081" name="l00081"></a><span class="lineno">   81</span>            }</div>
-<div class="line"><a id="l00082" name="l00082"></a><span class="lineno">   82</span> </div>
-<div class="line"><a id="l00083" name="l00083"></a><span class="lineno">   83</span>            <span class="keywordflow">if</span> (std::abs(velocity.y) &gt; VELOCITY_MIN)</div>
-<div class="line"><a id="l00084" name="l00084"></a><span class="lineno">   84</span>            {</div>
-<div class="line"><a id="l00085" name="l00085"></a><span class="lineno">   85</span>                offset.y += velocity.y * dt;</div>
-<div class="line"><a id="l00086" name="l00086"></a><span class="lineno">   86</span>                velocity.y *= std::pow(DECAY, dt * 60.0f);</div>
-<div class="line"><a id="l00087" name="l00087"></a><span class="lineno">   87</span>            }</div>
-<div class="line"><a id="l00088" name="l00088"></a><span class="lineno">   88</span>            <span class="keywordflow">else</span></div>
-<div class="line"><a id="l00089" name="l00089"></a><span class="lineno">   89</span>            {</div>
-<div class="line"><a id="l00090" name="l00090"></a><span class="lineno">   90</span>                velocity.y = 0.0f;</div>
-<div class="line"><a id="l00091" name="l00091"></a><span class="lineno">   91</span>            }</div>
-<div class="line"><a id="l00092" name="l00092"></a><span class="lineno">   92</span> </div>
-<div class="line"><a id="l00093" name="l00093"></a><span class="lineno">   93</span>            <a class="code hl_function" href="structZenitUI_1_1ScrollState.html#a1281f47b1bf41ea735f8f888799c2fde">clamp</a>();</div>
-<div class="line"><a id="l00094" name="l00094"></a><span class="lineno">   94</span>        }</div>
+<div class="line"><a id="l00081" name="l00081"></a><span class="lineno">   81</span>                offset.x = std::round(offset.x);</div>
+<div class="line"><a id="l00082" name="l00082"></a><span class="lineno">   82</span>            }</div>
+<div class="line"><a id="l00083" name="l00083"></a><span class="lineno">   83</span> </div>
+<div class="line"><a id="l00084" name="l00084"></a><span class="lineno">   84</span>            <span class="keywordflow">if</span> (std::abs(velocity.y) &gt; VELOCITY_MIN)</div>
+<div class="line"><a id="l00085" name="l00085"></a><span class="lineno">   85</span>            {</div>
+<div class="line"><a id="l00086" name="l00086"></a><span class="lineno">   86</span>                offset.y += velocity.y * dt;</div>
+<div class="line"><a id="l00087" name="l00087"></a><span class="lineno">   87</span>                velocity.y *= std::pow(DECAY, dt * 60.0f);</div>
+<div class="line"><a id="l00088" name="l00088"></a><span class="lineno">   88</span>            }</div>
+<div class="line"><a id="l00089" name="l00089"></a><span class="lineno">   89</span>            <span class="keywordflow">else</span> <span class="keywordflow">if</span> (velocity.y != 0.0f)</div>
+<div class="line"><a id="l00090" name="l00090"></a><span class="lineno">   90</span>            {</div>
+<div class="line"><a id="l00091" name="l00091"></a><span class="lineno">   91</span>                velocity.y = 0.0f;</div>
+<div class="line"><a id="l00092" name="l00092"></a><span class="lineno">   92</span>                offset.y = std::round(offset.y);</div>
+<div class="line"><a id="l00093" name="l00093"></a><span class="lineno">   93</span>            }</div>
+<div class="line"><a id="l00094" name="l00094"></a><span class="lineno">   94</span> </div>
+<div class="line"><a id="l00095" name="l00095"></a><span class="lineno">   95</span>            <a class="code hl_function" href="structZenitUI_1_1ScrollState.html#a1281f47b1bf41ea735f8f888799c2fde">clamp</a>();</div>
+<div class="line"><a id="l00096" name="l00096"></a><span class="lineno">   96</span>        }</div>
 </div>
-<div class="line"><a id="l00095" name="l00095"></a><span class="lineno">   95</span>    };</div>
+<div class="line"><a id="l00097" name="l00097"></a><span class="lineno">   97</span>    };</div>
 </div>
-<div class="line"><a id="l00096" name="l00096"></a><span class="lineno">   96</span></div>
-<div class="line"><a id="l00098" name="l00098"></a><span class="lineno">   98</span>} <span class="comment">// namespace ZenitUI</span></div>
+<div class="line"><a id="l00098" name="l00098"></a><span class="lineno">   98</span></div>
+<div class="line"><a id="l00100" name="l00100"></a><span class="lineno">  100</span>} <span class="comment">// namespace ZenitUI</span></div>
 <div class="ttc" id="aCoreTypes_8hpp_html"><div class="ttname"><a href="CoreTypes_8hpp.html">CoreTypes.hpp</a></div><div class="ttdoc">Small value types shared by the layout, rendering and input layers.</div></div>
 <div class="ttc" id="astructZenitUI_1_1ScrollState_html"><div class="ttname"><a href="structZenitUI_1_1ScrollState.html">ZenitUI::ScrollState</a></div><div class="ttdoc">Offset, bounds, velocity and drag anchors for one scroll container.</div><div class="ttdef"><b>Definition</b> ScrollState.hpp:34</div></div>
 <div class="ttc" id="astructZenitUI_1_1ScrollState_html_a1281f47b1bf41ea735f8f888799c2fde"><div class="ttname"><a href="structZenitUI_1_1ScrollState.html#a1281f47b1bf41ea735f8f888799c2fde">ZenitUI::ScrollState::clamp</a></div><div class="ttdeci">void clamp()</div><div class="ttdoc">Clamp offset to [0, maxScroll] on both axes.</div><div class="ttdef"><b>Definition</b> ScrollState.hpp:49</div></div>

@@ -260,7 +260,8 @@ var namespaces_dup =
         [ "CircleFill", "group__grp__backends.html#gga89ec3ed6bef4cf8c19c8a29fda6a4907a0ebf940bd918913248fa2f002c96f9be", null ],
         [ "BoxShadow", "group__grp__backends.html#gga89ec3ed6bef4cf8c19c8a29fda6a4907a2c57f274b4d50e752f6e35a54b32ce52", null ],
         [ "PerSideBorder", "group__grp__backends.html#gga89ec3ed6bef4cf8c19c8a29fda6a4907a70007e24724da34da2951736e7fec5c6", null ],
-        [ "Solid", "group__grp__backends.html#gga89ec3ed6bef4cf8c19c8a29fda6a4907ae41480b6bbfbf7407974a88d3d34f4fa", null ]
+        [ "Solid", "group__grp__backends.html#gga89ec3ed6bef4cf8c19c8a29fda6a4907ae41480b6bbfbf7407974a88d3d34f4fa", null ],
+        [ "TextGlyph", "group__grp__backends.html#gga89ec3ed6bef4cf8c19c8a29fda6a4907ae282968a9a3e340c8a73af9f0dc24ce7", null ]
       ] ],
       [ "UIState", "group__grp__core.html#gacb7b732cdbb119e2e85a6d39dad99c23", [
         [ "Idle", "group__grp__core.html#ggacb7b732cdbb119e2e85a6d39dad99c23ae599161956d626eda4cb0a5ffb85271c", null ],

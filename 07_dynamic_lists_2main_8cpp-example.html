@@ -30,7 +30,7 @@
  <tbody>
  <tr id="projectrow">
   <td id="projectalign">
-   <div id="projectname">ZenitUI<span id="projectnumber">&#160;1.0.2</span>
+   <div id="projectname">ZenitUI<span id="projectnumber">&#160;1.1.0</span>
    </div>
    <div id="projectbrief">Retained-mode C++20 UI framework</div>
   </td>
@@ -96,8 +96,160 @@ $(function(){initNavTree('07_dynamic_lists_2main_8cpp-example.html','',''); });
   <div class="headertitle"><div class="title">07_dynamic_lists/main.cpp</div></div>
 </div><!--header-->
 <div class="contents">
-<p>Example from <span class="tt">examples/07_dynamic_lists/</span>.</p>
-<p>Example from <span class="tt">examples/07_dynamic_lists/</span>.</p>
+<p>Example 07 — Dynamic lists and conditional UI with <span class="tt">If&amp;#64;ref</span>, <span class="tt">Each&amp;#64;ref</span>, <span class="tt">bindEachKeyed</span>, and <span class="tt">WeakUINode</span>.  
+<div class="zenit-demo-card" data-demo-url="demos/07_dynamic_lists/index.html">
+  <style>
+    .zenit-demo-card {
+      margin: 1rem 0 1.5rem;
+      border: 1px solid var(--separator-color, #2d3343);
+      border-radius: var(--border-radius-medium, 8px);
+      overflow: hidden;
+      background: var(--page-background-color, #11131a);
+    }
+    .zenit-demo-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      padding: 0.5rem 0.85rem;
+      border-bottom: 1px solid var(--separator-color, #2d3343);
+      background: var(--code-background, #181b24);
+      font-size: 0.85rem;
+    }
+    .zenit-demo-title {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-weight: 600;
+    }
+    .zenit-demo-badge {
+      font-size: 0.72rem;
+      font-weight: 600;
+      padding: 0.12rem 0.45rem;
+      border-radius: 999px;
+      background: var(--primary-color, #3b82f6);
+      color: #ffffff;
+    }
+    .zenit-demo-actions {
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+    }
+    .zenit-demo-btn {
+      cursor: pointer;
+      border: 1px solid var(--separator-color, #333b4f);
+      background: transparent;
+      color: inherit;
+      padding: 0.25rem 0.65rem;
+      border-radius: 6px;
+      font-size: 0.8rem;
+      text-decoration: none;
+      line-height: 1.4;
+    }
+    .zenit-demo-btn:hover {
+      border-color: var(--primary-color, #3b82f6);
+    }
+    .zenit-demo-btn-primary {
+      background: var(--primary-color, #3b82f6);
+      border-color: var(--primary-color, #3b82f6);
+      color: #ffffff;
+      font-weight: 600;
+      padding: 0.55rem 1.2rem;
+      font-size: 0.92rem;
+    }
+    .zenit-demo-stage {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 10;
+      min-height: 460px;
+      max-height: 760px;
+      background: #0f1117;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 0.65rem;
+      color: #c9d1e0;
+      text-align: center;
+      padding: 1rem;
+      box-sizing: border-box;
+    }
+    .zenit-demo-stage iframe {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      border: 0;
+      display: block;
+    }
+    .zenit-demo-hint {
+      font-size: 0.8rem;
+      opacity: 0.72;
+      max-width: 420px;
+    }
+    .zenit-demo-hidden { display: none !important; }
+  </style>
+  <div class="zenit-demo-bar">
+    <div class="zenit-demo-title">
+      <span class="zenit-demo-badge">WebGL 2</span>
+      <span>Live Demo &mdash; 07_dynamic_lists</span>
+    </div>
+    <div class="zenit-demo-actions">
+      <button type="button" class="zenit-demo-btn zenit-demo-reload zenit-demo-hidden">Reload</button>
+      <button type="button" class="zenit-demo-btn zenit-demo-stop zenit-demo-hidden">Stop</button>
+      <a class="zenit-demo-btn" href="demos/07_dynamic_lists/index.html" target="_blank" rel="noopener">Fullscreen &#8599;</a>
+    </div>
+  </div>
+  <div class="zenit-demo-stage">
+    <button type="button" class="zenit-demo-btn zenit-demo-btn-primary zenit-demo-launch">&#9654; Launch Live Demo</button>
+    <div class="zenit-demo-hint">Runs the real C++ example compiled to WebAssembly + WebGL 2. Loaded on demand.</div>
+  </div>
+  <script>
+    (function () {
+      var card = document.currentScript.parentElement;
+      var url = card.getAttribute('data-demo-url');
+      var stage = card.querySelector('.zenit-demo-stage');
+      var launchBtn = card.querySelector('.zenit-demo-launch');
+      var hint = card.querySelector('.zenit-demo-hint');
+      var reloadBtn = card.querySelector('.zenit-demo-reload');
+      var stopBtn = card.querySelector('.zenit-demo-stop');
+      var iframe = null;
+
+      function mount() {
+        if (window.location.protocol === 'file:') {
+          hint.textContent = 'WebAssembly demos require HTTP(S). Serve the docs locally with: make docs-serve';
+          return;
+        }
+        if (iframe) iframe.remove();
+        iframe = document.createElement('iframe');
+        iframe.src = url;
+        iframe.allowFullscreen = true;
+        iframe.title = '07_dynamic_lists live demo';
+        launchBtn.classList.add('zenit-demo-hidden');
+        hint.classList.add('zenit-demo-hidden');
+        reloadBtn.classList.remove('zenit-demo-hidden');
+        stopBtn.classList.remove('zenit-demo-hidden');
+        stage.appendChild(iframe);
+        iframe.addEventListener('load', function () {
+          try { iframe.contentWindow.focus(); } catch (e) {}
+        });
+      }
+
+      function unmount() {
+        if (iframe) { iframe.remove(); iframe = null; }
+        launchBtn.classList.remove('zenit-demo-hidden');
+        hint.classList.remove('zenit-demo-hidden');
+        reloadBtn.classList.add('zenit-demo-hidden');
+        stopBtn.classList.add('zenit-demo-hidden');
+      }
+
+      launchBtn.addEventListener('click', mount);
+      reloadBtn.addEventListener('click', mount);
+      stopBtn.addEventListener('click', unmount);
+    })();
+  </script>
+</div>
+</p>
 <div class="fragment"><div class="line"></div>
 <div class="line"> </div>
 <div class="line"><span class="preprocessor">#include &quot;ExampleHost.hpp&quot;</span></div>

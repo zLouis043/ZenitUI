@@ -1,4 +1,26 @@
 var searchData=
 [
-  ['0_20—_20guide_20api_20reference_0',['ZenitUI 1.0 — Guide &amp;amp; API Reference',['../index.html',1,'']]]
+  ['1_201_20backends_20hosts_20glfw_5fvulkan_20glfwvulkanhost_20hpp_0',['GLFW + Vulkan 1.1 (&lt;span class=&quot;tt&quot;&gt;backends/hosts/glfw_vulkan/GLFWVulkanHost.hpp&lt;/span&gt;)',['../page_available_backends.html#sec_backend_hosts_glfw_vulkan',1,'']]],
+  ['1_201_20backends_20hosts_20sdl3_5fvulkan_20sdl3vulkanhost_20hpp_1',['SDL3 + Vulkan 1.1 (&lt;span class=&quot;tt&quot;&gt;backends/hosts/sdl3_vulkan/SDL3VulkanHost.hpp&lt;/span&gt;)',['../page_available_backends.html#sec_backend_hosts_sdl3_vulkan',1,'']]],
+  ['1_201_20backends_20renderers_20vulkan_20vulkanbackend_20hpp_2',['Vulkan 1.1 (&lt;span class=&quot;tt&quot;&gt;backends/renderers/vulkan/VulkanBackend.hpp&lt;/span&gt;)',['../page_available_backends.html#sec_backend_renderers_vulkan',1,'']]],
+  ['1_20attach_20state_20lifetime_20to_20the_20ui_20tree_3',['1. Attach State Lifetime to the UI Tree',['../page_gs_step4.html#autotoc_md26',1,'']]],
+  ['1_20backends_20hosts_20glfw_5fvulkan_20glfwvulkanhost_20hpp_4',['GLFW + Vulkan 1.1 (&lt;span class=&quot;tt&quot;&gt;backends/hosts/glfw_vulkan/GLFWVulkanHost.hpp&lt;/span&gt;)',['../page_available_backends.html#sec_backend_hosts_glfw_vulkan',1,'']]],
+  ['1_20backends_20hosts_20sdl3_5fvulkan_20sdl3vulkanhost_20hpp_5',['SDL3 + Vulkan 1.1 (&lt;span class=&quot;tt&quot;&gt;backends/hosts/sdl3_vulkan/SDL3VulkanHost.hpp&lt;/span&gt;)',['../page_available_backends.html#sec_backend_hosts_sdl3_vulkan',1,'']]],
+  ['1_20backends_20renderers_20vulkan_20vulkanbackend_20hpp_6',['Vulkan 1.1 (&lt;span class=&quot;tt&quot;&gt;backends/renderers/vulkan/VulkanBackend.hpp&lt;/span&gt;)',['../page_available_backends.html#sec_backend_renderers_vulkan',1,'']]],
+  ['1_20create_20cmakelists_20txt_7',['1. Create &lt;span class=&quot;tt&quot;&gt;CMakeLists.txt&lt;/span&gt;',['../page_gs_step1.html#autotoc_md7',1,'']]],
+  ['1_20define_20the_20taskitem_20row_20prefab_8',['1. Define the &lt;span class=&quot;tt&quot;&gt;TaskItem&lt;/span&gt; Row Prefab',['../page_gs_step6.html#autotoc_md38',1,'']]],
+  ['1_20defining_20a_20prefab_20with_20anonymous_20named_20slots_9',['1. Defining a Prefab with Anonymous &amp;amp; Named Slots',['../page_gs_step5.html#autotoc_md33',1,'']]],
+  ['1_20design_20tokens_20with_20css_20variables_20var_10',['1. Design Tokens with CSS Variables (&lt;span class=&quot;tt&quot;&gt;--var&lt;/span&gt;)',['../page_gs_step3.html#autotoc_md19',1,'']]],
+  ['1_20enable_20the_20runtime_20visual_20inspector_11',['1. Enable the Runtime Visual Inspector',['../page_gs_step7.html#autotoc_md47',1,'']]],
+  ['1_20enabling_20linking_20in_20cmake_12',['1. Enabling &amp;amp; Linking in CMake',['../page_inspector.html#sec_insp_cmake',1,'']]],
+  ['1_20setup_20first_20window_13',['1. Setup &amp;amp; First Window',['../page_gs_step1.html',1,'page_getting_started']]],
+  ['1_20switch_20host_20backends_20without_20touching_20c_14',['1. Switch Host Backends Without Touching C++',['../page_gs_step8.html#autotoc_md50',1,'']]],
+  ['1_20the_20container_20toolkit_15',['1. The Container Toolkit',['../page_gs_step2.html#autotoc_md12',1,'']]],
+  ['1_20wiring_20a_20backend_20into_20uicontext_16',['1. Wiring a Backend into UIContext',['../page_custom_backends.html#sec_backend_wiring',1,'']]],
+  ['11_20backends_20hosts_20glfw_5fd3d11_20glfwd3d11host_20hpp_17',['GLFW + Direct3D 11 (&lt;span class=&quot;tt&quot;&gt;backends/hosts/glfw_d3d11/GLFWD3D11Host.hpp&lt;/span&gt;)',['../page_available_backends.html#sec_backend_hosts_glfw_d3d11',1,'']]],
+  ['11_20backends_20hosts_20sdl3_5fd3d11_20sdl3d3d11host_20hpp_18',['SDL3 + Direct3D 11 (&lt;span class=&quot;tt&quot;&gt;backends/hosts/sdl3_d3d11/SDL3D3D11Host.hpp&lt;/span&gt;)',['../page_available_backends.html#sec_backend_hosts_sdl3_d3d11',1,'']]],
+  ['11_20backends_20renderers_20d3d11_20d3d11backend_20hpp_19',['Direct3D 11 (&lt;span class=&quot;tt&quot;&gt;backends/renderers/d3d11/D3D11Backend.hpp&lt;/span&gt;)',['../page_available_backends.html#sec_backend_renderers_d3d11',1,'']]],
+  ['12_20backends_20hosts_20glfw_5fd3d12_20glfwd3d12host_20hpp_20',['GLFW + Direct3D 12 (&lt;span class=&quot;tt&quot;&gt;backends/hosts/glfw_d3d12/GLFWD3D12Host.hpp&lt;/span&gt;)',['../page_available_backends.html#sec_backend_hosts_glfw_d3d12',1,'']]],
+  ['12_20backends_20hosts_20sdl3_5fd3d12_20sdl3d3d12host_20hpp_21',['SDL3 + Direct3D 12 (&lt;span class=&quot;tt&quot;&gt;backends/hosts/sdl3_d3d12/SDL3D3D12Host.hpp&lt;/span&gt;)',['../page_available_backends.html#sec_backend_hosts_sdl3_d3d12',1,'']]],
+  ['12_20backends_20renderers_20d3d12_20d3d12backend_20hpp_22',['Direct3D 12 (&lt;span class=&quot;tt&quot;&gt;backends/renderers/d3d12/D3D12Backend.hpp&lt;/span&gt;)',['../page_available_backends.html#sec_backend_renderers_d3d12',1,'']]]
 ];

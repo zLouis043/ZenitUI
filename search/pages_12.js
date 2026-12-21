@@ -1,28 +1,5 @@
 var searchData=
 [
-  ['if_0',['If',['../page_zmarkup_reference.html#zm_tag_If',1,'']]],
-  ['if_20bindable_1',['4. Conditional Mounting with &lt;span class=&quot;tt&quot;&gt;If@ref&lt;/span&gt; + &lt;span class=&quot;tt&quot;&gt;Bindable&amp;lt;bool&amp;gt;&lt;/span&gt;',['../page_gs_step4.html#autotoc_md32',1,'']]],
-  ['igpubackend_2',['2. Implementing an IGpuBackend',['../page_custom_backends.html#sec_backend_minimum',1,'']]],
-  ['imagecontainer_3',['ImageContainer',['../page_zmarkup_reference.html#zm_tag_ImageContainer',1,'']]],
-  ['implementations_4',['5. Built-in Reference Implementations',['../page_custom_backends.html#sec_backend_refs',1,'']]],
-  ['implementing_20an_20igpubackend_5',['2. Implementing an IGpuBackend',['../page_custom_backends.html#sec_backend_minimum',1,'']]],
-  ['in_20an_20existing_20engine_20low_20level_20path_6',['3. Embedding in an Existing Engine (Low-Level Path)',['../page_gs_step8.html#autotoc_md54',1,'']]],
-  ['in_20cmake_7',['in CMake',['../page_inspector.html#sec_insp_cmake',1,'1. Enabling &amp;amp; Linking in CMake'],['../page_custom_backends.html#sec_backend_registration',1,'4. Registering Platforms, Renderers &amp;amp; Hosts in CMake']]],
-  ['in_20devtools_20panels_8',['4. Built-in DevTools Panels',['../page_inspector.html#sec_insp_panels',1,'']]],
-  ['in_20reference_20implementations_9',['5. Built-in Reference Implementations',['../page_custom_backends.html#sec_backend_refs',1,'']]],
-  ['in_20transitions_10',['2. Interaction States &amp;amp; Opt-In Transitions',['../page_gs_step3.html#autotoc_md21',1,'']]],
-  ['in_20widgets_11',['Built-in Widgets',['../page_zmarkup_reference.html#zm_builtin',1,'']]],
-  ['input_20conditional_20ui_12',['4. State, Input &amp;amp; Conditional UI',['../page_gs_step4.html',1,'page_getting_started']]],
-  ['inside_20zenitui_3a_3aapp_13',['2. Escape Hatches Inside &lt;span class=&quot;tt&quot;&gt;ZenitUI::App&lt;/span&gt;',['../page_gs_step8.html#autotoc_md52',1,'']]],
-  ['inspector_14',['1. Enable the Runtime Visual Inspector',['../page_gs_step7.html#autotoc_md47',1,'']]],
-  ['inspector_20devtools_15',['Runtime Visual Debugger (Inspector / DevTools)',['../page_inspector.html',1,'page_architecture']]],
-  ['instantiation_20zero_20re_20parsing_16',['3. Direct C++ Instantiation (Zero Re-Parsing)',['../page_gs_step5.html#autotoc_md37',1,'']]],
-  ['integration_17',['2. Frame Loop Integration',['../page_inspector.html#sec_insp_wiring',1,'']]],
-  ['interaction_18',['Interaction',['../page_zstyle_reference.html#zstyle_g_Interaction',1,'']]],
-  ['interaction_20states_20opt_20in_20transitions_19',['2. Interaction States &amp;amp; Opt-In Transitions',['../page_gs_step3.html#autotoc_md21',1,'']]],
-  ['internals_20with_20_3a_3apart_20',['3. Styling Widget Internals with &lt;span class=&quot;tt&quot;&gt;part&lt;/span&gt;',['../page_gs_step3.html#autotoc_md23',1,'']]],
-  ['into_20slots_20and_20using_20fallbacks_21',['2. Routing Children into Slots (and Using Fallbacks)',['../page_gs_step5.html#autotoc_md35',1,'']]],
-  ['into_20uicontext_22',['1. Wiring a Backend into UIContext',['../page_custom_backends.html#sec_backend_wiring',1,'']]],
-  ['invariants_23',['Invariants',['../page_custom_backends.html#sec_backend_invariants',1,'3. Critical Behavioral Invariants'],['../page_inspector.html#sec_insp_architecture',1,'3. Isolation Architecture &amp;amp; Critical Invariants']]],
-  ['isolation_20architecture_20critical_20invariants_24',['3. Isolation Architecture &amp;amp; Critical Invariants',['../page_inspector.html#sec_insp_architecture',1,'']]]
+  ['keyed_20lists_20search_20filters_0',['6. Keyed Lists, Search &amp;amp; Filters',['../page_gs_step6.html',1,'page_getting_started']]],
+  ['keyed_20reconciliation_3a_20oncreate_20vs_20onupdate_1',['3. Keyed Reconciliation: &lt;span class=&quot;tt&quot;&gt;onCreate&lt;/span&gt; vs &lt;span class=&quot;tt&quot;&gt;onUpdate&lt;/span&gt;',['../page_gs_step6.html#autotoc_md42',1,'']]]
 ];

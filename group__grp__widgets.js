@@ -118,6 +118,7 @@ var group__grp__widgets =
       [ "onBuild", "classZenitUI_1_1UI_1_1Modal.html#aadacac65b032e5c6e11c0f3ce85ca3b5", null ],
       [ "onUpdate", "classZenitUI_1_1UI_1_1Modal.html#abb5dbd8201b271866347b9ae0ed8eb15", null ],
       [ "show", "classZenitUI_1_1UI_1_1Modal.html#aacca1a8cad6433ec42c78e0d82cd5732", null ],
+      [ "closeOnBackdropClick", "classZenitUI_1_1UI_1_1Modal.html#ad54c4eef8830690cce5012c81c527462", null ],
       [ "closeOnEscape", "classZenitUI_1_1UI_1_1Modal.html#a8ab4fab6a269305ccc77d576e944e890", null ],
       [ "onHide", "classZenitUI_1_1UI_1_1Modal.html#aecbefe6b7e3f4b5b5725d558586815c6", null ],
       [ "onShow", "classZenitUI_1_1UI_1_1Modal.html#a84da9c6440d80a01a41228227e501b17", null ]
@@ -133,6 +134,7 @@ var group__grp__widgets =
       [ "setContent", "classZenitUI_1_1UI_1_1Popup.html#a1534982406f877da3f6be892f63f0def", null ],
       [ "closeOnClickOutside", "classZenitUI_1_1UI_1_1Popup.html#af69a3cf2c0a12fdfdd47b209d2ec671b", null ],
       [ "closeOnEscape", "classZenitUI_1_1UI_1_1Popup.html#ae4d7ecba6378560808fe611ec5ee519a", null ],
+      [ "closeOnScrollOutside", "classZenitUI_1_1UI_1_1Popup.html#a44e28c2c9615533ccc28ae5406180361", null ],
       [ "offsetBelow", "classZenitUI_1_1UI_1_1Popup.html#a98164c274a260c9746efde8d12322634", null ],
       [ "onClose", "classZenitUI_1_1UI_1_1Popup.html#aa6738619d8a2d244070e04a0333f3b35", null ],
       [ "onOpen", "classZenitUI_1_1UI_1_1Popup.html#a620e48fdf10883061e2bfce65a5343bf", null ]

@@ -30,7 +30,7 @@
  <tbody>
  <tr id="projectrow">
   <td id="projectalign">
-   <div id="projectname">ZenitUI<span id="projectnumber">&#160;1.0.2</span>
+   <div id="projectname">ZenitUI<span id="projectnumber">&#160;1.1.0</span>
    </div>
    <div id="projectbrief">Retained-mode C++20 UI framework</div>
   </td>
@@ -122,9 +122,9 @@ void&#160;</td><td class="memItemRight" valign="bottom"><b>reset</b> ()</td></tr
 <tr class="memitem:acbdbe9473b24f729c91fb4a17974d0da" id="r_acbdbe9473b24f729c91fb4a17974d0da"><td class="memItemLeft" align="right" valign="top"><a id="acbdbe9473b24f729c91fb4a17974d0da" name="acbdbe9473b24f729c91fb4a17974d0da"></a>
 void&#160;</td><td class="memItemRight" valign="bottom"><b>tickInput</b> (<a class="el" href="classZenitUI_1_1Layout.html">Layout</a> &amp;node)</td></tr>
 <tr class="memdesc:acbdbe9473b24f729c91fb4a17974d0da"><td class="mdescLeft">&#160;</td><td class="mdescRight">Process pointer and wheel input for this scroll container. <br /></td></tr>
-<tr class="memitem:a8197ec70351c1104c61d7985f05a8a50" id="r_a8197ec70351c1104c61d7985f05a8a50"><td class="memItemLeft" align="right" valign="top"><a id="a8197ec70351c1104c61d7985f05a8a50" name="a8197ec70351c1104c61d7985f05a8a50"></a>
-void&#160;</td><td class="memItemRight" valign="bottom"><b>drawScrollbar</b> (const <a class="el" href="classZenitUI_1_1Layout.html">Layout</a> &amp;node, float parentOpacity) const</td></tr>
-<tr class="memdesc:a8197ec70351c1104c61d7985f05a8a50"><td class="mdescLeft">&#160;</td><td class="mdescRight">Draw the vertical and/or horizontal scrollbars. <br /></td></tr>
+<tr class="memitem:a56aa4a41e55c7330afab2182f5a90885" id="r_a56aa4a41e55c7330afab2182f5a90885"><td class="memItemLeft" align="right" valign="top"><a id="a56aa4a41e55c7330afab2182f5a90885" name="a56aa4a41e55c7330afab2182f5a90885"></a>
+void&#160;</td><td class="memItemRight" valign="bottom"><b>drawScrollbar</b> (<a class="el" href="classZenitUI_1_1Layout.html">Layout</a> &amp;node, float parentOpacity) const</td></tr>
+<tr class="memdesc:a56aa4a41e55c7330afab2182f5a90885"><td class="mdescLeft">&#160;</td><td class="mdescRight">Draw the vertical and/or horizontal scrollbars. <br /></td></tr>
 <tr class="memitem:a299d89b7544613850412c9b371926def" id="r_a299d89b7544613850412c9b371926def"><td class="memItemLeft" align="right" valign="top"><a id="a299d89b7544613850412c9b371926def" name="a299d89b7544613850412c9b371926def"></a>
 <a class="el" href="structZenitUI_1_1Rect.html">Rect</a>&#160;</td><td class="memItemRight" valign="bottom"><b>verticalThumb</b> (const <a class="el" href="classZenitUI_1_1Layout.html">Layout</a> &amp;node) const</td></tr>
 <tr class="memdesc:a299d89b7544613850412c9b371926def"><td class="mdescLeft">&#160;</td><td class="mdescRight">Compute the vertical scrollbar thumb rectangle in screen space. <br /></td></tr>
@@ -134,6 +134,12 @@ void&#160;</td><td class="memItemRight" valign="bottom"><b>drawScrollbar</b> (co
 <tr class="memitem:a0db333c62c79f56ab04bc037b2ed5413" id="r_a0db333c62c79f56ab04bc037b2ed5413"><td class="memItemLeft" align="right" valign="top"><a id="a0db333c62c79f56ab04bc037b2ed5413" name="a0db333c62c79f56ab04bc037b2ed5413"></a>
 void&#160;</td><td class="memItemRight" valign="bottom"><b>resetIfOverflowChanged</b> (const <a class="el" href="classZenitUI_1_1Layout.html">Layout</a> &amp;node)</td></tr>
 <tr class="memdesc:a0db333c62c79f56ab04bc037b2ed5413"><td class="mdescLeft">&#160;</td><td class="mdescRight">Detect <span class="tt">overflow</span> style changes and reset scroll state if any. <br /></td></tr>
+<tr class="memitem:a9fdfc6e0cfd1852ac9269fdcdf959c16" id="r_a9fdfc6e0cfd1852ac9269fdcdf959c16"><td class="memItemLeft" align="right" valign="top"><a id="a9fdfc6e0cfd1852ac9269fdcdf959c16" name="a9fdfc6e0cfd1852ac9269fdcdf959c16"></a>
+<a class="el" href="structZenitUI_1_1Vec2.html">Vec2</a>&#160;</td><td class="memItemRight" valign="bottom"><b>reservedGutter</b> (const <a class="el" href="structZenitUI_1_1ComputedStyle.html">ComputedStyle</a> &amp;style, <a class="el" href="group__grp__core.html#ga77a5f90f8994cfc7161ace78d995c309">LayoutType</a> effType) const</td></tr>
+<tr class="memdesc:a9fdfc6e0cfd1852ac9269fdcdf959c16"><td class="mdescLeft">&#160;</td><td class="mdescRight">Space reserved on right (x) and bottom (y) for currently visible scrollbars. <br /></td></tr>
+<tr class="memitem:a9adbaed453df2324451863deff63b199" id="r_a9adbaed453df2324451863deff63b199"><td class="memItemLeft" align="right" valign="top"><a id="a9adbaed453df2324451863deff63b199" name="a9adbaed453df2324451863deff63b199"></a>
+bool&#160;</td><td class="memItemRight" valign="bottom"><b>syncGutter</b> (<a class="el" href="classZenitUI_1_1Layout.html">Layout</a> &amp;node)</td></tr>
+<tr class="memdesc:a9adbaed453df2324451863deff63b199"><td class="mdescLeft">&#160;</td><td class="mdescRight">Sync <span class="tt">activeGutter</span> after <span class="tt"><a class="el" href="#abf98a740dc0fbc853445e993d207292b" title="Recompute state.maxScroll from contentSize and the node&#39;s rect.">updateMaxScroll</a></span>; marks layout dirty if visibility changed. <br /></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pub-attribs" class="groupheader"><a id="pub-attribs" name="pub-attribs"></a>
 Public Attributes</h2></td></tr>
@@ -143,6 +149,10 @@ Public Attributes</h2></td></tr>
 <a class="el" href="structZenitUI_1_1Vec2.html">Vec2</a>&#160;</td><td class="memItemRight" valign="bottom"><b>contentSize</b> {0, 0}</td></tr>
 <tr class="memitem:ab03914063bca6e22316bf1774c573b50" id="r_ab03914063bca6e22316bf1774c573b50"><td class="memItemLeft" align="right" valign="top"><a id="ab03914063bca6e22316bf1774c573b50" name="ab03914063bca6e22316bf1774c573b50"></a>
 <a class="el" href="structZenitUI_1_1Vec2.html">Vec2</a>&#160;</td><td class="memItemRight" valign="bottom"><b>appliedOffset</b> {0, 0}</td></tr>
+<tr class="memitem:ac4ace86c172734e8f01b8f722c59c7f5" id="r_ac4ace86c172734e8f01b8f722c59c7f5"><td class="memItemLeft" align="right" valign="top"><a id="ac4ace86c172734e8f01b8f722c59c7f5" name="ac4ace86c172734e8f01b8f722c59c7f5"></a>
+<a class="el" href="structZenitUI_1_1Vec2.html">Vec2</a>&#160;</td><td class="memItemRight" valign="bottom"><b>activeGutter</b> {0, 0}</td></tr>
+<tr class="memitem:a6dab2ea4059e7f9ecbced8dbbe911fe3" id="r_a6dab2ea4059e7f9ecbced8dbbe911fe3"><td class="memItemLeft" align="right" valign="top"><a id="a6dab2ea4059e7f9ecbced8dbbe911fe3" name="a6dab2ea4059e7f9ecbced8dbbe911fe3"></a>
+<a class="el" href="structZenitUI_1_1Vec2.html">Vec2</a>&#160;</td><td class="memItemRight" valign="bottom"><b>measuredGutter</b> {0, 0}</td></tr>
 <tr class="memitem:a0608ee0a8c1ae6f9cc727112618c6905" id="r_a0608ee0a8c1ae6f9cc727112618c6905"><td class="memItemLeft" align="right" valign="top"><a id="a0608ee0a8c1ae6f9cc727112618c6905" name="a0608ee0a8c1ae6f9cc727112618c6905"></a>
 int&#160;</td><td class="memItemRight" valign="bottom"><b>dragAxis</b> {0}</td></tr>
 <tr class="memitem:a5bc8e9b508f586ee7c1975d7bf49f9df" id="r_a5bc8e9b508f586ee7c1975d7bf49f9df"><td class="memItemLeft" align="right" valign="top"><a id="a5bc8e9b508f586ee7c1975d7bf49f9df" name="a5bc8e9b508f586ee7c1975d7bf49f9df"></a>
@@ -155,6 +165,19 @@ bool&#160;</td><td class="memItemRight" valign="bottom"><b>arrangeInitialized</b
 bool&#160;</td><td class="memItemRight" valign="bottom"><b>scrolling</b> {false}</td></tr>
 <tr class="memitem:af56d150d99b05f9fd35ae95607d7fcc1" id="r_af56d150d99b05f9fd35ae95607d7fcc1"><td class="memItemLeft" align="right" valign="top"><a id="af56d150d99b05f9fd35ae95607d7fcc1" name="af56d150d99b05f9fd35ae95607d7fcc1"></a>
 bool&#160;</td><td class="memItemRight" valign="bottom"><b>overflowInitialized</b> {false}</td></tr>
+</table><table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 id="header-pub-static-attribs" class="groupheader"><a id="pub-static-attribs" name="pub-static-attribs"></a>
+Static Public Attributes</h2></td></tr>
+<tr class="memitem:aba634a4e5c9b291c33d133aec4f36e04" id="r_aba634a4e5c9b291c33d133aec4f36e04"><td class="memItemLeft" align="right" valign="top"><a id="aba634a4e5c9b291c33d133aec4f36e04" name="aba634a4e5c9b291c33d133aec4f36e04"></a>
+static constexpr const char *&#160;</td><td class="memItemRight" valign="bottom"><b>PART_TRACK</b> = &quot;scrollbar-track&quot;</td></tr>
+<tr class="memitem:ad74c4f6494a9432a669cd0bc4b93c2c0" id="r_ad74c4f6494a9432a669cd0bc4b93c2c0"><td class="memItemLeft" align="right" valign="top"><a id="ad74c4f6494a9432a669cd0bc4b93c2c0" name="ad74c4f6494a9432a669cd0bc4b93c2c0"></a>
+static constexpr const char *&#160;</td><td class="memItemRight" valign="bottom"><b>PART_THUMB</b> = &quot;scrollbar-thumb&quot;</td></tr>
+<tr class="memitem:a7ddae3f0ec54bdc23b2e89d9ecfdfbd0" id="r_a7ddae3f0ec54bdc23b2e89d9ecfdfbd0"><td class="memItemLeft" align="right" valign="top"><a id="a7ddae3f0ec54bdc23b2e89d9ecfdfbd0" name="a7ddae3f0ec54bdc23b2e89d9ecfdfbd0"></a>
+static constexpr float&#160;</td><td class="memItemRight" valign="bottom"><b>TRACK_THICKNESS</b> = 6.0f</td></tr>
+<tr class="memitem:a361ef0b5568055b1e214f03c89dbb4ec" id="r_a361ef0b5568055b1e214f03c89dbb4ec"><td class="memItemLeft" align="right" valign="top"><a id="a361ef0b5568055b1e214f03c89dbb4ec" name="a361ef0b5568055b1e214f03c89dbb4ec"></a>
+static constexpr float&#160;</td><td class="memItemRight" valign="bottom"><b>TRACK_MARGIN</b> = 4.0f</td></tr>
+<tr class="memitem:a042fb0a7e5c7428c9b27a2bd96b4a9d1" id="r_a042fb0a7e5c7428c9b27a2bd96b4a9d1"><td class="memItemLeft" align="right" valign="top"><a id="a042fb0a7e5c7428c9b27a2bd96b4a9d1" name="a042fb0a7e5c7428c9b27a2bd96b4a9d1"></a>
+static constexpr float&#160;</td><td class="memItemRight" valign="bottom"><b>BAR_GUTTER</b> = TRACK_THICKNESS + TRACK_MARGIN</td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
 <div class="textblock"><p>Fields are public by design: <span class="tt"><a class="el" href="classZenitUI_1_1Layout.html" title="The base node type: tree, style, layout, input, scroll, render.">Layout</a></span> reads and writes them directly, and <span class="tt">Render.cpp</span> reads <span class="tt">contentSize</span> for hit-test-relevant calculations. </p>

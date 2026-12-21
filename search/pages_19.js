@@ -1,4 +1,29 @@
 var searchData=
 [
-  ['quick_20start_20zenitui_3a_3aapp_0',['Quick Start (ZenitUI::App)',['../index.html#sec_quickstart',1,'']]]
+  ['raylib_20backends_20hosts_20raylib_20raylibbackend_20hpp_0',['Raylib (&lt;span class=&quot;tt&quot;&gt;backends/hosts/raylib/RaylibBackend.hpp&lt;/span&gt;)',['../page_available_backends.html#sec_backend_hosts_raylib',1,'']]],
+  ['raylib_20raylibbackend_20hpp_1',['Raylib (&lt;span class=&quot;tt&quot;&gt;backends/hosts/raylib/RaylibBackend.hpp&lt;/span&gt;)',['../page_available_backends.html#sec_backend_hosts_raylib',1,'']]],
+  ['raylibbackend_20hpp_2',['Raylib (&lt;span class=&quot;tt&quot;&gt;backends/hosts/raylib/RaylibBackend.hpp&lt;/span&gt;)',['../page_available_backends.html#sec_backend_hosts_raylib',1,'']]],
+  ['re_20parsing_3',['3. Direct C++ Instantiation (Zero Re-Parsing)',['../page_gs_step5.html#autotoc_md37',1,'']]],
+  ['reading_20order_4',['Suggested Reading Order',['../index.html#sec_learning_path',1,'']]],
+  ['reading_20textinput_20onsubmit_20ontextchanged_5',['3. Reading &lt;span class=&quot;tt&quot;&gt;TextInput&lt;/span&gt; (&lt;span class=&quot;tt&quot;&gt;onSubmit&lt;/span&gt; &amp;amp; &lt;span class=&quot;tt&quot;&gt;onTextChanged&lt;/span&gt;)',['../page_gs_step4.html#autotoc_md30',1,'']]],
+  ['reconciliation_3a_20oncreate_20vs_20onupdate_6',['3. Keyed Reconciliation: &lt;span class=&quot;tt&quot;&gt;onCreate&lt;/span&gt; vs &lt;span class=&quot;tt&quot;&gt;onUpdate&lt;/span&gt;',['../page_gs_step6.html#autotoc_md42',1,'']]],
+  ['reference_7',['Reference',['../page_language_ref.html',1,'Language Reference'],['../index.html',1,'ZenitUI — Guide &amp; API Reference'],['../page_zmarkup_reference.html',1,'ZMarkup Reference'],['../page_zstyle_reference.html',1,'ZStyle Reference']]],
+  ['reference_20cycles_20with_20weakuinode_8',['2. Avoid Reference Cycles with &lt;span class=&quot;tt&quot;&gt;WeakUINode&lt;/span&gt;',['../page_gs_step4.html#autotoc_md28',1,'']]],
+  ['reference_20implementations_9',['5. Built-in Reference Implementations',['../page_custom_backends.html#sec_backend_refs',1,'']]],
+  ['registering_20platforms_20renderers_20hosts_20in_20cmake_10',['4. Registering Platforms, Renderers &amp;amp; Hosts in CMake',['../page_custom_backends.html#sec_backend_registration',1,'']]],
+  ['renderers_20d3d11_20d3d11backend_20hpp_11',['Direct3D 11 (&lt;span class=&quot;tt&quot;&gt;backends/renderers/d3d11/D3D11Backend.hpp&lt;/span&gt;)',['../page_available_backends.html#sec_backend_renderers_d3d11',1,'']]],
+  ['renderers_20d3d12_20d3d12backend_20hpp_12',['Direct3D 12 (&lt;span class=&quot;tt&quot;&gt;backends/renderers/d3d12/D3D12Backend.hpp&lt;/span&gt;)',['../page_available_backends.html#sec_backend_renderers_d3d12',1,'']]],
+  ['renderers_20hosts_20in_20cmake_13',['4. Registering Platforms, Renderers &amp;amp; Hosts in CMake',['../page_custom_backends.html#sec_backend_registration',1,'']]],
+  ['renderers_20metal_20metalbackend_20hpp_14',['Metal (&lt;span class=&quot;tt&quot;&gt;backends/renderers/metal/MetalBackend.hpp&lt;/span&gt;)',['../page_available_backends.html#sec_backend_renderers_metal',1,'']]],
+  ['renderers_20opengl_20openglbackend_20hpp_15',['OpenGL 3.3 Core (&lt;span class=&quot;tt&quot;&gt;backends/renderers/opengl/OpenGLBackend.hpp&lt;/span&gt;)',['../page_available_backends.html#sec_backend_renderers_opengl',1,'']]],
+  ['renderers_20vulkan_20vulkanbackend_20hpp_16',['Vulkan 1.1 (&lt;span class=&quot;tt&quot;&gt;backends/renderers/vulkan/VulkanBackend.hpp&lt;/span&gt;)',['../page_available_backends.html#sec_backend_renderers_vulkan',1,'']]],
+  ['renderers_20webgpu_20webgpubackend_20hpp_17',['WebGPU (&lt;span class=&quot;tt&quot;&gt;backends/renderers/webgpu/WebGPUBackend.hpp&lt;/span&gt;)',['../page_available_backends.html#sec_backend_renderers_webgpu',1,'']]],
+  ['responsive_20breakpoints_20with_18',['4. Responsive Breakpoints with &lt;span class=&quot;tt&quot;&gt;@media&lt;/span&gt;',['../page_gs_step3.html#autotoc_md25',1,'']]],
+  ['reusable_20prefabs_20slots_19',['5. Reusable Prefabs &amp;amp; Slots',['../page_gs_step5.html',1,'page_getting_started']]],
+  ['roadmap_20',['Tutorial Roadmap',['../page_getting_started.html#autotoc_md5',1,'']]],
+  ['routing_20children_20into_20slots_20and_20using_20fallbacks_21',['2. Routing Children into Slots (and Using Fallbacks)',['../page_gs_step5.html#autotoc_md35',1,'']]],
+  ['row_20prefab_22',['1. Define the &lt;span class=&quot;tt&quot;&gt;TaskItem&lt;/span&gt; Row Prefab',['../page_gs_step6.html#autotoc_md38',1,'']]],
+  ['run_23',['3. Build &amp;amp; Run',['../page_gs_step1.html#autotoc_md11',1,'']]],
+  ['runtime_20visual_20debugger_20inspector_20devtools_24',['Runtime Visual Debugger (Inspector / DevTools)',['../page_inspector.html',1,'page_architecture']]],
+  ['runtime_20visual_20inspector_25',['1. Enable the Runtime Visual Inspector',['../page_gs_step7.html#autotoc_md47',1,'']]]
 ];

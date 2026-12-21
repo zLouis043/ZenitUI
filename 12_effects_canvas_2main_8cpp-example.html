@@ -30,7 +30,7 @@
  <tbody>
  <tr id="projectrow">
   <td id="projectalign">
-   <div id="projectname">ZenitUI<span id="projectnumber">&#160;1.0.2</span>
+   <div id="projectname">ZenitUI<span id="projectnumber">&#160;1.1.0</span>
    </div>
    <div id="projectbrief">Retained-mode C++20 UI framework</div>
   </td>
@@ -96,8 +96,160 @@ $(function(){initNavTree('12_effects_canvas_2main_8cpp-example.html','',''); });
   <div class="headertitle"><div class="title">12_effects_canvas/main.cpp</div></div>
 </div><!--header-->
 <div class="contents">
-<p>Example from <span class="tt">examples/12_effects_canvas/</span>.</p>
-<p>Example from <span class="tt">examples/12_effects_canvas/</span>.</p>
+<p>Example 12 — Post-Processing Filters, Custom <span class="tt">Renderer</span> Widget, <span class="tt">Canvas</span>, Nine-Slice, and <span class="tt">RenderStats</span>.  
+<div class="zenit-demo-card" data-demo-url="demos/12_effects_canvas/index.html">
+  <style>
+    .zenit-demo-card {
+      margin: 1rem 0 1.5rem;
+      border: 1px solid var(--separator-color, #2d3343);
+      border-radius: var(--border-radius-medium, 8px);
+      overflow: hidden;
+      background: var(--page-background-color, #11131a);
+    }
+    .zenit-demo-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      padding: 0.5rem 0.85rem;
+      border-bottom: 1px solid var(--separator-color, #2d3343);
+      background: var(--code-background, #181b24);
+      font-size: 0.85rem;
+    }
+    .zenit-demo-title {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-weight: 600;
+    }
+    .zenit-demo-badge {
+      font-size: 0.72rem;
+      font-weight: 600;
+      padding: 0.12rem 0.45rem;
+      border-radius: 999px;
+      background: var(--primary-color, #3b82f6);
+      color: #ffffff;
+    }
+    .zenit-demo-actions {
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+    }
+    .zenit-demo-btn {
+      cursor: pointer;
+      border: 1px solid var(--separator-color, #333b4f);
+      background: transparent;
+      color: inherit;
+      padding: 0.25rem 0.65rem;
+      border-radius: 6px;
+      font-size: 0.8rem;
+      text-decoration: none;
+      line-height: 1.4;
+    }
+    .zenit-demo-btn:hover {
+      border-color: var(--primary-color, #3b82f6);
+    }
+    .zenit-demo-btn-primary {
+      background: var(--primary-color, #3b82f6);
+      border-color: var(--primary-color, #3b82f6);
+      color: #ffffff;
+      font-weight: 600;
+      padding: 0.55rem 1.2rem;
+      font-size: 0.92rem;
+    }
+    .zenit-demo-stage {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 10;
+      min-height: 460px;
+      max-height: 760px;
+      background: #0f1117;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 0.65rem;
+      color: #c9d1e0;
+      text-align: center;
+      padding: 1rem;
+      box-sizing: border-box;
+    }
+    .zenit-demo-stage iframe {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      border: 0;
+      display: block;
+    }
+    .zenit-demo-hint {
+      font-size: 0.8rem;
+      opacity: 0.72;
+      max-width: 420px;
+    }
+    .zenit-demo-hidden { display: none !important; }
+  </style>
+  <div class="zenit-demo-bar">
+    <div class="zenit-demo-title">
+      <span class="zenit-demo-badge">WebGL 2</span>
+      <span>Live Demo &mdash; 12_effects_canvas</span>
+    </div>
+    <div class="zenit-demo-actions">
+      <button type="button" class="zenit-demo-btn zenit-demo-reload zenit-demo-hidden">Reload</button>
+      <button type="button" class="zenit-demo-btn zenit-demo-stop zenit-demo-hidden">Stop</button>
+      <a class="zenit-demo-btn" href="demos/12_effects_canvas/index.html" target="_blank" rel="noopener">Fullscreen &#8599;</a>
+    </div>
+  </div>
+  <div class="zenit-demo-stage">
+    <button type="button" class="zenit-demo-btn zenit-demo-btn-primary zenit-demo-launch">&#9654; Launch Live Demo</button>
+    <div class="zenit-demo-hint">Runs the real C++ example compiled to WebAssembly + WebGL 2. Loaded on demand.</div>
+  </div>
+  <script>
+    (function () {
+      var card = document.currentScript.parentElement;
+      var url = card.getAttribute('data-demo-url');
+      var stage = card.querySelector('.zenit-demo-stage');
+      var launchBtn = card.querySelector('.zenit-demo-launch');
+      var hint = card.querySelector('.zenit-demo-hint');
+      var reloadBtn = card.querySelector('.zenit-demo-reload');
+      var stopBtn = card.querySelector('.zenit-demo-stop');
+      var iframe = null;
+
+      function mount() {
+        if (window.location.protocol === 'file:') {
+          hint.textContent = 'WebAssembly demos require HTTP(S). Serve the docs locally with: make docs-serve';
+          return;
+        }
+        if (iframe) iframe.remove();
+        iframe = document.createElement('iframe');
+        iframe.src = url;
+        iframe.allowFullscreen = true;
+        iframe.title = '12_effects_canvas live demo';
+        launchBtn.classList.add('zenit-demo-hidden');
+        hint.classList.add('zenit-demo-hidden');
+        reloadBtn.classList.remove('zenit-demo-hidden');
+        stopBtn.classList.remove('zenit-demo-hidden');
+        stage.appendChild(iframe);
+        iframe.addEventListener('load', function () {
+          try { iframe.contentWindow.focus(); } catch (e) {}
+        });
+      }
+
+      function unmount() {
+        if (iframe) { iframe.remove(); iframe = null; }
+        launchBtn.classList.remove('zenit-demo-hidden');
+        hint.classList.remove('zenit-demo-hidden');
+        reloadBtn.classList.add('zenit-demo-hidden');
+        stopBtn.classList.add('zenit-demo-hidden');
+      }
+
+      launchBtn.addEventListener('click', mount);
+      reloadBtn.addEventListener('click', mount);
+      stopBtn.addEventListener('click', unmount);
+    })();
+  </script>
+</div>
+</p>
 <div class="fragment"><div class="line"></div>
 <div class="line"> </div>
 <div class="line"><span class="preprocessor">#include &quot;ExampleHost.hpp&quot;</span></div>
@@ -497,8 +649,8 @@ $(function(){initNavTree('12_effects_canvas_2main_8cpp-example.html','',''); });
 <div class="line">}</div>
 <div class="ttc" id="aclassZenitUI_1_1FilterRegistry_html_a66e06412925ee82065b68e01499d0cb3"><div class="ttname"><a href="classZenitUI_1_1FilterRegistry.html#a66e06412925ee82065b68e01499d0cb3">ZenitUI::FilterRegistry::add</a></div><div class="ttdeci">void add(FilterDef def)</div><div class="ttdoc">Register or replace a filter definition.</div></div>
 <div class="ttc" id="aclassZenitUI_1_1IBackend_html"><div class="ttname"><a href="classZenitUI_1_1IBackend.html">ZenitUI::IBackend</a></div><div class="ttdoc">Unified window, frame-loop, and subsystem host for interchangeable backends.</div><div class="ttdef"><b>Definition</b> Backend.hpp:51</div></div>
-<div class="ttc" id="aclassZenitUI_1_1Layout_html_ac9c3528f729e8967ad4f02edd49a010b"><div class="ttname"><a href="classZenitUI_1_1Layout.html#ac9c3528f729e8967ad4f02edd49a010b">ZenitUI::Layout::setSize</a></div><div class="ttdeci">void setSize(Value w, Value h)</div><div class="ttdoc">Convenience: set explicit width and height.</div><div class="ttdef"><b>Definition</b> Layout.hpp:260</div></div>
-<div class="ttc" id="aclassZenitUI_1_1TLayout_html"><div class="ttname"><a href="classZenitUI_1_1TLayout.html">ZenitUI::TLayout</a></div><div class="ttdoc">CRTP base for components that want fluent builders and a static create() factory.</div><div class="ttdef"><b>Definition</b> Layout.hpp:1397</div></div>
+<div class="ttc" id="aclassZenitUI_1_1Layout_html_ac9c3528f729e8967ad4f02edd49a010b"><div class="ttname"><a href="classZenitUI_1_1Layout.html#ac9c3528f729e8967ad4f02edd49a010b">ZenitUI::Layout::setSize</a></div><div class="ttdeci">void setSize(Value w, Value h)</div><div class="ttdoc">Convenience: set explicit width and height.</div><div class="ttdef"><b>Definition</b> Layout.hpp:279</div></div>
+<div class="ttc" id="aclassZenitUI_1_1TLayout_html"><div class="ttname"><a href="classZenitUI_1_1TLayout.html">ZenitUI::TLayout</a></div><div class="ttdoc">CRTP base for components that want fluent builders and a static create() factory.</div><div class="ttdef"><b>Definition</b> Layout.hpp:1430</div></div>
 <div class="ttc" id="aclassZenitUI_1_1UI_1_1Text_html"><div class="ttname"><a href="classZenitUI_1_1UI_1_1Text.html">ZenitUI::UI::Text</a></div><div class="ttdoc">A read-only text node.</div><div class="ttdef"><b>Definition</b> Text.hpp:32</div></div>
 <div class="ttc" id="aclassZenitUI_1_1ZMarkup_1_1WeakUINode_html"><div class="ttname"><a href="classZenitUI_1_1ZMarkup_1_1WeakUINode.html">ZenitUI::ZMarkup::WeakUINode</a></div><div class="ttdoc">Non-owning handle to a UINode, safe to capture inside child callbacks.</div><div class="ttdef"><b>Definition</b> ZMarkup.hpp:757</div></div>
 <div class="ttc" id="agroup__grp__anim_html_ggaef504487c3a2b15a5acb476bbacba4faafb4c9649ec491b503777cb90a6c37975"><div class="ttname"><a href="group__grp__anim.html#ggaef504487c3a2b15a5acb476bbacba4faafb4c9649ec491b503777cb90a6c37975">ZenitUI::FilterPattern::SinglePass</a></div><div class="ttdeci">@ SinglePass</div><div class="ttdoc">One shader, one draw.</div><div class="ttdef"><b>Definition</b> FilterRegistry.hpp:44</div></div>

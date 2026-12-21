@@ -30,7 +30,7 @@
  <tbody>
  <tr id="projectrow">
   <td id="projectalign">
-   <div id="projectname">ZenitUI<span id="projectnumber">&#160;1.0.2</span>
+   <div id="projectname">ZenitUI<span id="projectnumber">&#160;1.1.0</span>
    </div>
    <div id="projectbrief">Retained-mode C++20 UI framework</div>
   </td>
@@ -133,7 +133,7 @@ Classes</h2></td></tr>
 <tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">Per-context font store, HarfBuzz shaper, FreeType glyph atlas, and layout engine.  <a href="classZenitUI_1_1TextEngine.html#details">More...</a><br /></td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
-<div class="textblock"><p>Designed to live as a value member inside <span class="tt">UIContext</span> (zero global state). FreeType and HarfBuzz headers are strictly private to <span class="tt">src/TextEngine.cpp</span> via PIMPL. </p>
+<div class="textblock"><p>Designed to live as a value member inside <span class="tt">UIContext</span> (zero global state). Text backend headers (FreeType, HarfBuzz, SheenBidi, stb_truetype) are strictly private to <span class="tt">src/text/</span> via PIMPL. </p>
 </div></div><!-- contents -->
 </div><!-- doc-content -->
 <div id="page-nav" class="page-nav-panel">

@@ -30,7 +30,7 @@
  <tbody>
  <tr id="projectrow">
   <td id="projectalign">
-   <div id="projectname">ZenitUI<span id="projectnumber">&#160;1.0.2</span>
+   <div id="projectname">ZenitUI<span id="projectnumber">&#160;1.1.0</span>
    </div>
    <div id="projectbrief">Retained-mode C++20 UI framework</div>
   </td>
@@ -100,14 +100,14 @@ $(function(){initNavTree('page_gs_step4.html','',''); });
 </div><!--header-->
 <div class="contents">
 <div class="textblock"><p> 
-<div class="zt-step-bar">Step 4 of 8 &middot; State, Input &amp; Conditional UI</div>
-<div class="zt-callout">
-  <strong>Goal:</strong> Connect C++ data to the UI cleanly — read user
-  input from <code>TextInput</code>, avoid pointer reference cycles with
-  <code>WeakUINode</code>, and mount/unmount UI blocks reactively with
-  <code>Bindable&lt;T&gt;</code> and <code>If@ref</code>.
-</div>
-</p>
+ <div class="zt-step-bar">Step 4 of 8 &middot; State, Input &amp; Conditional UI</div>
+ <div class="zt-callout">
+   <strong>Goal:</strong> Connect C++ data to the UI cleanly — read user
+   input from <code>TextInput</code>, avoid pointer reference cycles with
+   <code>WeakUINode</code>, and mount/unmount UI blocks reactively with
+   <code>Bindable&lt;T&gt;</code> and <code>If@ref</code>.
+ </div>
+ </p>
 <h3 class="doxsection"><a class="anchor" id="autotoc_md26"></a>
 1. Attach State Lifetime to the UI Tree</h3>
 <p>Group your data in a plain C++ struct and tie its lifetime to the root node via <span class="tt">retainObject(...)</span>. When the UI unmounts, the state is freed cleanly:</p>
@@ -148,16 +148,6 @@ $(function(){initNavTree('page_gs_step4.html','',''); });
 <div class="line"> </div>
 <div class="line">    state-&gt;tasks.push_back(input-&gt;getText());</div>
 <div class="line">    input-&gt;clear();</div>
-<div class="line">    ui.onClickRef(<span class="stringliteral">&quot;themeBtn&quot;</span>, [state, uiWeak, &amp;app]() {</div>
-<div class="line">        state-&gt;lightTheme = !state-&gt;lightTheme;</div>
-<div class="line">        app.setClearColor(state-&gt;lightTheme ? Color{241, 245, 249, 255}</div>
-<div class="line">                                            : Color{13, 17, 23, 255});</div>
-<div class="line">        <span class="keywordflow">if</span> (<span class="keyword">auto</span> locked = uiWeak.lock()) {</div>
-<div class="line">            locked-&gt;toggleClassRef(<span class="stringliteral">&quot;page&quot;</span>, <span class="stringliteral">&quot;light&quot;</span>, state-&gt;lightTheme);</div>
-<div class="line">            locked-&gt;setButtonTextRef(<span class="stringliteral">&quot;themeBtn&quot;</span>, state-&gt;lightTheme ? <span class="stringliteral">&quot;Dark Theme&quot;</span> : <span class="stringliteral">&quot;Light Theme&quot;</span>);</div>
-<div class="line">        }</div>
-<div class="line">    });</div>
-<div class="line"> </div>
 <div class="line">    syncView();</div>
 <div class="line">};</div>
 <div class="line"> </div>
@@ -176,14 +166,14 @@ $(function(){initNavTree('page_gs_step4.html','',''); });
 <div class="line">}</div>
 </div><!-- fragment --><div class="fragment"><div class="line">ui.bindCondition(<span class="stringliteral">&quot;hasTasks&quot;</span>, state-&gt;hasTasks, <span class="keyword">true</span>);</div>
 </div><!-- fragment --><p> 
-<div class="zt-tip">
-  <strong>Try it now:</strong> Launch the checkpoint below, type a task and
-  press <code>Enter</code>. The red <em>Clear All</em> button appears as soon
-  as the first task is stored and unmounts again when cleared.
-</div>
-<details class="zt-checkpoint">
-  <summary>Checkpoint: Full runnable <code>main.cpp</code> for Step 4</summary>
-</p>
+ <div class="zt-tip">
+   <strong>Try it now:</strong> Launch the checkpoint below, type a task and
+   press <code>Enter</code>. The red <em>Clear All</em> button appears as soon
+   as the first task is stored and unmounts again when cleared.
+ </div>
+ <details class="zt-checkpoint">
+   <summary>Checkpoint: Full runnable <code>main.cpp</code> for Step 4</summary>
+ </p>
 <div class="fragment"><div class="line"><span class="preprocessor">#include &quot;<a class="code" href="ZenitApp_8hpp.html">ZenitApp.hpp</a>&quot;</span></div>
 <div class="line"><span class="preprocessor">#include &lt;memory&gt;</span></div>
 <div class="line"><span class="preprocessor">#include &lt;string&gt;</span></div>
@@ -420,12 +410,12 @@ $(function(){initNavTree('page_gs_step4.html','',''); });
 <div class="ttc" id="aclassZenitUI_1_1ZMarkup_1_1WeakUINode_html"><div class="ttname"><a href="classZenitUI_1_1ZMarkup_1_1WeakUINode.html">ZenitUI::ZMarkup::WeakUINode</a></div><div class="ttdoc">Non-owning handle to a UINode, safe to capture inside child callbacks.</div><div class="ttdef"><b>Definition</b> ZMarkup.hpp:757</div></div>
 <div class="ttc" id="astructZenitUI_1_1Color_html"><div class="ttname"><a href="structZenitUI_1_1Color.html">ZenitUI::Color</a></div><div class="ttdoc">8-bit-per-channel RGBA color, non-premultiplied.</div><div class="ttdef"><b>Definition</b> CoreTypes.hpp:78</div></div>
 </div><!-- fragment --><p> 
-</details>
-<div class="zt-nav">
-  <a href="page_gs_step3.html">&larr; Previous: 3. Styling, Parts &amp; Themes</a>
-  <a class="zt-next" href="page_gs_step5.html">Next: 5. Reusable Prefabs &amp; Slots &rarr;</a>
-</div>
- </p>
+ </details>
+ <div class="zt-nav">
+   <a href="page_gs_step3.html">&larr; Previous: 3. Styling, Parts &amp; Themes</a>
+   <a class="zt-next" href="page_gs_step5.html">Next: 5. Reusable Prefabs &amp; Slots &rarr;</a>
+ </div>
+  </p>
 </div></div><!-- contents -->
 </div><!-- PageDoc -->
 </div><!-- doc-content -->

@@ -25,7 +25,7 @@
 var NAVTREE =
 [
   [ "ZenitUI", "index.html", [
-    [ "ZenitUI 1.0 — Guide &amp; API Reference", "index.html", "index" ],
+    [ "ZenitUI — Guide &amp; API Reference", "index.html", "index" ],
     [ "Getting Started", "page_getting_started.html", "page_getting_started" ],
     [ "Language Reference", "page_language_ref.html", "page_language_ref" ],
     [ "Architecture &amp; Tooling", "page_architecture.html", "page_architecture" ],
@@ -61,11 +61,11 @@ var NAVTREEINDEX =
 "00_demo_2main_8cpp-example.html",
 "classZenitUI_1_1DefaultAssetProvider.html",
 "classZenitUI_1_1Layout.html#a78d0e5cc79562836c90d9e0b2d5d1cc9",
-"classZenitUI_1_1UI_1_1Dropdown.html#af9d6dec9255406ab8c2310d40336a6ee",
-"classZenitUI_1_1UI_1_1VirtualList.html#a692c36f4463ba7a5610d62113c6068a6",
-"group__grp__core.html#ga2589cc2fb5af6f324e0567ede1affa4e",
-"page_zmarkup_reference.html#zm_tag_ProgressBar",
-"structZenitUI_1_1ScrollController.html#a6700755680ff93b8a479559c4184fb25"
+"classZenitUI_1_1UI_1_1Dropdown.html#adc63742e15d8b75350ad616e8706dc33",
+"classZenitUI_1_1UI_1_1VirtualList.html#a45d8c5d0f9ceeb9b008543e589432bb4",
+"group__grp__backends.html#gga89ec3ed6bef4cf8c19c8a29fda6a4907ae41480b6bbfbf7407974a88d3d34f4fa",
+"page_zmarkup_reference.html#zm_tag_MenuSeparator",
+"structZenitUI_1_1RenderPassCmd.html"
 ];
 
 var SYNCONMSG = 'click to disable panel synchronization';

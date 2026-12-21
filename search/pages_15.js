@@ -1,25 +1,5 @@
 var searchData=
 [
-  ['main_20axis_20vs_20cross_20axis_0',['3. Main Axis vs Cross Axis',['../page_gs_step2.html#autotoc_md16',1,'']]],
-  ['main_20cpp_1',['main.cpp',['..//home/runner/work/ZenitUI/ZenitUI/build/docs/generated_examples.dox#autotoc_md65',1,'']]],
-  ['manager_20before_20devtools_2',['5. Checkpoint: Complete Task Manager (Before DevTools)',['../page_gs_step6.html#autotoc_md46',1,'']]],
-  ['media_20features_3',['Media Features',['../page_zstyle_reference.html#zstyle_media',1,'']]],
-  ['mental_20model_4',['Mental Model',['../index.html#sec_mental_model',1,'']]],
-  ['menu_5',['Menu',['../page_zmarkup_reference.html#zm_tag_Menu',1,'']]],
-  ['menubar_6',['MenuBar',['../page_zmarkup_reference.html#zm_tag_MenuBar',1,'']]],
-  ['menuitem_7',['MenuItem',['../page_zmarkup_reference.html#zm_tag_MenuItem',1,'']]],
-  ['menuseparator_8',['MenuSeparator',['../page_zmarkup_reference.html#zm_tag_MenuSeparator',1,'']]],
-  ['metal_20backends_20hosts_20glfw_5fmetal_20glfwmetalhost_20hpp_9',['GLFW + Metal (&lt;span class=&quot;tt&quot;&gt;backends/hosts/glfw_metal/GLFWMetalHost.hpp&lt;/span&gt;)',['../page_available_backends.html#sec_backend_hosts_glfw_metal',1,'']]],
-  ['metal_20backends_20hosts_20sdl3_5fmetal_20sdl3metalhost_20hpp_10',['SDL3 + Metal (&lt;span class=&quot;tt&quot;&gt;backends/hosts/sdl3_metal/SDL3MetalHost.hpp&lt;/span&gt;)',['../page_available_backends.html#sec_backend_hosts_sdl3_metal',1,'']]],
-  ['metal_20backends_20renderers_20metal_20metalbackend_20hpp_11',['Metal (&lt;span class=&quot;tt&quot;&gt;backends/renderers/metal/MetalBackend.hpp&lt;/span&gt;)',['../page_available_backends.html#sec_backend_renderers_metal',1,'']]],
-  ['metal_20metalbackend_20hpp_12',['Metal (&lt;span class=&quot;tt&quot;&gt;backends/renderers/metal/MetalBackend.hpp&lt;/span&gt;)',['../page_available_backends.html#sec_backend_renderers_metal',1,'']]],
-  ['metalbackend_20hpp_13',['Metal (&lt;span class=&quot;tt&quot;&gt;backends/renderers/metal/MetalBackend.hpp&lt;/span&gt;)',['../page_available_backends.html#sec_backend_renderers_metal',1,'']]],
-  ['mock_20headless_20backends_20hosts_20mock_20mockbackend_20hpp_14',['Mock (Headless) (&lt;span class=&quot;tt&quot;&gt;backends/hosts/mock/MockBackend.hpp&lt;/span&gt;)',['../page_available_backends.html#sec_backend_hosts_mock',1,'']]],
-  ['mock_20mockbackend_20hpp_15',['Mock (Headless) (&lt;span class=&quot;tt&quot;&gt;backends/hosts/mock/MockBackend.hpp&lt;/span&gt;)',['../page_available_backends.html#sec_backend_hosts_mock',1,'']]],
-  ['mockbackend_20hpp_16',['Mock (Headless) (&lt;span class=&quot;tt&quot;&gt;backends/hosts/mock/MockBackend.hpp&lt;/span&gt;)',['../page_available_backends.html#sec_backend_hosts_mock',1,'']]],
-  ['modal_17',['Modal',['../page_zmarkup_reference.html#zm_tag_Modal',1,'']]],
-  ['model_18',['Mental Model',['../index.html#sec_mental_model',1,'']]],
-  ['modules_19',['Modules',['../index.html#autotoc_md56',1,'']]],
-  ['motion_20',['Motion',['../page_zstyle_reference.html#zstyle_g_Motion',1,'']]],
-  ['mounting_20with_20if_20bindable_21',['4. Conditional Mounting with &lt;span class=&quot;tt&quot;&gt;If@ref&lt;/span&gt; + &lt;span class=&quot;tt&quot;&gt;Bindable&amp;lt;bool&amp;gt;&lt;/span&gt;',['../page_gs_step4.html#autotoc_md32',1,'']]]
+  ['named_20slots_0',['1. Defining a Prefab with Anonymous &amp;amp; Named Slots',['../page_gs_step5.html#autotoc_md33',1,'']]],
+  ['next_1',['Where to Go Next',['../page_gs_step8.html#autotoc_md55',1,'']]]
 ];

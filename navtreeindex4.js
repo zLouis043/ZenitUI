@@ -1,5 +1,8 @@
 var NAVTREEINDEX4 =
 {
+"classZenitUI_1_1UI_1_1VirtualList.html#a45d8c5d0f9ceeb9b008543e589432bb4":[4,2,31,10],
+"classZenitUI_1_1UI_1_1VirtualList.html#a5453664d3224527808024b0c69d3e0ba":[4,2,31,4],
+"classZenitUI_1_1UI_1_1VirtualList.html#a5a7dfd4015d887573e10eb949ce0e399":[4,2,31,15],
 "classZenitUI_1_1UI_1_1VirtualList.html#a692c36f4463ba7a5610d62113c6068a6":[4,2,31,7],
 "classZenitUI_1_1UI_1_1VirtualList.html#a866e58c57f1fcdc06e60ebb342f29294":[4,2,31,21],
 "classZenitUI_1_1UI_1_1VirtualList.html#a9150e8e1423c9a1e28919e4fa5af4b66":[4,2,31,11],
@@ -246,8 +249,5 @@ var NAVTREEINDEX4 =
 "group__grp__backends.html#gga89ec3ed6bef4cf8c19c8a29fda6a4907a727faf49bd334ad8c6692934ff652843":[4,6,63,0],
 "group__grp__backends.html#gga89ec3ed6bef4cf8c19c8a29fda6a4907a7d948170acbc90079713c0c46750a4fc":[4,6,63,2],
 "group__grp__backends.html#gga89ec3ed6bef4cf8c19c8a29fda6a4907a9c20ae0f4191fecbd6af7049549df91f":[4,6,63,1],
-"group__grp__backends.html#gga89ec3ed6bef4cf8c19c8a29fda6a4907ae41480b6bbfbf7407974a88d3d34f4fa":[4,6,63,6],
-"group__grp__core.html":[4,1],
-"group__grp__core.html#ga0d8a6b67f826836db3c3c2e11b22f70c":[4,1,50],
-"group__grp__core.html#ga1e0301a353959dc3c3187e71148b4848":[4,1,60]
+"group__grp__backends.html#gga89ec3ed6bef4cf8c19c8a29fda6a4907ae282968a9a3e340c8a73af9f0dc24ce7":[4,6,63,7]
 };

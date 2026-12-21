@@ -69,9 +69,11 @@ var group__grp__core =
       [ "layoutDirty", "structZenitUI_1_1NodeInternal.html#a962bbf247b43ca614557c21ede601ea4", null ],
       [ "pendingTransition", "structZenitUI_1_1NodeInternal.html#abf4ff9aa5b6b7c5c24541b518d74add4", null ],
       [ "pressedInChain", "structZenitUI_1_1NodeInternal.html#a2affff2ddbb6b6db1ee65a402ca074f8", null ],
+      [ "snapNextStyle", "structZenitUI_1_1NodeInternal.html#a58048daba7b11bc6e38890fbb8bd71a4", null ],
       [ "styleInitialized", "structZenitUI_1_1NodeInternal.html#ad009c285770e19d29c12455412a2b20a", null ],
       [ "subtreeDirty", "structZenitUI_1_1NodeInternal.html#ae0ac64a2cd20c10b5a008e954dfa7dbe", null ],
-      [ "wantsRemoval", "structZenitUI_1_1NodeInternal.html#a216495f5cde210ceb0e6d9f53d28ff3c", null ]
+      [ "wantsRemoval", "structZenitUI_1_1NodeInternal.html#a216495f5cde210ceb0e6d9f53d28ff3c", null ],
+      [ "wasHidden", "structZenitUI_1_1NodeInternal.html#a8b0aaa9e031cd66b80ee4929858144f9", null ]
     ] ],
     [ "ZenitUI::DragHandlers", "structZenitUI_1_1DragHandlers.html", null ],
     [ "ZenitUI::Layout", "classZenitUI_1_1Layout.html", [
@@ -158,10 +160,11 @@ var group__grp__core =
       [ "setVisible", "classZenitUI_1_1Layout.html#acdce17e5c2c657ae7a9d6408ea5ba917", null ],
       [ "size", "classZenitUI_1_1Layout.html#a88311603f8b652a7ff11457c5b90a061", null ],
       [ "snapStyleImmediate", "classZenitUI_1_1Layout.html#a3c3c9ac82b3918bd162f3918f306c0fd", null ],
+      [ "snapStyleTransitions", "classZenitUI_1_1Layout.html#a87cfd541518374d99f6d09d89a5dde5b", null ],
       [ "stopCssAnimation", "classZenitUI_1_1Layout.html#acb2acc20c0edff07a46aeab329f1ceea", null ],
       [ "theme", "classZenitUI_1_1Layout.html#a2e2ca6777f50166ddaccb6d965fc0643", null ],
       [ "translateSubtree", "classZenitUI_1_1Layout.html#a7e36c2d73ad2298c4cf330a86715c2e7", null ],
-      [ "update", "classZenitUI_1_1Layout.html#a07a63785ef109234f1db33077f91e305", null ],
+      [ "update", "classZenitUI_1_1Layout.html#a73937edac1d2da7f8e4528e5962e7881", null ],
       [ "updateTree", "classZenitUI_1_1Layout.html#abbc59a92125d89a5b1600c8d2a4e156e", null ],
       [ "viewportSize", "classZenitUI_1_1Layout.html#a8b65e2088cdcf44f38b4b684e32c70d3", null ],
       [ "with", "classZenitUI_1_1Layout.html#a6d457c84747e2a521ecda3e7b98e85c0", null ],
@@ -192,11 +195,13 @@ var group__grp__core =
     [ "ZenitUI::ScrollController", "structZenitUI_1_1ScrollController.html", [
       [ "applyOffsetDelta", "structZenitUI_1_1ScrollController.html#a94c8583cd8d903bc993d6a22e8dae774", null ],
       [ "computeArrangeSpace", "structZenitUI_1_1ScrollController.html#a17ba9feac3ceeb34094bc2544db700dc", null ],
-      [ "drawScrollbar", "structZenitUI_1_1ScrollController.html#a8197ec70351c1104c61d7985f05a8a50", null ],
+      [ "drawScrollbar", "structZenitUI_1_1ScrollController.html#a56aa4a41e55c7330afab2182f5a90885", null ],
       [ "horizontalThumb", "structZenitUI_1_1ScrollController.html#a91adcacaa7e90116c259f17873c0a0df", null ],
       [ "needsFullArrange", "structZenitUI_1_1ScrollController.html#afa201b517d3bc353fd00b86273ce2778", null ],
+      [ "reservedGutter", "structZenitUI_1_1ScrollController.html#a9fdfc6e0cfd1852ac9269fdcdf959c16", null ],
       [ "reset", "structZenitUI_1_1ScrollController.html#a6700755680ff93b8a479559c4184fb25", null ],
       [ "resetIfOverflowChanged", "structZenitUI_1_1ScrollController.html#a0db333c62c79f56ab04bc037b2ed5413", null ],
+      [ "syncGutter", "structZenitUI_1_1ScrollController.html#a9adbaed453df2324451863deff63b199", null ],
       [ "tickInput", "structZenitUI_1_1ScrollController.html#acbdbe9473b24f729c91fb4a17974d0da", null ],
       [ "updateMaxScroll", "structZenitUI_1_1ScrollController.html#abf98a740dc0fbc853445e993d207292b", null ],
       [ "verticalThumb", "structZenitUI_1_1ScrollController.html#a299d89b7544613850412c9b371926def", null ]
@@ -305,6 +310,7 @@ var group__grp__core =
       [ "detachAllRoots", "structZenitUI_1_1UIContext.html#a89695a2fabc5b4cccdb883a604405800", null ],
       [ "detachBackend", "structZenitUI_1_1UIContext.html#a06a3a3e21c6249d6fd298c9a84b1dd81", null ],
       [ "dragGhost", "structZenitUI_1_1UIContext.html#a0f89fcabb28c3d6ccfbd98bb5faa5dee", null ],
+      [ "effectivePixelScale", "structZenitUI_1_1UIContext.html#ada05f56e391886e6ed5b01608462d55e", null ],
       [ "endFrame", "structZenitUI_1_1UIContext.html#a6c789023ad9f0c5e9960e3d62050beec", null ],
       [ "getCullingClip", "structZenitUI_1_1UIContext.html#a510ee97a57a08b49054a057e7124b523", null ],
       [ "getEffect", "structZenitUI_1_1UIContext.html#abe048ae2777827fb25cfaa1a2882aaaa", null ],

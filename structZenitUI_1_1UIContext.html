@@ -30,7 +30,7 @@
  <tbody>
  <tr id="projectrow">
   <td id="projectalign">
-   <div id="projectname">ZenitUI<span id="projectnumber">&#160;1.0.2</span>
+   <div id="projectname">ZenitUI<span id="projectnumber">&#160;1.1.0</span>
    </div>
    <div id="projectbrief">Retained-mode C++20 UI framework</div>
   </td>
@@ -204,13 +204,16 @@ void&#160;</td><td class="memItemRight" valign="bottom"><b>setTextInputRect</b> 
 <tr class="memdesc:a87479c813c8b5b72cb0b0362559f41a6"><td class="mdescLeft">&#160;</td><td class="mdescRight">Clear cached IME rect state (e.g.  <br /></td></tr>
 <tr class="memitem:a510ee97a57a08b49054a057e7124b523" id="r_a510ee97a57a08b49054a057e7124b523"><td class="memItemLeft" align="right" valign="top"><a id="a510ee97a57a08b49054a057e7124b523" name="a510ee97a57a08b49054a057e7124b523"></a>
 <a class="el" href="structZenitUI_1_1Rect.html">Rect</a>&#160;</td><td class="memItemRight" valign="bottom"><b>getCullingClip</b> () const</td></tr>
-<tr class="memdesc:a510ee97a57a08b49054a057e7124b523"><td class="mdescLeft">&#160;</td><td class="mdescRight">Active screen-space clip rect used by <span class="tt"><a class="el" href="classZenitUI_1_1Layout.html#a88571f053d662594f49e1a3d8014dec2" title="Draw the node and its children.">Layout::draw()</a></span> for off-screen culling. <br /></td></tr>
+<tr class="memdesc:a510ee97a57a08b49054a057e7124b523"><td class="mdescLeft">&#160;</td><td class="mdescRight">Active screen-space clip rect used by <span class="tt">Layout::drawLayer()</span> for off-screen layer sizing. <br /></td></tr>
 <tr class="memitem:af46e1d0a630ee359800426ed23ca9014" id="r_af46e1d0a630ee359800426ed23ca9014"><td class="memItemLeft" align="right" valign="top"><a id="af46e1d0a630ee359800426ed23ca9014" name="af46e1d0a630ee359800426ed23ca9014"></a>
 void&#160;</td><td class="memItemRight" valign="bottom"><b>pushLayerTarget</b> (<a class="el" href="structZenitUI_1_1TargetHandle.html">TargetHandle</a> t, float targetScale=1.0f)</td></tr>
 <tr class="memdesc:af46e1d0a630ee359800426ed23ca9014"><td class="mdescLeft">&#160;</td><td class="mdescRight">Push an off-screen target while preserving the root screen-space culling clip. <br /></td></tr>
 <tr class="memitem:ae4e40fe3770dfbdf1ac1dc7db2587887" id="r_ae4e40fe3770dfbdf1ac1dc7db2587887"><td class="memItemLeft" align="right" valign="top"><a id="ae4e40fe3770dfbdf1ac1dc7db2587887" name="ae4e40fe3770dfbdf1ac1dc7db2587887"></a>
 void&#160;</td><td class="memItemRight" valign="bottom"><b>popLayerTarget</b> ()</td></tr>
 <tr class="memdesc:ae4e40fe3770dfbdf1ac1dc7db2587887"><td class="mdescLeft">&#160;</td><td class="mdescRight">Pop an off-screen target pushed via <span class="tt"><a class="el" href="#af46e1d0a630ee359800426ed23ca9014" title="Push an off-screen target while preserving the root screen-space culling clip.">pushLayerTarget</a></span>. <br /></td></tr>
+<tr class="memitem:ada05f56e391886e6ed5b01608462d55e" id="r_ada05f56e391886e6ed5b01608462d55e"><td class="memItemLeft" align="right" valign="top"><a id="ada05f56e391886e6ed5b01608462d55e" name="ada05f56e391886e6ed5b01608462d55e"></a>
+float&#160;</td><td class="memItemRight" valign="bottom"><b>effectivePixelScale</b> () const noexcept</td></tr>
+<tr class="memdesc:ada05f56e391886e6ed5b01608462d55e"><td class="mdescLeft">&#160;</td><td class="mdescRight">Effective physical-pixel scale for the current draw target (layer scale inside targets, dpiScale on main framebuffer). <br /></td></tr>
 <tr class="memitem:ac65b879662445e21ba0c08c1ff693422" id="r_ac65b879662445e21ba0c08c1ff693422"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ac65b879662445e21ba0c08c1ff693422">beginFrame</a> (float delta_time)</td></tr>
 <tr class="memdesc:ac65b879662445e21ba0c08c1ff693422"><td class="mdescLeft">&#160;</td><td class="mdescRight">Advance the frame: pull platform state and reset one-shot flags.  <br /></td></tr>
 <tr class="memitem:a6c789023ad9f0c5e9960e3d62050beec" id="r_a6c789023ad9f0c5e9960e3d62050beec"><td class="memItemLeft" align="right" valign="top"><a id="a6c789023ad9f0c5e9960e3d62050beec" name="a6c789023ad9f0c5e9960e3d62050beec"></a>

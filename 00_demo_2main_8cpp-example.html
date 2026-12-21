@@ -30,7 +30,7 @@
  <tbody>
  <tr id="projectrow">
   <td id="projectalign">
-   <div id="projectname">ZenitUI<span id="projectnumber">&#160;1.0.2</span>
+   <div id="projectname">ZenitUI<span id="projectnumber">&#160;1.1.0</span>
    </div>
    <div id="projectbrief">Retained-mode C++20 UI framework</div>
   </td>
@@ -96,8 +96,7 @@ $(function(){initNavTree('00_demo_2main_8cpp-example.html','',''); });
   <div class="headertitle"><div class="title">00_demo/main.cpp</div></div>
 </div><!--header-->
 <div class="contents">
-<p>Flagship ZenitUI showcase: live Dark/Light theming, ZMarkup prefabs &amp; keyed Each, Bindable&lt;T&gt;, UTF-8 TextArea, 10k-row VirtualView, portals, filters, and CanvasLayout.</p>
-<p>Flagship ZenitUI showcase: live Dark/Light theming, ZMarkup prefabs &amp; keyed Each, Bindable&lt;T&gt;, UTF-8 TextArea, 10k-row VirtualView, portals, filters, and CanvasLayout. 
+<p>Flagship ZenitUI showcase: live Dark/Light theming, ZMarkup prefabs &amp; keyed Each, Bindable&lt;T&gt;, UTF-8 TextArea, 10k-row VirtualView, portals, filters, and CanvasLayout.  
 <div class="zenit-demo-card" data-demo-url="demos/00_demo/index.html">
   <style>
     .zenit-demo-card {
@@ -866,8 +865,8 @@ ShowcaseApp.hpp</h3>
 <div class="line"><span class="stringliteral">                    Button@jump-end &quot;Bottom&quot;</span></div>
 <div class="line"><span class="stringliteral">                }</span></div>
 <div class="line"><span class="stringliteral"></span> </div>
-<div class="line"><span class="stringliteral">                HStack.row-wrap justify=&quot;space-between&quot; {</span></div>
-<div class="line"><span class="stringliteral">                    Text.muted@exp-range wrap &quot;Visible: --&quot;</span></div>
+<div class="line"><span class="stringliteral">                HStack.exp-toolbar {</span></div>
+<div class="line"><span class="stringliteral">                    Text.muted.exp-range-lbl@exp-range &quot;Visible: --&quot;</span></div>
 <div class="line"><span class="stringliteral">                    Stack.nineslice-box@nineslice-badge {</span></div>
 <div class="line"><span class="stringliteral">                        Text &quot;Nine-Slice Badge (npatches_y.png)&quot;</span></div>
 <div class="line"><span class="stringliteral">                    }</span></div>
@@ -1268,8 +1267,8 @@ ShowcaseApp.hpp</h3>
 <div class="ttc" id="aclassZenitUI_1_1Bindable_html_aa3a38e540a078ff4c08c5f3d8169abb8"><div class="ttname"><a href="classZenitUI_1_1Bindable.html#aa3a38e540a078ff4c08c5f3d8169abb8">ZenitUI::Bindable::onChanged</a></div><div class="ttdeci">Subscription onChanged(std::function&lt; void(const T &amp;)&gt; cb, bool fireImmediately=false)</div><div class="ttdoc">Register a callback fired on value changes.</div><div class="ttdef"><b>Definition</b> Bindable.hpp:176</div></div>
 <div class="ttc" id="aclassZenitUI_1_1Bindable_html_ab2c8f6a6ce1689ab5296dc09d408ff80"><div class="ttname"><a href="classZenitUI_1_1Bindable.html#ab2c8f6a6ce1689ab5296dc09d408ff80">ZenitUI::Bindable::set</a></div><div class="ttdeci">void set(T v)</div><div class="ttdoc">Replace the value and notify subscribers if it changed.</div><div class="ttdef"><b>Definition</b> Bindable.hpp:155</div></div>
 <div class="ttc" id="aclassZenitUI_1_1Bindable_html_ac31f0825f52c01c1c761c2d3bd957b0f"><div class="ttname"><a href="classZenitUI_1_1Bindable.html#ac31f0825f52c01c1c761c2d3bd957b0f">ZenitUI::Bindable::bindTo</a></div><div class="ttdeci">Subscription bindTo(std::weak_ptr&lt; W &gt; widget, void(W::*method)(Arg), bool fireImmediately=false)</div><div class="ttdoc">Bind this value to a widget method.</div><div class="ttdef"><b>Definition</b> Bindable.hpp:211</div></div>
-<div class="ttc" id="aclassZenitUI_1_1Layout_html"><div class="ttname"><a href="classZenitUI_1_1Layout.html">ZenitUI::Layout</a></div><div class="ttdoc">The base node type: tree, style, layout, input, scroll, render.</div><div class="ttdef"><b>Definition</b> Layout.hpp:154</div></div>
-<div class="ttc" id="aclassZenitUI_1_1TLayout_html_ab3bf0250bf5a974c4ba752ad95bc7ba0"><div class="ttname"><a href="classZenitUI_1_1TLayout.html#ab3bf0250bf5a974c4ba752ad95bc7ba0">ZenitUI::TLayout&lt; TextArea &gt;::create</a></div><div class="ttdeci">static std::shared_ptr&lt; TextArea &gt; create(Args &amp;&amp;...args)</div><div class="ttdef"><b>Definition</b> Layout.hpp:1410</div></div>
+<div class="ttc" id="aclassZenitUI_1_1Layout_html"><div class="ttname"><a href="classZenitUI_1_1Layout.html">ZenitUI::Layout</a></div><div class="ttdoc">The base node type: tree, style, layout, input, scroll, render.</div><div class="ttdef"><b>Definition</b> Layout.hpp:156</div></div>
+<div class="ttc" id="aclassZenitUI_1_1TLayout_html_ab3bf0250bf5a974c4ba752ad95bc7ba0"><div class="ttname"><a href="classZenitUI_1_1TLayout.html#ab3bf0250bf5a974c4ba752ad95bc7ba0">ZenitUI::TLayout&lt; TextArea &gt;::create</a></div><div class="ttdeci">static std::shared_ptr&lt; TextArea &gt; create(Args &amp;&amp;...args)</div><div class="ttdef"><b>Definition</b> Layout.hpp:1443</div></div>
 <div class="ttc" id="aclassZenitUI_1_1UI_1_1Checkbox_html"><div class="ttname"><a href="classZenitUI_1_1UI_1_1Checkbox.html">ZenitUI::UI::Checkbox</a></div><div class="ttdoc">A checkbox with a custom-painted check mark.</div><div class="ttdef"><b>Definition</b> Checkbox.hpp:29</div></div>
 <div class="ttc" id="aclassZenitUI_1_1UI_1_1Dropdown_html"><div class="ttname"><a href="classZenitUI_1_1UI_1_1Dropdown.html">ZenitUI::UI::Dropdown</a></div><div class="ttdoc">A single-select dropdown.</div><div class="ttdef"><b>Definition</b> Dropdown.hpp:53</div></div>
 <div class="ttc" id="aclassZenitUI_1_1UI_1_1ProgressBar_html"><div class="ttname"><a href="classZenitUI_1_1UI_1_1ProgressBar.html">ZenitUI::UI::ProgressBar</a></div><div class="ttdoc">A value-in-[0, 1] progress indicator.</div><div class="ttdef"><b>Definition</b> ProgressBar.hpp:29</div></div>
@@ -1765,6 +1764,25 @@ Dropdown {
 }
 
 /* ---- Explorer (VirtualView + Nine-Slice) ------------------------------ */
+
+.exp-toolbar {
+    width: 100%;
+    align-items: center;
+    justify: space-between;
+    gap: 12px;
+}
+.exp-range-lbl {
+    grow: 1;
+    shrink: 1;
+    flex-basis: 0px;
+    min-width: 0;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+.nineslice-box {
+    shrink: 0;
+}
+
 .virtual-host {
     width: 100%;
     grow: 1;

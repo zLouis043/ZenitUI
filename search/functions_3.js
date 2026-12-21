@@ -21,6 +21,6 @@ var searchData=
   ['drainevents_18',['drainEvents',['../classZenitUI_1_1InputAccumulator.html#a1f9405852e1d134986616446fc026a74',1,'ZenitUI::InputAccumulator::drainEvents()'],['../classZenitUI_1_1InputAccumulator.html#ac91def571e29dfcbee36f5e3fc89b836',1,'ZenitUI::InputAccumulator::drainEvents(std::vector&lt; int &gt; liveHeldKeys)']]],
   ['drainpointer_19',['drainPointer',['../classZenitUI_1_1InputAccumulator.html#a0f0da9c711157ad97f71650c2916674a',1,'ZenitUI::InputAccumulator::drainPointer()'],['../classZenitUI_1_1InputAccumulator.html#a6b7a2fd4180929e0fd65dfc9915c1b45',1,'ZenitUI::InputAccumulator::drainPointer(Vec2 livePos, const ButtonDownArray &amp;liveDown)']]],
   ['draw_20',['draw',['../classZenitUI_1_1UI_1_1CanvasLayout.html#a0bb9819bcf7ca084abf66ef6996287ff',1,'ZenitUI::UI::CanvasLayout::draw()'],['../classZenitUI_1_1Layout.html#a88571f053d662594f49e1a3d8014dec2',1,'ZenitUI::Layout::draw()'],['../classZenitUI_1_1TextEngine.html#a665df9ad38e909fd30d5db78d636a360',1,'ZenitUI::TextEngine::draw()']]],
-  ['drawscrollbar_21',['drawScrollbar',['../structZenitUI_1_1ScrollController.html#a8197ec70351c1104c61d7985f05a8a50',1,'ZenitUI::ScrollController']]],
+  ['drawscrollbar_21',['drawScrollbar',['../structZenitUI_1_1ScrollController.html#a56aa4a41e55c7330afab2182f5a90885',1,'ZenitUI::ScrollController']]],
   ['dropdown_22',['Dropdown',['../classZenitUI_1_1UI_1_1Dropdown.html#a7a7c8ba623f70f9e842e900c3ce1e56b',1,'ZenitUI::UI::Dropdown']]]
 ];

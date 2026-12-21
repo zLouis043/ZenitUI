@@ -8,7 +8,7 @@ var searchData=
   ['unmount_5',['unmount',['../structZenitUI_1_1UIContext.html#a35d7e7331aa90603d52036941bb75446',1,'ZenitUI::UIContext::unmount(Layout &amp;root)'],['../structZenitUI_1_1UIContext.html#a1efe51bf941e4d8b5ad7566ab288bc78',1,'ZenitUI::UIContext::unmount()']]],
   ['unregisterprefab_6',['unregisterPrefab',['../classZenitUI_1_1ZMarkup_1_1Registry.html#a9b8a1f60b9854df6ed560577904bf50e',1,'ZenitUI::ZMarkup::Registry']]],
   ['unsubscribe_7',['unsubscribe',['../classZenitUI_1_1Bindable_1_1Subscription.html#ad5e208867a20c3859fd6a5fda21b2756',1,'ZenitUI::Bindable::Subscription']]],
-  ['update_8',['update',['../classZenitUI_1_1Inspector.html#adf4038f868fdcc5f82af5690feb54889',1,'ZenitUI::Inspector::update()'],['../classZenitUI_1_1Layout.html#a07a63785ef109234f1db33077f91e305',1,'ZenitUI::Layout::update()']]],
+  ['update_8',['update',['../classZenitUI_1_1Inspector.html#adf4038f868fdcc5f82af5690feb54889',1,'ZenitUI::Inspector::update()'],['../classZenitUI_1_1Layout.html#a73937edac1d2da7f8e4528e5962e7881',1,'ZenitUI::Layout::update()']]],
   ['updateflags_9',['updateFlags',['../structZenitUI_1_1InputController.html#a5e09454c72c2349823e6e39162292465',1,'ZenitUI::InputController']]],
   ['updatemaxscroll_10',['updateMaxScroll',['../structZenitUI_1_1ScrollController.html#abf98a740dc0fbc853445e993d207292b',1,'ZenitUI::ScrollController']]],
   ['updatetree_11',['updateTree',['../classZenitUI_1_1Layout.html#abbc59a92125d89a5b1600c8d2a4e156e',1,'ZenitUI::Layout']]]
