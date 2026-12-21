@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1797456775208,
+  "lastUpdate": 1797858394958,
   "repoUrl": "https://github.com/zLouis043/ZenitUI",
   "entries": {
     "ZenitUI backend benchmarks (Raylib & SDL3)": [
@@ -221,6 +221,80 @@ window.BENCHMARK_DATA = {
           {
             "name": "sdl3_opengl.frame.filters_10",
             "value": 2575.85,
+            "unit": "us"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "louis.003.lt@gmail.com",
+            "name": "Luigi Inquieto",
+            "username": "zLouis043"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "d7a9bc63e7816c00fa78d434143be327c68bf446",
+          "message": "Merge pull request #32 from zLouis043/development\n\nRelease v1.1.0",
+          "timestamp": "2026-12-21T13:53:50+01:00",
+          "tree_id": "257eabda6b043526e0ddec721a3631b0c6f0b155",
+          "url": "https://github.com/zLouis043/ZenitUI/commit/d7a9bc63e7816c00fa78d434143be327c68bf446"
+        },
+        "date": 1797858392182,
+        "tool": "customSmallerIsBetter",
+        "benches": [
+          {
+            "name": "raylib.frame.static_dashboard",
+            "value": 6019.77,
+            "unit": "us"
+          },
+          {
+            "name": "raylib.render.static_dashboard",
+            "value": 5998.41,
+            "unit": "us"
+          },
+          {
+            "name": "raylib.frame.rounded_cards_200",
+            "value": 15224.8,
+            "unit": "us"
+          },
+          {
+            "name": "raylib.frame.virtual_scroll_10k",
+            "value": 5159.59,
+            "unit": "us"
+          },
+          {
+            "name": "raylib.frame.filters_10",
+            "value": 2741.74,
+            "unit": "us"
+          },
+          {
+            "name": "sdl3_opengl.frame.static_dashboard",
+            "value": 10040.9,
+            "unit": "us"
+          },
+          {
+            "name": "sdl3_opengl.render.static_dashboard",
+            "value": 9967.45,
+            "unit": "us"
+          },
+          {
+            "name": "sdl3_opengl.frame.rounded_cards_200",
+            "value": 10400.8,
+            "unit": "us"
+          },
+          {
+            "name": "sdl3_opengl.frame.virtual_scroll_10k",
+            "value": 9467.38,
+            "unit": "us"
+          },
+          {
+            "name": "sdl3_opengl.frame.filters_10",
+            "value": 2853.08,
             "unit": "us"
           }
         ]
