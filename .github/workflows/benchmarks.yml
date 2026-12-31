@@ -4,7 +4,7 @@ on:
   push:
     branches: [ "main", "master" ]
   pull_request:
-    branches: [ "main", "master" ]
+    branches: [ "main", "master", "development" ]
   workflow_dispatch:
 
 concurrency:
@@ -13,8 +13,9 @@ concurrency:
 
 jobs:
   bench:
-    name: Run benchmarks
-    runs-on: ubuntu-latest
+    name: Core benchmarks
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
 
     permissions:
       contents: write
@@ -32,23 +33,87 @@ jobs:
             build/_deps/freetype-src
             build/_deps/harfbuzz-src
             build/_deps/sheenbidi-src
-          key: core-deps-${{ runner.os }}-${{ hashFiles('CMakeLists.txt') }}
+            build/_deps/lunasvg-src
+          key: core-deps-v2-${{ runner.os }}-${{ hashFiles('CMakeLists.txt') }}
+          restore-keys: |
+            core-deps-v2-${{ runner.os }}-
 
       - name: Install build dependencies
         run: |
-          sudo apt-get update
-          sudo apt-get install -y build-essential cmake ninja-build
+          sudo apt-get -o Acquire::Retries=3 update
+          sudo apt-get -o Acquire::Retries=3 install -y build-essential cmake ninja-build python3
 
-      - name: Build library and benchmark
+      - name: Build HEAD benchmark
         run: make -j4 bench
 
-      - name: Run benchmark
-        run: ./build/benchmarks/bin/bench --json > benchmark-output.json
+      # --- Pull Request: Interleaved A/B against PR base on the same runner ---
+      - name: Build BASE benchmark (PR worktree)
+        if: github.event_name == 'pull_request'
+        run: |
+          git fetch --no-tags --depth=1 origin "${{ github.event.pull_request.base.sha }}"
+          git worktree add --detach ../zenit-base "${{ github.event.pull_request.base.sha }}"
+          mkdir -p ../zenit-base/build/_deps
+          for d in build/_deps/*-src; do
+            [ -d "$d" ] && cp -a "$d" ../zenit-base/build/_deps/
+          done
+          make -C ../zenit-base -j4 bench
 
-      - name: Show benchmark output
-        run: cat benchmark-output.json
+      - name: Run interleaved A/B core benchmarks
+        if: github.event_name == 'pull_request'
+        run: |
+          python3 tools/bench_ab.py \
+            --title "Core Benchmarks (CPU)" \
+            --base ../zenit-base/build/benchmarks/bin/bench \
+            --head build/benchmarks/bin/bench \
+            --base-cwd ../zenit-base \
+            --head-cwd . \
+            --rounds 7 \
+            --repeats 1 \
+            --threshold 12 \
+            --pin-core 0 \
+            --md-out bench-core-report.md
+          cat bench-core-report.md >> "$GITHUB_STEP_SUMMARY"
 
-      - name: Store benchmark result (push)
+      - name: Post or update PR comment (core)
+        if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const fs = require('fs');
+            const marker = '<!-- zenitui-bench-ab:core -->';
+            const report = fs.readFileSync('bench-core-report.md', 'utf8');
+            const body = `${marker}\n${report}\n<sub>Base: \`${context.payload.pull_request.base.sha.slice(0, 7)}\` · PR: \`${context.payload.pull_request.head.sha.slice(0, 7)}\` · Runner: \`ubuntu-24.04\`</sub>`;
+            const { data: comments } = await github.rest.issues.listComments({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              issue_number: context.issue.number,
+              per_page: 100,
+            });
+            const existing = comments.find(c => c.body && c.body.includes(marker));
+            if (existing) {
+              await github.rest.issues.updateComment({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                comment_id: existing.id,
+                body,
+              });
+            } else {
+              await github.rest.issues.createComment({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                issue_number: context.issue.number,
+                body,
+              });
+            }
+
+      # --- Push to master/main (or manual): auto-generate historical baseline ---
+      - name: Run benchmark (release baseline)
+        if: github.event_name != 'pull_request'
+        run: |
+          taskset -c 0 ./build/benchmarks/bin/bench --json --repeats 5 --out benchmark-output.json
+          cat benchmark-output.json
+
+      - name: Store benchmark baseline on gh-pages
         if: github.event_name == 'push'
         uses: benchmark-action/github-action-benchmark@v1
         with:
@@ -60,24 +125,11 @@ jobs:
           gh-pages-branch: gh-pages
           benchmark-data-dir-path: dev/bench
 
-      - name: Store benchmark result (PR comment)
-        if: github.event_name == 'pull_request'
-        uses: benchmark-action/github-action-benchmark@v1
-        with:
-          name: ZenitUI benchmarks
-          tool: 'customSmallerIsBetter'
-          output-file-path: benchmark-output.json
-          github-token: ${{ secrets.GITHUB_TOKEN }}
-          auto-push: false
-          comment-on-alert: true
-          alert-threshold: '150%'
-          fail-on-alert: false
-          summary-always: true
-
   bench-backends:
-    name: Run real-backend benchmarks (Raylib & SDL3)
+    name: Backend benchmarks (Raylib, SDL3-GL, SDL3-Vulkan)
     needs: bench
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
 
     permissions:
       contents: write
@@ -87,6 +139,8 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v5
+        with:
+          fetch-depth: ${{ github.event_name == 'pull_request' && 0 || 1 }}
 
       - name: Cache FetchContent sources (core + backends)
         uses: actions/cache@v5
@@ -95,75 +149,156 @@ jobs:
             build/_deps/freetype-src
             build/_deps/harfbuzz-src
             build/_deps/sheenbidi-src
+            build/_deps/lunasvg-src
             build/_deps/raylib-src
             build/_deps/sdl3-src
-          key: examples-deps-${{ runner.os }}-${{ hashFiles('CMakeLists.txt', 'backends/**/CMakeLists.txt') }}
-          
-      - name: Install build, Xvfb & Mesa software GL dependencies
+            build/_deps/vulkan_headers-src
+          key: bench-backends-deps-v2-${{ runner.os }}-${{ hashFiles('CMakeLists.txt', 'backends/**/CMakeLists.txt') }}
+          restore-keys: |
+            bench-backends-deps-v2-${{ runner.os }}-
+
+      - name: Install build, Xvfb, Mesa llvmpipe & Vulkan lavapipe
         run: |
-          sudo apt-get update
-          sudo apt-get install -y \
+          sudo apt-get -o Acquire::Retries=3 update
+          sudo apt-get -o Acquire::Retries=3 install -y \
             build-essential cmake ninja-build pkg-config python3 \
             xvfb mesa-utils libgl1-mesa-dev libgl1-mesa-dri \
+            libvulkan1 mesa-vulkan-drivers \
             libx11-dev libxext-dev libxrandr-dev libxinerama-dev \
             libxcursor-dev libxi-dev libxfixes-dev libxss-dev libxkbcommon-dev
 
-      - name: Build Raylib backend benchmark
-        run: make -j4 bench-backend BACKEND=raylib
-
-      - name: Run Raylib backend benchmark (Xvfb + llvmpipe)
-        env:
-          LIBGL_ALWAYS_SOFTWARE: "1"
-          GALLIUM_DRIVER: llvmpipe
+      - name: Build HEAD backend benchmarks
         run: |
-          xvfb-run -a -s "-screen 0 1280x720x24" \
-            ./build/benchmarks/bin/bench_raylib --json --out bench-raylib.json
+          make -j4 bench-backend BACKEND=raylib
+          make -j4 bench-backend BACKEND=sdl3_opengl
+          make -j4 bench-backend BACKEND=sdl3_vulkan
 
-      - name: Build SDL3+OpenGL backend benchmark
-        run: make -j4 bench-backend BACKEND=sdl3_opengl
-
-      - name: Run SDL3+OpenGL backend benchmark (Xvfb + llvmpipe)
-        env:
-          LIBGL_ALWAYS_SOFTWARE: "1"
-          GALLIUM_DRIVER: llvmpipe
-          SDL_VIDEODRIVER: x11
+      # --- Pull Request: Interleaved A/B per backend ---
+      - name: Build BASE backend benchmarks (PR worktree)
+        if: github.event_name == 'pull_request'
         run: |
-          xvfb-run -a -s "-screen 0 1280x720x24" \
-            ./build/benchmarks/bin/bench_sdl3_opengl --json --out bench-sdl3-opengl.json
+          git fetch --no-tags --depth=1 origin "${{ github.event.pull_request.base.sha }}"
+          git worktree add --detach ../zenit-base "${{ github.event.pull_request.base.sha }}"
+          mkdir -p ../zenit-base/build/_deps
+          for d in build/_deps/*-src; do
+            [ -d "$d" ] && cp -a "$d" ../zenit-base/build/_deps/
+          done
+          make -C ../zenit-base -j4 bench-backend BACKEND=raylib
+          make -C ../zenit-base -j4 bench-backend BACKEND=sdl3_opengl
+          make -C ../zenit-base -j4 bench-backend BACKEND=sdl3_vulkan
 
-      - name: Merge backend benchmark JSONs
+      - name: Run interleaved A/B backend benchmarks
+        if: github.event_name == 'pull_request'
         run: |
+          ls -la /usr/share/vulkan/icd.d/
+          LVP_ICD="$(ls /usr/share/vulkan/icd.d/*lvp*.json | head -n 1)"
+          echo "Using Lavapipe ICD: $LVP_ICD"
+          XVFB="xvfb-run -a -s '-screen 0 1280x720x24'"
+
+          LIBGL_ALWAYS_SOFTWARE=1 GALLIUM_DRIVER=llvmpipe \
+            python3 tools/bench_ab.py \
+              --title "Raylib (Xvfb + llvmpipe)" \
+              --base ../zenit-base/build/benchmarks/bin/bench_raylib \
+              --head build/benchmarks/bin/bench_raylib \
+              --base-cwd ../zenit-base --head-cwd . \
+              --rounds 5 --repeats 1 --threshold 20 \
+              --wrapper "$XVFB" \
+              --md-out md-raylib.md
+
+          LIBGL_ALWAYS_SOFTWARE=1 GALLIUM_DRIVER=llvmpipe SDL_VIDEODRIVER=x11 \
+            python3 tools/bench_ab.py \
+              --title "SDL3 + OpenGL (Xvfb + llvmpipe)" \
+              --base ../zenit-base/build/benchmarks/bin/bench_sdl3_opengl \
+              --head build/benchmarks/bin/bench_sdl3_opengl \
+              --base-cwd ../zenit-base --head-cwd . \
+              --rounds 5 --repeats 1 --threshold 20 \
+              --wrapper "$XVFB" \
+              --md-out md-gl.md
+
+          SDL_VIDEODRIVER=x11 VK_DRIVER_FILES="$LVP_ICD" VK_ICD_FILENAMES="$LVP_ICD" \
+            python3 tools/bench_ab.py \
+              --title "SDL3 + Vulkan (Xvfb + lavapipe)" \
+              --base ../zenit-base/build/benchmarks/bin/bench_sdl3_vulkan \
+              --head build/benchmarks/bin/bench_sdl3_vulkan \
+              --base-cwd ../zenit-base --head-cwd . \
+              --rounds 5 --repeats 1 --threshold 20 \
+              --wrapper "$XVFB" \
+              --md-out md-vk.md
+
+          cat md-raylib.md md-gl.md md-vk.md > bench-backends-report.md
+          cat bench-backends-report.md >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Post or update PR comment (backends)
+        if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const fs = require('fs');
+            const marker = '<!-- zenitui-bench-ab:backends -->';
+            const report = fs.readFileSync('bench-backends-report.md', 'utf8');
+            const body = `${marker}\n${report}\n<sub>Base: \`${context.payload.pull_request.base.sha.slice(0, 7)}\` · PR: \`${context.payload.pull_request.head.sha.slice(0, 7)}\` · Runner: \`ubuntu-24.04\` (Mesa software GL/Vulkan)</sub>`;
+            const { data: comments } = await github.rest.issues.listComments({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              issue_number: context.issue.number,
+              per_page: 100,
+            });
+            const existing = comments.find(c => c.body && c.body.includes(marker));
+            if (existing) {
+              await github.rest.issues.updateComment({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                comment_id: existing.id,
+                body,
+              });
+            } else {
+              await github.rest.issues.createComment({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                issue_number: context.issue.number,
+                body,
+              });
+            }
+
+      # --- Push to master/main (or manual): auto-generate historical baseline ---
+      - name: Run backend benchmarks (release baseline)
+        if: github.event_name != 'pull_request'
+        run: |
+          ls -la /usr/share/vulkan/icd.d/
+          LVP_ICD="$(ls /usr/share/vulkan/icd.d/*lvp*.json | head -n 1)"
+          echo "Using Lavapipe ICD: $LVP_ICD"
+
+          LIBGL_ALWAYS_SOFTWARE=1 GALLIUM_DRIVER=llvmpipe \
+            xvfb-run -a -s "-screen 0 1280x720x24" \
+            ./build/benchmarks/bin/bench_raylib --json --repeats 5 --out bench-raylib.json
+
+          LIBGL_ALWAYS_SOFTWARE=1 GALLIUM_DRIVER=llvmpipe SDL_VIDEODRIVER=x11 \
+            xvfb-run -a -s "-screen 0 1280x720x24" \
+            ./build/benchmarks/bin/bench_sdl3_opengl --json --repeats 5 --out bench-sdl3-opengl.json
+
+          SDL_VIDEODRIVER=x11 VK_DRIVER_FILES="$LVP_ICD" VK_ICD_FILENAMES="$LVP_ICD" \
+            xvfb-run -a -s "-screen 0 1280x720x24" \
+            ./build/benchmarks/bin/bench_sdl3_vulkan --json --repeats 5 --out bench-sdl3-vulkan.json
+
           python3 -c '
           import json
-          with open("bench-raylib.json") as f1, open("bench-sdl3-opengl.json") as f2:
-              merged = json.load(f1) + json.load(f2)
+          merged = []
+          for p in ("bench-raylib.json", "bench-sdl3-opengl.json", "bench-sdl3-vulkan.json"):
+              with open(p) as f:
+                  merged.extend(json.load(f))
           with open("benchmark-backends-output.json", "w") as out:
               json.dump(merged, out, indent=2)
           '
           cat benchmark-backends-output.json
 
-      - name: Store backend benchmark result (push)
+      - name: Store backend benchmark baseline on gh-pages
         if: github.event_name == 'push'
         uses: benchmark-action/github-action-benchmark@v1
         with:
-          name: ZenitUI backend benchmarks (Raylib & SDL3)
+          name: ZenitUI backend benchmarks (Raylib, SDL3-GL & SDL3-Vulkan)
           tool: 'customSmallerIsBetter'
           output-file-path: benchmark-backends-output.json
           github-token: ${{ secrets.GITHUB_TOKEN }}
           auto-push: true
           gh-pages-branch: gh-pages
           benchmark-data-dir-path: dev/bench-backends
-
-      - name: Store backend benchmark result (PR comment)
-        if: github.event_name == 'pull_request'
-        uses: benchmark-action/github-action-benchmark@v1
-        with:
-          name: ZenitUI backend benchmarks (Raylib & SDL3)
-          tool: 'customSmallerIsBetter'
-          output-file-path: benchmark-backends-output.json
-          github-token: ${{ secrets.GITHUB_TOKEN }}
-          auto-push: false
-          comment-on-alert: true
-          alert-threshold: '150%'
-          fail-on-alert: false
-          summary-always: true
