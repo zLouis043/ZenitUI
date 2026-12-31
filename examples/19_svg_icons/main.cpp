@@ -231,7 +231,7 @@ static constexpr const char *kMarkup = R"zm(
                     ImageContainer src="logo" fit="contain" width="52px" height="52px"
                     VStack flex="1" min-width="0px" gap="2px" {
                         Text.title wrap="true" "Vector SVG & HiDPI Cache"
-                        Text.muted wrap="true" "Crisp LunaSVG rasterization on demand with ObjectFit and live tinting."
+                        Text.muted wrap="true" "Crisp ThorVG rasterization on demand with ObjectFit and live tinting."
                     }
                 }
                 HStack gap="8px" wrap="true" {
@@ -372,7 +372,7 @@ int main()
 
 #if defined(ZENITUI_HAS_SVG) && ZENITUI_HAS_SVG
             state->svgDisabled.set(false);
-            ui.setTextRef("svgSupport", "SVG: LunaSVG");
+            ui.setTextRef("svgSupport", "SVG: ThorVG");
 #else
             state->svgDisabled.set(true);
             ui.setTextRef("svgSupport", "SVG: Disabled");

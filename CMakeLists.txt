@@ -16,7 +16,7 @@ option(ZENITUI_BUILD_TESTS "Build ZenitUI unit tests" ${_zenit_top_level})
 option(ZENITUI_BUILD_BACKEND "Legacy alias to enable the Raylib backend" OFF)
 option(ZENITUI_BUILD_EXAMPLES "Build ZenitUI examples" OFF)
 option(ZENITUI_BUILD_BENCHMARKS "Build ZenitUI benchmarks" OFF)
-option(ZENITUI_BUILD_INSPECTOR "Build ZenitUI runtime visual inspector (ZenitUI::Inspector)" ${_zenit_top_level})
+option(ZENITUI_BUILD_INSPECTOR "Build ZenitUI runtime visual inspecStor (ZenitUI::Inspector)" ${_zenit_top_level})
 option(ZENITUI_BUILD_APP "Build high-level plug-and-play application runner (ZenitUI::App)" OFF)
 set(ZENITUI_APP_BACKEND "auto" CACHE STRING
     "Host backend used by ZenitUI::App ('auto' selects glfw_opengl, or any registered host).")
@@ -37,9 +37,10 @@ if(NOT _zenit_text_backend STREQUAL "full" AND NOT _zenit_text_backend STREQUAL 
 endif()
 
 set(ZENITUI_ENABLE_SVG "AUTO" CACHE STRING
-    "SVG vector support via LunaSVG: 'AUTO' (ON on full builds when available/fetchable, OFF on lite), 'ON' (require), or 'OFF'.")
+    "SVG vector support via ThorVG: 'AUTO' (ON on full builds when available/fetchable, OFF on lite), 'ON' (require), or 'OFF'.")
 set_property(CACHE ZENITUI_ENABLE_SVG PROPERTY STRINGS AUTO ON OFF)
 string(TOUPPER "${ZENITUI_ENABLE_SVG}" _zenit_svg_mode)
+
 if(_zenit_svg_mode STREQUAL "TRUE" OR _zenit_svg_mode STREQUAL "1" OR _zenit_svg_mode STREQUAL "YES")
     set(_zenit_svg_mode "ON")
 elseif(_zenit_svg_mode STREQUAL "FALSE" OR _zenit_svg_mode STREQUAL "0" OR _zenit_svg_mode STREQUAL "NO")
@@ -268,74 +269,53 @@ else()
     target_compile_definitions(ZenitUI INTERFACE ZENITUI_TEXT_BACKEND_LITE=1)
 endif()
 
-# ---- Optional SVG vector backend (LunaSVG + PlutoVG) ----
+# ---- Optional SVG vector backend (ThorVG) ----
 set(_zenit_use_svg OFF)
-set(_zenit_lunasvg_target "")
-set(_zenit_lunasvg_fetched OFF)
+set(_zenit_thorvg_target "")
+set(_zenit_thorvg_fetched OFF)
 
-if(_zenit_svg_mode STREQUAL "ON" OR (_zenit_svg_mode STREQUAL "AUTO" AND _zenit_text_backend STREQUAL "full"))
-    if(TARGET lunasvg::lunasvg)
-        set(_zenit_lunasvg_target lunasvg::lunasvg)
-    elseif(TARGET lunasvg)
-        set(_zenit_lunasvg_target lunasvg)
+if(_zenit_svg_mode STREQUAL "ON" OR(_zenit_svg_mode STREQUAL "AUTO" AND _zenit_text_backend STREQUAL "full"))
+    if(TARGET thorvg::thorvg)
+        set(_zenit_thorvg_target thorvg::thorvg)
+    elseif(TARGET thorvg)
+        set(_zenit_thorvg_target thorvg)
     elseif(ZENITUI_FIND_PACKAGES)
-        find_package(lunasvg QUIET CONFIG)
-        if(TARGET lunasvg::lunasvg)
-            set(_zenit_lunasvg_target lunasvg::lunasvg)
-        elseif(TARGET lunasvg)
-            set(_zenit_lunasvg_target lunasvg)
+        find_package(thorvg QUIET CONFIG)
+
+        if(TARGET thorvg::thorvg)
+            set(_zenit_thorvg_target thorvg::thorvg)
+        elseif(TARGET thorvg)
+            set(_zenit_thorvg_target thorvg)
         endif()
     endif()
 
-    if(NOT _zenit_lunasvg_target)
+    if(NOT _zenit_thorvg_target)
         set(_zenit_can_fetch_svg OFF)
-        if(ZENITUI_ALLOW_FETCH OR (DEFINED FETCHCONTENT_SOURCE_DIR_LUNASVG AND NOT FETCHCONTENT_SOURCE_DIR_LUNASVG STREQUAL ""))
+
+        if(ZENITUI_ALLOW_FETCH OR(DEFINED FETCHCONTENT_SOURCE_DIR_THORVG AND NOT FETCHCONTENT_SOURCE_DIR_THORVG STREQUAL ""))
             set(_zenit_can_fetch_svg ON)
         endif()
 
         if(_zenit_can_fetch_svg)
-            include(FetchContent)
-            set(LUNASVG_BUILD_EXAMPLES OFF CACHE BOOL "" FORCE)
-            set(PLUTOVG_BUILD_EXAMPLES OFF CACHE BOOL "" FORCE)
-
-            FetchContent_Declare(
-                lunasvg
-                GIT_REPOSITORY https://github.com/sammycage/lunasvg.git
-                GIT_TAG v3.5.0
-                GIT_SHALLOW TRUE
-            )
-            set(_zenit_prev_log_level "${CMAKE_MESSAGE_LOG_LEVEL}")
-            set(CMAKE_MESSAGE_LOG_LEVEL WARNING)
-            FetchContent_MakeAvailable(lunasvg)
-
-            if(NOT _zenit_prev_log_level STREQUAL "")
-                set(CMAKE_MESSAGE_LOG_LEVEL "${_zenit_prev_log_level}")
-            else()
-                unset(CMAKE_MESSAGE_LOG_LEVEL)
-            endif()
-
-            if(TARGET lunasvg::lunasvg)
-                set(_zenit_lunasvg_target lunasvg::lunasvg)
-            else()
-                set(_zenit_lunasvg_target lunasvg)
-            endif()
-            set(_zenit_lunasvg_fetched ON)
+            include("${CMAKE_CURRENT_SOURCE_DIR}/cmake/ThorVG.cmake")
+            set(_zenit_thorvg_target thorvg)
+            set(_zenit_thorvg_fetched ON)
         elseif(_zenit_svg_mode STREQUAL "ON")
             message(FATAL_ERROR
-                "LunaSVG not found and ZENITUI_ALLOW_FETCH=OFF. "
-                "Install LunaSVG, provide a lunasvg::lunasvg / lunasvg target, or set ZENITUI_ENABLE_SVG=OFF.")
+                "ThorVG not found and ZENITUI_ALLOW_FETCH=OFF. "
+                "Install ThorVG, provide a thorvg::thorvg / thorvg target, or set ZENITUI_ENABLE_SVG=OFF.")
         else()
-            message(STATUS "ZenitUI: LunaSVG not found and ZENITUI_ALLOW_FETCH=OFF — building without SVG support (ZENITUI_HAS_SVG=0).")
+            message(STATUS "ZenitUI: ThorVG not found and ZENITUI_ALLOW_FETCH=OFF — building without SVG support (ZENITUI_HAS_SVG=0).")
         endif()
     endif()
 
-    if(_zenit_lunasvg_target)
+    if(_zenit_thorvg_target)
         set(_zenit_use_svg ON)
     endif()
 endif()
 
 if(_zenit_use_svg)
-    target_link_libraries(ZenitUI PRIVATE ${_zenit_lunasvg_target})
+    target_link_libraries(ZenitUI PRIVATE ${_zenit_thorvg_target})
     target_compile_definitions(ZenitUI PUBLIC ZENITUI_HAS_SVG=1)
 else()
     target_compile_definitions(ZenitUI PUBLIC ZENITUI_HAS_SVG=0)
@@ -653,6 +633,10 @@ if(ZENITUI_INSTALL)
         list(APPEND _zenit_install_deps ${_zenit_sb_target})
     endif()
 
+    if(_zenit_thorvg_fetched)
+        list(APPEND _zenit_install_deps ${_zenit_thorvg_target})
+    endif()
+
     if(_zenit_install_deps)
         install(TARGETS ${_zenit_install_deps}
             EXPORT ZenitUITargets
@@ -718,10 +702,17 @@ if(ZENITUI_INSTALL)
         set(ZENITUI_EXTERNAL_SHEENBIDI OFF)
     endif()
 
-   if(_zenit_use_svg)
+    if(_zenit_use_svg)
         set(ZENITUI_HAS_SVG_CONFIG ON)
+
+        if(_zenit_thorvg_fetched)
+            set(ZENITUI_EXTERNAL_THORVG OFF)
+        else()
+            set(ZENITUI_EXTERNAL_THORVG ON)
+        endif()
     else()
         set(ZENITUI_HAS_SVG_CONFIG OFF)
+        set(ZENITUI_EXTERNAL_THORVG OFF)
     endif()
 
     configure_package_config_file(
@@ -784,13 +775,11 @@ if(ZENITUI_INSTALL)
 
     if(_zenit_use_svg)
         string(APPEND ZENITUI_PC_CFLAGS " -DZENITUI_HAS_SVG=1")
-        if(_zenit_lunasvg_fetched)
-            list(APPEND _zenit_pc_libs_private "-llunasvg")
-            if(TARGET plutovg)
-                list(APPEND _zenit_pc_libs_private "-lplutovg")
-            endif()
+
+        if(_zenit_thorvg_fetched)
+            list(APPEND _zenit_pc_libs_private "-lthorvg")
         else()
-            list(APPEND _zenit_pc_requires_private "lunasvg")
+            list(APPEND _zenit_pc_requires_private "thorvg-1")
         endif()
     else()
         string(APPEND ZENITUI_PC_CFLAGS " -DZENITUI_HAS_SVG=0")

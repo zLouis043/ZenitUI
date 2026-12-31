@@ -33,7 +33,7 @@ jobs:
             build/_deps/freetype-src
             build/_deps/harfbuzz-src
             build/_deps/sheenbidi-src
-            build/_deps/lunasvg-src
+            build/_deps/thorvg-src
           key: core-deps-v2-${{ runner.os }}-${{ hashFiles('CMakeLists.txt') }}
           restore-keys: |
             core-deps-v2-${{ runner.os }}-
@@ -149,7 +149,7 @@ jobs:
             build/_deps/freetype-src
             build/_deps/harfbuzz-src
             build/_deps/sheenbidi-src
-            build/_deps/lunasvg-src
+            build/_deps/thorvg-src
             build/_deps/raylib-src
             build/_deps/sdl3-src
             build/_deps/vulkan_headers-src
