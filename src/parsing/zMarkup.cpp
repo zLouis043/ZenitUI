@@ -1148,12 +1148,16 @@ namespace ZenitUI::ZMarkup
 
         r.tag("ImageContainer")
             .widget("ZenitUI::UI::ImageContainer")
-            .describe("Single-texture image node (bind texture from C++ via `setTexture`).")
+            .describe("Single-texture or vector SVG image node (bind via `src`, `setTexture`, or `setSvg`).")
+            .attr<std::string>("src", "", "logo",
+                               "Logical asset name resolved from `UIContext` (SVG first, then 2D texture).")
             .attr<std::string>("fit", "fill", "contain",
                                "Fit mode: `fill`, `contain`, `cover`, `none`, or `scale-down`.")
             .create([](const Attrs &a)
                     {
                         auto img = ImageContainer::create(TextureHandle{});
+                        if (a.has("src"))
+                            img->setAsset(a.get<std::string>("src"));
                         if (a.has("fit"))
                         {
                             ObjectFit mode = ObjectFit::Fill;

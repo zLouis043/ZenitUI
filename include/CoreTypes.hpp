@@ -198,6 +198,19 @@ namespace ZenitUI
         bool valid() const { return id != 0; }
     };
 
+    /** \brief Opaque handle to a vector SVG document owned by the asset provider. */
+    struct SvgHandle
+    {
+        uint32_t id{0};
+        float width{0.0f}, height{0.0f}; ///< Intrinsic viewBox/document size in logical units.
+        bool valid() const noexcept { return id != 0; }
+        bool operator==(const SvgHandle &o) const noexcept
+        {
+            return id == o.id && width == o.width && height == o.height;
+        }
+        bool operator!=(const SvgHandle &o) const noexcept { return !(*this == o); }
+    };
+
     /** \brief Nine-slice inset values for scalable textures. */
     struct NineSlice
     {

@@ -187,27 +187,58 @@ float4 main(UberVaryings_0 input_0) : SV_TARGET
     float4 texColor_0 = zenitSampleTex_0(input_0.v_UV_0);
     float _S14 = max(0.5f * (length(ddx(input_0.v_UV_0)) + length(ddy(input_0.v_UV_0))), 0.00009999999747379f);
     float mode_0 = input_0.v_ExtraParams_0.x;
+    bool _S15;
     if(mode_0 < 0.5f)
     {
-        return texColor_0 * input_0.v_Color_0;
-    }
-    float cov_0;
-    if(mode_0 > 6.5f)
-    {
-        float cov_1 = texColor_0.w;
-        if(cov_1 <= 0.0f)
+        float4 res_0 = texColor_0 * input_0.v_Color_0;
+        float4 res_1;
+        if((input_0.v_ExtraParams_0.y) > 0.5f)
         {
-            discard;
-        }
-        if(cov_1 < 1.0f)
-        {
-            cov_0 = lerp(1.0f - pow(1.0f - cov_1, 0.60606062412261963f), pow(cov_1, 0.60606062412261963f), dot(input_0.v_Color_0.xyz, float3(0.2125999927520752f, 0.71520000696182251f, 0.07220000028610229f)));
+            float cov_0 = texColor_0.w;
+            if(cov_0 <= 0.0f)
+            {
+                discard;
+            }
+            if(cov_0 < 0.99900001287460327f)
+            {
+                _S15 = (res_0.w) > 0.00000999999974738f;
+            }
+            else
+            {
+                _S15 = false;
+            }
+            if(_S15)
+            {
+                res_1 = res_0 * (lerp(1.0f - pow(1.0f - cov_0, 0.60606062412261963f), pow(cov_0, 0.60606062412261963f), dot(clamp(res_0.xyz / res_0.w, float3(0.0f, 0.0f, 0.0f), float3(1.0f, 1.0f, 1.0f)), float3(0.2125999927520752f, 0.71520000696182251f, 0.07220000028610229f))) / cov_0);
+            }
+            else
+            {
+                res_1 = res_0;
+            }
         }
         else
         {
-            cov_0 = cov_1;
+            res_1 = res_0;
         }
-        return float4(input_0.v_Color_0.xyz, input_0.v_Color_0.w * cov_0);
+        return res_1;
+    }
+    float cov_1;
+    if(mode_0 > 6.5f)
+    {
+        float cov_2 = texColor_0.w;
+        if(cov_2 <= 0.0f)
+        {
+            discard;
+        }
+        if(cov_2 < 1.0f)
+        {
+            cov_1 = lerp(1.0f - pow(1.0f - cov_2, 0.60606062412261963f), pow(cov_2, 0.60606062412261963f), dot(input_0.v_Color_0.xyz, float3(0.2125999927520752f, 0.71520000696182251f, 0.07220000028610229f)));
+        }
+        else
+        {
+            cov_1 = cov_2;
+        }
+        return float4(input_0.v_Color_0.xyz, input_0.v_Color_0.w * cov_1);
     }
     if(mode_0 > 5.5f)
     {
@@ -215,12 +246,12 @@ float4 main(UberVaryings_0 input_0) : SV_TARGET
     }
     if(mode_0 < 1.5f)
     {
-        float cov_2 = clamp(0.5f - sdRoundedBox4_0(input_0.v_UV_0, input_0.v_RectParams_0.xy, float4(input_0.v_RectParams_0.z, input_0.v_ExtraParams_0.yzw)) / _S14, 0.0f, 1.0f);
-        if(cov_2 <= 0.0f)
+        float cov_3 = clamp(0.5f - sdRoundedBox4_0(input_0.v_UV_0, input_0.v_RectParams_0.xy, float4(input_0.v_RectParams_0.z, input_0.v_ExtraParams_0.yzw)) / _S14, 0.0f, 1.0f);
+        if(cov_3 <= 0.0f)
         {
             discard;
         }
-        return float4(input_0.v_Color_0.xyz, input_0.v_Color_0.w * cov_2);
+        return float4(input_0.v_Color_0.xyz, input_0.v_Color_0.w * cov_3);
     }
     if(mode_0 < 2.5f)
     {
@@ -230,68 +261,67 @@ float4 main(UberVaryings_0 input_0) : SV_TARGET
         float covOuter_0 = clamp(0.5f - sdRoundedBox4_0(input_0.v_UV_0, halfSize_2, rOuter_0) / _S14, 0.0f, 1.0f);
         if(thickness_0 < (min(halfSize_2.x, halfSize_2.y)))
         {
-            cov_0 = clamp(covOuter_0 - clamp(0.5f - sdRoundedBox4_0(input_0.v_UV_0, max(halfSize_2 - float2(thickness_0, thickness_0), float2(0.0f, 0.0f)), max(rOuter_0 - float4(thickness_0, thickness_0, thickness_0, thickness_0), float4(0.0f, 0.0f, 0.0f, 0.0f))) / _S14, 0.0f, 1.0f), 0.0f, 1.0f);
+            cov_1 = clamp(covOuter_0 - clamp(0.5f - sdRoundedBox4_0(input_0.v_UV_0, max(halfSize_2 - float2(thickness_0, thickness_0), float2(0.0f, 0.0f)), max(rOuter_0 - float4(thickness_0, thickness_0, thickness_0, thickness_0), float4(0.0f, 0.0f, 0.0f, 0.0f))) / _S14, 0.0f, 1.0f), 0.0f, 1.0f);
         }
         else
         {
-            cov_0 = covOuter_0;
+            cov_1 = covOuter_0;
         }
-        if(cov_0 <= 0.0f)
+        if(cov_1 <= 0.0f)
         {
             discard;
         }
-        return float4(input_0.v_Color_0.xyz, input_0.v_Color_0.w * cov_0);
+        return float4(input_0.v_Color_0.xyz, input_0.v_Color_0.w * cov_1);
     }
     if(mode_0 < 3.5f)
     {
-        float cov_3 = clamp(0.5f - (length(input_0.v_UV_0) - input_0.v_RectParams_0.x) / _S14, 0.0f, 1.0f);
-        if(cov_3 <= 0.0f)
-        {
-            discard;
-        }
-        return float4(input_0.v_Color_0.xyz, input_0.v_Color_0.w * cov_3);
-    }
-    if(mode_0 < 4.5f)
-    {
-        float cov_4 = roundedBoxShadow_0(input_0.v_UV_0, input_0.v_RectParams_0.xy, float4(input_0.v_RectParams_0.z, input_0.v_ExtraParams_0.yzw), input_0.v_RectParams_0.w, _S14);
+        float cov_4 = clamp(0.5f - (length(input_0.v_UV_0) - input_0.v_RectParams_0.x) / _S14, 0.0f, 1.0f);
         if(cov_4 <= 0.0f)
         {
             discard;
         }
         return float4(input_0.v_Color_0.xyz, input_0.v_Color_0.w * cov_4);
     }
+    if(mode_0 < 4.5f)
+    {
+        float cov_5 = roundedBoxShadow_0(input_0.v_UV_0, input_0.v_RectParams_0.xy, float4(input_0.v_RectParams_0.z, input_0.v_ExtraParams_0.yzw), input_0.v_RectParams_0.w, _S14);
+        if(cov_5 <= 0.0f)
+        {
+            discard;
+        }
+        return float4(input_0.v_Color_0.xyz, input_0.v_Color_0.w * cov_5);
+    }
     float2 halfSize_3 = input_0.v_RectParams_0.xy;
     float2 qo_0 = abs(input_0.v_UV_0) - halfSize_3;
     float covOuter_1 = clamp(0.5f - max(qo_0.x, qo_0.y) / _S14, 0.0f, 1.0f);
-    float _S15 = halfSize_3.x;
-    float inMinX_0 = - _S15 + input_0.v_ExtraParams_0.z;
-    float inMaxX_0 = _S15 - input_0.v_RectParams_0.w;
-    float _S16 = halfSize_3.y;
-    float inMinY_0 = - _S16 + input_0.v_RectParams_0.z;
-    float inMaxY_0 = _S16 - input_0.v_ExtraParams_0.y;
-    bool _S17;
+    float _S16 = halfSize_3.x;
+    float inMinX_0 = - _S16 + input_0.v_ExtraParams_0.z;
+    float inMaxX_0 = _S16 - input_0.v_RectParams_0.w;
+    float _S17 = halfSize_3.y;
+    float inMinY_0 = - _S17 + input_0.v_RectParams_0.z;
+    float inMaxY_0 = _S17 - input_0.v_ExtraParams_0.y;
     if(inMaxX_0 > inMinX_0)
     {
-        _S17 = inMaxY_0 > inMinY_0;
+        _S15 = inMaxY_0 > inMinY_0;
     }
     else
     {
-        _S17 = false;
+        _S15 = false;
     }
-    if(_S17)
+    if(_S15)
     {
         float2 qi_0 = abs(input_0.v_UV_0 - 0.5f * float2(inMinX_0 + inMaxX_0, inMinY_0 + inMaxY_0)) - 0.5f * float2(inMaxX_0 - inMinX_0, inMaxY_0 - inMinY_0);
-        cov_0 = clamp(covOuter_1 - clamp(0.5f - max(qi_0.x, qi_0.y) / _S14, 0.0f, 1.0f), 0.0f, 1.0f);
+        cov_1 = clamp(covOuter_1 - clamp(0.5f - max(qi_0.x, qi_0.y) / _S14, 0.0f, 1.0f), 0.0f, 1.0f);
     }
     else
     {
-        cov_0 = covOuter_1;
+        cov_1 = covOuter_1;
     }
-    if(cov_0 <= 0.0f)
+    if(cov_1 <= 0.0f)
     {
         discard;
     }
-    return float4(input_0.v_Color_0.xyz, input_0.v_Color_0.w * cov_0);
+    return float4(input_0.v_Color_0.xyz, input_0.v_Color_0.w * cov_1);
 }
 
 )HLSL";

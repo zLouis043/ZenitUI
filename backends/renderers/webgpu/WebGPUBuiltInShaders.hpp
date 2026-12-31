@@ -172,44 +172,75 @@ fn uber_fs( _S16 : pixelInput_0, @builtin(position) pos_2 : vec4<f32>) -> pixelO
     var texColor_0 : vec4<f32> = zenitSampleTex_0(_S16.v_UV_1);
     var _S17 : f32 = max(0.5f * (length(dpdx(_S16.v_UV_1)) + length(dpdy(_S16.v_UV_1))), 0.00009999999747379f);
     var mode_0 : f32 = _S16.v_ExtraParams_1.x;
+    var _S18 : bool;
     if(mode_0 < 0.5f)
     {
-        var _S18 : pixelOutput_0 = pixelOutput_0( texColor_0 * _S16.v_Color_1 );
-        return _S18;
-    }
-    var cov_0 : f32;
-    if(mode_0 > 6.5f)
-    {
-        var cov_1 : f32 = texColor_0.w;
-        if(cov_1 <= 0.0f)
+        var res_0 : vec4<f32> = texColor_0 * _S16.v_Color_1;
+        var res_1 : vec4<f32>;
+        if((_S16.v_ExtraParams_1.y) > 0.5f)
         {
-            discard;
-        }
-        if(cov_1 < 1.0f)
-        {
-            cov_0 = mix(1.0f - pow(1.0f - cov_1, 0.60606062412261963f), pow(cov_1, 0.60606062412261963f), dot(_S16.v_Color_1.xyz, vec3<f32>(0.2125999927520752f, 0.71520000696182251f, 0.07220000028610229f)));
+            var cov_0 : f32 = texColor_0.w;
+            if(cov_0 <= 0.0f)
+            {
+                discard;
+            }
+            if(cov_0 < 0.99900001287460327f)
+            {
+                _S18 = (res_0.w) > 0.00000999999974738f;
+            }
+            else
+            {
+                _S18 = false;
+            }
+            if(_S18)
+            {
+                res_1 = res_0 * vec4<f32>((mix(1.0f - pow(1.0f - cov_0, 0.60606062412261963f), pow(cov_0, 0.60606062412261963f), dot(clamp(res_0.xyz / vec3<f32>(res_0.w), vec3<f32>(0.0f, 0.0f, 0.0f), vec3<f32>(1.0f, 1.0f, 1.0f)), vec3<f32>(0.2125999927520752f, 0.71520000696182251f, 0.07220000028610229f))) / cov_0));
+            }
+            else
+            {
+                res_1 = res_0;
+            }
         }
         else
         {
-            cov_0 = cov_1;
+            res_1 = res_0;
         }
-        var _S19 : pixelOutput_0 = pixelOutput_0( vec4<f32>(_S16.v_Color_1.xyz, _S16.v_Color_1.w * cov_0) );
+        var _S19 : pixelOutput_0 = pixelOutput_0( res_1 );
         return _S19;
     }
-    if(mode_0 > 5.5f)
+    var cov_1 : f32;
+    if(mode_0 > 6.5f)
     {
-        var _S20 : pixelOutput_0 = pixelOutput_0( _S16.v_Color_1 );
-        return _S20;
-    }
-    if(mode_0 < 1.5f)
-    {
-        var cov_2 : f32 = clamp(0.5f - sdRoundedBox4_0(_S16.v_UV_1, _S16.v_RectParams_1.xy, vec4<f32>(_S16.v_RectParams_1.z, _S16.v_ExtraParams_1.yzw)) / _S17, 0.0f, 1.0f);
+        var cov_2 : f32 = texColor_0.w;
         if(cov_2 <= 0.0f)
         {
             discard;
         }
-        var _S21 : pixelOutput_0 = pixelOutput_0( vec4<f32>(_S16.v_Color_1.xyz, _S16.v_Color_1.w * cov_2) );
+        if(cov_2 < 1.0f)
+        {
+            cov_1 = mix(1.0f - pow(1.0f - cov_2, 0.60606062412261963f), pow(cov_2, 0.60606062412261963f), dot(_S16.v_Color_1.xyz, vec3<f32>(0.2125999927520752f, 0.71520000696182251f, 0.07220000028610229f)));
+        }
+        else
+        {
+            cov_1 = cov_2;
+        }
+        var _S20 : pixelOutput_0 = pixelOutput_0( vec4<f32>(_S16.v_Color_1.xyz, _S16.v_Color_1.w * cov_1) );
+        return _S20;
+    }
+    if(mode_0 > 5.5f)
+    {
+        var _S21 : pixelOutput_0 = pixelOutput_0( _S16.v_Color_1 );
         return _S21;
+    }
+    if(mode_0 < 1.5f)
+    {
+        var cov_3 : f32 = clamp(0.5f - sdRoundedBox4_0(_S16.v_UV_1, _S16.v_RectParams_1.xy, vec4<f32>(_S16.v_RectParams_1.z, _S16.v_ExtraParams_1.yzw)) / _S17, 0.0f, 1.0f);
+        if(cov_3 <= 0.0f)
+        {
+            discard;
+        }
+        var _S22 : pixelOutput_0 = pixelOutput_0( vec4<f32>(_S16.v_Color_1.xyz, _S16.v_Color_1.w * cov_3) );
+        return _S22;
     }
     if(mode_0 < 2.5f)
     {
@@ -219,32 +250,22 @@ fn uber_fs( _S16 : pixelInput_0, @builtin(position) pos_2 : vec4<f32>) -> pixelO
         var covOuter_0 : f32 = clamp(0.5f - sdRoundedBox4_0(_S16.v_UV_1, halfSize_2, rOuter_0) / _S17, 0.0f, 1.0f);
         if(thickness_0 < (min(halfSize_2.x, halfSize_2.y)))
         {
-            cov_0 = clamp(covOuter_0 - clamp(0.5f - sdRoundedBox4_0(_S16.v_UV_1, max(halfSize_2 - vec2<f32>(thickness_0, thickness_0), vec2<f32>(0.0f, 0.0f)), max(rOuter_0 - vec4<f32>(thickness_0, thickness_0, thickness_0, thickness_0), vec4<f32>(0.0f, 0.0f, 0.0f, 0.0f))) / _S17, 0.0f, 1.0f), 0.0f, 1.0f);
+            cov_1 = clamp(covOuter_0 - clamp(0.5f - sdRoundedBox4_0(_S16.v_UV_1, max(halfSize_2 - vec2<f32>(thickness_0, thickness_0), vec2<f32>(0.0f, 0.0f)), max(rOuter_0 - vec4<f32>(thickness_0, thickness_0, thickness_0, thickness_0), vec4<f32>(0.0f, 0.0f, 0.0f, 0.0f))) / _S17, 0.0f, 1.0f), 0.0f, 1.0f);
         }
         else
         {
-            cov_0 = covOuter_0;
+            cov_1 = covOuter_0;
         }
-        if(cov_0 <= 0.0f)
+        if(cov_1 <= 0.0f)
         {
             discard;
         }
-        var _S22 : pixelOutput_0 = pixelOutput_0( vec4<f32>(_S16.v_Color_1.xyz, _S16.v_Color_1.w * cov_0) );
-        return _S22;
+        var _S23 : pixelOutput_0 = pixelOutput_0( vec4<f32>(_S16.v_Color_1.xyz, _S16.v_Color_1.w * cov_1) );
+        return _S23;
     }
     if(mode_0 < 3.5f)
     {
-        var cov_3 : f32 = clamp(0.5f - (length(_S16.v_UV_1) - _S16.v_RectParams_1.x) / _S17, 0.0f, 1.0f);
-        if(cov_3 <= 0.0f)
-        {
-            discard;
-        }
-        var _S23 : pixelOutput_0 = pixelOutput_0( vec4<f32>(_S16.v_Color_1.xyz, _S16.v_Color_1.w * cov_3) );
-        return _S23;
-    }
-    if(mode_0 < 4.5f)
-    {
-        var cov_4 : f32 = roundedBoxShadow_0(_S16.v_UV_1, _S16.v_RectParams_1.xy, vec4<f32>(_S16.v_RectParams_1.z, _S16.v_ExtraParams_1.yzw), _S16.v_RectParams_1.w, _S17);
+        var cov_4 : f32 = clamp(0.5f - (length(_S16.v_UV_1) - _S16.v_RectParams_1.x) / _S17, 0.0f, 1.0f);
         if(cov_4 <= 0.0f)
         {
             discard;
@@ -252,39 +273,48 @@ fn uber_fs( _S16 : pixelInput_0, @builtin(position) pos_2 : vec4<f32>) -> pixelO
         var _S24 : pixelOutput_0 = pixelOutput_0( vec4<f32>(_S16.v_Color_1.xyz, _S16.v_Color_1.w * cov_4) );
         return _S24;
     }
+    if(mode_0 < 4.5f)
+    {
+        var cov_5 : f32 = roundedBoxShadow_0(_S16.v_UV_1, _S16.v_RectParams_1.xy, vec4<f32>(_S16.v_RectParams_1.z, _S16.v_ExtraParams_1.yzw), _S16.v_RectParams_1.w, _S17);
+        if(cov_5 <= 0.0f)
+        {
+            discard;
+        }
+        var _S25 : pixelOutput_0 = pixelOutput_0( vec4<f32>(_S16.v_Color_1.xyz, _S16.v_Color_1.w * cov_5) );
+        return _S25;
+    }
     var halfSize_3 : vec2<f32> = _S16.v_RectParams_1.xy;
     var qo_0 : vec2<f32> = abs(_S16.v_UV_1) - halfSize_3;
     var covOuter_1 : f32 = clamp(0.5f - max(qo_0.x, qo_0.y) / _S17, 0.0f, 1.0f);
-    var _S25 : f32 = halfSize_3.x;
-    var inMinX_0 : f32 = - _S25 + _S16.v_ExtraParams_1.z;
-    var inMaxX_0 : f32 = _S25 - _S16.v_RectParams_1.w;
-    var _S26 : f32 = halfSize_3.y;
-    var inMinY_0 : f32 = - _S26 + _S16.v_RectParams_1.z;
-    var inMaxY_0 : f32 = _S26 - _S16.v_ExtraParams_1.y;
-    var _S27 : bool;
+    var _S26 : f32 = halfSize_3.x;
+    var inMinX_0 : f32 = - _S26 + _S16.v_ExtraParams_1.z;
+    var inMaxX_0 : f32 = _S26 - _S16.v_RectParams_1.w;
+    var _S27 : f32 = halfSize_3.y;
+    var inMinY_0 : f32 = - _S27 + _S16.v_RectParams_1.z;
+    var inMaxY_0 : f32 = _S27 - _S16.v_ExtraParams_1.y;
     if(inMaxX_0 > inMinX_0)
     {
-        _S27 = inMaxY_0 > inMinY_0;
+        _S18 = inMaxY_0 > inMinY_0;
     }
     else
     {
-        _S27 = false;
+        _S18 = false;
     }
-    if(_S27)
+    if(_S18)
     {
         var _S28 : vec2<f32> = vec2<f32>(0.5f);
         var qi_0 : vec2<f32> = abs(_S16.v_UV_1 - _S28 * vec2<f32>(inMinX_0 + inMaxX_0, inMinY_0 + inMaxY_0)) - _S28 * vec2<f32>(inMaxX_0 - inMinX_0, inMaxY_0 - inMinY_0);
-        cov_0 = clamp(covOuter_1 - clamp(0.5f - max(qi_0.x, qi_0.y) / _S17, 0.0f, 1.0f), 0.0f, 1.0f);
+        cov_1 = clamp(covOuter_1 - clamp(0.5f - max(qi_0.x, qi_0.y) / _S17, 0.0f, 1.0f), 0.0f, 1.0f);
     }
     else
     {
-        cov_0 = covOuter_1;
+        cov_1 = covOuter_1;
     }
-    if(cov_0 <= 0.0f)
+    if(cov_1 <= 0.0f)
     {
         discard;
     }
-    var _S29 : pixelOutput_0 = pixelOutput_0( vec4<f32>(_S16.v_Color_1.xyz, _S16.v_Color_1.w * cov_0) );
+    var _S29 : pixelOutput_0 = pixelOutput_0( vec4<f32>(_S16.v_Color_1.xyz, _S16.v_Color_1.w * cov_1) );
     return _S29;
 }
 

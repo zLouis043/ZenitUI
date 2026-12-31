@@ -86,8 +86,8 @@ namespace ZenitUI
 						  std::span<const uint32_t> indices,
 						  TextureHandle tex = {});
 		void drawTextGeometry(std::span<const Vertex2D> vertices,
-                                      std::span<const uint32_t> indices,
-                                      TextureHandle atlasTex);
+							  std::span<const uint32_t> indices,
+							  TextureHandle atlasTex);
 		void fillRect(Rect r, Color c);
 		void fillRoundedRect(Rect r, CornerRadii radii, Color c);
 		void fillCircle(Vec2 center, float radius, Color c);
@@ -101,7 +101,7 @@ namespace ZenitUI
 		TextureHandle createTexture(int w, int h, const uint8_t *rgbaPixels = nullptr);
 		void updateTexture(TextureHandle t, Rect region, const uint8_t *rgbaPixels);
 		void destroyTexture(TextureHandle t);
-		void drawTexture(TextureHandle t, Rect src, Rect dst, Color tint);
+		void drawTexture(TextureHandle t, Rect src, Rect dst, Color tint, bool gammaCorrectAlpha = false);
 		void drawNineSlice(TextureHandle t, NineSlice s, Rect dst, Color tint);
 
 		// ---- State Stacks ----
@@ -126,6 +126,7 @@ namespace ZenitUI
 		void pushEffect(EffectHandle e);
 		void popEffect();
 		void setBlendMode(BlendMode mode);
+		BlendMode blendMode() const noexcept { return blendMode_; }
 
 		// ---- Off-Screen Render Targets ----
 
@@ -212,12 +213,13 @@ namespace ZenitUI
 		Rect transformClipToScreen(const Rect &local) const;
 		Rect computePhysicalScissor(const Rect &clip, const OpenPass &pass) const;
 		void emitGeometry(std::span<const Vertex2D> vertices,
-                                  std::span<const uint32_t> indices,
-                                  TextureHandle tex,
-                                  bool isTextGlyph = false);
+						  std::span<const uint32_t> indices,
+						  TextureHandle tex,
+						  bool isTextGlyph = false);
 		void pushQuadIndices(uint32_t base);
 		void pushSdfQuad(Rect logicalRect, float pad, Color c, Vec4 rectParams, Vec4 extraParams);
-		void pushTexturedQuad(Rect dst, float u0, float v0, float u1, float v1, Color c, TextureHandle tex);
+		void pushTexturedQuad(Rect dst, float u0, float v0, float u1, float v1,
+                      Color c, TextureHandle tex, bool gammaCorrectAlpha = false);
 		void writeUniformBytes(EffectHandle e, const char *name, const void *data, size_t size);
 
 		IGpuBackend &backend_;
@@ -248,20 +250,20 @@ namespace ZenitUI
 	};
 
 	inline float snapToPhysicalPixel(float v, float dpiScale = 1.0f) noexcept
-    {
-        const float s = (dpiScale > 0.01f) ? dpiScale : 1.0f;
-        return std::round(v * s) / s;
-    }
+	{
+		const float s = (dpiScale > 0.01f) ? dpiScale : 1.0f;
+		return std::round(v * s) / s;
+	}
 
-    inline Rect snapRectToPixels(Rect r, float dpiScale = 1.0f) noexcept
-    {
-        const float s = (dpiScale > 0.01f) ? dpiScale : 1.0f;
-        const float x0 = std::round(r.x * s) / s;
-        const float y0 = std::round(r.y * s) / s;
-        const float x1 = std::round((r.x + r.width) * s) / s;
-        const float y1 = std::round((r.y + r.height) * s) / s;
-        return {x0, y0, std::max(0.0f, x1 - x0), std::max(0.0f, y1 - y0)};
-    }
+	inline Rect snapRectToPixels(Rect r, float dpiScale = 1.0f) noexcept
+	{
+		const float s = (dpiScale > 0.01f) ? dpiScale : 1.0f;
+		const float x0 = std::round(r.x * s) / s;
+		const float y0 = std::round(r.y * s) / s;
+		const float x1 = std::round((r.x + r.width) * s) / s;
+		const float y1 = std::round((r.y + r.height) * s) / s;
+		return {x0, y0, std::max(0.0f, x1 - x0), std::max(0.0f, y1 - y0)};
+	}
 
 	/** @} */
 } // namespace ZenitUI

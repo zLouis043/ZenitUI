@@ -5,6 +5,7 @@
 
 #include <cstddef>
 #include <functional>
+#include <memory>
 #include <string>
 #include <string_view>
 #include <unordered_map>
@@ -33,6 +34,14 @@ namespace ZenitUI
 											size_t size) override;
 		void unloadTexture(std::string_view name) override;
 
+		SvgHandle getSvg(std::string_view name) override;
+		SvgHandle loadSvg(std::string_view name, std::string_view path) override;
+		SvgHandle loadSvgFromMemory(std::string_view name,
+									const void *data,
+									size_t size) override;
+		void unloadSvg(std::string_view name) override;
+		bool rasterizeSvg(SvgHandle svg, int widthPx, int heightPx, std::vector<uint8_t> &outRgba) override;
+
 		EffectHandle loadEffect(std::string_view name,
 								std::string_view fsPath,
 								std::string_view vsPath = {}) override;
@@ -58,9 +67,12 @@ namespace ZenitUI
 			}
 		};
 
+		struct SvgStore;
+
 		Renderer &renderer_;
 		std::unordered_map<std::string, TextureHandle, TransparentHash, std::equal_to<>> textures_;
 		std::unordered_map<std::string, EffectHandle, TransparentHash, std::equal_to<>> effects_;
+		std::unique_ptr<SvgStore> svgStore_;
 	};
 
 	/** @} */
