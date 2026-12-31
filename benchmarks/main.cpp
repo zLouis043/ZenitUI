@@ -1,10 +1,12 @@
 // ZenitUI — Benchmarks entry point.
 //
 // Usage:
-//   ./bench                 human-readable output
-//   ./bench --json          JSON output for CI
-//   ./bench --update        write benchmarks/baseline.json
-//   ./bench --check         run and compare with baseline (default)
+//   ./bench                  human-readable output
+//   ./bench --json           JSON output for CI (stdout or --out <file>)
+//   ./bench --repeats N      samples per benchmark (default 5)
+//   ./bench --out <file>     write JSON output to file
+//   ./bench --update         write local baseline.local (gitignored)
+//   ./bench --check          run and compare with baseline.local (default)
 
 #include "bench_framework.hpp"
 
@@ -16,6 +18,7 @@
 #include <map>
 #include <sstream>
 #include <string>
+#include <algorithm>
 
 namespace Bench { void registerAll(Runner&); }
 namespace Bench { extern float g_sink; }
@@ -28,7 +31,7 @@ namespace Bench { extern float g_sink; }
 //  One entry per line. Comments start with '#'.
 // ---------------------------------------------------------------------------
 
-static const char* kBaselinePath = "baseline.json";
+static const char* kBaselinePath = "baseline.local";
 
 using Baseline = std::map<std::string, double>;
 
@@ -120,21 +123,41 @@ int main(int argc, char** argv)
 {
     bool json   = false;
     bool update = false;
+    int repeats = 5;
+    std::string outPath;
 
     for (int i = 1; i < argc; ++i)
     {
-        if (std::strcmp(argv[i], "--json") == 0)   json = true;
-        if (std::strcmp(argv[i], "--update") == 0) update = true;
+        if (std::strcmp(argv[i], "--json") == 0)
+            json = true;
+        else if (std::strcmp(argv[i], "--update") == 0)
+            update = true;
+        else if (std::strcmp(argv[i], "--repeats") == 0 && i + 1 < argc)
+            repeats = std::max(1, std::atoi(argv[++i]));
+        else if (std::strcmp(argv[i], "--out") == 0 && i + 1 < argc)
+            outPath = argv[++i];
     }
 
-    Bench::Runner runner(/*repeats=*/5);
+    Bench::Runner runner(repeats);
     Bench::registerAll(runner);
 
-    if (!json)
+    if (!json && outPath.empty())
         std::printf("\nZenitUI benchmarks\n"
                     "==================\n\n");
 
-    runner.runAll(json ? std::cerr : std::cout);
+    runner.runAll((json || !outPath.empty()) ? std::cerr : std::cout);
+
+    if (!outPath.empty())
+    {
+        std::ofstream ofs(outPath);
+        if (!ofs)
+        {
+            std::fprintf(stderr, "[bench] Failed to open '%s' for writing\n", outPath.c_str());
+            return 1;
+        }
+        runner.printJson(ofs);
+        return 0;
+    }
 
     if (json)
     {
