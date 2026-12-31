@@ -190,7 +190,9 @@ jobs:
       - name: Run interleaved A/B backend benchmarks
         if: github.event_name == 'pull_request'
         run: |
-          LVP_ICD="/usr/share/vulkan/icd.d/lvp_icd.x86_64.json"
+          ls -la /usr/share/vulkan/icd.d/
+          LVP_ICD="$(ls /usr/share/vulkan/icd.d/*lvp*.json | head -n 1)"
+          echo "Using Lavapipe ICD: $LVP_ICD"
           XVFB="xvfb-run -a -s '-screen 0 1280x720x24'"
 
           LIBGL_ALWAYS_SOFTWARE=1 GALLIUM_DRIVER=llvmpipe \
@@ -262,7 +264,9 @@ jobs:
       - name: Run backend benchmarks (release baseline)
         if: github.event_name != 'pull_request'
         run: |
-          LVP_ICD="/usr/share/vulkan/icd.d/lvp_icd.x86_64.json"
+          ls -la /usr/share/vulkan/icd.d/
+          LVP_ICD="$(ls /usr/share/vulkan/icd.d/*lvp*.json | head -n 1)"
+          echo "Using Lavapipe ICD: $LVP_ICD"
 
           LIBGL_ALWAYS_SOFTWARE=1 GALLIUM_DRIVER=llvmpipe \
             xvfb-run -a -s "-screen 0 1280x720x24" \
