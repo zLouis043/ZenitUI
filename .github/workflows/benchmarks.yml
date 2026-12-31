@@ -25,8 +25,6 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v5
-        with:
-          fetch-depth: ${{ github.event_name == 'pull_request' && 0 || 1 }}
 
       - name: Cache core FetchContent sources
         uses: actions/cache@v5
@@ -52,6 +50,7 @@ jobs:
       - name: Build BASE benchmark (PR worktree)
         if: github.event_name == 'pull_request'
         run: |
+          git fetch --no-tags --depth=1 origin "${{ github.event.pull_request.base.sha }}"
           git worktree add --detach ../zenit-base "${{ github.event.pull_request.base.sha }}"
           mkdir -p ../zenit-base/build/_deps
           for d in build/_deps/*-src; do
@@ -178,6 +177,7 @@ jobs:
       - name: Build BASE backend benchmarks (PR worktree)
         if: github.event_name == 'pull_request'
         run: |
+          git fetch --no-tags --depth=1 origin "${{ github.event.pull_request.base.sha }}"
           git worktree add --detach ../zenit-base "${{ github.event.pull_request.base.sha }}"
           mkdir -p ../zenit-base/build/_deps
           for d in build/_deps/*-src; do
