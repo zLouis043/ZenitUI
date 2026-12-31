@@ -151,44 +151,75 @@ struct pixelInput_0
     float4 _S16 = zenitSampleTex_0(_S15.v_UV_0, &kernelContext_2);
     float _S17 = max(0.5f * (length(dfdx(_S15.v_UV_0)) + length(dfdy(_S15.v_UV_0))), 0.00009999999747379f);
     float mode_0 = _S15.v_ExtraParams_0.x;
+    bool _S18;
     if(mode_0 < 0.5f)
     {
-        pixelOutput_0 _S18 = { _S16 * _S15.v_Color_0 };
-        return _S18;
-    }
-    float cov_0;
-    if(mode_0 > 6.5f)
-    {
-        float cov_1 = _S16.w;
-        if(cov_1 <= 0.0f)
+        float4 res_0 = _S16 * _S15.v_Color_0;
+        float4 res_1;
+        if((_S15.v_ExtraParams_0.y) > 0.5f)
         {
-            discard_fragment();
-        }
-        if(cov_1 < 1.0f)
-        {
-            cov_0 = mix(1.0f - pow(1.0f - cov_1, 0.60606062412261963f), pow(cov_1, 0.60606062412261963f), dot(_S15.v_Color_0.xyz, float3(0.2125999927520752f, 0.71520000696182251f, 0.07220000028610229f)));
+            float cov_0 = _S16.w;
+            if(cov_0 <= 0.0f)
+            {
+                discard_fragment();
+            }
+            if(cov_0 < 0.99900001287460327f)
+            {
+                _S18 = (res_0.w) > 0.00000999999974738f;
+            }
+            else
+            {
+                _S18 = false;
+            }
+            if(_S18)
+            {
+                res_1 = res_0 * float4((mix(1.0f - pow(1.0f - cov_0, 0.60606062412261963f), pow(cov_0, 0.60606062412261963f), dot(clamp(res_0.xyz / float3(res_0.w) , float3(0.0f, 0.0f, 0.0f), float3(1.0f, 1.0f, 1.0f)), float3(0.2125999927520752f, 0.71520000696182251f, 0.07220000028610229f))) / cov_0)) ;
+            }
+            else
+            {
+                res_1 = res_0;
+            }
         }
         else
         {
-            cov_0 = cov_1;
+            res_1 = res_0;
         }
-        pixelOutput_0 _S19 = { float4(_S15.v_Color_0.xyz, _S15.v_Color_0.w * cov_0) };
+        pixelOutput_0 _S19 = { res_1 };
         return _S19;
     }
-    if(mode_0 > 5.5f)
+    float cov_1;
+    if(mode_0 > 6.5f)
     {
-        pixelOutput_0 _S20 = { _S15.v_Color_0 };
-        return _S20;
-    }
-    if(mode_0 < 1.5f)
-    {
-        float cov_2 = clamp(0.5f - sdRoundedBox4_0(_S15.v_UV_0, _S15.v_RectParams_0.xy, float4(_S15.v_RectParams_0.z, _S15.v_ExtraParams_0.yzw)) / _S17, 0.0f, 1.0f);
+        float cov_2 = _S16.w;
         if(cov_2 <= 0.0f)
         {
             discard_fragment();
         }
-        pixelOutput_0 _S21 = { float4(_S15.v_Color_0.xyz, _S15.v_Color_0.w * cov_2) };
+        if(cov_2 < 1.0f)
+        {
+            cov_1 = mix(1.0f - pow(1.0f - cov_2, 0.60606062412261963f), pow(cov_2, 0.60606062412261963f), dot(_S15.v_Color_0.xyz, float3(0.2125999927520752f, 0.71520000696182251f, 0.07220000028610229f)));
+        }
+        else
+        {
+            cov_1 = cov_2;
+        }
+        pixelOutput_0 _S20 = { float4(_S15.v_Color_0.xyz, _S15.v_Color_0.w * cov_1) };
+        return _S20;
+    }
+    if(mode_0 > 5.5f)
+    {
+        pixelOutput_0 _S21 = { _S15.v_Color_0 };
         return _S21;
+    }
+    if(mode_0 < 1.5f)
+    {
+        float cov_3 = clamp(0.5f - sdRoundedBox4_0(_S15.v_UV_0, _S15.v_RectParams_0.xy, float4(_S15.v_RectParams_0.z, _S15.v_ExtraParams_0.yzw)) / _S17, 0.0f, 1.0f);
+        if(cov_3 <= 0.0f)
+        {
+            discard_fragment();
+        }
+        pixelOutput_0 _S22 = { float4(_S15.v_Color_0.xyz, _S15.v_Color_0.w * cov_3) };
+        return _S22;
     }
     if(mode_0 < 2.5f)
     {
@@ -198,32 +229,22 @@ struct pixelInput_0
         float covOuter_0 = clamp(0.5f - sdRoundedBox4_0(_S15.v_UV_0, halfSize_2, rOuter_0) / _S17, 0.0f, 1.0f);
         if(thickness_0 < (min(halfSize_2.x, halfSize_2.y)))
         {
-            cov_0 = clamp(covOuter_0 - clamp(0.5f - sdRoundedBox4_0(_S15.v_UV_0, max(halfSize_2 - float2(thickness_0, thickness_0), float2(0.0f, 0.0f)), max(rOuter_0 - float4(thickness_0, thickness_0, thickness_0, thickness_0), float4(0.0f, 0.0f, 0.0f, 0.0f))) / _S17, 0.0f, 1.0f), 0.0f, 1.0f);
+            cov_1 = clamp(covOuter_0 - clamp(0.5f - sdRoundedBox4_0(_S15.v_UV_0, max(halfSize_2 - float2(thickness_0, thickness_0), float2(0.0f, 0.0f)), max(rOuter_0 - float4(thickness_0, thickness_0, thickness_0, thickness_0), float4(0.0f, 0.0f, 0.0f, 0.0f))) / _S17, 0.0f, 1.0f), 0.0f, 1.0f);
         }
         else
         {
-            cov_0 = covOuter_0;
+            cov_1 = covOuter_0;
         }
-        if(cov_0 <= 0.0f)
+        if(cov_1 <= 0.0f)
         {
             discard_fragment();
         }
-        pixelOutput_0 _S22 = { float4(_S15.v_Color_0.xyz, _S15.v_Color_0.w * cov_0) };
-        return _S22;
+        pixelOutput_0 _S23 = { float4(_S15.v_Color_0.xyz, _S15.v_Color_0.w * cov_1) };
+        return _S23;
     }
     if(mode_0 < 3.5f)
     {
-        float cov_3 = clamp(0.5f - (length(_S15.v_UV_0) - _S15.v_RectParams_0.x) / _S17, 0.0f, 1.0f);
-        if(cov_3 <= 0.0f)
-        {
-            discard_fragment();
-        }
-        pixelOutput_0 _S23 = { float4(_S15.v_Color_0.xyz, _S15.v_Color_0.w * cov_3) };
-        return _S23;
-    }
-    if(mode_0 < 4.5f)
-    {
-        float cov_4 = roundedBoxShadow_0(_S15.v_UV_0, _S15.v_RectParams_0.xy, float4(_S15.v_RectParams_0.z, _S15.v_ExtraParams_0.yzw), _S15.v_RectParams_0.w, _S17);
+        float cov_4 = clamp(0.5f - (length(_S15.v_UV_0) - _S15.v_RectParams_0.x) / _S17, 0.0f, 1.0f);
         if(cov_4 <= 0.0f)
         {
             discard_fragment();
@@ -231,39 +252,48 @@ struct pixelInput_0
         pixelOutput_0 _S24 = { float4(_S15.v_Color_0.xyz, _S15.v_Color_0.w * cov_4) };
         return _S24;
     }
+    if(mode_0 < 4.5f)
+    {
+        float cov_5 = roundedBoxShadow_0(_S15.v_UV_0, _S15.v_RectParams_0.xy, float4(_S15.v_RectParams_0.z, _S15.v_ExtraParams_0.yzw), _S15.v_RectParams_0.w, _S17);
+        if(cov_5 <= 0.0f)
+        {
+            discard_fragment();
+        }
+        pixelOutput_0 _S25 = { float4(_S15.v_Color_0.xyz, _S15.v_Color_0.w * cov_5) };
+        return _S25;
+    }
     float2 halfSize_3 = _S15.v_RectParams_0.xy;
     float2 qo_0 = abs(_S15.v_UV_0) - halfSize_3;
     float covOuter_1 = clamp(0.5f - max(qo_0.x, qo_0.y) / _S17, 0.0f, 1.0f);
-    float _S25 = halfSize_3.x;
-    float inMinX_0 = - _S25 + _S15.v_ExtraParams_0.z;
-    float inMaxX_0 = _S25 - _S15.v_RectParams_0.w;
-    float _S26 = halfSize_3.y;
-    float inMinY_0 = - _S26 + _S15.v_RectParams_0.z;
-    float inMaxY_0 = _S26 - _S15.v_ExtraParams_0.y;
-    bool _S27;
+    float _S26 = halfSize_3.x;
+    float inMinX_0 = - _S26 + _S15.v_ExtraParams_0.z;
+    float inMaxX_0 = _S26 - _S15.v_RectParams_0.w;
+    float _S27 = halfSize_3.y;
+    float inMinY_0 = - _S27 + _S15.v_RectParams_0.z;
+    float inMaxY_0 = _S27 - _S15.v_ExtraParams_0.y;
     if(inMaxX_0 > inMinX_0)
     {
-        _S27 = inMaxY_0 > inMinY_0;
+        _S18 = inMaxY_0 > inMinY_0;
     }
     else
     {
-        _S27 = false;
+        _S18 = false;
     }
-    if(_S27)
+    if(_S18)
     {
         float2 _S28 = float2(0.5f) ;
         float2 qi_0 = abs(_S15.v_UV_0 - _S28 * float2(inMinX_0 + inMaxX_0, inMinY_0 + inMaxY_0)) - _S28 * float2(inMaxX_0 - inMinX_0, inMaxY_0 - inMinY_0);
-        cov_0 = clamp(covOuter_1 - clamp(0.5f - max(qi_0.x, qi_0.y) / _S17, 0.0f, 1.0f), 0.0f, 1.0f);
+        cov_1 = clamp(covOuter_1 - clamp(0.5f - max(qi_0.x, qi_0.y) / _S17, 0.0f, 1.0f), 0.0f, 1.0f);
     }
     else
     {
-        cov_0 = covOuter_1;
+        cov_1 = covOuter_1;
     }
-    if(cov_0 <= 0.0f)
+    if(cov_1 <= 0.0f)
     {
         discard_fragment();
     }
-    pixelOutput_0 _S29 = { float4(_S15.v_Color_0.xyz, _S15.v_Color_0.w * cov_0) };
+    pixelOutput_0 _S29 = { float4(_S15.v_Color_0.xyz, _S15.v_Color_0.w * cov_1) };
     return _S29;
 }
 

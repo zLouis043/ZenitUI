@@ -441,7 +441,7 @@ namespace ZenitUI
 	}
 
 	void Renderer::pushTexturedQuad(Rect dst, float u0, float v0, float u1, float v1,
-									Color c, TextureHandle tex)
+									Color c, TextureHandle tex, bool gammaCorrectAlpha)
 	{
 		if (!hasActivePass() || dst.width <= 0.0f || dst.height <= 0.0f || c.a == 0)
 			return;
@@ -453,11 +453,12 @@ namespace ZenitUI
 		{ return hasTr ? transformPoint(p) : p; };
 
 		constexpr Vec4 z4{0.0f, 0.0f, 0.0f, 0.0f};
+		const Vec4 extra{0.0f, gammaCorrectAlpha ? 1.0f : 0.0f, 0.0f, 0.0f};
 		const uint32_t base = static_cast<uint32_t>(frame_.vertices.size());
-		frame_.vertices.push_back(UberVertex{xform({dst.x, dst.y}), {u0, v0}, c, z4, z4});
-		frame_.vertices.push_back(UberVertex{xform({dst.x + dst.width, dst.y}), {u1, v0}, c, z4, z4});
-		frame_.vertices.push_back(UberVertex{xform({dst.x + dst.width, dst.y + dst.height}), {u1, v1}, c, z4, z4});
-		frame_.vertices.push_back(UberVertex{xform({dst.x, dst.y + dst.height}), {u0, v1}, c, z4, z4});
+		frame_.vertices.push_back(UberVertex{xform({dst.x, dst.y}), {u0, v0}, c, z4, extra});
+		frame_.vertices.push_back(UberVertex{xform({dst.x + dst.width, dst.y}), {u1, v0}, c, z4, extra});
+		frame_.vertices.push_back(UberVertex{xform({dst.x + dst.width, dst.y + dst.height}), {u1, v1}, c, z4, extra});
+		frame_.vertices.push_back(UberVertex{xform({dst.x, dst.y + dst.height}), {u0, v1}, c, z4, extra});
 		pushQuadIndices(base);
 	}
 
@@ -694,7 +695,7 @@ namespace ZenitUI
 		backend_.destroyTexture(t);
 	}
 
-	void Renderer::drawTexture(TextureHandle t, Rect src, Rect dst, Color tint)
+	void Renderer::drawTexture(TextureHandle t, Rect src, Rect dst, Color tint, bool gammaCorrectAlpha)
 	{
 		if (!t.valid() || t.width <= 0 || t.height <= 0)
 			return;
@@ -703,7 +704,7 @@ namespace ZenitUI
 		pushTexturedQuad(dst,
 						 src.x / tw, src.y / th,
 						 (src.x + src.width) / tw, (src.y + src.height) / th,
-						 tint, t);
+						 tint, t, gammaCorrectAlpha);
 	}
 
 	void Renderer::drawNineSlice(TextureHandle t, NineSlice s, Rect dst, Color tint)
@@ -835,8 +836,6 @@ namespace ZenitUI
 		targetTextures_.erase(t.id);
 		backend_.destroyTarget(t);
 	}
-
-	
 
 	void Renderer::pushTarget(TargetHandle t)
 	{

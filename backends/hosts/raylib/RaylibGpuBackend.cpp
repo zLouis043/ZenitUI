@@ -262,6 +262,8 @@ void main() {
 		std::unordered_map<uint32_t, TextureObj> textures;
 		std::unordered_map<uint32_t, TargetObj> targets;
 		std::unordered_map<uint32_t, ShaderObj> shaders;
+		::Shader svgGammaShader{};
+		bool svgGammaInit{false};
 	};
 
 	RaylibGpuBackend::RaylibGpuBackend() : impl_(std::make_unique<Impl>()) {}
@@ -279,6 +281,8 @@ void main() {
 		for (auto &[id, tx] : impl_->textures)
 			if (!tx.ownedByTarget && tx.tex.id != 0)
 				UnloadTexture(tx.tex);
+		if (impl_->svgGammaShader.id != 0)
+			UnloadShader(impl_->svgGammaShader);
 	}
 
 	GpuCapabilities RaylibGpuBackend::capabilities() const
@@ -544,24 +548,72 @@ void main() {
 					curScissorEn = false;
 				}
 
-				const uint32_t wantFx = d.effect.valid() ? d.effect.id : 0u;
-				Impl::ShaderObj *activeShader = nullptr;
-				if (wantFx != 0)
-				{
-					if (auto sit = impl_->shaders.find(wantFx); sit != impl_->shaders.end())
-						activeShader = &sit->second;
-				}
-				const uint32_t resolvedFx = activeShader ? wantFx : 0u;
+				constexpr uint32_t kSvgGammaFxId = 0xFFFFFFFFu;
+                        const uint32_t wantFx = d.effect.valid() ? d.effect.id : 0u;
+                        Impl::ShaderObj *activeShader = nullptr;
+                        ::Shader *rawShader = nullptr;
+                        uint32_t resolvedFx = 0u;
 
-				if (resolvedFx != curEffectId)
-				{
-					if (curEffectId != 0)
-						EndShaderMode();
-					if (activeShader)
-						BeginShaderMode(activeShader->shader);
-					curEffectId = resolvedFx;
-					lastUniFx = 0;
-				}
+                        if (wantFx != 0)
+                        {
+                                if (auto sit = impl_->shaders.find(wantFx); sit != impl_->shaders.end())
+                                {
+                                        activeShader = &sit->second;
+                                        rawShader = &activeShader->shader;
+                                        resolvedFx = wantFx;
+                                }
+                        }
+                        else if (d.indexCount > 0 && d.firstIndex < frame.indices.size())
+                        {
+                                const uint32_t vIdx = frame.indices[d.firstIndex];
+                                if (vIdx < frame.vertices.size() && frame.vertices[vIdx].extraParams.y > 0.5f)
+                                {
+                                        if (!impl_->svgGammaInit)
+                                        {
+                                                static constexpr const char *kSvgGammaFs = R"GLSL(
+#version 330
+in vec2 fragTexCoord;
+in vec4 fragColor;
+uniform sampler2D texture0;
+uniform vec4 colDiffuse;
+out vec4 finalColor;
+void main() {
+    vec4 texColor = texture(texture0, fragTexCoord);
+    vec4 res = texColor * (fragColor * colDiffuse);
+    if (texColor.a <= 0.0) discard;
+    if (texColor.a < 0.999 && res.a > 1e-5) {
+        float cov = texColor.a;
+        vec3 fg = clamp(res.rgb / res.a, vec3(0.0), vec3(1.0));
+        float lum = dot(fg, vec3(0.2126, 0.7152, 0.0722));
+        float invGamma = 1.0 / 1.65;
+        float covLight = pow(cov, invGamma);
+        float covDark  = 1.0 - pow(1.0 - cov, invGamma);
+        float newCov   = mix(covDark, covLight, lum);
+        res *= (newCov / cov);
+    }
+    finalColor = res;
+}
+)GLSL";
+                                                impl_->svgGammaShader = LoadShaderFromMemory(nullptr, kSvgGammaFs);
+                                                impl_->svgGammaInit = true;
+                                        }
+                                        if (impl_->svgGammaShader.id != 0)
+                                        {
+                                                rawShader = &impl_->svgGammaShader;
+                                                resolvedFx = kSvgGammaFxId;
+                                        }
+                                }
+                        }
+
+                        if (resolvedFx != curEffectId)
+                        {
+                                if (curEffectId != 0)
+                                        EndShaderMode();
+                                if (rawShader)
+                                        BeginShaderMode(*rawShader);
+                                curEffectId = resolvedFx;
+                                lastUniFx = 0;
+                        }
 
 				if (activeShader && d.uniformSize > 0 &&
 					static_cast<size_t>(d.uniformOffset) + d.uniformSize <= frame.uniformData.size() &&

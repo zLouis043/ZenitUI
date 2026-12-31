@@ -13,7 +13,9 @@
 #include "Layout.hpp"
 
 #include <algorithm>
+#include <cmath>
 #include <optional>
+#include <string>
 #include <string_view>
 #include <utility>
 
@@ -27,11 +29,11 @@ namespace ZenitUI::UI
     /** \brief How `ImageContainer` fits the source texture into its layout rect. */
     enum class ObjectFit
     {
-        Fill,      ///< Stretch to fill the box (ignores aspect ratio).
-        Contain,   ///< Scale uniformly to fit entirely inside the box, centered.
-        Cover,     ///< Scale uniformly to cover the entire box, centered and cropped.
-        None,      ///< Draw at 1:1 source pixels, centered and cropped if larger than the box.
-        ScaleDown  ///< Like `None` if smaller than the box, otherwise `Contain`.
+        Fill,     ///< Stretch to fill the box (ignores aspect ratio).
+        Contain,  ///< Scale uniformly to fit entirely inside the box, centered.
+        Cover,    ///< Scale uniformly to cover the entire box, centered and cropped.
+        None,     ///< Draw at 1:1 source pixels, centered and cropped if larger than the box.
+        ScaleDown ///< Like `None` if smaller than the box, otherwise `Contain`.
     };
 
     /**
@@ -57,17 +59,62 @@ namespace ZenitUI::UI
             setStyleTag("ImageContainer");
         }
 
-        /** \brief Replace the texture. Takes effect on the next frame. */
+        /**
+         * \brief Construct with a vector SVG handle.
+         * \param svg SVG handle returned by `UIContext::loadSvg` / `loadSvgFromMemory`.
+         */
+        explicit ImageContainer(SvgHandle svg)
+            : TLayout<ImageContainer>(LayoutType::Stack), svg_(svg)
+        {
+            setInteractive(false);
+            setStyleTag("ImageContainer");
+        }
+
+        /** \brief Replace the texture (clears any bound SVG or asset name). Takes effect on the next frame. */
         void setTexture(TextureHandle t)
         {
-            if (tex.id == t.id && tex.width == t.width && tex.height == t.height)
+            if (tex.id == t.id && tex.width == t.width && tex.height == t.height &&
+                !svg_.valid() && assetName_.empty())
                 return;
             tex = t;
+            svg_ = {};
+            assetName_.clear();
             invalidateLayerCache();
         }
 
         /** \brief Current texture handle. */
         TextureHandle getTexture() const noexcept { return tex; }
+
+        /** \brief Bind a vector SVG handle (rasterized on demand at HiDPI resolution via `SvgCache`). */
+        void setSvg(SvgHandle svg)
+        {
+            if (svg_ == svg && !tex.valid() && assetName_.empty())
+                return;
+            svg_ = svg;
+            tex = {};
+            assetName_.clear();
+            invalidateLayerCache();
+        }
+
+        /** \brief Current SVG handle. */
+        SvgHandle getSvg() const noexcept { return svg_; }
+
+        /**
+         * \brief Bind a logical asset name resolved each frame through `UIContext`
+         *        (checks `getSvg(name)` first, then falls back to `getTexture(name)`).
+         */
+        void setAsset(std::string name)
+        {
+            if (assetName_ == name && !tex.valid() && !svg_.valid())
+                return;
+            assetName_ = std::move(name);
+            tex = {};
+            svg_ = {};
+            invalidateLayerCache();
+        }
+
+        /** \brief Current logical asset name, or empty if bound directly by handle. */
+        const std::string &getAsset() const noexcept { return assetName_; }
 
         /** \brief Set an explicit source sub-rectangle in texture pixels (for sprite sheets / cropping). */
         void setSourceRect(Rect r)
@@ -107,11 +154,31 @@ namespace ZenitUI::UI
         /** \brief Parse a fit keyword (`"fill"`, `"contain"`, `"cover"`, `"none"`, `"scale-down"`). */
         static bool parseObjectFit(std::string_view s, ObjectFit &out) noexcept
         {
-            if (s == "fill") { out = ObjectFit::Fill; return true; }
-            if (s == "contain") { out = ObjectFit::Contain; return true; }
-            if (s == "cover") { out = ObjectFit::Cover; return true; }
-            if (s == "none") { out = ObjectFit::None; return true; }
-            if (s == "scale-down") { out = ObjectFit::ScaleDown; return true; }
+            if (s == "fill")
+            {
+                out = ObjectFit::Fill;
+                return true;
+            }
+            if (s == "contain")
+            {
+                out = ObjectFit::Contain;
+                return true;
+            }
+            if (s == "cover")
+            {
+                out = ObjectFit::Cover;
+                return true;
+            }
+            if (s == "none")
+            {
+                out = ObjectFit::None;
+                return true;
+            }
+            if (s == "scale-down")
+            {
+                out = ObjectFit::ScaleDown;
+                return true;
+            }
             return false;
         }
 
@@ -193,19 +260,83 @@ namespace ZenitUI::UI
         {
             auto *ctx = context();
             auto *r = ctx ? ctx->renderer : nullptr;
-            if (!r || !tex.valid() || rect.width <= 0.0f || rect.height <= 0.0f)
+            if (!r || rect.width <= 0.0f || rect.height <= 0.0f)
+                return;
+
+            SvgHandle activeSvg = svg_;
+            TextureHandle activeTex = tex;
+            if (!activeSvg.valid() && !activeTex.valid() && !assetName_.empty() && ctx->assets)
+            {
+                activeSvg = ctx->assets->getSvg(assetName_);
+                if (!activeSvg.valid())
+                    activeTex = ctx->assets->getTexture(assetName_);
+            }
+
+            if (activeSvg.valid() && ctx->assets)
+            {
+                const float svgW = (activeSvg.width > 0.0f) ? activeSvg.width : rect.width;
+                const float svgH = (activeSvg.height > 0.0f) ? activeSvg.height : rect.height;
+                const Rect baseSrc = (sourceRect_ && sourceRect_->width > 0.0f && sourceRect_->height > 0.0f)
+                                         ? *sourceRect_
+                                         : Rect{0.0f, 0.0f, svgW, svgH};
+
+                const auto [drawSrc, drawDst] = computeFitRects(baseSrc, rect, fit_);
+                if (drawSrc.width <= 0.0f || drawSrc.height <= 0.0f ||
+                    drawDst.width <= 0.0f || drawDst.height <= 0.0f)
+                    return;
+
+                const float pxScale = ctx->effectivePixelScale();
+                const Rect snappedDst = snapRectToPixels(drawDst, pxScale);
+                if (snappedDst.width <= 0.0f || snappedDst.height <= 0.0f)
+                    return;
+
+                const float scaleX = (snappedDst.width / drawSrc.width) * pxScale;
+                const float scaleY = (snappedDst.height / drawSrc.height) * pxScale;
+                const int rasterW = std::max(1, static_cast<int>(std::lround(svgW * scaleX)));
+                const int rasterH = std::max(1, static_cast<int>(std::lround(svgH * scaleY)));
+
+                const TextureHandle rasterTex = ctx->svgCache.acquire(*ctx->assets, *r, activeSvg, rasterW, rasterH);
+                if (!rasterTex.valid())
+                    return;
+
+                const float texScaleX = static_cast<float>(rasterTex.width) / svgW;
+                const float texScaleY = static_cast<float>(rasterTex.height) / svgH;
+                const Rect texSrc{
+                    drawSrc.x * texScaleX,
+                    drawSrc.y * texScaleY,
+                    drawSrc.width * texScaleX,
+                    drawSrc.height * texScaleY};
+
+                const Color straightTint = style.tint.withAlpha(op);
+                const float alphaF = static_cast<float>(straightTint.a) / 255.0f;
+                const Color premulTint{
+                    static_cast<uint8_t>(std::lround(static_cast<float>(straightTint.r) * alphaF)),
+                    static_cast<uint8_t>(std::lround(static_cast<float>(straightTint.g) * alphaF)),
+                    static_cast<uint8_t>(std::lround(static_cast<float>(straightTint.b) * alphaF)),
+                    straightTint.a};
+
+                const BlendMode prevBlend = r->blendMode();
+                r->setBlendMode(BlendMode::Premultiplied);
+                r->drawTexture(rasterTex, texSrc, snappedDst, premulTint, /*gammaCorrectAlpha=*/true);
+                r->setBlendMode(prevBlend);
+                return;
+            }
+
+            if (!activeTex.valid())
                 return;
 
             const Rect baseSrc = (sourceRect_ && sourceRect_->width > 0.0f && sourceRect_->height > 0.0f)
                                      ? *sourceRect_
-                                     : Rect{0.0f, 0.0f, static_cast<float>(tex.width), static_cast<float>(tex.height)};
+                                     : Rect{0.0f, 0.0f, static_cast<float>(activeTex.width), static_cast<float>(activeTex.height)};
 
             const auto [drawSrc, drawDst] = computeFitRects(baseSrc, rect, fit_);
-            r->drawTexture(tex, drawSrc, drawDst, style.tint.withAlpha(op));
+            r->drawTexture(activeTex, drawSrc, drawDst, style.tint.withAlpha(op));
         }
 
     private:
         TextureHandle tex;
+        SvgHandle svg_{};
+        std::string assetName_;
         std::optional<Rect> sourceRect_;
         ObjectFit fit_{ObjectFit::Fill};
     };

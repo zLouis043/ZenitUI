@@ -37,6 +37,7 @@
 #include "assets/IAssetProvider.hpp"
 #include "render/Renderer.hpp"
 #include "render/TargetPool.hpp"
+#include "render/SvgCache.hpp"
 
 #include <span>
 #include <any>
@@ -132,6 +133,7 @@ namespace ZenitUI
 			{
 				textEngine.clearAtlas(*renderer);
 				targetPool.clear(*renderer, &renderStats);
+				svgCache.clear(*renderer);
 			}
 			renderer = nullptr;
 			platform = nullptr;
@@ -209,7 +211,36 @@ namespace ZenitUI
 			return assets ? assets->getTexture(name) : TextureHandle{};
 		}
 
-		/** \brief Load a fragment (and optional vertex) shader from disk under logical \p name. */
+		/** \brief Load an SVG document from disk under logical \p name. */
+		SvgHandle loadSvg(std::string_view name, std::string_view path)
+		{
+			return assets ? assets->loadSvg(name, path) : SvgHandle{};
+		}
+
+		/** \brief Load an SVG document from UTF-8 XML bytes in memory under logical \p name. */
+		SvgHandle loadSvgFromMemory(std::string_view name, const void *data, size_t size)
+		{
+			return assets ? assets->loadSvgFromMemory(name, data, size) : SvgHandle{};
+		}
+
+		/** \brief Unload a loaded SVG document by logical \p name and evict its cached rasterizations. */
+		void unloadSvg(std::string_view name)
+		{
+			if (!assets)
+				return;
+			const SvgHandle h = assets->getSvg(name);
+			assets->unloadSvg(name);
+			if (h.valid() && renderer)
+				svgCache.invalidate(h.id, *renderer);
+		}
+
+		/** \brief Look up a loaded SVG document by logical \p name (`{0}` if not found). */
+		SvgHandle getSvg(std::string_view name) const
+		{
+			return assets ? assets->getSvg(name) : SvgHandle{};
+		}
+
+		/** \brief Load a custom fragment/vertex shader effect from disk under logical \p name. */
 		EffectHandle loadEffect(std::string_view name,
 								std::string_view fsPath,
 								std::string_view vsPath = {})
@@ -382,6 +413,7 @@ namespace ZenitUI
 		// ---- Render instrumentation & target pool ----
 		RenderStats renderStats;
 		TargetPool targetPool;
+		SvgCache svgCache;
 
 		// ---- Screen-space culling clip stack across off-screen targets ----
 		std::vector<Rect> cullingClipStack;
@@ -483,7 +515,10 @@ namespace ZenitUI
 		void endFrame()
 		{
 			if (renderer)
+			{
 				targetPool.trim(*renderer, &renderStats);
+				svgCache.trim(*renderer);
+			}
 		}
 
 		/** \brief Set \p n as the focused node; null clears focus. */

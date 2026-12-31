@@ -3,6 +3,7 @@
 include(CMakeFindDependencyMacro)
 
 set(ZENITUI_TEXT_BACKEND "@ZENITUI_TEXT_BACKEND_CONFIG@")
+set(ZENITUI_HAS_SVG @ZENITUI_HAS_SVG_CONFIG@)
 set(_zenit_external_freetype @ZENITUI_EXTERNAL_FREETYPE@)
 set(_zenit_external_harfbuzz @ZENITUI_EXTERNAL_HARFBUZZ@)
 set(_zenit_external_sheenbidi @ZENITUI_EXTERNAL_SHEENBIDI@)
@@ -23,6 +24,10 @@ if(ZENITUI_TEXT_BACKEND STREQUAL "full")
     if(_zenit_external_sheenbidi AND NOT TARGET SheenBidi::SheenBidi AND NOT TARGET SheenBidi)
         find_dependency(SheenBidi CONFIG)
     endif()
+endif()
+
+if(ZENITUI_HAS_SVG AND NOT TARGET lunasvg::lunasvg AND NOT TARGET lunasvg)
+    find_dependency(lunasvg CONFIG)
 endif()
 
 unset(_zenit_external_freetype)

@@ -194,7 +194,24 @@ float4 ZENIT_UBER_FS_ENTRY(UberVaryings input) : SV_Target
 
     if (mode < 0.5)
     {
-        return texColor * input.v_Color;
+        float4 res = texColor * input.v_Color;
+        if (input.v_ExtraParams.y > 0.5)
+        {
+            float cov = texColor.a;
+            if (cov <= 0.0)
+                discard;
+            if (cov < 0.999 && res.a > 1e-5)
+            {
+                float3 fg = clamp(res.rgb / res.a, float3(0.0, 0.0, 0.0), float3(1.0, 1.0, 1.0));
+                float lum = dot(fg, float3(0.2126, 0.7152, 0.0722));
+                float invGamma = 1.0 / 1.65;
+                float covLight = pow(cov, invGamma);
+                float covDark  = 1.0 - pow(1.0 - cov, invGamma);
+                float newCov   = lerp(covDark, covLight, lum);
+                res *= (newCov / cov);
+            }
+        }
+        return res;
     }
     if (mode > 6.5)
     {

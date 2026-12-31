@@ -36,6 +36,19 @@ if(NOT _zenit_text_backend STREQUAL "full" AND NOT _zenit_text_backend STREQUAL 
         "Invalid ZENITUI_TEXT_BACKEND='${ZENITUI_TEXT_BACKEND}'. Expected 'full' or 'lite'.")
 endif()
 
+set(ZENITUI_ENABLE_SVG "AUTO" CACHE STRING
+    "SVG vector support via LunaSVG: 'AUTO' (ON on full builds when available/fetchable, OFF on lite), 'ON' (require), or 'OFF'.")
+set_property(CACHE ZENITUI_ENABLE_SVG PROPERTY STRINGS AUTO ON OFF)
+string(TOUPPER "${ZENITUI_ENABLE_SVG}" _zenit_svg_mode)
+if(_zenit_svg_mode STREQUAL "TRUE" OR _zenit_svg_mode STREQUAL "1" OR _zenit_svg_mode STREQUAL "YES")
+    set(_zenit_svg_mode "ON")
+elseif(_zenit_svg_mode STREQUAL "FALSE" OR _zenit_svg_mode STREQUAL "0" OR _zenit_svg_mode STREQUAL "NO")
+    set(_zenit_svg_mode "OFF")
+elseif(NOT _zenit_svg_mode STREQUAL "AUTO" AND NOT _zenit_svg_mode STREQUAL "ON" AND NOT _zenit_svg_mode STREQUAL "OFF")
+    message(FATAL_ERROR
+        "Invalid ZENITUI_ENABLE_SVG='${ZENITUI_ENABLE_SVG}'. Expected 'AUTO', 'ON', or 'OFF'.")
+endif()
+
 if(NOT CMAKE_BUILD_TYPE AND NOT CMAKE_CONFIGURATION_TYPES)
     set(CMAKE_BUILD_TYPE Release CACHE STRING "" FORCE)
 endif()
@@ -253,6 +266,79 @@ if(_zenit_text_backend STREQUAL "full")
     target_compile_definitions(ZenitUI INTERFACE ZENITUI_TEXT_BACKEND_FULL=1)
 else()
     target_compile_definitions(ZenitUI INTERFACE ZENITUI_TEXT_BACKEND_LITE=1)
+endif()
+
+# ---- Optional SVG vector backend (LunaSVG + PlutoVG) ----
+set(_zenit_use_svg OFF)
+set(_zenit_lunasvg_target "")
+set(_zenit_lunasvg_fetched OFF)
+
+if(_zenit_svg_mode STREQUAL "ON" OR (_zenit_svg_mode STREQUAL "AUTO" AND _zenit_text_backend STREQUAL "full"))
+    if(TARGET lunasvg::lunasvg)
+        set(_zenit_lunasvg_target lunasvg::lunasvg)
+    elseif(TARGET lunasvg)
+        set(_zenit_lunasvg_target lunasvg)
+    elseif(ZENITUI_FIND_PACKAGES)
+        find_package(lunasvg QUIET CONFIG)
+        if(TARGET lunasvg::lunasvg)
+            set(_zenit_lunasvg_target lunasvg::lunasvg)
+        elseif(TARGET lunasvg)
+            set(_zenit_lunasvg_target lunasvg)
+        endif()
+    endif()
+
+    if(NOT _zenit_lunasvg_target)
+        set(_zenit_can_fetch_svg OFF)
+        if(ZENITUI_ALLOW_FETCH OR (DEFINED FETCHCONTENT_SOURCE_DIR_LUNASVG AND NOT FETCHCONTENT_SOURCE_DIR_LUNASVG STREQUAL ""))
+            set(_zenit_can_fetch_svg ON)
+        endif()
+
+        if(_zenit_can_fetch_svg)
+            include(FetchContent)
+            set(LUNASVG_BUILD_EXAMPLES OFF CACHE BOOL "" FORCE)
+            set(PLUTOVG_BUILD_EXAMPLES OFF CACHE BOOL "" FORCE)
+
+            FetchContent_Declare(
+                lunasvg
+                GIT_REPOSITORY https://github.com/sammycage/lunasvg.git
+                GIT_TAG v3.5.0
+                GIT_SHALLOW TRUE
+            )
+            set(_zenit_prev_log_level "${CMAKE_MESSAGE_LOG_LEVEL}")
+            set(CMAKE_MESSAGE_LOG_LEVEL WARNING)
+            FetchContent_MakeAvailable(lunasvg)
+
+            if(NOT _zenit_prev_log_level STREQUAL "")
+                set(CMAKE_MESSAGE_LOG_LEVEL "${_zenit_prev_log_level}")
+            else()
+                unset(CMAKE_MESSAGE_LOG_LEVEL)
+            endif()
+
+            if(TARGET lunasvg::lunasvg)
+                set(_zenit_lunasvg_target lunasvg::lunasvg)
+            else()
+                set(_zenit_lunasvg_target lunasvg)
+            endif()
+            set(_zenit_lunasvg_fetched ON)
+        elseif(_zenit_svg_mode STREQUAL "ON")
+            message(FATAL_ERROR
+                "LunaSVG not found and ZENITUI_ALLOW_FETCH=OFF. "
+                "Install LunaSVG, provide a lunasvg::lunasvg / lunasvg target, or set ZENITUI_ENABLE_SVG=OFF.")
+        else()
+            message(STATUS "ZenitUI: LunaSVG not found and ZENITUI_ALLOW_FETCH=OFF — building without SVG support (ZENITUI_HAS_SVG=0).")
+        endif()
+    endif()
+
+    if(_zenit_lunasvg_target)
+        set(_zenit_use_svg ON)
+    endif()
+endif()
+
+if(_zenit_use_svg)
+    target_link_libraries(ZenitUI PRIVATE ${_zenit_lunasvg_target})
+    target_compile_definitions(ZenitUI PUBLIC ZENITUI_HAS_SVG=1)
+else()
+    target_compile_definitions(ZenitUI PUBLIC ZENITUI_HAS_SVG=0)
 endif()
 
 target_include_directories(ZenitUI SYSTEM PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/third_party/stb")
@@ -632,6 +718,12 @@ if(ZENITUI_INSTALL)
         set(ZENITUI_EXTERNAL_SHEENBIDI OFF)
     endif()
 
+   if(_zenit_use_svg)
+        set(ZENITUI_HAS_SVG_CONFIG ON)
+    else()
+        set(ZENITUI_HAS_SVG_CONFIG OFF)
+    endif()
+
     configure_package_config_file(
         "${CMAKE_CURRENT_SOURCE_DIR}/cmake/ZenitUIConfig.cmake.in"
         "${CMAKE_CURRENT_BINARY_DIR}/ZenitUIConfig.cmake"
@@ -688,6 +780,20 @@ if(ZENITUI_INSTALL)
         endif()
     else()
         set(ZENITUI_PC_CFLAGS "-DZENITUI_TEXT_BACKEND_LITE=1")
+    endif()
+
+    if(_zenit_use_svg)
+        string(APPEND ZENITUI_PC_CFLAGS " -DZENITUI_HAS_SVG=1")
+        if(_zenit_lunasvg_fetched)
+            list(APPEND _zenit_pc_libs_private "-llunasvg")
+            if(TARGET plutovg)
+                list(APPEND _zenit_pc_libs_private "-lplutovg")
+            endif()
+        else()
+            list(APPEND _zenit_pc_requires_private "lunasvg")
+        endif()
+    else()
+        string(APPEND ZENITUI_PC_CFLAGS " -DZENITUI_HAS_SVG=0")
     endif()
 
     string(JOIN " " ZENITUI_PC_LIBS_PRIVATE ${_zenit_pc_libs_private})

@@ -5,9 +5,16 @@
 #define STB_IMAGE_IMPLEMENTATION
 #include <stb_image.h>
 
+#if defined(ZENITUI_HAS_SVG) && ZENITUI_HAS_SVG
+#include <lunasvg.h>
+#endif
+
+#include <cstring>
 #include <fstream>
 #include <limits>
 #include <vector>
+#include <algorithm>
+#include <cmath>
 
 namespace ZenitUI
 {
@@ -40,7 +47,17 @@ namespace ZenitUI
 		}
 	} // namespace
 
-	DefaultAssetProvider::DefaultAssetProvider(Renderer &renderer) : renderer_(renderer) {}
+	struct DefaultAssetProvider::SvgStore
+	{
+		uint32_t nextId{1};
+		std::unordered_map<std::string, SvgHandle, TransparentHash, std::equal_to<>> byName;
+#if defined(ZENITUI_HAS_SVG) && ZENITUI_HAS_SVG
+		std::unordered_map<uint32_t, std::unique_ptr<lunasvg::Document>> docs;
+#endif
+	};
+
+	DefaultAssetProvider::DefaultAssetProvider(Renderer &renderer)
+		: renderer_(renderer), svgStore_(std::make_unique<SvgStore>()) {}
 
 	DefaultAssetProvider::~DefaultAssetProvider()
 	{
@@ -192,6 +209,199 @@ namespace ZenitUI
 		}
 	}
 
+	SvgHandle DefaultAssetProvider::getSvg(std::string_view name)
+	{
+		if (!svgStore_)
+			return {};
+		if (auto it = svgStore_->byName.find(name); it != svgStore_->byName.end())
+			return it->second;
+		return {};
+	}
+
+	SvgHandle DefaultAssetProvider::loadSvg(std::string_view name, std::string_view path)
+	{
+		if (name.empty() || path.empty())
+			return {};
+
+		std::vector<uint8_t> bytes;
+		if (!readFileBytes(path, bytes))
+		{
+			logError("DefaultAssetProvider", std::string(path), 0, 0, "Failed to read SVG file");
+			return {};
+		}
+		return loadSvgFromMemory(name, bytes.data(), bytes.size());
+	}
+
+	SvgHandle DefaultAssetProvider::loadSvgFromMemory(std::string_view name,
+													  const void *data,
+													  size_t size)
+	{
+		if (!svgStore_ || name.empty() || !data || size == 0)
+			return {};
+
+#if defined(ZENITUI_HAS_SVG) && ZENITUI_HAS_SVG
+		auto doc = lunasvg::Document::loadFromData(static_cast<const char *>(data), size);
+		if (!doc)
+		{
+			logError("DefaultAssetProvider", std::string(name), 0, 0, "Failed to parse SVG document");
+			return {};
+		}
+
+		float w = doc->width();
+		float h = doc->height();
+		if (w <= 0.0f || h <= 0.0f)
+		{
+			const lunasvg::Box bb = doc->boundingBox();
+			if (w <= 0.0f)
+				w = bb.w;
+			if (h <= 0.0f)
+				h = bb.h;
+		}
+
+		unloadSvg(name);
+		const uint32_t id = svgStore_->nextId++;
+		const SvgHandle handle{id, w, h};
+		svgStore_->byName.emplace(std::string(name), handle);
+		svgStore_->docs.emplace(id, std::move(doc));
+		return handle;
+#else
+		logWarn("DefaultAssetProvider", std::string(name), 0, 0, "SVG support disabled (built with ZENITUI_HAS_SVG=0)");
+		return {};
+#endif
+	}
+
+	void DefaultAssetProvider::unloadSvg(std::string_view name)
+	{
+		if (!svgStore_)
+			return;
+		if (auto it = svgStore_->byName.find(name); it != svgStore_->byName.end())
+		{
+#if defined(ZENITUI_HAS_SVG) && ZENITUI_HAS_SVG
+			svgStore_->docs.erase(it->second.id);
+#endif
+			svgStore_->byName.erase(it);
+		}
+	}
+
+	bool DefaultAssetProvider::rasterizeSvg(SvgHandle svg,
+											int widthPx,
+											int heightPx,
+											std::vector<uint8_t> &outRgba)
+	{
+		if (!svgStore_ || !svg.valid() || widthPx <= 0 || heightPx <= 0)
+			return false;
+
+#if defined(ZENITUI_HAS_SVG) && ZENITUI_HAS_SVG
+		auto it = svgStore_->docs.find(svg.id);
+		if (it == svgStore_->docs.end() || !it->second)
+			return false;
+
+		const bool supersample = (widthPx <= 512 && heightPx <= 512);
+		const int renderW = supersample ? (widthPx * 2) : widthPx;
+		const int renderH = supersample ? (heightPx * 2) : heightPx;
+
+		lunasvg::Bitmap bmp = it->second->renderToBitmap(renderW, renderH, 0x00000000);
+		if (bmp.isNull() || bmp.width() <= 0 || bmp.height() <= 0)
+			return false;
+
+		const int bw = bmp.width();
+		const int bh = bmp.height();
+		const int stride = bmp.stride();
+		const uint8_t *srcBase = bmp.data();
+
+		if (supersample && bw == widthPx * 2 && bh == heightPx * 2)
+		{
+			auto srgbToLinear = [](float s) noexcept -> float
+			{
+				return (s <= 0.04045f) ? (s / 12.92f) : std::pow((s + 0.055f) / 1.055f, 2.4f);
+			};
+			auto linearToSrgb = [](float x) noexcept -> float
+			{
+				const float c = std::clamp(x, 0.0f, 1.0f);
+				return (c <= 0.0031308f) ? (c * 12.92f) : (1.055f * std::pow(c, 1.0f / 2.4f) - 0.055f);
+			};
+
+			const size_t rowBytes = static_cast<size_t>(widthPx) * 4u;
+			outRgba.resize(rowBytes * static_cast<size_t>(heightPx));
+
+			for (int y = 0; y < heightPx; ++y)
+			{
+				const uint32_t *r0 = reinterpret_cast<const uint32_t *>(
+					srcBase + static_cast<size_t>(y * 2) * static_cast<size_t>(stride));
+				const uint32_t *r1 = reinterpret_cast<const uint32_t *>(
+					srcBase + static_cast<size_t>(y * 2 + 1) * static_cast<size_t>(stride));
+				uint8_t *dstRow = outRgba.data() + static_cast<size_t>(y) * rowBytes;
+
+				for (int x = 0; x < widthPx; ++x)
+				{
+					const uint32_t samples[4] = {
+						r0[x * 2], r0[x * 2 + 1],
+						r1[x * 2], r1[x * 2 + 1]};
+
+					float linR = 0.0f, linG = 0.0f, linB = 0.0f, sumA = 0.0f;
+					for (uint32_t px : samples)
+					{
+						const uint32_t a = (px >> 24) & 0xFFu;
+						if (a == 0u)
+							continue;
+						const float af = static_cast<float>(a) * (1.0f / 255.0f);
+						const float invA = 1.0f / af;
+						const float sr = std::min(1.0f, static_cast<float>((px >> 16) & 0xFFu) * (1.0f / 255.0f) * invA);
+						const float sg = std::min(1.0f, static_cast<float>((px >> 8) & 0xFFu) * (1.0f / 255.0f) * invA);
+						const float sb = std::min(1.0f, static_cast<float>(px & 0xFFu) * (1.0f / 255.0f) * invA);
+						linR += srgbToLinear(sr) * af;
+						linG += srgbToLinear(sg) * af;
+						linB += srgbToLinear(sb) * af;
+						sumA += af;
+					}
+
+					if (sumA <= 0.0f)
+					{
+						dstRow[x * 4 + 0] = 0;
+						dstRow[x * 4 + 1] = 0;
+						dstRow[x * 4 + 2] = 0;
+						dstRow[x * 4 + 3] = 0;
+					}
+					else
+					{
+						const float avgA = sumA * 0.25f;
+						const float invSumA = 1.0f / sumA;
+						const float outR = linearToSrgb(linR * invSumA) * avgA;
+						const float outG = linearToSrgb(linG * invSumA) * avgA;
+						const float outB = linearToSrgb(linB * invSumA) * avgA;
+						dstRow[x * 4 + 0] = static_cast<uint8_t>(std::lround(std::clamp(outR, 0.0f, 1.0f) * 255.0f));
+						dstRow[x * 4 + 1] = static_cast<uint8_t>(std::lround(std::clamp(outG, 0.0f, 1.0f) * 255.0f));
+						dstRow[x * 4 + 2] = static_cast<uint8_t>(std::lround(std::clamp(outB, 0.0f, 1.0f) * 255.0f));
+						dstRow[x * 4 + 3] = static_cast<uint8_t>(std::lround(std::clamp(avgA, 0.0f, 1.0f) * 255.0f));
+					}
+				}
+			}
+			return true;
+		}
+
+		const size_t rowBytes = static_cast<size_t>(bw) * 4u;
+		outRgba.resize(rowBytes * static_cast<size_t>(bh));
+		for (int y = 0; y < bh; ++y)
+		{
+			const uint32_t *srcRow = reinterpret_cast<const uint32_t *>(
+				srcBase + static_cast<size_t>(y) * static_cast<size_t>(stride));
+			uint8_t *dstRow = outRgba.data() + static_cast<size_t>(y) * rowBytes;
+			for (int x = 0; x < bw; ++x)
+			{
+				const uint32_t px = srcRow[x];
+				dstRow[x * 4 + 0] = static_cast<uint8_t>((px >> 16) & 0xFFu);
+				dstRow[x * 4 + 1] = static_cast<uint8_t>((px >> 8) & 0xFFu);
+				dstRow[x * 4 + 2] = static_cast<uint8_t>(px & 0xFFu);
+				dstRow[x * 4 + 3] = static_cast<uint8_t>((px >> 24) & 0xFFu);
+			}
+		}
+		return true;
+#else
+		(void)outRgba;
+		return false;
+#endif
+	}
+
 	void DefaultAssetProvider::clear()
 	{
 		for (auto &[k, h] : textures_)
@@ -200,5 +410,12 @@ namespace ZenitUI
 		for (auto &[k, h] : effects_)
 			renderer_.destroyEffect(h);
 		effects_.clear();
+		if (svgStore_)
+		{
+			svgStore_->byName.clear();
+#if defined(ZENITUI_HAS_SVG) && ZENITUI_HAS_SVG
+			svgStore_->docs.clear();
+#endif
+		}
 	}
 } // namespace ZenitUI
