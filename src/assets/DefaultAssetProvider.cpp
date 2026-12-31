@@ -6,7 +6,7 @@
 #include <stb_image.h>
 
 #if defined(ZENITUI_HAS_SVG) && ZENITUI_HAS_SVG
-#include <lunasvg.h>
+#include <thorvg.h>
 #endif
 
 #include <cstring>
@@ -47,12 +47,55 @@ namespace ZenitUI
 		}
 	} // namespace
 
+#if defined(ZENITUI_HAS_SVG) && ZENITUI_HAS_SVG
+	struct TvgPictureDeleter
+	{
+		void operator()(tvg::Picture *pic) const noexcept
+		{
+			if (pic)
+				pic->unref(true);
+		}
+	};
+
+	struct TvgSvgDoc
+	{
+		std::unique_ptr<tvg::Picture, TvgPictureDeleter> picture;
+		float naturalWidth{0.0f};
+		float naturalHeight{0.0f};
+	};
+#endif
+
 	struct DefaultAssetProvider::SvgStore
 	{
 		uint32_t nextId{1};
 		std::unordered_map<std::string, SvgHandle, TransparentHash, std::equal_to<>> byName;
 #if defined(ZENITUI_HAS_SVG) && ZENITUI_HAS_SVG
-		std::unordered_map<uint32_t, std::unique_ptr<lunasvg::Document>> docs;
+		bool tvgInitialized{false};
+		std::unique_ptr<tvg::SwCanvas> canvas;
+		std::vector<uint32_t> scratch;
+		std::unordered_map<uint32_t, TvgSvgDoc> docs;
+
+		SvgStore()
+		{
+			if (tvg::Initializer::init(0) == tvg::Result::Success)
+			{
+				tvgInitialized = true;
+				canvas.reset(tvg::SwCanvas::gen());
+			}
+		}
+
+		~SvgStore()
+		{
+			if (canvas)
+				canvas->remove();
+			docs.clear();
+			canvas.reset();
+			if (tvgInitialized)
+			{
+				tvg::Initializer::term();
+				tvgInitialized = false;
+			}
+		}
 #endif
 	};
 
@@ -240,23 +283,40 @@ namespace ZenitUI
 			return {};
 
 #if defined(ZENITUI_HAS_SVG) && ZENITUI_HAS_SVG
-		auto doc = lunasvg::Document::loadFromData(static_cast<const char *>(data), size);
-		if (!doc)
+		if (!svgStore_->tvgInitialized || size > static_cast<size_t>(std::numeric_limits<uint32_t>::max()))
+			return {};
+
+		tvg::Picture *rawPic = tvg::Picture::gen();
+		if (!rawPic)
+			return {};
+
+		const auto res = rawPic->load(static_cast<const char *>(data),
+									  static_cast<uint32_t>(size),
+									  "svg",
+									  nullptr,
+									  /*copy=*/true);
+		if (res != tvg::Result::Success)
 		{
+			tvg::Paint::rel(rawPic);
 			logError("DefaultAssetProvider", std::string(name), 0, 0, "Failed to parse SVG document");
 			return {};
 		}
 
-		float w = doc->width();
-		float h = doc->height();
+		float w = 0.0f;
+		float h = 0.0f;
+		rawPic->size(&w, &h);
 		if (w <= 0.0f || h <= 0.0f)
 		{
-			const lunasvg::Box bb = doc->boundingBox();
-			if (w <= 0.0f)
-				w = bb.w;
-			if (h <= 0.0f)
-				h = bb.h;
+			tvg::Paint::rel(rawPic);
+			logError("DefaultAssetProvider", std::string(name), 0, 0, "SVG document has invalid dimensions");
+			return {};
 		}
+
+		rawPic->ref();
+		TvgSvgDoc doc;
+		doc.picture.reset(rawPic);
+		doc.naturalWidth = w;
+		doc.naturalHeight = h;
 
 		unloadSvg(name);
 		const uint32_t id = svgStore_->nextId++;
@@ -292,24 +352,53 @@ namespace ZenitUI
 			return false;
 
 #if defined(ZENITUI_HAS_SVG) && ZENITUI_HAS_SVG
-		auto it = svgStore_->docs.find(svg.id);
-		if (it == svgStore_->docs.end() || !it->second)
+		if (!svgStore_->tvgInitialized || !svgStore_->canvas)
 			return false;
 
+		auto it = svgStore_->docs.find(svg.id);
+		if (it == svgStore_->docs.end() || !it->second.picture)
+			return false;
+
+		const TvgSvgDoc &doc = it->second;
 		const bool supersample = (widthPx <= 512 && heightPx <= 512);
 		const int renderW = supersample ? (widthPx * 2) : widthPx;
 		const int renderH = supersample ? (heightPx * 2) : heightPx;
 
-		lunasvg::Bitmap bmp = it->second->renderToBitmap(renderW, renderH, 0x00000000);
-		if (bmp.isNull() || bmp.width() <= 0 || bmp.height() <= 0)
+		const size_t pixelCount = static_cast<size_t>(renderW) * static_cast<size_t>(renderH);
+		svgStore_->scratch.resize(pixelCount);
+
+		tvg::SwCanvas *canvas = svgStore_->canvas.get();
+		canvas->remove();
+
+		if (canvas->target(svgStore_->scratch.data(),
+						   static_cast<uint32_t>(renderW),
+						   static_cast<uint32_t>(renderW),
+						   static_cast<uint32_t>(renderH),
+						   tvg::ColorSpace::ABGR8888) != tvg::Result::Success)
+		{
+			return false;
+		}
+
+		tvg::Picture *pic = doc.picture.get();
+		const tvg::Matrix scaleMatrix{
+			static_cast<float>(renderW) / doc.naturalWidth, 0.0f, 0.0f,
+			0.0f, static_cast<float>(renderH) / doc.naturalHeight, 0.0f,
+			0.0f, 0.0f, 1.0f};
+		pic->transform(scaleMatrix);
+
+		if (canvas->add(pic) != tvg::Result::Success)
 			return false;
 
-		const int bw = bmp.width();
-		const int bh = bmp.height();
-		const int stride = bmp.stride();
-		const uint8_t *srcBase = bmp.data();
+		const bool drawn = (canvas->draw(true) == tvg::Result::Success) &&
+						   (canvas->sync() == tvg::Result::Success);
+		canvas->remove();
+		if (!drawn)
+			return false;
 
-		if (supersample && bw == widthPx * 2 && bh == heightPx * 2)
+		const size_t rowBytes = static_cast<size_t>(widthPx) * 4u;
+		outRgba.resize(rowBytes * static_cast<size_t>(heightPx));
+
+		if (supersample)
 		{
 			auto srgbToLinear = [](float s) noexcept -> float
 			{
@@ -321,15 +410,11 @@ namespace ZenitUI
 				return (c <= 0.0031308f) ? (c * 12.92f) : (1.055f * std::pow(c, 1.0f / 2.4f) - 0.055f);
 			};
 
-			const size_t rowBytes = static_cast<size_t>(widthPx) * 4u;
-			outRgba.resize(rowBytes * static_cast<size_t>(heightPx));
-
+			const uint32_t *src = svgStore_->scratch.data();
 			for (int y = 0; y < heightPx; ++y)
 			{
-				const uint32_t *r0 = reinterpret_cast<const uint32_t *>(
-					srcBase + static_cast<size_t>(y * 2) * static_cast<size_t>(stride));
-				const uint32_t *r1 = reinterpret_cast<const uint32_t *>(
-					srcBase + static_cast<size_t>(y * 2 + 1) * static_cast<size_t>(stride));
+				const uint32_t *r0 = src + static_cast<size_t>(y * 2) * static_cast<size_t>(renderW);
+				const uint32_t *r1 = src + static_cast<size_t>(y * 2 + 1) * static_cast<size_t>(renderW);
 				uint8_t *dstRow = outRgba.data() + static_cast<size_t>(y) * rowBytes;
 
 				for (int x = 0; x < widthPx; ++x)
@@ -341,14 +426,15 @@ namespace ZenitUI
 					float linR = 0.0f, linG = 0.0f, linB = 0.0f, sumA = 0.0f;
 					for (uint32_t px : samples)
 					{
+						// ABGR8888 (0xAABBGGRR) -> premultiplied RGBA8 in little-endian memory.
 						const uint32_t a = (px >> 24) & 0xFFu;
 						if (a == 0u)
 							continue;
 						const float af = static_cast<float>(a) * (1.0f / 255.0f);
 						const float invA = 1.0f / af;
-						const float sr = std::min(1.0f, static_cast<float>((px >> 16) & 0xFFu) * (1.0f / 255.0f) * invA);
+						const float sr = std::min(1.0f, static_cast<float>(px & 0xFFu) * (1.0f / 255.0f) * invA);
 						const float sg = std::min(1.0f, static_cast<float>((px >> 8) & 0xFFu) * (1.0f / 255.0f) * invA);
-						const float sb = std::min(1.0f, static_cast<float>(px & 0xFFu) * (1.0f / 255.0f) * invA);
+						const float sb = std::min(1.0f, static_cast<float>((px >> 16) & 0xFFu) * (1.0f / 255.0f) * invA);
 						linR += srgbToLinear(sr) * af;
 						linG += srgbToLinear(sg) * af;
 						linB += srgbToLinear(sb) * af;
@@ -376,25 +462,12 @@ namespace ZenitUI
 					}
 				}
 			}
-			return true;
+		}
+		else
+		{
+			std::memcpy(outRgba.data(), svgStore_->scratch.data(), outRgba.size());
 		}
 
-		const size_t rowBytes = static_cast<size_t>(bw) * 4u;
-		outRgba.resize(rowBytes * static_cast<size_t>(bh));
-		for (int y = 0; y < bh; ++y)
-		{
-			const uint32_t *srcRow = reinterpret_cast<const uint32_t *>(
-				srcBase + static_cast<size_t>(y) * static_cast<size_t>(stride));
-			uint8_t *dstRow = outRgba.data() + static_cast<size_t>(y) * rowBytes;
-			for (int x = 0; x < bw; ++x)
-			{
-				const uint32_t px = srcRow[x];
-				dstRow[x * 4 + 0] = static_cast<uint8_t>((px >> 16) & 0xFFu);
-				dstRow[x * 4 + 1] = static_cast<uint8_t>((px >> 8) & 0xFFu);
-				dstRow[x * 4 + 2] = static_cast<uint8_t>(px & 0xFFu);
-				dstRow[x * 4 + 3] = static_cast<uint8_t>((px >> 24) & 0xFFu);
-			}
-		}
 		return true;
 #else
 		(void)outRgba;
@@ -414,6 +487,8 @@ namespace ZenitUI
 		{
 			svgStore_->byName.clear();
 #if defined(ZENITUI_HAS_SVG) && ZENITUI_HAS_SVG
+			if (svgStore_->canvas)
+				svgStore_->canvas->remove();
 			svgStore_->docs.clear();
 #endif
 		}

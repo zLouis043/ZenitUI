@@ -45,6 +45,7 @@ jobs:
             build/_deps/freetype-src
             build/_deps/harfbuzz-src
             build/_deps/sheenbidi-src
+            build/_deps/thorvg-src
           key: core-deps-${{ runner.os }}-${{ hashFiles('CMakeLists.txt') }}
           restore-keys: |
             core-deps-${{ runner.os }}-
@@ -149,6 +150,7 @@ jobs:
             build/_deps/freetype-src
             build/_deps/harfbuzz-src
             build/_deps/sheenbidi-src
+            build/_deps/thorvg-src
             build/_deps/raylib-src
             build/_deps/sdl3-src
             build/_deps/glfw-src
@@ -312,6 +314,7 @@ jobs:
             build/_deps/freetype-src
             build/_deps/harfbuzz-src
             build/_deps/sheenbidi-src
+            build/_deps/thorvg-src
             build/_deps/raylib-src
             build/_deps/sdl3-src
             build/_deps/glfw-src
@@ -371,6 +374,7 @@ jobs:
             build/_deps/freetype-src
             build/_deps/harfbuzz-src
             build/_deps/sheenbidi-src
+            build/_deps/thorvg-src
           key: core-deps-${{ runner.os }}-${{ hashFiles('CMakeLists.txt') }}
           restore-keys: |
             core-deps-${{ runner.os }}-
@@ -508,6 +512,7 @@ jobs:
             build/web/_deps/freetype-src
             build/web/_deps/harfbuzz-src
             build/web/_deps/sheenbidi-src
+            build/_deps/thorvg-src
             build/web/_deps/sdl3-src
           key: wasm-deps-${{ runner.os }}-${{ hashFiles('CMakeLists.txt', 'backends/**/CMakeLists.txt') }}
           restore-keys: |

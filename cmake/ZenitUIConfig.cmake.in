@@ -7,6 +7,7 @@ set(ZENITUI_HAS_SVG @ZENITUI_HAS_SVG_CONFIG@)
 set(_zenit_external_freetype @ZENITUI_EXTERNAL_FREETYPE@)
 set(_zenit_external_harfbuzz @ZENITUI_EXTERNAL_HARFBUZZ@)
 set(_zenit_external_sheenbidi @ZENITUI_EXTERNAL_SHEENBIDI@)
+set(_zenit_external_thorvg @ZENITUI_EXTERNAL_THORVG@)
 
 if(ZENITUI_TEXT_BACKEND STREQUAL "full")
     if(_zenit_external_freetype AND NOT TARGET Freetype::Freetype AND NOT TARGET freetype)
@@ -26,13 +27,14 @@ if(ZENITUI_TEXT_BACKEND STREQUAL "full")
     endif()
 endif()
 
-if(ZENITUI_HAS_SVG AND NOT TARGET lunasvg::lunasvg AND NOT TARGET lunasvg)
-    find_dependency(lunasvg CONFIG)
+if(ZENITUI_HAS_SVG AND _zenit_external_thorvg AND NOT TARGET thorvg::thorvg AND NOT TARGET thorvg)
+    find_dependency(thorvg CONFIG)
 endif()
 
 unset(_zenit_external_freetype)
 unset(_zenit_external_harfbuzz)
 unset(_zenit_external_sheenbidi)
+unset(_zenit_external_thorvg)
 
 include("${CMAKE_CURRENT_LIST_DIR}/ZenitUITargets.cmake")
 
